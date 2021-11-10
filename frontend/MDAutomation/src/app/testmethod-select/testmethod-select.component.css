@@ -1,0 +1,40 @@
+table, th , td  {
+  border: 1px solid grey;
+  border-collapse: collapse;
+  padding: 5px;
+}
+.table tr:nth-child(odd) {
+  background-color: #f1f1f1;
+}
+.table tr:nth-child(even) {
+  background-color: #ffffff;
+}
+
+.button {
+border: none;
+color: white;
+padding: 0;
+text-align: center;
+text-decoration: none;
+display: inline-block;
+font-size: 12px;
+margin: 2px 1px;
+cursor: pointer;
+width: 100px;
+height: 30px;
+}
+.button1 {background-color: #4CAF50;} 
+.button2 {background-color: #ff0000;} 
+
+.center-align{ 
+  height: 14em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.buttons-align{
+  /* height: 8em; */
+  text-align: center;
+  position: relative;
+}

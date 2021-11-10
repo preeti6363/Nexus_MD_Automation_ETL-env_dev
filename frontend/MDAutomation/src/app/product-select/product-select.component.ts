@@ -1,0 +1,162 @@
+import { Component, OnInit, Inject } from '@angular/core';
+import { FormControl, FormGroup, FormBuilder, Validators, FormArray } from '@angular/forms';
+import { ProductService } from '../services/product.service';
+import { Routes, RouterModule, Router } from '@angular/router';
+import { LOCAL_STORAGE, StorageService } from 'ngx-webstorage-service';
+import { Body, SiteCode } from '../model/body';
+import { catchError } from 'rxjs/operators';
+import { of } from 'rxjs';
+import { ThrowStmt } from '@angular/compiler';
+
+@Component({
+  selector: 'app-product-select',
+  templateUrl: './product-select.component.html',
+  styleUrls: ['./product-select.component.css']
+})
+export class ProductSelectComponent implements OnInit {
+  public ProductDetails: FormGroup;
+  res: any = [];
+  products: any = [];
+  errorMsg = '';
+  errorDefault = '';
+  typeApproval: any = false;
+  loading = false;
+  _isDisabled = false;
+  constructor(private router: Router, private productservice: ProductService, private formBuilder: FormBuilder, @Inject(LOCAL_STORAGE) private storage: StorageService) {
+    this.ProductDetails = this.formBuilder.group({
+      SiteCode: [{value: '', disabled: false}, Validators.required],
+      GCAS: [{value: '', disabled: false}, Validators.required],
+      FpGCAS: this.formBuilder.array([]),
+      CRExist: [{value: '', disabled: false}, Validators.required],
+      CRCreate: [{value: '', disabled: false}, Validators.required],
+      typeApprove: this.typeApproval,
+      username: ''
+    });
+   }
+   FpGCAS (): FormArray {
+    return this.ProductDetails.get("FpGCAS") as FormArray
+  }
+  newFpGCAS(): FormGroup {
+    return this.formBuilder.group({
+      FpGCAS: ''
+      
+    })
+  } 
+  addFpGCAS() {
+    this.FpGCAS().push(this.newFpGCAS());
+  }
+   
+  removeFpGCAS(i:number) {
+    this.FpGCAS().removeAt(i);
+  }
+
+  ngOnInit(): void {
+    if (!this.productservice.token) {
+      this.productservice.logout()
+      this.router.navigate(['/'])
+    }
+    
+  }
+  toggleLoad(event: { target: { checked: any; }; }) {
+    // variable passed into view variable (load_boolean)
+    this.typeApproval = !this.typeApproval;
+}
+  isDisabled(value: boolean) {
+    this._isDisabled = value;
+    console.log(value)
+    if(value) {
+     this.ProductDetails.controls['CRCreate'].disable();
+    } else {
+       this.ProductDetails.controls['CRCreate'].enable();
+     }
+   }
+   dis() {
+     if (this.ProductDetails.value['CRCreate']!=''){
+     this.ProductDetails.controls['CRExist'].disable();
+     }
+     else {
+      this.ProductDetails.controls['CRExist'].enable();
+     }
+    //  console.log(this.ProductDetails.value['CRCreate'])
+   }
+
+   dis1() {
+    if (this.ProductDetails.value['CRExist']!=''){
+    this.ProductDetails.controls['CRCreate'].disable();
+    }
+    else {
+     this.ProductDetails.controls['CRCreate'].enable();
+    }
+   //  console.log(this.ProductDetails.value['CRCreate'])
+  }
+  onSubmit() {
+    this.errorDefault = '';
+    this.ProductDetails.controls['typeApprove'].setValue(this.typeApproval);
+    this.ProductDetails.controls['username'].setValue(this.productservice.username);
+    this.res = this.ProductDetails.value;
+    this.ProductDetails.disable();
+    this.loading = true;
+    this.productservice.postProd(this.res)
+      .subscribe(
+        data => {
+          this.products = data;
+          console.log(this.products)
+          if (this.products == null){
+            this.errorDefault = 'All Data already exists in the target system';
+            this.loading = false;
+            this.ProductDetails.enable();
+            // this.ProductDetails.reset();
+            this.router.navigate(['home/prod-select']);
+
+          } 
+          else if (this.products['productsError']){
+            this.errorDefault = this.products['productsError'];
+            this.loading = false;
+            this.ProductDetails.enable();
+            // this.ProductDetails.reset();
+            this.router.navigate(['home/prod-select']);
+
+          }
+          else if(this.products['crError']){
+            console.log(data)
+            this.errorDefault = this.products['crError'];
+            this.loading = false;
+            this.ProductDetails.enable();
+            // this.ProductDetails.reset();
+            this.router.navigate(['/home/prod-select']);
+          }
+          else if(this.products['crError_1']){
+            console.log(data)
+            this.errorDefault = this.products['crError_1'];
+            this.loading = false;
+            this.ProductDetails.enable();
+            this.router.navigate(['/home/prod-select']);
+          }
+          else {
+          this.loading = false;
+          this.productservice.setProductFrame(this.products);
+          this.storage.remove(this.productservice.username)
+          this.router.navigate(['home/prod-select/prod']);
+        }},
+        error => {
+          console.log(error);
+          
+        if (error.error instanceof ErrorEvent) {
+          this.errorMsg = `Error: ${error.error.message}`;
+          this.loading = false;
+          this.ProductDetails.enable();
+          // this.ProductDetails.reset();
+          console.log(this.errorMsg);
+        } else {
+            this.errorMsg = `Error: ${error.message}`;
+            this.errorDefault = 'Finished Product not found for this site';
+            this.loading = false;
+            this.ProductDetails.enable();
+            // this.ProductDetails.reset();
+            console.log(this.errorMsg);
+      }});
+  }
+    returnWelcome() {
+      this.router.navigate(['/home']);
+    }
+}

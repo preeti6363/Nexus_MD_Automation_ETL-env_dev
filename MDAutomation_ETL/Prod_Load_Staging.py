@@ -1,0 +1,224 @@
+import pandas as pd
+import cx_Oracle
+import numpy as np
+from datetime import datetime
+from datetime import date
+today = date.today()
+import numpy as np
+
+class Prod_Load_Staging:
+    def __init__(self, help, test, site_info, key):
+        self.help = help
+        self.test = test
+        self.site_info = site_info
+        self.key = key
+
+    def prod_stage(self, new_arr, prod_version, help, test, site_info, key):
+        #Product Frame
+        prod_frame = pd.DataFrame(columns = ['S_PRODUCTID', 'PRODUCTDESC', 'SAMPLETYPEID', 'CREATEDT', 'CREATEBY', 'CREATETOOL', 'MODDT', 'MODBY', 'MODTOOL', 'NOTES', 'AUDITSEQUENCE', 'TEMPLATEFLAG', 'ACTIVEFLAG', 'S_PRODUCTVERSIONID', 'VERSIONSTATUS', 'PRODUCTMODEFLAG', 'PRODUCTCLASSIFICATION', 'U_REFERENCESYSTEM', 'U_REFERENCEKEY', 'U_CATEGORYPLATFORM', 'U_REVISIONNUMBER', 'U_ENOVIAPRODSTAGE', 'U_SAPPRODTYPE',  'U_ENOVIAPRODCATEGORY', 'U_ENOVIAPRODSEGMENT', 'U_LONGDESC', 'U_ENOVIAPRODSTATUS'])
+
+        #Product Frame Field Assignments
+        prod_frame['S_PRODUCTID'] = prod_version + new_arr['S_GCAS'] 
+        prod_frame['PRODUCTDESC'] = new_arr['BAP_SAP_DESCRIPTION']
+        prod_frame['SAMPLETYPEID'] = new_arr.apply(lambda x: help.rawmats(x['BAP_SAP_TYPE']), axis = 1)
+        prod_frame['CREATEDT'] = today.strftime("%d-%b-%Y")
+        prod_frame['CREATEBY'] = 'MD_AUTOMATION'
+        prod_frame['CREATETOOL'] = 'AddSDI'
+        prod_frame['MODDT'] = today.strftime("%d-%b-%Y")
+        prod_frame['MODBY'] = 'MD_AUTOMATION'
+        prod_frame['MODTOOL'] = 'AddSDI'
+        prod_frame['AUDITSEQUENCE'] = 1
+        prod_frame['TEMPLATEFLAG'] = 'N'
+        prod_frame['ACTIVEFLAG'] = 'Y'
+        prod_frame['S_PRODUCTVERSIONID'] = 1
+        prod_frame['S_PRODUCTVERSIONID'] = prod_frame['S_PRODUCTVERSIONID'].astype(int)
+        prod_frame['VERSIONSTATUS'] = 'P'
+        prod_frame['PRODUCTMODEFLAG'] = 'F'
+        prod_frame['PRODUCTCLASSIFICATION'] = new_arr['BAP_TYPE']
+        prod_frame['U_REFERENCESYSTEM'] = 'Enovia'
+        prod_frame['U_REFERENCEKEY'] = new_arr['S_GCAS']
+        prod_frame['U_CATEGORYPLATFORM'] = new_arr['PRODUCT_CATEGORY_PLATFORM']
+        prod_frame['U_ENOVIAPRODSEGMENT'] = new_arr['SEGMENT']
+        prod_frame['U_CP3TARGETUSE'] = new_arr['BRAND']
+
+        version = new_arr['BAP_VERSION']#.astype(str)#.replace('\.0', '', regex=True)
+        version = version.str.zfill(3)
+        
+        prod_frame['U_REVISIONNUMBER'] = version
+        prod_frame['U_ENOVIAPRODSTATUS'] = new_arr['BAP_STATUS']
+        #prod_frame['U_ENOVIAPRODSTAGE'] = new_arr['BAP_STAGE']
+        prod_frame['U_SAPPRODTYPE'] = new_arr['BAP_SAP_TYPE']
+        prod_frame['U_LONGDESC'] = new_arr['BAP_DESCRIPTION']
+        
+        #Trim spaces from dataframe
+        prod_frame = help.cleanup_dataframe(prod_frame)
+        
+        return prod_frame
+
+    def pv_stage(self, new_arr,df_componentEquivalents, prod_version, prod_frame, help, test, site_info, key):
+
+        # product variant
+        pv_frame = pd.DataFrame(columns = ['S_PRODVARIANTID', 'PRODVARIANTDESC', 'PRODVARIANTTYPE', 'PRODVARIANTRULEID', 'SAMPLINGPLANID', 'SAMPLINGPLANVERSIONID', 'CURRENTSTATEID', 'PRODUCTID', 'MANUFACTURERADDRESSID', 'MANUFACTURERADDRESSTYPE', 'SUPPLIERADDRESSID', 'SUPPLIERADDRESSTYPE', 'USERSEQUENCE', 'NOTES', 'AUDITSEQUENCE', 'CREATEDT', 'CREATEBY', 'CREATETOOL', 'MODDT', 'MODBY', 'MODTOOL', 'PRODUCTIONSITEADDRESSID', 'PRODUCTIONSITEADDRESSTYPE', 'ACTIVEFLAG', 'U_COUNTRYOFSALES', 'U_REVISIONNUMBER','U_PROCESSNUM'])
+        
+        #merge component equivalent with new_arr to add MEP/SEP Supplier/Manufacturer data
+        new_arr_CE = pd.merge(new_arr, df_componentEquivalents, how = 'left', left_on=['S_GCAS','BAP_VERSION','BAP_TYPE'], right_on=['PART_NAME','PART_REVISION','PART_TYPE'])
+        new_arr_CE['EQUIVALENT_CODE'] = new_arr_CE['EQUIVALENT_CODE'].str.zfill(10)
+        new_arr_CE = new_arr_CE.fillna('')
+        #SQL QUERY
+        dsn_tns = cx_Oracle.makedsn(key.dest_cred.makedsn1, key.dest_cred.makedsn2, key.dest_cred.makedsn3)
+        pool = cx_Oracle.SessionPool(dsn = dsn_tns, homogeneous = False, encoding = "UTF-8")
+        conn = pool.acquire(user = self.key.dest_cred.user, password = self.key.dest_cred.password)
+        #track only method
+        
+        sql = '''select MAX(S_PRODVARIANTID) from S_ProdVariant'''
+        prod_var_id = pd.read_sql(sql, con = conn)
+        pv_id = prod_var_id.max()
+        pv_id = pv_id.str.lstrip('PV-')
+        pv_id = pv_id.str.lstrip('23-')
+        pv_id = pv_id.str.lstrip('22-')
+        pv_id = pv_id.str.lstrip('21-')
+        pv_id = pv_id.str.lstrip('20-')
+
+        #Create Product Variants without a supplier and manufacturer - this is a fix for the SAP Integration may be removed at a future date
+        pv_frame['PRODVARIANTDESC'] = new_arr['S_GCAS'] + ' Common ' + new_arr['FP_SITECODE']
+        pv_frame['PRODVARIANTTYPE'] = new_arr.apply(lambda x: help.rawmats(x['BAP_SAP_TYPE']), axis = 1)
+        pv_frame['PRODVARIANTRULEID'] = 'ManuallyAdjusted'
+        pv_frame['SAMPLINGPLANID'] = prod_version + new_arr['S_GCAS'].astype(str) + '_Common_' + new_arr['FP_SITECODE'].astype(str)
+        pv_frame['CURRENTSTATEID'] = 'Unqualified'
+        pv_frame['PRODUCTID'] = prod_version + new_arr['S_GCAS'] 
+        pv_frame['USERSEQUENCE'] = 1
+        pv_frame['AUDITSEQUENCE'] = 1
+        pv_frame['CREATEDT'] = today.strftime("%d-%b-%Y")
+        pv_frame['CREATEBY'] = 'System'
+        pv_frame['CREATETOOL'] = 'AddSDI'
+        pv_frame['MODDT'] = today.strftime("%d-%b-%Y")
+        pv_frame['MODBY'] = 'System'
+        pv_frame['MODTOOL'] = 'AddSDI'
+        pv_frame['PRODUCTIONSITEADDRESSID'] = new_arr['FP_SITECODE']
+        pv_frame['PRODUCTIONSITEADDRESSTYPE'] = 'Organization'
+        pv_frame['ACTIVEFLAG'] = 'Y'
+        version = new_arr['BAP_VERSION'].astype(str).replace('\.0', '', regex=True)
+        version = version.str.zfill(3)
+        pv_frame['U_REVISIONNUMBER'] = version
+        pv_frame['MANUFACTURERADDRESSID'] = ''
+        pv_frame['MANUFACTURERADDRESSTYPE'] = ''
+        pv_frame['SUPPLIERADDRESSID'] = ''
+        pv_frame['SUPPLIERADDRESSTYPE'] = ''
+        pv_frame['U_PROCESSNUM'] = new_arr['S_GCAS'] 
+        pv_frame['U_UNITSID'] = 'Each' 
+              
+        #Create Product Variants without a supplier and manufacturer
+        pv_frame_ce = pd.DataFrame(columns = ['S_PRODVARIANTID', 'PRODVARIANTDESC', 'PRODVARIANTTYPE', 'PRODVARIANTRULEID', 'SAMPLINGPLANID', 'SAMPLINGPLANVERSIONID', 'CURRENTSTATEID', 'PRODUCTID', 'MANUFACTURERADDRESSID', 'MANUFACTURERADDRESSTYPE', 'SUPPLIERADDRESSID', 'SUPPLIERADDRESSTYPE', 'USERSEQUENCE', 'NOTES', 'AUDITSEQUENCE', 'CREATEDT', 'CREATEBY', 'CREATETOOL', 'MODDT', 'MODBY', 'MODTOOL', 'PRODUCTIONSITEADDRESSID', 'PRODUCTIONSITEADDRESSTYPE', 'ACTIVEFLAG', 'U_COUNTRYOFSALES', 'U_REVISIONNUMBER','NOCOMPEQ_REM'])
+        pv_frame_ce['PRODVARIANTDESC'] = new_arr_CE['S_GCAS'] + ' Common ' + new_arr_CE['FP_SITECODE']
+        pv_frame_ce['PRODVARIANTTYPE'] = new_arr_CE.apply(lambda x: help.rawmats(x['BAP_SAP_TYPE']), axis = 1)
+        pv_frame_ce['PRODVARIANTRULEID'] = 'ManuallyAdjusted'
+        pv_frame_ce['SAMPLINGPLANID'] = prod_version + new_arr_CE['S_GCAS'].astype(str) + '_Common_' + new_arr_CE['FP_SITECODE'].astype(str)
+        pv_frame_ce['CURRENTSTATEID'] = 'Unqualified'
+        pv_frame_ce['PRODUCTID'] = prod_version + new_arr_CE['S_GCAS'] 
+        pv_frame_ce['USERSEQUENCE'] = 1
+        pv_frame_ce['AUDITSEQUENCE'] = 1
+        pv_frame_ce['CREATEDT'] = today.strftime("%d-%b-%Y")
+        pv_frame_ce['CREATEBY'] = 'System'
+        pv_frame_ce['CREATETOOL'] = 'AddSDI'
+        pv_frame_ce['MODDT'] = today.strftime("%d-%b-%Y")
+        pv_frame_ce['MODBY'] = 'System'
+        pv_frame_ce['MODTOOL'] = 'AddSDI'
+        pv_frame_ce['PRODUCTIONSITEADDRESSID'] = new_arr_CE['FP_SITECODE']
+        pv_frame_ce['PRODUCTIONSITEADDRESSTYPE'] = 'Organization'
+        pv_frame_ce['ACTIVEFLAG'] = 'Y'
+        version_ce = new_arr_CE['BAP_VERSION'].astype(str).replace('\.0', '', regex=True)
+        version_ce = version_ce.str.zfill(3)
+        pv_frame_ce['U_REVISIONNUMBER'] = version_ce
+        pv_frame_ce['SUPPLIERADDRESSID'] = new_arr_CE.apply(lambda x: x['EQUIVALENT_CODE'] if x['COMPONENT_EQUIVALENT'] != '' else '',axis=1)
+        pv_frame_ce['SUPPLIERADDRESSTYPE'] = new_arr_CE.apply(lambda x: 'Organization' if x['COMPONENT_EQUIVALENT'] != '' else '',axis=1)
+        pv_frame_ce['MANUFACTURERADDRESSID'] = ''
+        pv_frame_ce['MANUFACTURERADDRESSTYPE'] = ''
+        pv_frame_ce['U_PROCESSNUM'] = new_arr_CE['S_GCAS'] 
+        pv_frame_ce['U_UNITSID'] = 'Each' 
+
+        frames = [pv_frame,pv_frame_ce]
+        pv_frame = pd.concat(frames)
+
+        pv_frame = pv_frame.drop_duplicates()
+        pv_frame = pv_frame.reset_index(drop = True)
+
+        #Product Variant ID generation - This is autogenerated with the API, only here for verification purposes
+        id_df = pd.DataFrame(columns = ['ID'])
+        id_df['ID'] = range(int(pv_id)+1, int(pv_id)+1+len(pv_frame))   
+        pad = id_df['ID']
+        pad = pad.astype(str).str.zfill(8)
+        pv_frame['S_PRODVARIANTID'] = 'PV-' + pad
+
+        #Load hardcoded values
+        pv_frame['CURRENTSTATEID'] = 'Unqualified'
+
+        #Trim spaces from dataframe
+        pv_frame = help.cleanup_dataframe(pv_frame)
+
+        # # Take highest version ID from LV system and assign if incoming products exists else productversionid=1 as default
+        # create sql string required to filter in where clause data from database
+        product_id_frame = pv_frame['PRODUCTID']
+        product_id_sql_string = self.help.generate_unique_sql_string(product_id_frame,sep=',', are_strings=True )
+
+        # Max version query
+        sql_prodId = '''select S_PRODUCTID as PRODUCTID, max(S_PRODUCTVERSIONID) as PRODUCTVERSIONID  from s_product
+        where s_productid in ({})
+        group by s_PRODUCTID'''.format(product_id_sql_string)
+        prod_id_var = pd.read_sql(sql_prodId, con = conn)
+        
+        #conn.close()
+        # Assign productversionid for existing products checking in LV destination system else 1 for new products
+        pv_frame_merged = pv_frame.merge(prod_id_var,how='left',on='PRODUCTID')
+        pv_frame['PRODUCTVERSIONID'] = pv_frame_merged['PRODUCTVERSIONID']
+        pv_frame['PRODUCTVERSIONID'] = pv_frame['PRODUCTVERSIONID'].replace(np.nan,1)
+
+        #Check duplicates
+        pv_frame['PRODUCTID_MANUFACTURERADDRESSID_SUPPLIERADDRESSID_PRODUCTIONSITEADDRESSID'] = pv_frame['PRODUCTID']+"_"+ pv_frame['MANUFACTURERADDRESSID'].astype('str')+"_"+pv_frame['SUPPLIERADDRESSID'].astype('str')+"_"+pv_frame['PRODUCTIONSITEADDRESSID'].astype('str')
+        Unique_list =[]
+        Unique_list2 =[]
+        Existing_pv = []
+        update_pv_frame = pd.DataFrame(columns = ['S_PRODVARIANTID', 'PRODVARIANTDESC', 'PRODVARIANTTYPE', 'PRODVARIANTRULEID', 'SAMPLINGPLANID', 'SAMPLINGPLANVERSIONID', 'CURRENTSTATEID', 'PRODUCTID', 'MANUFACTURERADDRESSID', 'MANUFACTURERADDRESSTYPE', 'SUPPLIERADDRESSID', 'SUPPLIERADDRESSTYPE', 'USERSEQUENCE', 'NOTES', 'AUDITSEQUENCE', 'CREATEDT', 'CREATEBY', 'CREATETOOL', 'MODDT', 'MODBY', 'MODTOOL', 'PRODUCTIONSITEADDRESSID', 'PRODUCTIONSITEADDRESSTYPE', 'ACTIVEFLAG', 'U_COUNTRYOFSALES', 'U_REVISIONNUMBER','U_PROCESSNUM'])
+        
+        for i in pv_frame.index:
+            sql_target_pv = '''select unique(productid||'_'||manufactureraddressid||'_'||supplieraddressid||'_'||productionsiteaddressid)  as DB_DUP from s_prodvariant where productid||'_'||manufactureraddressid||'_'||supplieraddressid||'_'||productionsiteaddressid = {}'''.format("'"+pv_frame['PRODUCTID_MANUFACTURERADDRESSID_SUPPLIERADDRESSID_PRODUCTIONSITEADDRESSID'][i]+"'")
+            sql_target_pv_samplingplanid = '''select unique samplingplanid,s_prodvariantid from s_prodvariant where productid||'_'||manufactureraddressid||'_'||supplieraddressid||'_'||productionsiteaddressid = {}'''.format("'"+pv_frame['PRODUCTID_MANUFACTURERADDRESSID_SUPPLIERADDRESSID_PRODUCTIONSITEADDRESSID'][i]+"'")
+            DB_NewCol = pd.read_sql(sql_target_pv, con = conn)
+            Existing_SP = pd.read_sql(sql_target_pv_samplingplanid, con = conn)
+            
+            if(DB_NewCol.empty):
+                Unique_list.append('NA')
+            else:
+                Unique_list.append(DB_NewCol['DB_DUP'][0])
+            
+            if(Existing_SP.empty):
+                Unique_list2.append('NA')
+            else:
+                Unique_list2.append(Existing_SP['SAMPLINGPLANID'][0])
+                pv_frame['S_PRODVARIANTID'][i]=Existing_SP['S_PRODVARIANTID'][0]
+                
+        pv_frame['DB_ExistingPV'] = Unique_list
+        pv_frame['DB_ExistingSamplingPlan'] = Unique_list2
+
+        #Segregating Existing Product Variants which needs to be updated and dropping already existing Product Variants
+        for i in pv_frame.index:
+            
+            if((pv_frame['DB_ExistingPV'][i]==pv_frame['PRODUCTID_MANUFACTURERADDRESSID_SUPPLIERADDRESSID_PRODUCTIONSITEADDRESSID'][i]) and (pv_frame['DB_ExistingSamplingPlan'][i]=='No Samples')):
+                update_pv_frame.loc[i] = pv_frame.loc[i]
+                #update_pv_frame['S_PRODVARIANTID'][i]=Existing_SP['S_PRODVARIANTID'][0]
+                pv_frame.drop(i, inplace=True)
+            elif((pv_frame['DB_ExistingPV'][i]==pv_frame['PRODUCTID_MANUFACTURERADDRESSID_SUPPLIERADDRESSID_PRODUCTIONSITEADDRESSID'][i]) and (pv_frame['DB_ExistingSamplingPlan'][i]==pv_frame['SAMPLINGPLANID'][i])):
+                pv_frame.drop(i, inplace=True)
+            
+        pv_frame = pv_frame.reset_index(drop=True)
+        pv_frame = pv_frame.drop(columns = ['PRODUCTID_MANUFACTURERADDRESSID_SUPPLIERADDRESSID_PRODUCTIONSITEADDRESSID','DB_ExistingPV','DB_ExistingSamplingPlan'])
+        update_pv_frame = update_pv_frame.reset_index(drop=True)
+        
+        conn.close()   
+        
+        #Identify Products that already exist
+        prod_frame = prod_frame.merge(prod_id_var,how='left',left_on=['S_PRODUCTID'],right_on=['PRODUCTID'])
+        prod_frame = prod_frame.fillna('')
+
+        return pv_frame,update_pv_frame,prod_frame
+
+ 

@@ -1,0 +1,19 @@
+<div class="center-align">
+    <h1>Summary Frame</h1>  
+  </div>
+  <div class="buttons-align">
+    <button class="button button2" (click)="returnWelcome()">Ok</button>
+    <!-- <button class="button button1" (click)="getSelectedRows()">Next ></button> -->
+  </div>
+  <ag-grid-angular 
+    (gridReady)="onGridReady($event)"
+    #agGrid
+    style="width: 100%; height: 1000px;"
+    class="ag-theme-alpine"
+    [rowData]="res.summary"
+    [columnDefs]="columnDefs"
+    rowSelection="multiple"
+    pagination="True"
+    paginationAutoPageSize="True"
+    suppressRowClickSelection="True">
+  </ag-grid-angular>
