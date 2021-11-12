@@ -56,6 +56,16 @@ def find_rows_in_prod(mdps_df,prod_df):
     df = pd.merge(mdps_df, prod_df, how='inner', on =merge_columns)
     return df
 
+# NEW code added 11/2 to trap for CR with no objects checked into CR
+def count_objects_in_cr(change_request):
+    env='mdps'
+    code="""           
+            select count(*) as countobj from lv_sensory_prod.changelog cl
+            where cl.changerequestid='<Change Request ID>'
+    """   
+    countobj=send_query_to_env(code,env,change_request)
+    return countobj
+
 def send_query_to_env(code,env,change_request):
     if code.find("<Change Request ID>"):
         sql=code.replace("<Change Request ID>",change_request)
@@ -149,10 +159,6 @@ def filter_df(df,colname,maskval,dtype):
     df=df[mask]
     return df
 
-# def df_merge(df1,df2,keylist,merge_type):
-#     merged_df=df1.merge(df2,on=keylist,how=merge_type, indicator=True)
-#     merged_df.rename(columns={'_merge': 'keep_flag'}, inplace=True)
-#     return merged_df  
 
 def df_merge(df1,df2,leftkey,rightkey,merge_type):
     merged_df=df1.merge(df2,left_on=leftkey, right_on=rightkey,how=merge_type, indicator=True)
@@ -216,21 +222,22 @@ def jira_output_columns(df,flag):
     return df
 
 def prep_cr_for_matching(cr_df):
-    # Work on versioned objects only
-    #version_cr= filter_df(cr_df,'versioned','Y','str') 
-    # get expired flag and version
-    #version_cr['match_key']=''
-
+    
     for i,row  in cr_df.iterrows():
         if row.versioned=='Y':
             cr_df.at[i,'match_key'] = row.copy_LINKSDCID + '|' + row.copy_LINKKEYID1 + '|' + row.copy_LINKKEYID2
         else: 
             cr_df.at[i,'match_key'] = row.copy_LINKSDCID + '|' + row.copy_LINKKEYID1 + '|' 
         # instruments have a second possible match so add addtional key
+        # UPDATE 11/1 to trap for empty instrument desc and skip
         if row.LINKSDCID=='Instrument':
-            cr_df.at[i,'match_key2'] = row.copy_LINKSDCID + '|' + row.copy_INSTRUMENTDESC + '|' 
+            if row.copy_INSTRUMENTDESC!=None:
+                cr_df.at[i,'match_key2'] = row.copy_LINKSDCID + '|' + str(row.copy_INSTRUMENTDESC) + '|' 
+            else:
+                cr_df.at[i,'match_key2'] =''
         else:
             cr_df.at[i,'match_key2'] =''
+
     version_cr=cr_df[['CHANGELOGID','LINKSDCID','LINKKEYID1','LINKKEYID2','LINKKEYID3','INSTRUMENTDESC','versioned','match_key','match_key2']]
 
     return version_cr
@@ -324,6 +331,24 @@ def jira_status(df):
     status_df=jira_output_columns(status_df,1)
     return status_df
 
+def get_linkkey1(df,linksdcid):
+    # NEW added 11/1 to speed up performance by limiting production data pull
+    df=df.loc[df['LINKSDCID'] == linksdcid]
+    key1_df=df[['LINKKEYID1']].drop_duplicates()
+    return key1_df
+
+def find_key1_name(code,find_str):
+    # NEW added 11/1 to speed up performance by limiting production data pull
+    code=code.upper()
+    find_str=find_str.upper()
+    col_name=code.split(find_str)[0]
+    col_name=col_name.split(',')[1].strip()
+    return col_name
+
+def chunker(seq, size):
+     # NEW added 11/1 
+    return (seq[pos:pos + size] for pos in range(0, len(seq), size))
+
 def prod_data(change_request):
     #get mdps data
     mdps_df=pull_mdps_data(change_request)
@@ -338,9 +363,10 @@ def prod_data(change_request):
     return df
 
 def pull_prod_data(object_df):   
+      # Updated 11/1 to speed up performance by limiting to LINKEYID1 values 
     prod_df = pd.DataFrame(columns=['LINKSDCID','LINKKEYID1','LINKKEYID2','LINKKEYID3','VERSIONSTATUS'])
     #build SQL for prod queries df
-    xl_file=key.cDrive + "prod_sql.xlsx"
+    xl_file=filepath("prod_sql.xlsx")
     sql_prod_df=read_excel(xl_file)
     #get LINKSDCID from CR
     match=sql_prod_df.linksdcid.isin(object_df.LINKSDCID)
@@ -348,10 +374,29 @@ def pull_prod_data(object_df):
     env='prod'
     # loop through each row in the checks file
     for x,row in sql_df.iterrows():
-        code=row.code
-        #loop through matching prod queries to bring back data and append to prod_df
+        code=row.code 
+        # NEW added 11/1 to speed up performance by limiting production data pull.  Code from ASIS customized for my application
+        find_str='as LINKKEYID1,'
+        key1name=find_key1_name(code,find_str)
+        key1_df=get_linkkey1(mdps_df,row.linksdcid )
+        key1list = key1_df[key1_df['LINKKEYID1'] != '']
+        key1list = key1_df['LINKKEYID1'].values.tolist()
+        key1list = list(set(key1list))
+        SqlToAppend = ' '
+        strgroup = ' '
+        groupctr = 1
+        for group in chunker(key1list, 1000):      
+            strgroup = "','".join(group)
+            if groupctr == 1:
+                SqlToAppend = " AND ("+ key1name + " in ( '"  +  strgroup + "')"
+            else:
+                SqlToAppend = SqlToAppend + " OR " + key1name + " in ( '"  +  strgroup + "')"
+            groupctr += 1
+        SqlToAppend = SqlToAppend + ' )'  
+        code=code + SqlToAppend
         results=send_query_to_env(code,env,change_request='')
         prod_df=prod_df.append(results)
+
     prod_df.rename(columns={'VERSIONSTATUS': 'PROD_VERSIONSTATUS'}, inplace=True)
     return prod_df  
 

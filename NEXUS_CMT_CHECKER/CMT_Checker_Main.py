@@ -94,12 +94,12 @@ class cmt_checker_main():
                         df=cf.send_query_to_env(row.code,env,change_request) 
                         summary_df=cf.write_results(writer,df,tabname,df_perm_columms,summary_df)          
                                 
-
+            #11/12 - I think this is redundant and have commented it out
+            
             # create summary table showing counts per check
-            summary_df=cf.write_results(writer,df,tabname,df_perm_columms,summary_df)
-
+            # summary_df=cf.write_results(writer,df,tabname,df_perm_columms,summary_df)
             # write out summary
-            summary_df.to_excel(writer, sheet_name='Summary',index=False,encoding = 'utf-8-sig')
+            #summary_df.to_excel(writer, sheet_name='Summary',index=False,encoding = 'utf-8-sig')
 
             # run dependency checks
             print ('Running Dependency Checks.')
