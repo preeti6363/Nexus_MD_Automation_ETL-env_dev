@@ -72,14 +72,18 @@ def main(load_boolean):
         # PULL SOURCE DATA FROM DATABASE
         # concat_sm is the new arr single matches concatenated with their corresponding labvantage data
         new_arr, units_dict, df_componentEquivalents = ev.data_pull_multiple_fp(gcas_list, site_code_list, help, test, site_info, key)
+        help.excel(new_arr,'main new_arr before tm_transform')
+        
+        #help.excel(units_dict,'main units_dict before tm_transform')
+        help.excel(df_componentEquivalents,'main df_componentEquivalents before tm_transform')
         site_code = site_code_list[0]
         # remove dataset already existing in destination LV system
-        new_arr = ev.remove_existing_child_rec(new_arr)
+        #new_arr = ev.remove_existing_child_rec(new_arr)
         
         # Exit control when data already exists in target system
-        if new_arr.empty:
-            print("All Data already exists in the target system")
-            sys.exit()
+        #if new_arr.empty:
+        #    print("All Data already exists in the target system")
+        #    sys.exit()
         
         # CREATE TEST METHOD INTERMEDIATE TABLE
         tm_frame = tmt.tm_transform(new_arr, help, test, site_info, key, units_dict)
@@ -103,12 +107,16 @@ def main(load_boolean):
         help.excel(match_frame, 'match_frame')
         help.excel(tm_frame,'finaltm after match')
 
-        # MASTER TM REVIEW
+        # MASTER & MAIN TM REVIEW
         #Master tm_frame review
         master_tmrev = tmt.master_tmrev_stage(tm_frame)
+
+        #Remove columns and duplicates to create the output for tmrev main page
+        main_tmrev = tmt.main_tmrev_stage(tm_frame)
+
         #Choices from the master page are pushed to tm_frame
-        tm_frame = tmt.master_tmrev_exec(tm_frame,master_tmrev)
-        help.excel(tm_frame,'finaltm after masters') 
+        tm_frame = tmt.master_tmrev_exec(tm_frame,master_tmrev,main_tmrev)
+        help.excel(tm_frame,'finaltm after TM_REV') 
 
         #Verify that a users choices in tmrev are valid (under 40 char and do not already exist in mdps) 
         tmt.tmid_verify(tm_frame)
@@ -132,9 +140,18 @@ def main(load_boolean):
         
         # PREPARE TEST METHOD FRAME FOR SPECS, SPs
         # reorder columns
-        order_tm = ['TestMethodID','TestMethodDesc','TestMethodVersionID','RefKey','Department','ProductCategoryPlatform','TestingLabType','WorkAreaType','PLVariant','PLSequence','ParameterListID','ParameterListDesc','ParamListVersionID','Cancellable','Modifiable','IntegratedInstrumentType','InstrumentModel','ParamSequence','Parameter_Consumable_Instrument','SuggestedParameter','ParameterDesc','ParameterType','DataType','Replicates','TMAttribute','Units','RefType','Reportable','Mandatory','DecimalPlace','Calculation','DefaultValue','InstrumentFieldID','QuantityPerRepeat','QuantityUnits','SeperateContainersperTest','SeparateContainersperRepeat','DefaultofRepeats','DestructiveTest','ContainerReuseTest','Refsys','frame','isCharacterDuplicate','isVendorMethod','isInternalMethod','source_label_s_field','isTEKOPartner','match_bool','orig_datatype','orig_TestMethodID','orig_Param_Cons_ins','orig_TestMethodDesc','orig_RefKey','orig_RefSys','GeneratedTMID','GeneratedTMID2','MASTER_GCAS','MASTER_VERSION','WORKITEMID','JoinIndex','JoinKey','WORKITEMITEMID','REPEATCOUNT','WORKITEMITEMRULE','LIMITRULEID','LIMITRULEVERSIONID','S_PARAMLISTTYPE','DISPLAYUNITS','DISPLAYFORMAT','TRANSFORMRULE','MM_MatchID','WORKITEM_FORCENEW','MODIFIABLEFLAG','WORKITEM_MANDATORY','QCB_VARIANTID','QCB_PARAMLISTID','isCharacterStillDuplicate','isMatchModel','CREATEWORKSHEETRULE','CREATELESRULE','U_DESCREENAUTOCALCSCOPE','PREFERREDDATAENTRYVIEW','U_ADJUSTREPEATCOUNTSCOPE','S_TRAININGREQFLAG','S_OVERRIDEALLOWEDFLAG','S_CANCELLABLEFLAG','P_CREATEWORKSHEETRULE','S_DEFAULTUSAGETIME','INC_INCUBATIONFLAG','P_TESTINGDEPARTMENTID','P_WORKAREADEPARTMENTID','P_AUTOASSIGNANALYSTID','P_AUTOASSIGNRULE','P_TESTINGLABTYPE','ENTRYSDCID','CALCRULEEDITABLEFLAG','UNCERTAINTYFUNCTION','UNCERTAINTYDISPLAYFORMAT','UNCERTAINTYMANAGEDFLAG','UNCERTAINTYASYMMETRICFLAG','UNCERTAINTYFUNCTIONUPPER','UNCERTAINTYDISPLAYFORMATUPPER','DISPLAYUNDERPARAMNAME','DISPLAYUNDERPARAMTYPE','MAPPINGPARAMID','MAPPINGPARAMTYPE','QCTRANSFERFLAG','EDITORSTYLEID','S_SHIPPABLEFLAG','TESTINGDEPARTMENTID','DUEDTOFFSET','DUEDTOFFSETTIMEUNIT','WORKAREADEPARTMENTID','AUTOASSIGNANALYSTID','AUTOASSIGNRULE','TESTINGLABTYPE','WORKAREATYPE']
-        tm_frame = tm_frame.reindex(order_tm, axis = 1)
-
+        
+    # ### Input Excel Review sheets with tm_frame data changed
+    #     #Removes Unused Rows
+    #     tm_frame, new_arr, match_frame = tmt.choice_remove_ex(tm_frame, new_arr, match_frame)
+    #     #Rematches NEXUS Methods
+    #     tm_frame, match_frame = tmt.choice_rematch_ex(tm_frame, match_frame, new_arr)     
+    #     #Renames test methods, refkey, tmdescription
+    #     tm_frame = tmt.choice_tmparamid_ex(tm_frame)
+    #     #Assigns New Models
+        tm_frame = tmt.choice_model_ex(tm_frame, new_arr)  
+        tm_frame = tmt.model_match_method_recovery(tm_frame, tm_frame)
+    
         # hardcode blank values
         tm_frame = tmt.tm_hardcoder(tm_frame)
         # enforce uniformity across the refkey
@@ -146,24 +163,17 @@ def main(load_boolean):
         # manage PLSequence creation
         tm_frame = tmt.create_PLSequence(tm_frame)
 
-    # ### Input Excel Review sheets with tm_frame data changed
-    #     #Removes Unused Rows
-    #     tm_frame, new_arr, match_frame = tmt.choice_remove_ex(tm_frame, new_arr, match_frame)
-    #     #Rematches NEXUS Methods
-    #     tm_frame, match_frame = tmt.choice_rematch_ex(tm_frame, match_frame, new_arr)     
-    #     #Renames test methods, refkey, tmdescription
-    #     tm_frame = tmt.choice_tmparamid_ex(tm_frame)
-    #     #Assigns New Models
-    #     tm_frame = tmt.choice_model_ex(tm_frame, new_arr)      
+        order_tm = ['TestMethodID','TestMethodDesc','TestMethodVersionID','RefKey','Department','ProductCategoryPlatform','TestingLabType','WorkAreaType','PLVariant','PLSequence','ParameterListID','ParameterListDesc','ParamListVersionID','Cancellable','Modifiable','IntegratedInstrumentType','InstrumentModel','ParamSequence','Parameter_Consumable_Instrument','SuggestedParameter','ParameterDesc','ParameterType','DataType','Replicates','TMAttribute','Units','RefType','Reportable','Mandatory','DecimalPlace','Calculation','DefaultValue','InstrumentFieldID','QuantityPerRepeat','QuantityUnits','SeperateContainersperTest','SeparateContainersperRepeat','DefaultofRepeats','DestructiveTest','ContainerReuseTest','Refsys','frame','isCharacterDuplicate','isVendorMethod','isInternalMethod','source_label_s_field','isTEKOPartner','match_bool','orig_datatype','orig_TestMethodID','orig_Param_Cons_ins','orig_TestMethodDesc','orig_RefKey','orig_RefSys','GeneratedTMID','GeneratedTMID2','MASTER_GCAS','MASTER_VERSION','WORKITEMID','JoinIndex','JoinKey','WORKITEMITEMID','REPEATCOUNT','WORKITEMITEMRULE','LIMITRULEID','LIMITRULEVERSIONID','S_PARAMLISTTYPE','DISPLAYUNITS','DISPLAYFORMAT','TRANSFORMRULE','MM_MatchID','WORKITEM_FORCENEW','MODIFIABLEFLAG','WORKITEM_MANDATORY','QCB_VARIANTID','QCB_PARAMLISTID','isCharacterStillDuplicate','isMatchModel','CREATEWORKSHEETRULE','CREATELESRULE','U_DESCREENAUTOCALCSCOPE','PREFERREDDATAENTRYVIEW','U_ADJUSTREPEATCOUNTSCOPE','S_TRAININGREQFLAG','S_OVERRIDEALLOWEDFLAG','S_CANCELLABLEFLAG','P_CREATEWORKSHEETRULE','S_DEFAULTUSAGETIME','INC_INCUBATIONFLAG','P_TESTINGDEPARTMENTID','P_WORKAREADEPARTMENTID','P_AUTOASSIGNANALYSTID','P_AUTOASSIGNRULE','P_TESTINGLABTYPE','ENTRYSDCID','CALCRULEEDITABLEFLAG','UNCERTAINTYFUNCTION','UNCERTAINTYDISPLAYFORMAT','UNCERTAINTYMANAGEDFLAG','UNCERTAINTYASYMMETRICFLAG','UNCERTAINTYFUNCTIONUPPER','UNCERTAINTYDISPLAYFORMATUPPER','DISPLAYUNDERPARAMNAME','DISPLAYUNDERPARAMTYPE','MAPPINGPARAMID','MAPPINGPARAMTYPE','QCTRANSFERFLAG','EDITORSTYLEID','S_SHIPPABLEFLAG','TESTINGDEPARTMENTID','DUEDTOFFSET','DUEDTOFFSETTIMEUNIT','WORKAREADEPARTMENTID','AUTOASSIGNANALYSTID','AUTOASSIGNRULE','TESTINGLABTYPE']
+        tm_frame = tm_frame.reindex(order_tm, axis = 1)
 
         # CREATE TEST METHOD MATCH DATAFRAME USING EXISTING NEXUS LABVANTAGE TEST METHOD DATA
         tm_frame_match = tmt.tm_sm_transform(match_frame,help)
         #help.excel(tm_frame_match, 'tm_frame_sm')
 
-    ### Optional additional developer review/modifications to the entire tm_frame without review column header modifications
+    ### Optional additional developer review/modifications to the entire tm_frame without review column header modification    
         #help.excel(tm_frame, 'tm_frame')
         # choose tm_frame from input path if exists
-        tm_frame = help.tm_frame_selection(tm_frame)
+        #tm_frame = help.tm_frame_selection(tm_frame)
 
     # ### SME REVIEW OUTPUTS
     #     review_frame = tmt.sme_review_output(tm_frame, new_arr, gcas_list, site_code_list)
@@ -186,7 +196,7 @@ def main(load_boolean):
         # REMOVE EXISTING NEXUS TEST METHODS FROM tm_frame
         ''' we do not want these test methods to be loaded, because they already exist, 
         these will be handled in match_frame for the specifications and sampling plans, 
-        see tm_sm_transform '''
+        see tm_sm_transform  '''
         indexNames = tm_frame[ tm_frame['match_bool'] == 'T' ].index
         # Delete these row indexes from dataFrame
         tm_frame.drop(indexNames , inplace=True)
@@ -310,36 +320,46 @@ def load(prod_frame, pv_frame, update_pv_frame, workitem_table, workitemitem_tab
         print("longDescription :", cr_desc)
         print("Department :", site_code_list[0])
 
+    print("-----------------------------------")
     print('* 1. Param List API Load Begins *')
     api_ld.paramlist_load(paramlist_table, param_table, paramlistitem_table, param_limits_table, help, key, logger)
 
+    print("-----------------------------------")
     print('* 2. Test Method API Load Begins *')
     api_ld.workitem_load(workitem_table, workitemitem_table, instrument_frame_table, reagent_frame_table, attribute_frame_table, help, key, logger)
     
+    print("-----------------------------------")
     print('* 3. Spec API Load Begins *')
     api_ld.spec_load(spec_table, specrule_table, specparamitems_table, specparamlimits_table, speclimittype_table, help, key, logger)
 
+    print("-----------------------------------")
     print('* 4. Sampling Plan API Load Begins *')
     api_ld.samplingplan_load(samplingplan_table, processstage_table, spdetail_table, spitem_table, spdetailitem_table, help, key,logger)
     
+    print("-----------------------------------")
     print('* 5. QC Method API Load Begins *')
     api_ld.qcmethod_load(workitem_table, help, key,logger)
 
+    print("-----------------------------------")
     print('* 6. Product API Load Begins *')
     api_ld.product_load(prod_frame, help, key, logger)   
     
+    print("-----------------------------------")
     print('* 7. Category API Load Begins *')
     if  cat_check == 'Not Exist':
         api_ld.category_load(categoryid, help, key, logger)
     else:
        print('Category already present')
     
+    print("-----------------------------------")
     print('* 8. Product Variant API Load Begins *')
     api_ld.prodvariant_load(pv_frame,update_pv_frame, categoryid, help, key, logger)
 
+    print("-----------------------------------")
     print('* 9. CMT API Load Begins *')
-    api_ld.cmt_load(workitem_table, paramlist_table, prod_frame, spec_table, samplingplan_table, site_code, categoryid, changeRequestID, help, key, logger)
+    api_ld.cmt_load(samplingplan_table, spec_table, workitem_table, paramlist_table, prod_frame, site_code, categoryid, changeRequestID, help, key, logger)
     
+    print("-----------------------------------")
     print('* 10. LES Worksheet Template API Load Begins *')
     api_ld.lesworksheet_load(workitem_table, help, key,logger)
 

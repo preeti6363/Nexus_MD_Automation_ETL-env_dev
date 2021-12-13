@@ -145,7 +145,7 @@ class API_Load:
             logger.error("Error Found", exc_info  = True)
         changeRequest_post.close()
 
-    def cmt_load(self, workitem_table, paramlist_table, prod_frame, spec_table, samplingplan_table, site_code_str, assign_tag, changeRequestID, help, key, logger):
+    def cmt_load(self, samplingplan_table, spec_table, workitem_table, paramlist_table, prod_frame, site_code_str, assign_tag, changeRequestID, help, key, logger):
         #--------------------------------------------------------------------------- 
         # DESCRIPTION: Insert entries in change request and change log tables
         # INPUTS:  
@@ -242,66 +242,6 @@ class API_Load:
                     print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i),'AddSDI'))
                     logger.error("Error Found", exc_info  = True)
                 product_changeLog_post.close()
-            
-            # Changelog ParamList load
-            # logger.removeHandler(handler)
-            handler = logging.FileHandler(key.log_path+'ParamList_changeLog.log')
-            logger.addHandler(handler)
-            dict_paramList_changeLog = help.changeLog_AddCheckOutSDI_main(unique_paramlist, key_changeLog_checkOutSDI, 'ParamList', site_code_str, assign_tag, changeRequestID, cat_allow=False, param_allow=True)
-            cmt_paramList_frame = pd.DataFrame(dict_paramList_changeLog)
-            help.excel(cmt_paramList_frame, 'cmt_paramList_frame')
-            print('ParamList ChangeLog of Length: ', len(dict_paramList_changeLog))
-            for i in range(len(dict_paramList_changeLog)):
-                try:
-                    paramList_changeLog_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',json = dict_paramList_changeLog[i],headers = {'Authorization': 'Token {}'.format(connID)})
-                    param_res = paramList_changeLog_post.json()
-                    print(param_res)
-                except:
-                    e = sys.exc_info()[0]
-                    print('ParamListID Change Log error', paramList_changeLog_post)
-                    print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i),'AddSDI'))
-                    logger.error("Error Found", exc_info  = True)
-                paramList_changeLog_post.close()
-
-            # Changelog Spec load
-            # logger.removeHandler(handler)
-            handler = logging.FileHandler(key.log_path+'Spec_changeLog.log')
-            logger.addHandler(handler)
-            dict_spec_changeLog = help.changeLog_AddCheckOutSDI_main(unique_specID, key_changeLog_checkOutSDI, 'SpecSDC', site_code_str, assign_tag, changeRequestID, cat_allow=False, param_allow=False)
-            cmt_spec_frame = pd.DataFrame(dict_spec_changeLog)
-            help.excel(cmt_spec_frame, 'cmt_spec_frame')
-            print('Spec ChangeLog of Length: ', len(dict_spec_changeLog))
-            for i in range(len(dict_spec_changeLog)):
-                try:
-                    spec_changeLog_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',json = dict_spec_changeLog[i],headers = {'Authorization': 'Token {}'.format(connID)})
-                    spec_res = spec_changeLog_post.json()
-                    print(spec_res)
-                except:
-                    e = sys.exc_info()[0]
-                    print('Spec Change Log error', spec_changeLog_post)
-                    print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i),'AddSDI'))
-                    logger.error("Error Found", exc_info  = True)
-                spec_changeLog_post.close()
-
-            # Changelog WorkItem load
-            # logger.removeHandler(handler)
-            handler = logging.FileHandler(key.log_path+'workItem_changeLog.log')
-            logger.addHandler(handler)
-            dict_workItem_changeLog = help.changeLog_AddCheckOutSDI_main(unique_testMethodID, key_changeLog_checkOutSDI, 'WorkItem', site_code_str, assign_tag, changeRequestID, cat_allow=False, param_allow=False)
-            cmt_workItem_frame = pd.DataFrame(dict_workItem_changeLog)
-            help.excel(cmt_workItem_frame, 'cmt_workItem_frame')
-            print('WorkItem ChangeLog of Length: ', len(dict_workItem_changeLog))
-            for i in range(len(dict_workItem_changeLog)):
-                try:
-                    workItem_changeLog_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',json = dict_workItem_changeLog[i],headers = {'Authorization': 'Token {}'.format(connID)})
-                    wi_res = workItem_changeLog_post.json()
-                    print(wi_res)
-                except:
-                    e = sys.exc_info()[0]
-                    print('WorkItem Change Log error', workItem_changeLog_post)
-                    print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i),'AddSDI'))
-                    logger.error("Error Found", exc_info  = True)
-                workItem_changeLog_post.close()
 
             # Changelog Sampling Plan load
             # logger.removeHandler(handler)
@@ -323,6 +263,26 @@ class API_Load:
                     logger.error("Error Found", exc_info  = True)
                 sp_changeLog_post.close()
 
+            # Changelog Spec load
+            # logger.removeHandler(handler)
+            handler = logging.FileHandler(key.log_path+'Spec_changeLog.log')
+            logger.addHandler(handler)
+            dict_spec_changeLog = help.changeLog_AddCheckOutSDI_main(unique_specID, key_changeLog_checkOutSDI, 'SpecSDC', site_code_str, assign_tag, changeRequestID, cat_allow=False, param_allow=False)
+            cmt_spec_frame = pd.DataFrame(dict_spec_changeLog)
+            help.excel(cmt_spec_frame, 'cmt_spec_frame')
+            print('Spec ChangeLog of Length: ', len(dict_spec_changeLog))
+            for i in range(len(dict_spec_changeLog)):
+                try:
+                    spec_changeLog_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',json = dict_spec_changeLog[i],headers = {'Authorization': 'Token {}'.format(connID)})
+                    spec_res = spec_changeLog_post.json()
+                    print(spec_res)
+                except:
+                    e = sys.exc_info()[0]
+                    print('Spec Change Log error', spec_changeLog_post)
+                    print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i),'AddSDI'))
+                    logger.error("Error Found", exc_info  = True)
+                spec_changeLog_post.close()
+
             # Changelog QCMethod load
             # logger.removeHandler(handler)
             handler = logging.FileHandler(key.log_path+'qcMethod_changeLog.log')
@@ -341,9 +301,48 @@ class API_Load:
                     print('QCMethod Change Log error', qcMethod_changeLog_post)
                     print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i),'AddSDI'))
                     logger.error("Error Found", exc_info  = True)
+                qcMethod_changeLog_post.close()
             
-            qcMethod_changeLog_post.close()
-            conn.close()
+            # Changelog WorkItem load
+            # logger.removeHandler(handler)
+            handler = logging.FileHandler(key.log_path+'workItem_changeLog.log')
+            logger.addHandler(handler)
+            dict_workItem_changeLog = help.changeLog_AddCheckOutSDI_main(unique_testMethodID, key_changeLog_checkOutSDI, 'WorkItem', site_code_str, assign_tag, changeRequestID, cat_allow=False, param_allow=False)
+            cmt_workItem_frame = pd.DataFrame(dict_workItem_changeLog)
+            help.excel(cmt_workItem_frame, 'cmt_workItem_frame')
+            print('WorkItem ChangeLog of Length: ', len(dict_workItem_changeLog))
+            for i in range(len(dict_workItem_changeLog)):
+                try:
+                    workItem_changeLog_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',json = dict_workItem_changeLog[i],headers = {'Authorization': 'Token {}'.format(connID)})
+                    wi_res = workItem_changeLog_post.json()
+                    print(wi_res)
+                except:
+                    e = sys.exc_info()[0]
+                    print('WorkItem Change Log error', workItem_changeLog_post)
+                    print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i),'AddSDI'))
+                    logger.error("Error Found", exc_info  = True)
+                workItem_changeLog_post.close()
+
+            # Changelog ParamList load
+            # logger.removeHandler(handler)
+            handler = logging.FileHandler(key.log_path+'ParamList_changeLog.log')
+            logger.addHandler(handler)
+            dict_paramList_changeLog = help.changeLog_AddCheckOutSDI_main(unique_paramlist, key_changeLog_checkOutSDI, 'ParamList', site_code_str, assign_tag, changeRequestID, cat_allow=False, param_allow=True)
+            cmt_paramList_frame = pd.DataFrame(dict_paramList_changeLog)
+            help.excel(cmt_paramList_frame, 'cmt_paramList_frame')
+            print('ParamList ChangeLog of Length: ', len(dict_paramList_changeLog))
+            for i in range(len(dict_paramList_changeLog)):
+                try:
+                    paramList_changeLog_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',json = dict_paramList_changeLog[i],headers = {'Authorization': 'Token {}'.format(connID)})
+                    param_res = paramList_changeLog_post.json()
+                    print(param_res)
+                except:
+                    e = sys.exc_info()[0]
+                    print('ParamListID Change Log error', paramList_changeLog_post)
+                    print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i),'AddSDI'))
+                    logger.error("Error Found", exc_info  = True)
+                paramList_changeLog_post.close()
+                conn.close()
         except:
             e = sys.exc_info()
             print('CMT error: ', str(e))
@@ -573,7 +572,7 @@ class API_Load:
 
         df_tmp_pv = pv_frame.drop_duplicates(['S_PRODVARIANTID','PRODUCTID','SAMPLINGPLANID','SUPPLIERADDRESSID','MANUFACTURERADDRESSID'])[['S_PRODVARIANTID','PRODVARIANTDESC','PRODVARIANTTYPE','PRODVARIANTRULEID','SAMPLINGPLANID','SAMPLINGPLANVERSIONID','CURRENTSTATEID','PRODUCTID','MANUFACTURERADDRESSID','MANUFACTURERADDRESSTYPE','SUPPLIERADDRESSID','SUPPLIERADDRESSTYPE','USERSEQUENCE','PRODUCTIONSITEADDRESSID','PRODUCTIONSITEADDRESSTYPE','U_REVISIONNUMBER','U_PROCESSNUM','U_UNITSID','PRODUCTVERSIONID']]
         prodvariant_list = df_tmp_pv.values.tolist()
-        #self.help.excel(prodvariant_list,'what is prodvariant list')
+
         df_tmp_pv_update = update_pv_frame.drop_duplicates(['S_PRODVARIANTID'])[['S_PRODVARIANTID','SAMPLINGPLANID']]
         update_prodvariant_list = df_tmp_pv_update.values.tolist()
         prodvariantid_list =[]
@@ -940,7 +939,6 @@ class API_Load:
         # Initializing key columns required for CMT API post method 
         key_changeLog_checkOutSDI = ['sdcid', 'keyid1', 'keyid2', 'keyid3', 'changerequestid', 'departmentid']
 
-        self.help.excel(workitem_table,'test_workitem_table')
         # creating list of data points required for CMT change log table
         #df_cat_tmp = category_table[category_table.SDCID!='LV_ProdVariant'].drop_duplicates(['SDCID'])[['CATEGORYID','SDCID']]
         #unique_categoryID = df_cat_tmp.values.tolist()

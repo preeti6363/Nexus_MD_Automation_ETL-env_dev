@@ -21,8 +21,8 @@ export class ModelAssignComponent implements OnInit {
 
   constructor(private productservice: ProductService, private router: Router, @Inject(LOCAL_STORAGE) private storage: StorageService, private AuditTrailService: AuditTrailService) { }
   columnDefs = [
-    { field: 'WORKITEMID', editable: true , sortable: true, filter: true,  headerName: 'WORKITEMID', resizable: true, suppressSizeToFit: false, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true, checkboxSelection: true},
-    { field: 'TestMethodID', sortable: true, filter: true,  headerName: 'TestMethodID', resizable: true, suppressSizeToFit: false}
+    { field: 'WORKITEMID', editable: true , sortable: true, filter: true,  headerName: 'Model ID', resizable: true, suppressSizeToFit: false, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true, checkboxSelection: true},
+    { field: 'TestMethodID', sortable: true, filter: true,  headerName: 'Test Method ID', resizable: true, suppressSizeToFit: false}
   ];
 
 

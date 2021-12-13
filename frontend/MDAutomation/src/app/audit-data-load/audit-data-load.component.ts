@@ -18,15 +18,17 @@ export class AuditDataLoadComponent implements OnInit {
   result: any = [];
   body: any = [];
   temp: any = '';
-  // SelectedTM: any = [];
+  SelectedAudit: any = [];
+  output: any = [];
+  msgOutput: any = '';
   
   constructor(private AuditTrailService: AuditTrailService, private router: Router, private productservice: ProductService, @Inject(LOCAL_STORAGE) private storage: StorageService) { }
   columnDefs = [
     // { field: '', headerName: 'UrlLink', resizable: true, suppressSizeToFit: false, cellRenderer = this.fetchNextpage()},
-    { field: 'dataload_id', cellRenderer: this.createHyperLink.bind(this), sortable: true, filter: true,  headerName: 'DataLoad ID', resizable: true, suppressSizeToFit: false, headerCheckboxSelection: false, headerCheckboxSelectionFilteredOnly: true, checkboxSelection: false},
+    { field: 'dataload_id', cellRenderer: this.createHyperLink.bind(this), sortable: true, filter: true,  headerName: 'DataLoad ID', resizable: true, suppressSizeToFit: false, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true, checkboxSelection: true},
     { field: 'dataload_type', sortable: true, filter: true,  headerName: 'DataLoad Type', resizable: true, suppressSizeToFit: false},
     { field: 'dataload_status', sortable: true, filter: true,  headerName: 'DataLoad Status', resizable: true, suppressSizeToFit: false},
-    { field: 'dataload_desc', sortable: true, filter: true,  headerName: 'Dataload Desc', resizable: true, suppressSizeToFit: false},
+    { field: 'dataload_desc', editable: true, sortable: true, filter: true,  headerName: 'Dataload Desc', resizable: true, suppressSizeToFit: false},
     { field: 'changerequestid', sortable: true, filter: true,  headerName: 'Change RequestId', resizable: true, suppressSizeToFit: false},
     { field: 'longdescription', sortable: true, filter: true,  headerName: 'Long Description', resizable: true, suppressSizeToFit: false},
     { field: 'department', sortable: true, filter: true,  headerName: 'Department', resizable: true, suppressSizeToFit: false},
@@ -150,6 +152,25 @@ export class AuditDataLoadComponent implements OnInit {
     // actions that complete upon creation of the grid
     // Autosize columns to the screen size
     // params.api.sizeColumnsToFit();
+  }
+  savedata(){
+     // retrieve selected rows from UI grid
+    const selectedNodes = this.agGrid.api.getSelectedNodes();
+    const selectedData = selectedNodes.map(node => node.data );
+    console.log(selectedData)
+    this.SelectedAudit = selectedData
+    console.log(this.SelectedAudit)
+  //   // set selected data, saving it in the service
+    this.AuditTrailService.postSaveData(this.SelectedAudit)
+    .subscribe(
+      data => {
+        this.output = data;
+        if (this.output['dataload']){
+          this.msgOutput = 'Saved Successfully'
+        }
+        // this.AuditTrailService.storeOnLocalStorage(this.productservice.username, this.res);
+              },
+    )
   }
 
   // getSelectedRows() {

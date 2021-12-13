@@ -1,9 +1,9 @@
 <div class="center-align">
-  <h1 class="center-align">Change Assigned Model on a Test Method<br/></h1>
+  <h1 class="center-align"><br/>MODEL ASSIGNMENT: Change the Suggested Model for each Test Method.<br/> Any Active Test Method can be used as a Model. <br/></h1>
 </div>
 <div class="buttons-align">
     <button class="button button2" (click)="returnWelcome()"> Back</button>
-    <button class="button button1" (click)="getSelectedRows()">Next ></button>
+    <button class="button button1" (click)="getSelectedRows()" [disabled]="errMsg != ''">Next ></button>
   </div>
   <div class="div-3">{{errMsg}}</div>
   <ag-grid-angular 

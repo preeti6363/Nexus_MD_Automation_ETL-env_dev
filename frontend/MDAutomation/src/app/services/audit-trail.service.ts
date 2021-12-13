@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { ChangeRequest, user } from '../model/body';
-import { } from '../model/body'
+import { saveFrame } from '../model/body'
 import { environment } from 'src/environments/environment';
 import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
 import { catchError } from 'rxjs/operators';
@@ -16,6 +16,7 @@ export class AuditTrailService {
   currentStgList: any = [];
   AuditFilter: any = false;
   AuditValues: any = '';
+  saveFrame: any = [];
   // key that is used to access the data in local storageconst 
   // STORAGE_KEY = this.productservice;
 
@@ -31,6 +32,13 @@ export class AuditTrailService {
     .pipe(
       catchError(this.handleError)
     );
+  }
+  public postSaveData(body: saveFrame ){
+    console.log(body)
+    const url = environment.apiUrl + 'mdauto/savedataapi/';
+    console.log(url)
+    
+    return this.httpClient.post(url, body);
   }
 
   private handleError(error: HttpErrorResponse) {
@@ -61,5 +69,11 @@ export class AuditTrailService {
     this.storage.set(username, data);
     console.log(this.storage.get(username) || 'LocaL storage is empty');
 }
+setSaveFrame(body: saveFrame) {​​​​​​​​
+  this.saveFrame = body;
+}
+getSaveFrame() {​​​​​​​​
+  return this.saveFrame;
+    }​​​​​​​​
 
 }

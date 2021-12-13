@@ -22,25 +22,24 @@ export class TestmethodSelectComponent implements OnInit {
   constructor(public productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(LOCAL_STORAGE) private storage: StorageService) { }
   // Column properties for Ag-Grid
   columnDefs = [
-    { field: 'S_GCAS', sortable: true, filter: true, checkboxSelection: true, headerName: 'Product GCAS', suppressSizeToFit: true, resizable: true, sort: 'asc', headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true},
-    // { field: 'source_label_s_field', editable: true,sortable: true, filter: true,  headerName: 'Source Label(s)', resizable: true, suppressSizeToFit: true},
-    { field: 'TestMethodID', sortable: true, filter: true,  headerName: 'Portal Test Method ID', resizable: true, suppressSizeToFit: true},
-    { field: 'S_APPLICATION', sortable: true, filter: true,  headerName: 'Enovia Application', resizable: true, suppressSizeToFit: true},
-    { field: 'S_TEST_METHOD_SPECIFICS', sortable: true, filter: true,  headerName: 'Enovia TM Specifics', resizable: true, suppressSizeToFit: true},
+    { field: 'S_GCAS', sortable: true, filter: true, checkboxSelection: true, headerName: 'ENOV Part GCAS', suppressSizeToFit: true, resizable: true, sort: 'asc', headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true},
+    { field: 'BAP_TYPE', sortable: true, filter: true,  headerName: 'ENOV Prod Type', resizable: true, suppressSizeToFit: true},
+    { field: 'BAP_SAP_DESCRIPTION', sortable: true, filter: true,  headerName: 'ENOV Prod Description', resizable: true, suppressSizeToFit: true},
+    { field: 'S_NO',sortable: true, filter: true,  headerName: 'ENOV Spec No', resizable: true, suppressSizeToFit: true},
+    { field: 'TestMethodID', sortable: true, filter: true,  headerName: 'Generated Test Method ID', resizable: true, suppressSizeToFit: true},
     { field: 'S_CHARACTERISTIC', sortable: true, filter: true,  headerName: 'ENOV Characteristic', resizable: true, suppressSizeToFit: true},
     { field: 'S_CHARACTERISTIC_SPECIFICS', sortable: true, filter: true,  headerName: 'ENOV Char Spec', resizable: true, suppressSizeToFit: true},
+    { field: 'S_APPLICATION', sortable: true, filter: true,  headerName: 'ENOV Application', resizable: true, suppressSizeToFit: true},
+    { field: 'S_TEST_METHOD_SPECIFICS', sortable: true, filter: true,  headerName: 'Enovia TM Specifics', resizable: true, suppressSizeToFit: true},
     { field: 'S_TEST_GROUP', sortable: true, filter: true,  headerName: 'ENOV Test Group', resizable: true, suppressSizeToFit: true},
     { field: 'PLANT_TESTING_LEVEL', sortable: true, filter: true,  headerName: 'ENOV Plnt Tsting', resizable: true, suppressSizeToFit: true},
     { field: 'REPORT_TYPE', sortable: true, filter: true,  headerName: 'ENOV Rep Type', resizable: true, suppressSizeToFit: true},
     { field: 'RELEASE_CRITERIA', sortable: true, filter: true,  headerName: 'ENOV Rel Criteria', resizable: true, suppressSizeToFit: true},
     { field: 'ACTION_REQUIRED', sortable: true, filter: true,  headerName: 'ENOV Action Req', resizable: true, suppressSizeToFit: true},
     { field: 'CRITICALITY_FACTOR', sortable: true, filter: true,  headerName: 'ENOV Criticality Factor', resizable: true, suppressSizeToFit: true},
-    { field: 'BAP_TYPE', sortable: true, filter: true,  headerName: 'ENOV Prod Type', resizable: true, suppressSizeToFit: true},
-    { field: 'BAP_SAP_DESCRIPTION', sortable: true, filter: true,  headerName: 'ENOV Prod Description', resizable: true, suppressSizeToFit: true},
-    { field: 'FP_GCAS', sortable: true, filter: true,  headerName: 'FP GCAS', resizable: true, suppressSizeToFit: true},
     { field: 'RefKey', sortable: true, filter: true,  headerName: 'TM Ref Key', resizable: true, suppressSizeToFit: true},
-    { field: 'MASTER_GCAS', sortable: true, filter: true,  headerName: 'Master GCAS', resizable: true, suppressSizeToFit: true},
-    { field: 'MASTER_VERSION', sortable: true, filter: true,  headerName: 'Master Version', resizable: true, suppressSizeToFit: true}
+    { field: 'MASTER_GCAS', sortable: true, filter: true,  headerName: 'ENOV Master GCAS', resizable: true, suppressSizeToFit: true},
+    { field: 'MASTER_VERSION', sortable: true, filter: true,  headerName: 'ENOV Master Rev', resizable: true, suppressSizeToFit: true}
   ];
   
   ngOnInit(): void {

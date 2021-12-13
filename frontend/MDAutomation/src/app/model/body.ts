@@ -83,3 +83,7 @@ export class mastermatch{
 export class masterReview{
     masterReview: any = [];
 }
+
+export class saveFrame{
+    saveFrame: any = [];
+}

@@ -190,14 +190,14 @@ class TM_Template_Transformation:
         tm_nonrep = tm_frame_models[tm_frame_models['MM_MatchID'] != 'Enovia Param Match']
 
         mm_combine_nr = ['VARIANTID', 'WORKITEM_SEQUENCE', 'S_INSTRUMENTTYPE', 'USERSEQUENCE', 'PARAMID', 'PARAMTYPE',
-                              'NUMREPLICATES', 'ENTRYREFTYPEID', 'REPORTFLAG', 'MANDATORYFLAG', 'CALCRULE', 'INSTRUMENTFIELDID', 'DATATYPES', 'M_DEFAULTVALUE','DISPLAYUNITS']
+                              'NUMREPLICATES', 'ENTRYREFTYPEID', 'REPORTFLAG', 'MANDATORYFLAG', 'CALCRULE', 'M_INSTRUMENTFIELDID', 'DATATYPES', 'M_DEFAULTVALUE','DISPLAYUNITS']
         enov_combine_nr = ['PLVariant', 'PLSequence', 'IntegratedInstrumentType', 'ParamSequence', 'Parameter_Consumable_Instrument','ParameterType',
                              'Replicates', 'RefType', 'Reportable', 'Mandatory', 'Calculation', 'InstrumentFieldID', 'DataType', 'DefaultValue','Units']
         tm_nonrep = self.tmt.column_mapper(tm_nonrep, enov_combine_nr, mm_combine_nr)
         
 
         mm_combine_rep = ['VARIANTID', 'WORKITEM_SEQUENCE', 'S_INSTRUMENTTYPE', 'USERSEQUENCE', 'PARAMID', 'PARAMTYPE',
-                              'NUMREPLICATES', 'ENTRYREFTYPEID', 'REPORTFLAG', 'MANDATORYFLAG', 'CALCRULE', 'INSTRUMENTFIELDID', 'DATATYPES', 'M_DEFAULTVALUE']
+                              'NUMREPLICATES', 'ENTRYREFTYPEID', 'REPORTFLAG', 'MANDATORYFLAG', 'CALCRULE', 'M_INSTRUMENTFIELDID', 'DATATYPES', 'M_DEFAULTVALUE']
         enov_combine_rep = ['PLVariant', 'PLSequence', 'IntegratedInstrumentType', 'ParamSequence', 'Parameter_Consumable_Instrument','ParameterType',
                              'Replicates', 'RefType', 'Reportable', 'Mandatory', 'Calculation', 'InstrumentFieldID', 'DataType', 'DefaultValue']
         tm_rep = self.tmt.no_null_column_mapper(tm_rep, enov_combine_rep, mm_combine_rep)

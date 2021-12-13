@@ -172,46 +172,53 @@ class Prod_Load_Staging:
         pv_frame['PRODUCTVERSIONID'] = pv_frame_merged['PRODUCTVERSIONID']
         pv_frame['PRODUCTVERSIONID'] = pv_frame['PRODUCTVERSIONID'].replace(np.nan,1)
 
-        #Check duplicates
-        pv_frame['PRODUCTID_MANUFACTURERADDRESSID_SUPPLIERADDRESSID_PRODUCTIONSITEADDRESSID'] = pv_frame['PRODUCTID']+"_"+ pv_frame['MANUFACTURERADDRESSID'].astype('str')+"_"+pv_frame['SUPPLIERADDRESSID'].astype('str')+"_"+pv_frame['PRODUCTIONSITEADDRESSID'].astype('str')
-        Unique_list =[]
-        Unique_list2 =[]
-        Existing_pv = []
-        update_pv_frame = pd.DataFrame(columns = ['S_PRODVARIANTID', 'PRODVARIANTDESC', 'PRODVARIANTTYPE', 'PRODVARIANTRULEID', 'SAMPLINGPLANID', 'SAMPLINGPLANVERSIONID', 'CURRENTSTATEID', 'PRODUCTID', 'MANUFACTURERADDRESSID', 'MANUFACTURERADDRESSTYPE', 'SUPPLIERADDRESSID', 'SUPPLIERADDRESSTYPE', 'USERSEQUENCE', 'NOTES', 'AUDITSEQUENCE', 'CREATEDT', 'CREATEBY', 'CREATETOOL', 'MODDT', 'MODBY', 'MODTOOL', 'PRODUCTIONSITEADDRESSID', 'PRODUCTIONSITEADDRESSTYPE', 'ACTIVEFLAG', 'U_COUNTRYOFSALES', 'U_REVISIONNUMBER','U_PROCESSNUM'])
-        
-        for i in pv_frame.index:
-            sql_target_pv = '''select unique(productid||'_'||manufactureraddressid||'_'||supplieraddressid||'_'||productionsiteaddressid)  as DB_DUP from s_prodvariant where productid||'_'||manufactureraddressid||'_'||supplieraddressid||'_'||productionsiteaddressid = {}'''.format("'"+pv_frame['PRODUCTID_MANUFACTURERADDRESSID_SUPPLIERADDRESSID_PRODUCTIONSITEADDRESSID'][i]+"'")
-            sql_target_pv_samplingplanid = '''select unique samplingplanid,s_prodvariantid from s_prodvariant where productid||'_'||manufactureraddressid||'_'||supplieraddressid||'_'||productionsiteaddressid = {}'''.format("'"+pv_frame['PRODUCTID_MANUFACTURERADDRESSID_SUPPLIERADDRESSID_PRODUCTIONSITEADDRESSID'][i]+"'")
-            DB_NewCol = pd.read_sql(sql_target_pv, con = conn)
-            Existing_SP = pd.read_sql(sql_target_pv_samplingplanid, con = conn)
-            
-            if(DB_NewCol.empty):
-                Unique_list.append('NA')
-            else:
-                Unique_list.append(DB_NewCol['DB_DUP'][0])
-            
-            if(Existing_SP.empty):
-                Unique_list2.append('NA')
-            else:
-                Unique_list2.append(Existing_SP['SAMPLINGPLANID'][0])
-                pv_frame['S_PRODVARIANTID'][i]=Existing_SP['S_PRODVARIANTID'][0]
-                
-        pv_frame['DB_ExistingPV'] = Unique_list
-        pv_frame['DB_ExistingSamplingPlan'] = Unique_list2
+        #Check duplicates    
+        sitecode = pv_frame['PRODUCTIONSITEADDRESSID'].drop_duplicates()
+        sitecode = self.help.generate_unique_sql_string(sitecode,sep=',', are_strings=True )
 
-        #Segregating Existing Product Variants which needs to be updated and dropping already existing Product Variants
-        for i in pv_frame.index:
+        sql_prodVarId = '''select s_prodvariantid as E_PRODVARIANTID, 
+                                productid,  
+                                supplieraddressid AS E_SUPPLIERADDRESSID, 
+                                productionsiteaddressid,
+                                samplingplanid as E_SAMPLINGPLANID
+                                from s_prodvariant
+                                where productid in ({0}) and productionsiteaddressid = {1} 
+                                and activeflag = 'Y' '''.format(product_id_sql_string,sitecode)
+        prodvar_exist = pd.read_sql(sql_prodVarId, con = conn)
+        prodvar_exist = prodvar_exist.fillna('')
+
+        if prodvar_exist.empty:
+            pv_frame = pv_frame.copy().fillna('')
+            update_pv_frame = pv_frame[pv_frame['SAMPLINGPLANID'] == 'No Samples']
+            #No existing product variants
+        else:
+            prodvar_exist['KEY'] = prodvar_exist['PRODUCTID'] + prodvar_exist['E_SUPPLIERADDRESSID'] 
+            pv_frame['KEY'] = pv_frame['PRODUCTID'] + pv_frame['SUPPLIERADDRESSID']
             
-            if((pv_frame['DB_ExistingPV'][i]==pv_frame['PRODUCTID_MANUFACTURERADDRESSID_SUPPLIERADDRESSID_PRODUCTIONSITEADDRESSID'][i]) and (pv_frame['DB_ExistingSamplingPlan'][i]=='No Samples')):
-                update_pv_frame.loc[i] = pv_frame.loc[i]
-                #update_pv_frame['S_PRODVARIANTID'][i]=Existing_SP['S_PRODVARIANTID'][0]
-                pv_frame.drop(i, inplace=True)
-            elif((pv_frame['DB_ExistingPV'][i]==pv_frame['PRODUCTID_MANUFACTURERADDRESSID_SUPPLIERADDRESSID_PRODUCTIONSITEADDRESSID'][i]) and (pv_frame['DB_ExistingSamplingPlan'][i]==pv_frame['SAMPLINGPLANID'][i])):
-                pv_frame.drop(i, inplace=True)
+            prodvar_nosamp = prodvar_exist[prodvar_exist['E_SAMPLINGPLANID'] == 'No Samples']
+            prodvar_dup = prodvar_exist[prodvar_exist['E_SAMPLINGPLANID'] != 'No Samples']
+
+            #Segregating Existing Product Variants which needs to be updated and dropping already existing Product Variants
+        
+            #Find where product variants already exist
+            pv_dupmerge = pv_frame.merge(prodvar_dup,
+                    left_on = ['KEY','PRODUCTIONSITEADDRESSID','SAMPLINGPLANID','PRODUCTID'], 
+                    right_on = ['KEY','PRODUCTIONSITEADDRESSID','E_SAMPLINGPLANID','PRODUCTID'], how= 'left').fillna('')
+            pv_dupmerge = pv_dupmerge.fillna('')   
+            pv_dupmerge = pv_dupmerge[pv_dupmerge['E_PRODVARIANTID'] == '']
+            pv_dupmerge = pv_dupmerge.drop(['E_PRODVARIANTID','E_SAMPLINGPLANID'],axis=1)
+
+            # Find where product variants need to be updated
+            pv_nosamp = pv_dupmerge.merge(prodvar_nosamp,on = ['KEY','PRODUCTIONSITEADDRESSID','PRODUCTID'], how= 'left')
+            pv_nosamp = pv_nosamp.fillna('')
             
-        pv_frame = pv_frame.reset_index(drop=True)
-        pv_frame = pv_frame.drop(columns = ['PRODUCTID_MANUFACTURERADDRESSID_SUPPLIERADDRESSID_PRODUCTIONSITEADDRESSID','DB_ExistingPV','DB_ExistingSamplingPlan'])
-        update_pv_frame = update_pv_frame.reset_index(drop=True)
+            update_pv_frame = pv_nosamp[(pv_nosamp['E_PRODVARIANTID'] != '') & (pv_nosamp['E_SAMPLINGPLANID'] == 'No Samples')]
+            update_pv_frame['S_PRODVARIANTID'] = update_pv_frame['E_PRODVARIANTID']
+            update_pv_frame = update_pv_frame.reset_index(drop=True)
+
+            pv_frame = pv_nosamp[(pv_nosamp['E_PRODVARIANTID'] == '' )]
+            pv_frame = pv_frame.reset_index(drop=True)
+            pv_frame = pv_frame.drop(columns = ['KEY','E_SAMPLINGPLANID','E_PRODVARIANTID'])
         
         conn.close()   
         

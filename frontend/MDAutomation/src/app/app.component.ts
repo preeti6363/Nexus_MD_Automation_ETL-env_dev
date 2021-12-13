@@ -21,4 +21,7 @@ export class AppComponent {
     this.productservice.logout();
     this.router.navigate(['/'])
   }
+  returnWelcome() {
+    this.router.navigate(['/home']);
+  }
 }

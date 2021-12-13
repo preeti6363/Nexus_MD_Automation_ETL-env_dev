@@ -23,7 +23,6 @@ class JIRA:
         self.headers = {'Accept':'application/json'}
         self.auth = HTTPBasicAuth(email, api_key)
 
-
     # Method to save json data to a file.  NOTE: Created as a method as it will likley be reused.
     def save_json_to_file(self,data,filename):
         # Make a temporary directory if it does not exist.
@@ -43,6 +42,7 @@ class JIRA:
         payload = json.dumps( {
                 "expand": ["issues"],
                 "jql": "project = '"+project+"' AND status != '11 Descoped' AND fixVersion='"+fixversion+"'",
+                "maxResults": 5000,
                 "fieldsByKeys": False,
                  "fields": ["key","summary","assignee","status","labels","components","updated","summary","description","fixVersions"]
    

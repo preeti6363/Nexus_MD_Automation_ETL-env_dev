@@ -31,19 +31,18 @@ class Matching_Engine:
             'JoinKey': 'Part GCAS',
             'PART_TYPE': 'Part Type',
             'PART_DESC': 'Part Description',
-            'TestMethodID': 'Incoming Method ID',
-            'Parameter_Consumable_Instrument': 'Incoming Reportable Parameter',
+            'GeneratedTMID': 'Incoming Method ID',
+            'SuggestedParameter': 'Incoming Reportable Parameter',
             'WORKITEMID': 'Existing Method ID',
             'PARAMID':'Existing Reportable Parameter',
             'tm_gcas':'Method GCAS',
-            'source_label_s_field':'Source Label(s)'
             }
         # preferable order for display
         self.approve_order = [
             'Part GCAS',
             'Part Type',
             'Part Description',
-            'Source Label(s)',
+            'source_label_s_field',
             'Incoming Method ID',
             'Incoming Reportable Parameter',
             'Approve Match',
@@ -75,7 +74,7 @@ class Matching_Engine:
         # Patrick Bray    12/23        Created   None
         #---------------------------------------------------------------------------
         # Drop fields not needed for matching and drop duplicates
-        tm_frame_trim = self.prepare_df_for_matching(tm_frame, ['tm_gcas','TestMethodID','Parameter_Consumable_Instrument','isVendorMethod','isInternalMethod','MicroMethod','JoinKey','frame','PART_TYPE','PART_DESC','MASTER_GCAS','MASTER_VERSION'])
+        tm_frame_trim = self.prepare_df_for_matching(tm_frame, ['tm_gcas','GeneratedTMID','SuggestedParameter','isVendorMethod','isInternalMethod','MicroMethod','JoinKey','frame','PART_TYPE','PART_DESC','MASTER_GCAS','MASTER_VERSION'])
         tm_frame_trim = tm_frame_trim.fillna('')
         
         # split into methods for different matching paths
@@ -96,13 +95,13 @@ class Matching_Engine:
 
         # Merge matches with tm_frame to include all methods, not just the ones that match.  
         # This will allow a user to provide a match for one the tool did not pick up, workitemid will be null on some rows
-        allmethods = pd.merge(tm_match_keys_df[['JoinKey','TestMethodID','Parameter_Consumable_Instrument','WORKITEMID']],tm_frame_trim,on = ['TestMethodID','Parameter_Consumable_Instrument','JoinKey'],how = 'right')
+        allmethods = pd.merge(tm_match_keys_df[['JoinKey','GeneratedTMID','SuggestedParameter','WORKITEMID']],tm_frame_trim,on = ['GeneratedTMID','SuggestedParameter','JoinKey'],how = 'right')
         allmethods = allmethods.fillna('')
 
         ###################################################################
         # merge Saved Approvals in, Read from Database to pull approvals
         ###################################################################
-        wi_id_str = self.help.generate_unique_sql_string(allmethods.TestMethodID, sep=',', are_strings=True)  
+        wi_id_str = self.help.generate_unique_sql_string(allmethods.GeneratedTMID, sep=',', are_strings=True)  
         pg_tmname = self.help.generate_unique_sql_string(allmethods.tm_gcas, sep=',', are_strings=True)      
         applysql = "incoming_method_id in (" + wi_id_str + ") OR tm_gcas in (" + pg_tmname + ") "
 
@@ -125,26 +124,26 @@ class Matching_Engine:
         allmethods['incoming_method_id'] = ''
         allmethods['existing_method_id'] = ''
         allmethods['existing_reportable_parameter'] = ''
-        split_pg['tempkey'] = split_pg['tm_gcas'] + split_pg['Parameter_Consumable_Instrument'] +split_pg['WORKITEMID']
-        split_gen['tempkey'] = split_gen['TestMethodID'] + split_gen['Parameter_Consumable_Instrument'] +split_gen['WORKITEMID']
+        split_pg['tempkey'] = split_pg['tm_gcas'] + split_pg['SuggestedParameter'] +split_pg['WORKITEMID']
+        split_gen['tempkey'] = split_gen['GeneratedTMID'] + split_gen['SuggestedParameter'] +split_gen['WORKITEMID']
 
         #merge PG Methods
-        pg_approved = df.merge(split_pg[['tm_gcas','TestMethodID','Parameter_Consumable_Instrument','JoinKey','isVendorMethod','isInternalMethod','MicroMethod','frame','PART_TYPE','PART_DESC','MASTER_GCAS','MASTER_VERSION']],
-        left_on = ['tm_gcas','incoming_reportable_parameter'],right_on = ['tm_gcas','Parameter_Consumable_Instrument'],how = 'inner')
+        pg_approved = df.merge(split_pg[['tm_gcas','GeneratedTMID','SuggestedParameter','JoinKey','isVendorMethod','isInternalMethod','MicroMethod','frame','PART_TYPE','PART_DESC','MASTER_GCAS','MASTER_VERSION']],
+        left_on = ['tm_gcas','incoming_reportable_parameter'],right_on = ['tm_gcas','SuggestedParameter'],how = 'inner')
         pg_approved = pg_approved.fillna('')
-        pg_approved['tempkey'] = pg_approved['tm_gcas'] + pg_approved['Parameter_Consumable_Instrument'] +pg_approved['existing_method_id']
+        pg_approved['tempkey'] = pg_approved['tm_gcas'] + pg_approved['SuggestedParameter'] +pg_approved['existing_method_id']
 
         #merge generic methods
         #split_gen = split_gen.drop(['tm_gcas'], axis=1)
-        gen_approved = df.merge(split_gen[['TestMethodID','Parameter_Consumable_Instrument','JoinKey','isVendorMethod','isInternalMethod','MicroMethod','frame','PART_TYPE','PART_DESC','MASTER_GCAS','MASTER_VERSION']],
-        left_on = ['incoming_method_id','incoming_reportable_parameter'],right_on = ['TestMethodID','Parameter_Consumable_Instrument'],how = 'inner')
+        gen_approved = df.merge(split_gen[['GeneratedTMID','SuggestedParameter','JoinKey','isVendorMethod','isInternalMethod','MicroMethod','frame','PART_TYPE','PART_DESC','MASTER_GCAS','MASTER_VERSION']],
+        left_on = ['incoming_method_id','incoming_reportable_parameter'],right_on = ['GeneratedTMID','SuggestedParameter'],how = 'inner')
         gen_approved = gen_approved.fillna('')
-        gen_approved['tempkey'] = gen_approved['TestMethodID'] + gen_approved['Parameter_Consumable_Instrument'] +gen_approved['existing_method_id']
+        gen_approved['tempkey'] = gen_approved['GeneratedTMID'] + gen_approved['SuggestedParameter'] +gen_approved['existing_method_id']
         
         all_approved = pd.concat([gen_approved,pg_approved], ignore_index = True)
 
         all_approved['WORKITEMID'] = all_approved['existing_method_id']
-        all_approved = all_approved.drop_duplicates(['JoinKey','TestMethodID','Parameter_Consumable_Instrument','WORKITEMID','existing_reportable_parameter'])
+        all_approved = all_approved.drop_duplicates(['JoinKey','GeneratedTMID','SuggestedParameter','WORKITEMID','existing_reportable_parameter'])
         remove_list = all_approved['tempkey']
 
         final_all = pd.concat([split_pg,split_gen], ignore_index = True)
@@ -156,7 +155,7 @@ class Matching_Engine:
         final_match = final_match.sort_values(by=['Approve Match'])
 
         #drop duplicates
-        final_match = final_match.drop_duplicates(['JoinKey','TestMethodID','Parameter_Consumable_Instrument','WORKITEMID','existing_reportable_parameter'])
+        final_match = final_match.drop_duplicates(['JoinKey','GeneratedTMID','SuggestedParameter','WORKITEMID','existing_reportable_parameter'])
         final_match = final_match.drop(['tempkey'], axis=1)
         final_match = final_match.fillna('')
         #add "Existing Reportable Parameters" for users to choose/modify if an approved param has not already been added
@@ -196,12 +195,11 @@ class Matching_Engine:
             reqparam_df = reqparam_df[reqparam_df['PARAMID'] != '']
 
         # Only take the parameter matches that were best
-        reqparam_df = self.help.match_best_keys(reqparam_df, 'Parameter_Consumable_Instrument', 'PARAMID', ['TestMethodID','WORKITEMID','Parameter_Consumable_Instrument'])
+        reqparam_df = self.help.match_best_keys(reqparam_df, 'SuggestedParameter', 'PARAMID', ['GeneratedTMID','WORKITEMID','SuggestedParameter'])
         noreq_param['PARAMID'] = noreq_param['existing_reportable_parameter']
 
         # Concat existing matches with new params
         tm_match_keys_df = pd.concat([reqparam_df,noreq_param], ignore_index = True)
-        self.help.excel(tm_match_keys_df,'what is tm_match_keys')
 
         # Remove columns, Rename Columns, and sort for final output to user
         tm_match_keys_df = self.prepare_df_for_approval(tm_match_keys_df)
@@ -215,32 +213,24 @@ class Matching_Engine:
         '''
         #Make All Matches and output excel/UI to user
         tm_match_keys = self.tm_match_main(tm_frame)
- 
+
         # MASTER MATCHES
         #Stages Master Match Frame for output to user in UI - No Backend Output/Input
         master_match = self.master_match_stage(tm_match_keys)
-        
 
         #Combines choices from MASTER matches to the rest of the frame from UI - No Backend Output/Input
         tm_match_keys = self.master_match_exec(master_match,tm_match_keys) 
-
+        
         # Only for backend Process to determine if new output sheet is needed and reading input sheet
         matches = self.process_match_approvals(tm_match_keys)
 
         # Present Error if new test method,parameter provided does not exist in db or Save matches to the database (UI save approvals)
         # Makes match frame
-        self.help.excel(matches, 'matches_master')
-        self.help.excel(tm_frame, 'tm_frame_master')
-        self.help.excel(new_arr, 'new_arr_master')
-
         matches, match_all = self.populate_matches(matches)
-        self.help.excel(matches, 'matches_afterpop')
-        self.help.excel(match_all, 'match_all')
 
         # Attaches new_arr, adds source_label to tm_frame, tags matches
         matches, tm_frame = self.attach_new_arr(matches, tm_frame, new_arr, match_all)
         print(str(len(matches)), 'MATCHES:\n')
-        self.help.excel(matches,'final_matches plz')
         return matches.fillna(''), tm_frame
 
     def format_matching_query(self, select_fields, custom_where=''):
@@ -408,7 +398,7 @@ class Matching_Engine:
 # Time this to see how long it takes
         gen_merged_df = self.help.fuzzy_merge(tm_frame,
         comp_wi_id_series,
-        key1='TestMethodID', key2='WORKITEMID', threshold=strength_threshold, limit=suggest_count)
+        key1='GeneratedTMID', key2='WORKITEMID', threshold=strength_threshold, limit=suggest_count)
 
         return gen_merged_df
 
@@ -457,7 +447,7 @@ class Matching_Engine:
         #matches = matches.astype(str).fillna('')
         #match all does not have workitemversionid, or other nexus fields
         match_all = match_all.drop(['WORKITEMID','PARAMID'],axis=1).fillna('')
-        self.help.excel(matches,'matches before not allr')
+
         tm_frame['JoinKey'] = tm_frame['JoinKey'].astype(str)
         match_all['JoinKey'] = match_all['JoinKey'].astype(str)
         matches['JoinKey'] = matches['JoinKey'].astype(str)
@@ -467,51 +457,45 @@ class Matching_Engine:
 
         match_all = match_all.fillna('')
         
-        match_all = match_all.drop_duplicates(subset=['JoinKey','TestMethodID','Parameter_Consumable_Instrument'],
+        match_all = match_all.drop_duplicates(subset=['JoinKey','GeneratedTMID','SuggestedParameter'],
                                             keep = 'first',inplace=False)
-        self.help.excel(match_all,'are sourcelabels here2')
 
         # Modify TM_Frame to tag matches
-        tm_frame = pd.merge(match_all[['TestMethodID','Parameter_Consumable_Instrument','JoinKey','source_label_s_field']], 
+        tm_frame = pd.merge(match_all[['GeneratedTMID','SuggestedParameter','JoinKey','source_label_s_field']], 
                             tm_frame,
-                     how = 'right', on = ['JoinKey','TestMethodID','Parameter_Consumable_Instrument']) 
-        self.help.excel(tm_frame,'are sourcelabels here1')
+                     how = 'right', on = ['JoinKey','GeneratedTMID','SuggestedParameter']) 
 
         tm_frame = tm_frame.fillna('')
-        tm_frame = pd.merge(matches[['TestMethodID','Parameter_Consumable_Instrument','JoinKey','Approve Match']], 
+        tm_frame = pd.merge(matches[['GeneratedTMID','SuggestedParameter','JoinKey','Approve Match']], 
                             tm_frame,
-                     how = 'right', on = ['JoinKey','TestMethodID','Parameter_Consumable_Instrument']) 
+                     how = 'right', on = ['JoinKey','GeneratedTMID','SuggestedParameter']) 
         tm_frame = tm_frame.fillna('')
-        self.help.excel(tm_frame,'after final merge')
+
         tm_frame['match_bool'] = ''
         tm_frame.loc[tm_frame['Approve Match'] == 'Y', 'match_bool'] = 'T'
         tm_frame = tm_frame.drop(['Approve Match'], axis = 1)
         tm_frame = tm_frame.drop_duplicates()
         tm_frame = tm_frame.drop(['tm_gcas'],axis=1)
-        self.help.excel(tm_frame,'are sourcelabels here3')
 
         # modify matches to only show approved, merge with TM_FRAME and New_arr
         #matches = matches[matches['Approve Match'] == 'Y']
         matches.loc[matches['Approve Match'] == 'Y', 'match_bool'] = 'T'
         matches = matches.drop(['Approve Match'], axis = 1)
-        matches = pd.merge(matches, tm_frame[['TestMethodID', 'Parameter_Consumable_Instrument', 'JoinIndex', 'JoinKey']], how = 'inner', on = ['TestMethodID', 'Parameter_Consumable_Instrument','JoinKey']) 
-        
+        matches = pd.merge(matches, tm_frame[['GeneratedTMID', 'SuggestedParameter', 'JoinIndex', 'JoinKey','TestMethodID']], how = 'inner', on = ['GeneratedTMID', 'SuggestedParameter','JoinKey']) 
+        matches = matches.fillna('')
         # matches['JoinIndex'] = matches['JoinIndex'].astype(str)
         # new_arr['index1'] = new_arr['index1'].astype(str)
         
         matches = pd.merge(matches, new_arr, how = 'inner', left_on = ['JoinIndex', 'JoinKey'], right_on = ['index1', 'S_GCAS'])
-
+        matches = matches.fillna('')
         matches = matches.drop(['tm_gcas'],axis=1)
-        
-        matches = matches.drop_duplicates()
-
-        # tm_frame['JoinIndex'] = tm_frame['JoinIndex'].astype(np.float64)
+        matches = matches.drop_duplicates().fillna('')
 
         # modify isVendorMethod column to reflect values in source_label_s_field
         tm_frame.loc[((tm_frame['source_label_s_field'].str.lower().str.contains('vendor data', regex = True))), 'isVendorMethod'] = True
-        matches.loc[((tm_frame['source_label_s_field'].str.lower().str.contains('vendor data', regex = True))), 'isVendorMethod'] = True
+        matches.loc[((matches['source_label_s_field'].str.lower().str.contains('vendor data', regex = True))), 'isVendorMethod'] = True
         tm_frame.loc[(~(tm_frame['source_label_s_field'].str.lower().str.contains('vendor data', regex = True))), 'isVendorMethod'] = False
-        matches.loc[(~(tm_frame['source_label_s_field'].str.lower().str.contains('vendor data', regex = True))), 'isVendorMethod'] = False
+        matches.loc[(~(matches['source_label_s_field'].str.lower().str.contains('vendor data', regex = True))), 'isVendorMethod'] = False
 
         return matches.fillna(''), tm_frame.fillna('')
 
@@ -587,7 +571,6 @@ class Matching_Engine:
                 # df_match.loc[df_match['tm_gcas'] == '', 'T_PRIMARYKEY1'] = df_match['incoming_method_id'] + "','" + df_match['incoming_reportable_parameter'] + "','" + df_match['existing_method_id'] + "','" + df_match['existing_reportable_parameter']
                 # df_match.loc[df_match['tm_gcas'] != '', 'T_PRIMARYKEY2'] = df_match['tm_gcas'] + "','" + df_match['incoming_reportable_parameter'] + "','" + df_match['existing_method_id'] + "','" + df_match['existing_reportable_parameter']
                 # print(df_match, 'df_match')
-                # self.help.excel(df_match, 'df_match')
                 # wa_id_str1 = self.help.generate_unique_sql_string(df_match.T_PRIMARYKEY1, sep='),(', are_strings=True)
                 # wa_id_str2 = self.help.generate_unique_sql_string(df_match.T_PRIMARYKEY2, sep='),(', are_strings=True)
                 
@@ -619,7 +602,7 @@ class Matching_Engine:
 
                 if len(df) > 0:
                     print('Saving Matches to DB')
-                    #utils.store_data_append(df[['incoming_method_id','incoming_reportable_parameter', 'existing_method_id', 'existing_reportable_parameter', 'tm_gcas']], 'a_trn_method_approved', self.key)
+                    utils.store_data_append(df[['incoming_method_id','incoming_reportable_parameter', 'existing_method_id', 'existing_reportable_parameter', 'tm_gcas']], 'a_trn_method_approved', self.key)
                     # for i in range(len(df)):
                     #     try:
                     #         df.iloc[i:i+1].to_sql(name = 'trn_method_approved', con=connection, if_exists = 'append')
@@ -636,9 +619,9 @@ class Matching_Engine:
                     match_df = self.return_df_format(match_df)
                     match_app = self.return_df_format(match_app)
             else:
-                print('! ERROR: The Test Method, Parameter combinations below do not exist in MDPS !')
+                print('! ERROR: The Test Method, Parameter combinations do not exist in MDPS !')
 
-                self.help.excel(match_app,'match_violation_output')
+                self.help.excel(match_issue,'ERROR_Match_InvalidMethod')
                 match_df = pd.DataFrame()
                 return 'MatchingError'
             
@@ -706,7 +689,7 @@ class Matching_Engine:
     # Outputs frame without part information show all same columns on previous matching page 
         master_match = tm_match_keys[tm_match_keys['MASTER_GCAS'] != '']
         master_match = master_match.drop(['Part GCAS','Part Type','Part Description'], axis = 1)
-        master_match = master_match.drop_duplicates().fillna('')
+        master_match = master_match.drop_duplicates(['Incoming Method ID','Incoming Reportable Parameter','MASTER_GCAS','MASTER_VERSION','Existing Method ID','Existing Reportable Parameter']).fillna('')
         return master_match
 
     def master_match_exec(self,master_match,tm_match_keys):
@@ -714,7 +697,7 @@ class Matching_Engine:
         # Remove master existing data from tm_match_keys to prep for merge
         merge_frame = tm_match_keys[tm_match_keys['MASTER_GCAS'] != '']
         merge_frame = merge_frame.drop_duplicates().fillna('')
-        merge_frame = merge_frame.rename(columns={'Source Label(s)':'temp_sourcelabel'})
+        merge_frame = merge_frame.rename(columns={'source_label_s_field':'temp_sourcelabel'})
         merge_frame = merge_frame.drop(['Existing Method ID','Existing Reportable Parameter','Approve Match','Method GCAS'],axis=1)
         merge_frame = merge_frame.drop_duplicates().fillna('')
         
@@ -722,17 +705,17 @@ class Matching_Engine:
         # master_match = master_match[master_match['Approve Match'] == 'Y']
         tm_match_keys = tm_match_keys[tm_match_keys['MASTER_GCAS'] == '']
 
-        #master_match.rename(columns={'TestMethodID':'Incoming Method ID', 'Parameter_Consumable_Instrument':'Incoming Reportable Parameter' }, inplace = True)
+        #master_match.rename(columns={'TestMethodID':'Incoming Method ID', 'SuggestedParameter':'Incoming Reportable Parameter' }, inplace = True)
         # merge master choices to a subset of method match frame to pull product gcas information,
         master_match = master_match.merge(merge_frame,on = ['Incoming Method ID','Incoming Reportable Parameter','MASTER_GCAS','MASTER_VERSION'], how = 'inner') 
         master_match = master_match.fillna('')
-        master_match.loc[master_match['Source Label(s)'] == '', 'Source Label(s)'] =  master_match['temp_sourcelabel']
+        master_match.loc[master_match['source_label_s_field'] == '', 'source_label_s_field'] =  master_match['temp_sourcelabel']
         master_match = master_match.fillna('')
         master_match = master_match.drop(['temp_sourcelabel'],axis=1)
 
         # append frames to make new tm_match_keys to be output on the main match choices
         tm_match_keys = pd.concat([tm_match_keys,master_match], ignore_index=True)
-        self.help.excel(tm_match_keys,'main match output')
-
+        tm_match_keys = tm_match_keys.drop_duplicates(['Part GCAS','Incoming Method ID','Incoming Reportable Parameter','MASTER_GCAS','MASTER_VERSION','Existing Method ID','Existing Reportable Parameter'])
+        
         return tm_match_keys
 

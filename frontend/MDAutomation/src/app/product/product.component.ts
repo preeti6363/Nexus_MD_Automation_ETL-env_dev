@@ -23,12 +23,12 @@ export class ProductComponent implements OnInit {
   constructor(private productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(LOCAL_STORAGE) private storage: StorageService) { }
   // Column properties for Ag-Grid
   columnDefs = [
-    { field: 'U_REFERENCEKEY', sortable: true, filter: true, checkboxSelection: true, headerName: 'Product ID (GCAS)',  resizable: true, suppressSizeToFit: true, sort: 'asc', headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true},
-    { field: 'PRODUCTDESC', sortable: true, filter: true, headerName: 'Product Description (SAP Description)', resizable: true, suppressSizeToFit: true },
-    { field: 'SAMPLETYPEID', sortable: true, filter: true, headerName: 'Product Type (SAP Type)', resizable: true, suppressSizeToFit: true },
-    { field: 'PRODUCTCLASSIFICATION', sortable: true, filter: true, headerName: 'Product Classification (Enovia Type)', resizable: true, suppressSizeToFit: true },
-    { field: 'U_REVISIONNUMBER', sortable: true, filter: true, headerName: 'Revision Number (Version)', resizable: true, suppressSizeToFit: true },
-    { field: 'U_ENOVIAPRODSTATUS', sortable: true, filter: true, headerName: 'Status (Enovia Status)', resizable: true, suppressSizeToFit: true }
+    { field: 'U_REFERENCEKEY', sortable: true, filter: true, checkboxSelection: true, headerName: 'Part GCAS',  resizable: true, suppressSizeToFit: false, sort: 'asc', headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true},
+    { field: 'SAMPLETYPEID', sortable: true, filter: true, headerName: 'Part Type', resizable: true, suppressSizeToFit: false },
+    { field: 'PRODUCTCLASSIFICATION', sortable: true, filter: true, headerName: 'Part Classification', resizable: true, suppressSizeToFit: false },
+    { field: 'PRODUCTDESC', sortable: true, filter: true, headerName: 'Part Description', resizable: true, suppressSizeToFit: false },
+    { field: 'U_REVISIONNUMBER', sortable: true, filter: true, headerName: 'Part Revision', resizable: true, suppressSizeToFit: true },
+    { field: 'U_ENOVIAPRODSTATUS', sortable: true, filter: true, headerName: 'ENOV Status', resizable: true, suppressSizeToFit: true }
   ];
 
   ngOnInit() {

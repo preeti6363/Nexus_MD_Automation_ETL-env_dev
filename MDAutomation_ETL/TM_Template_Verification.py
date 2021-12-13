@@ -234,7 +234,7 @@ class TM_Template_Verification:
         # violations_frame = self.existing_field_verify(tm_template_frame, violations_frame, 'WORKITEM', 'WORKITEMID', 'TestMethodID', site_info.tm_version, 'Test Method')
         if len(violations_frame) > 0:
             print(str(len(violations_frame)) + ' violations found in Load Template\n Please review "Template Violations" file in the "Output" folder')
-            self.help.excel(violations_frame, 'Template Violations')
+            self.help.excel(violations_frame, 'ERROR_Load_TemplateViolations')
             sys.exit()
 
     def required_fields_verify(self, violations_frame):
@@ -267,25 +267,35 @@ class TM_Template_Verification:
         # Name      Date         Reason    Github Commit
         # Siraz    04/20/2021    Created   Check Destination DB for Load Errors prior to executing load
 
-        pv_frame = pv_frame[pv_frame['SUPPLIERADDRESSID'] != '']
-        sup_id_str = self.help.generate_unique_sql_string(pv_frame.SUPPLIERADDRESSID, sep=',', are_strings=True)
-        sql = ''' select ADDRESSID, ACTIVEFLAG as MD_ACTIVEFLAG from address where addressid in ({}) '''.format(sup_id_str)
-        # Query DB
-        sql_df = self.ev.custom_sql_query_md_release(sql)
-        pv_violations_frame = pd.merge(pv_frame[['PRODUCTID','U_PROCESSNUM','SUPPLIERADDRESSID']], sql_df, left_on = ['SUPPLIERADDRESSID'], right_on = ['ADDRESSID'], how ='left')        
-        pv_violations_frame = pv_violations_frame.drop_duplicates().fillna('')
-        pv_violations_frame = pv_violations_frame[(pv_violations_frame['MD_ACTIVEFLAG'] != 'Y')]
-
         violations_frame = tm_frame.copy()
         violations_frame = self.required_fields_verify(violations_frame)
         violations_frame = self.parent_tm_field_verify_driver(tm_frame, violations_frame)
 
-        if len(violations_frame) > 0:
-            self.help.excel(violations_frame, 'Test Method Load Violations')
+        pv_frame = pv_frame[pv_frame['SUPPLIERADDRESSID'] != '']
+        if pv_frame.empty:
+            pv_violations_frame = pv_frame.copy().fillna('')
+        else:    
+            sup_id_str = self.help.generate_unique_sql_string(pv_frame.SUPPLIERADDRESSID, sep=',', are_strings=True)
+            sql = ''' select ADDRESSID, ACTIVEFLAG as MD_ACTIVEFLAG from address where addressid in ({}) '''.format(sup_id_str)
+            # Query DB
+            sql_df = self.ev.custom_sql_query_md_release(sql)
+            print(sql_df)
+            pv_violations_frame = pd.merge(pv_frame[['PRODUCTID','SUPPLIERADDRESSID']], sql_df, left_on = ['SUPPLIERADDRESSID'], right_on = ['ADDRESSID'], how ='left')        
+            pv_violations_frame = pv_violations_frame.drop_duplicates().fillna('')
+            pv_violations_frame = pv_violations_frame[(pv_violations_frame['MD_ACTIVEFLAG'] != 'Y')]
+
+        print(len(pv_violations_frame))
+        if len(violations_frame) > 0 and len(pv_violations_frame) > 0:
+            self.help.excel(violations_frame, 'ERROR_TestMethod_UnitRefType')
+            self.help.excel(pv_violations_frame, 'ERROR_ProdVariant_SupplierAddress')
+            print(str(len(violations_frame)) + ' Test Method Violations found before Loading to Destination DB \n Please contact a member of the Automation team to resolve \n Supplier Violations found before Loading to Destination DB \n See "Supplier Load Violation" output file, \n and add the supplier information from SAP as an Organization in NEXUS')
+            return 'Error_Unit_Supplier'
+        elif len(violations_frame) > 0:
+            self.help.excel(violations_frame, 'ERROR_TestMethod_UnitRefType')
             print(str(len(violations_frame)) + ' Test Method Violations found before Loading to Destination DB \n Please contact a member of the Automation team to resolve')
             return 'Error_Unit'
-        if len(pv_violations_frame) > 0:
-            self.help.excel(pv_violations_frame, 'Supplier Load Violation')
+        elif len(pv_violations_frame) > 0:
+            self.help.excel(pv_violations_frame, 'ERROR_ProdVariant_SupplierAddress')
             print(str(len(pv_violations_frame)) + ' Supplier Violations found before Loading to Destination DB \n See "Supplier Load Violation" output file, \n and add the supplier information from SAP as an Organization in NEXUS')
             return 'Error_Supplier'
 

@@ -92,7 +92,7 @@ def load_template_main(load_boolean):
     # PREPARE FOR STAGING
     # cut down and reorder columns
     # Note: Any columns not in order_tm will not be carried through the rest of the program
-    order_tm = ['TestMethodID',	'TestMethodDesc', 'TestMethodVersionID','RefKey','Refsys','Department','ProductCategoryPlatform','TestingLabType','WorkAreaType','PLVariant','PLSequence','ParameterListID','ParameterListDesc','ParamListVersionID',	'Cancellable',	'Modifiable',	'IntegratedInstrumentType',	'InstrumentModel',	'ParamSequence',	'Parameter_Consumable_Instrument',	'SuggestedParameter',	'ParameterDesc',	'ParameterType',	'DataType',	'Replicates',	'TMAttribute',	'Units',	'RefType',	'Reportable',	'Mandatory',	'DecimalPlace',	'Calculation',	'DefaultValue',	'InstrumentFieldID',	'QuantityPerRepeat',	'QuantityUnits',	'SeperateContainersperTest',	'SeparateContainersperRepeat',	'DefaultofRepeats',	'DestructiveTest',	'ContainerReuseTest','JoinIndex','JoinKey','frame','Category', 'isCharacterDuplicate',	'isVendorMethod','isInternalMethod','source_label_s_field','isTEKOPartner','match_bool','WORKITEMITEMID','REPEATCOUNT','WORKITEMITEMRULE','LIMITRULEID','LIMITRULEVERSIONID', 'S_PARAMLISTTYPE', 'DISPLAYUNITS','DISPLAYFORMAT','TRANSFORMRULE', 'MM_MatchID','WORKITEMID', 'Model Method ID', 'WORKITEM_FORCENEW', 'MODIFIABLEFLAG', 'WORKITEM_MANDATORY','QCB_VARIANTID','QCB_PARAMLISTID','isCharacterStillDuplicate','isSpecDuplicate','isMatchModel','CREATEWORKSHEETRULE','CREATELESRULE','U_DESCREENAUTOCALCSCOPE','PREFERREDDATAENTRYVIEW','U_ADJUSTREPEATCOUNTSCOPE','S_TRAININGREQFLAG','S_OVERRIDEALLOWEDFLAG','S_CANCELLABLEFLAG','P_CREATEWORKSHEETRULE','S_DEFAULTUSAGETIME','INC_INCUBATIONFLAG','P_TESTINGDEPARTMENTID','P_WORKAREADEPARTMENTID','P_AUTOASSIGNANALYSTID','P_AUTOASSIGNRULE','P_TESTINGLABTYPE','ENTRYSDCID','CALCRULEEDITABLEFLAG','UNCERTAINTYFUNCTION','UNCERTAINTYDISPLAYFORMAT','UNCERTAINTYMANAGEDFLAG','UNCERTAINTYASYMMETRICFLAG','UNCERTAINTYFUNCTIONUPPER','UNCERTAINTYDISPLAYFORMATUPPER','DISPLAYUNDERPARAMNAME','DISPLAYUNDERPARAMTYPE','MAPPINGPARAMID','MAPPINGPARAMTYPE','QCTRANSFERFLAG','EDITORSTYLEID','S_SHIPPABLEFLAG','TESTINGDEPARTMENTID','DUEDTOFFSET','DUEDTOFFSETTIMEUNIT','WORKAREADEPARTMENTID','AUTOASSIGNANALYSTID','AUTOASSIGNRULE','TESTINGLABTYPE','WORKAREATYPE']
+    order_tm = ['TestMethodID',	'TestMethodDesc', 'TestMethodVersionID','RefKey','Refsys','Department','ProductCategoryPlatform','TestingLabType','WorkAreaType','PLVariant','PLSequence','ParameterListID','ParameterListDesc','ParamListVersionID',	'Cancellable',	'Modifiable',	'IntegratedInstrumentType',	'InstrumentModel',	'ParamSequence',	'Parameter_Consumable_Instrument',	'SuggestedParameter',	'ParameterDesc',	'ParameterType',	'DataType',	'Replicates',	'TMAttribute',	'Units',	'RefType',	'Reportable',	'Mandatory',	'DecimalPlace',	'Calculation',	'DefaultValue',	'InstrumentFieldID',	'QuantityPerRepeat',	'QuantityUnits',	'SeperateContainersperTest',	'SeparateContainersperRepeat',	'DefaultofRepeats',	'DestructiveTest',	'ContainerReuseTest','JoinIndex','JoinKey','frame','Category', 'isCharacterDuplicate',	'isVendorMethod','isInternalMethod','source_label_s_field','isTEKOPartner','match_bool','WORKITEMITEMID','REPEATCOUNT','WORKITEMITEMRULE','LIMITRULEID','LIMITRULEVERSIONID', 'S_PARAMLISTTYPE', 'DISPLAYUNITS','DISPLAYFORMAT','TRANSFORMRULE', 'MM_MatchID','WORKITEMID', 'Model Method ID', 'WORKITEM_FORCENEW', 'MODIFIABLEFLAG', 'WORKITEM_MANDATORY','QCB_VARIANTID','QCB_PARAMLISTID','isCharacterStillDuplicate','isSpecDuplicate','isMatchModel','CREATEWORKSHEETRULE','CREATELESRULE','U_DESCREENAUTOCALCSCOPE','PREFERREDDATAENTRYVIEW','U_ADJUSTREPEATCOUNTSCOPE','S_TRAININGREQFLAG','S_OVERRIDEALLOWEDFLAG','S_CANCELLABLEFLAG','P_CREATEWORKSHEETRULE','S_DEFAULTUSAGETIME','INC_INCUBATIONFLAG','P_TESTINGDEPARTMENTID','P_WORKAREADEPARTMENTID','P_AUTOASSIGNANALYSTID','P_AUTOASSIGNRULE','P_TESTINGLABTYPE','ENTRYSDCID','CALCRULEEDITABLEFLAG','UNCERTAINTYFUNCTION','UNCERTAINTYDISPLAYFORMAT','UNCERTAINTYMANAGEDFLAG','UNCERTAINTYASYMMETRICFLAG','UNCERTAINTYFUNCTIONUPPER','UNCERTAINTYDISPLAYFORMATUPPER','DISPLAYUNDERPARAMNAME','DISPLAYUNDERPARAMTYPE','MAPPINGPARAMID','MAPPINGPARAMTYPE','QCTRANSFERFLAG','EDITORSTYLEID','S_SHIPPABLEFLAG','TESTINGDEPARTMENTID','DUEDTOFFSET','DUEDTOFFSETTIMEUNIT','WORKAREADEPARTMENTID','AUTOASSIGNANALYSTID','AUTOASSIGNRULE','TESTINGLABTYPE']
     tm_template_frame = tm_template_frame.reindex(order_tm, axis = 1)
     tm_template_frame = tmt.tm_hardcoder(tm_template_frame)
     tm_template_frame = tmt.parameterlistdesc_uniformity(tm_template_frame)
@@ -145,8 +145,6 @@ def load_template_main(load_boolean):
     help.excel(reagent_frame_table, 'TM-reagent_frame_table')
     help.excel(attribute_frame_table, 'TM-attribute_frame_table')
 
-    # Instantiate Load Classes
-    tml = TM_Load(help, test, site_info, key, logger)
     #l = Category_Load(help, test, site_info, key, logger)
     api_ld = API_Load(help,test, site_info, key, logger)
     
@@ -159,10 +157,9 @@ def load_template_main(load_boolean):
         api_ld.paramlist_load(paramlist_table_new, param_table, paramlistitem_table, param_limits_table, help, key, logger)
         
         print('* 2. Test Method Load Begins *')
-        tml = TM_Load(help, test, site_info, key,logger)
         workitem_table_new = workitem_table.drop(columns=['QCB_VARIANTID','QCB_PARAMLISTID','Category','CRDepartment'])
-        tml.tm_load( workitem_table_new, workitemitem_table, instrument_frame_table, reagent_frame_table, attribute_frame_table, help, test, site_info, key, logger)      
-
+        api_ld.workitem_load(workitem_table_new, workitemitem_table, instrument_frame_table, reagent_frame_table, attribute_frame_table, help, key, logger)
+    
         print('* 3. QC Method API Load Begins *')
         api_ld.qcmethod_load(workitem_table, help, key,logger)
 

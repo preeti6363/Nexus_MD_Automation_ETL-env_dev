@@ -182,7 +182,7 @@ class helper_functions:
         table.to_csv(key.path+tag+datetime.now().strftime(" %m_%d %H_%M_%S")+ '.csv')
 
     def create_review_file(self,pv_frame,prod_frame,tm_frame,new_arr,spec_frame_new_arr,sampling_plan_frame_new_arr):
-        with pd.ExcelWriter(key.pg_output_dir+'Review Data before Load '+datetime.now().strftime(" %m_%d %H_%M_%S")+'.xlsx') as writer:
+        with pd.ExcelWriter(key.path + 'Review Data before Load '+datetime.now().strftime(" %m_%d %H_%M_%S")+'.xlsx') as writer:
             pv_frame.drop(columns = 'S_PRODVARIANTID').to_excel(writer,sheet_name='Product Variant')
             prod_frame.to_excel(writer,sheet_name='Product')
             pd.merge(tm_frame, new_arr, left_on = ['JoinIndex', 'JoinKey'], right_on = ['index1','S_GCAS'], how = 'left').to_excel(writer,sheet_name='Test Method')  

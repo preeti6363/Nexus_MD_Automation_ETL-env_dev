@@ -20,18 +20,15 @@ export class MasterMethodMatchComponent implements OnInit {
 
   constructor(private productservice: ProductService, private router: Router, @Inject(LOCAL_STORAGE) private storage: StorageService, private AuditTrailService: AuditTrailService) { }
   columnDefs = [
-    // { field: 'part_gcas', sortable: true, filter: true, checkboxSelection: true, headerName: 'Part GCAS', suppressSizeToFit: true, resizable: true, },
-    // { field: 'part_type', sortable: true, filter: true,  headerName: 'Part Type', resizable: true, suppressSizeToFit: true},
-    // { field: 'part_description', sortable: true, filter: true,  headerName: 'Part Description', resizable: true, suppressSizeToFit: true},
-    { field: 'source_label_s_field', cellRenderer: this.checkseln.bind(this), sortable: true, checkboxSelection: true, filter: true,  headerName: 'Source Label(s)', suppressSizeToFit: false, editable: true, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true},
-    // { field: 'source_label_s_field', sortable: true, filter: true,  headerName: 'Source Label(s)', resizable: true, suppressSizeToFit: true, editable: true},
-    { field: 'incoming_method_id', sortable: true, filter: true,  headerName: 'Incoming Method ID', resizable: true, suppressSizeToFit: true},
-    { field: 'incoming_reportable_parameter', sortable: true, filter: true,  headerName: 'Incoming Reportable Parameter', resizable: true, suppressSizeToFit: true},
-    { field: 'existing_method_id', sortable: true, filter: true,  headerName: 'Existing Method ID', resizable: true, suppressSizeToFit: true, editable: true},
-    { field: 'existing_reportable_parameter', sortable: true, filter: true,  headerName: 'Existing Reportable Parameter', resizable: true, suppressSizeToFit: true, editable: true},
+    { field: 'approve_match', sortable: true, filter: true, headerName: '', resizable: true, suppressSizeToFit: true, cellRenderer: this.checkseln.bind(this), checkboxSelection: true, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true},
+    { field: 'MASTER_GCAS', sortable: true, filter: true,  headerName: 'Master GCAS', resizable: true, suppressSizeToFit: true},
+    { field: 'MASTER_VERSION', sortable: true, filter: true,  headerName: 'Master Rev', resizable: true, suppressSizeToFit: true},
+    { field: 'source_label_s_field', sortable: true, checkboxSelection: false, filter: true,  headerName: 'Source Label(s)', resizable: true, suppressSizeToFit: true, editable: true, headerCheckboxSelection: false, headerCheckboxSelectionFilteredOnly: false},
+    { field: 'incoming_method_id', sortable: true, filter: true,  headerName: 'ENOV Method ID', resizable: true, suppressSizeToFit: true},
+    { field: 'incoming_reportable_parameter', sortable: true, filter: true,  headerName: 'ENOV Reportable Parameter', resizable: true, suppressSizeToFit: true},
+    { field: 'existing_method_id', sortable: true, filter: true,  headerName: 'NEXUS Method ID', resizable: true, suppressSizeToFit: true, editable: true},
+    { field: 'existing_reportable_parameter', sortable: true, filter: true,  headerName: 'NEXUS Reportable Parameter', resizable: true, suppressSizeToFit: true, editable: true},
     { field: 'method_gcas', sortable: true, filter: true,  headerName: 'Method GCAS', resizable: true, suppressSizeToFit: true},
-    { field: 'MASTER_GCAS', sortable: true, filter: true,  headerName: 'MASTER GCAS', resizable: true, suppressSizeToFit: true},
-    { field: 'MASTER_VERSION', sortable: true, filter: true,  headerName: 'MASTER VERSION', resizable: true, suppressSizeToFit: true}
   ];
 
   ngOnInit(): void {
@@ -74,10 +71,7 @@ export class MasterMethodMatchComponent implements OnInit {
     // Autosize columns to the screen size
     params.api.sizeColumnsToFit();
     params.api.forEachLeafNode( (Node: any) => {
-      
-      if (Node.data.approve_match === 'Y'){
-        Node.setSelected(true)
-      }
+      Node.setSelected(Node.data.approve_match == 'Y');
     })
   }
   checkseln (params: any): any {
@@ -87,6 +81,10 @@ export class MasterMethodMatchComponent implements OnInit {
     params.api.forEachLeafNode( (Node: any) => {
       Node.setSelected(Node.data.approve_match == 'Y');
     })
+    params.forEachNode((row: { id: any; }, index: any) => {
+      params.getRowNode(row.id).selectThisNode(true);
+    });
+    
   }
   getSelectedRows() {
     // retrieve selected rows from UI grid

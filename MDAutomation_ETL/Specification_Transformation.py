@@ -282,7 +282,6 @@ class Specification_Transformation:
                             (tm_frame['MM_MatchID'] != 'Multi Param Match') &\
                             (tm_frame['MM_MatchID'] != 'Suggested Partner') &\
                             (tm_frame['MM_MatchID'] != 'Generic Template-ROI') &\
-                            (tm_frame['MM_MatchID'] != 'Generic Template-PO') &\
-                            (tm_frame['isTEKOPartner'] != True)]
+                            (tm_frame['MM_MatchID'] != 'Generic Template-PO')]
 
         return tm_frame

@@ -1,7 +1,8 @@
 from django.conf.urls import url
 from django.urls import path, include
 from .views import (productapi,transformapi, testmethodapi, matchingapi, modelassignapi,
-reviewapi, cmtCheckerApi, loginapi, dataloadapi, masterframeapi, mastermatchingapi, masterReviewapi)
+reviewapi, cmtCheckerApi, loginapi, dataloadapi, masterframeapi, mastermatchingapi, masterReviewapi,
+savedataapi)
 from django.contrib.auth.views import LoginView,LogoutView,UserModel
 from django.views.generic import TemplateView
 from django.contrib.auth.models import User, Group
@@ -35,7 +36,8 @@ urlpatterns = [
     path('reviewapi/', reviewapi, name = "reviewapi"),
     path('cmtcheckerapi/', cmtCheckerApi, name = "cmtCheckerApi"),
     path('loginapi/', loginapi, name = "loginapi"),
-    path('dataloadapi/', dataloadapi, name = "dataloadpi"),
+    path('dataloadapi/', dataloadapi, name = "dataloadapi"),
+    path('savedataapi/', savedataapi, name = "savedataapi"),
     path(r'api/', include(router.urls)),
     path(r'', views.index, name ='index')
     ]

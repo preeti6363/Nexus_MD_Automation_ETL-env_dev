@@ -24,13 +24,14 @@ export class MasterFrameComponent implements OnInit {
   constructor(public productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(LOCAL_STORAGE) private storage: StorageService) { }
    // Column properties for Ag-Grid
    columnDefs = [
-    { field: 'MASTER_GCAS', sortable: true, filter: true, checkboxSelection: true, headerName: 'Master GCAS', suppressSizeToFit: true, resizable: true, sort: 'asc', headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true},
-    { field: 'MASTER_VERSION', sortable: true, filter: true,  headerName: 'MASTER VERSION', resizable: true, suppressSizeToFit: true},
-    { field: 'TestMethodID', sortable: true, filter: true,  headerName: 'Portal Test Method ID', resizable: true, suppressSizeToFit: true},
-    { field: 'S_APPLICATION', sortable: true, filter: true,  headerName: 'Enovia Application', resizable: true, suppressSizeToFit: true},
-    { field: 'S_TEST_METHOD_SPECIFICS', sortable: true, filter: true,  headerName: 'Enovia TM Specifics', resizable: true, suppressSizeToFit: true},
+    { field: 'MASTER_GCAS', sortable: true, filter: true, checkboxSelection: true, headerName: 'ENOV Master GCAS', suppressSizeToFit: true, resizable: true, sort: 'asc', headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true},
+    { field: 'MASTER_VERSION', sortable: true, filter: true,  headerName: 'ENOV Master Rev', resizable: true, suppressSizeToFit: true},
+    { field: 'S_NO',sortable: true, filter: true,  headerName: 'ENOV Spec No', resizable: true, suppressSizeToFit: true},
+    { field: 'TestMethodID', sortable: true, filter: true,  headerName: 'Generated Test ID', resizable: true, suppressSizeToFit: true},
     { field: 'S_CHARACTERISTIC', sortable: true, filter: true,  headerName: 'ENOV Characteristic', resizable: true, suppressSizeToFit: true},
     { field: 'S_CHARACTERISTIC_SPECIFICS', sortable: true, filter: true,  headerName: 'ENOV Char Spec', resizable: true, suppressSizeToFit: true},
+    { field: 'S_APPLICATION', sortable: true, filter: true,  headerName: 'ENOV Application', resizable: true, suppressSizeToFit: true},
+    { field: 'S_TEST_METHOD_SPECIFICS', sortable: true, filter: true,  headerName: 'ENOV TM Specifics', resizable: true, suppressSizeToFit: true},
     { field: 'S_TEST_GROUP', sortable: true, filter: true,  headerName: 'ENOV Test Group', resizable: true, suppressSizeToFit: true},
     { field: 'PLANT_TESTING_LEVEL', sortable: true, filter: true,  headerName: 'ENOV Plnt Tsting', resizable: true, suppressSizeToFit: true},
     { field: 'REPORT_TYPE', sortable: true, filter: true,  headerName: 'ENOV Rep Type', resizable: true, suppressSizeToFit: true},

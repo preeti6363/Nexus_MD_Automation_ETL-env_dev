@@ -34,7 +34,6 @@ class TM_Load_Staging:
         tm_frame['TestMethodDesc']= tm_frame['TestMethodDesc'].str.replace('&', ' and ')
         
         tm_frame_w = tm_frame[(tm_frame['MM_MatchID'] != 'Enovia Param Match')]
-        self.help.excel(tm_frame_w,'what is tm_frame_w')
         
         #test method load - need to load 5 tables
         # workitem_table = pd.DataFrame(columns = ['WORKITEMID','WORKITEMDESC','WORKITEMTYPEFLAG','NOTES','AUDITSEQUENCE','TEMPLATEFLAG','CREATEDT','CREATEBY','CREATETOOL','MODDT','MODBY','MODTOOL','DUEDTOFFSET','DUEDTOFFSETTIMEUNIT','QUANTITY','QUANTITYUNITS','QUANTITYTYPE','CONTAINERSPERTESTFLAG','CONTAINERSPERREPEATFLAG','NUMREPEATS','DESTRUCTIVETESTFLAG','REUSECONTAINERFLAG','CREATEWORKSHEETRULE','ACTIVEFLAG','WORKITEMVERSIONID','CREATELESRULE','U_PROCEDURESOURCE','U_PROCEDURENUMBER','TESTINGLABTYPE','WORKAREATYPE','U_DESCREENAUTOCALCSCOPE','WORKITEMUSEFLAG'])

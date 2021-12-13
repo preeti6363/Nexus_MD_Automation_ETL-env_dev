@@ -35,7 +35,7 @@ class Extraction_Verification:
         self.site_info = site_info
         self.key = key
 
-    def data_pull(self, gcas_str, site_code_str, help, test, site_info, key):
+    def data_pull(self, gcas_str, site_code_str, help, test, site_info, key, new_arr, df_methods):
         #--------------------------------------------------------------------------- 
         # DESCRIPTION: Pull the enovia information from the NEXUS2 tables and convert into usable dataframe
         # INPUTS:  
@@ -57,13 +57,14 @@ class Extraction_Verification:
         # os.chdir(key.ch_dir)
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
-        # Queries nx_migrate database to create source dataframe
-        no_bat_df2, df_methods, df_componentEquivalents = self.construct_initial_query(gcas_str, site_code_str, help)
-        if (no_bat_df2.__contains__('not found') ):
-            print(no_bat_df2,  'no_bat_df2')
-            return no_bat_df2, '', ''
+        # # Queries nx_migrate database to create source dataframe
+        # no_bat_df2, df_methods, df_componentEquivalents = self.construct_initial_query(gcas_str, site_code_str, help)
+        # if (no_bat_df2.__contains__('not found') ):
+        #     print(no_bat_df2,  'no_bat_df2')
+        #     return no_bat_df2, '', ''
+        
         # split rows with multiple GCAS and splitting characters into multiple rows
-        new_arr = self.enovia_row_splitting(no_bat_df2)
+        #new_arr = self.enovia_row_splitting(no_bat_df2)
         
         # MERGE BAT AND NON BAT
         new_arr = new_arr.merge(df_methods, left_on = ['S_GCAS','BAP_VERSION','S_TM_NAME'], right_on = ['NAME','REVISION','TEST_METHOD_NAME'], how = 'left')
@@ -109,7 +110,7 @@ class Extraction_Verification:
         # where S_CHARACTERISTIC_SPECIFICS is empty string & S_CHARACTERISTIC = 'Identification'
         new_arr = self.assign_characteristics(new_arr)
         
-        return new_arr, units_dict, df_componentEquivalents
+        return new_arr, units_dict
 
     def data_pull_multiple_fp(self, gcas_str, site_code_str, help, test, site_info, key):
         new_arr_list = []
@@ -117,14 +118,21 @@ class Extraction_Verification:
         # iterates over 3 lists and till all are exhausted
         for (a, b) in itertools.zip_longest(gcas_str, site_code_str):
             print (a, b)
-            new_arr_new, units_dict_new, df_componentEquivalents_new = self.data_pull(a, b, help, test, site_info, key)
+            #new_arr_new, units_dict_new, df_componentEquivalents_new = self.data_pull(a, b, help, test, site_info, key)
+            new_arr_new, df_methods, df_componentEquivalents_new = self.construct_initial_query(a, b, help) 
+            new_arr_new = self.enovia_row_splitting(new_arr_new)
             if (new_arr_new.__contains__('not found')):
                 print(new_arr_new, 'new_arr_new')
                 return new_arr_new, '', ''
             new_arr_list.append(new_arr_new)
             df_componentEquivalents_list.append(df_componentEquivalents_new)
         final_new_arr = pd.concat(new_arr_list)
+        
+        final_new_arr = final_new_arr.drop_duplicates()
+        final_new_arr, units_dict_new = self.data_pull(gcas_str, site_code_str, help, test, site_info, key, final_new_arr, df_methods)
+
         final_df_CE = pd.concat(df_componentEquivalents_list)
+
         return final_new_arr, units_dict_new, final_df_CE
 
     def discern_plant_vendor_methods(self, input_arr):
@@ -140,11 +148,7 @@ class Extraction_Verification:
         # Patrick bray    Jul-2020     Created      UKN
         #---------------------------------------------------------------------------
         
-        #Rearrange Rows into 1 column
-        #Mark micro rows
-        
-        self.help.excel(input_arr,'input_arr')
-        #ASSIGN PLANT AND VENDOR METHODS ALM Defect 1727
+        #Determine which performance spec rows are run at the lab per site
         characteristicList = ['code dating','contamination','count','expiration period','expiration','sampling','storage','height','label information','pallet','sampling','shelf life','storage conditions','unit count','weight','width'] 
        
         rohFrame = input_arr[((input_arr.BAP_SAP_TYPE == 'ROH') | ((input_arr.BAP_SAP_TYPE == 'HALB') & (self.help.caselessContains(input_arr.S_TEST_GROUP,"as received")))) ] 
@@ -176,28 +180,12 @@ class Extraction_Verification:
         new_arr = remove_arr.reset_index(drop = True)
         
         #  #ROH products and HALBs containing as recieved treated as ROH Products
-        # rohFrame = input_arr[(input_arr.BAP_SAP_TYPE == 'ROH') | ((input_arr.BAP_SAP_TYPE == 'HALB') & (self.help.caselessContains(input_arr.S_TEST_GROUP,"as received"))) ] 
-        # #Those ROH not labeled recontrol with action required = report are labeled as Vendor methods
-        # rohVendorFrame = rohFrame[(self.help.caselessContains(rohFrame.ACTION_REQUIRED, 'report')) & (~self.help.caselessContains(rohFrame.S_APPLICATION,'recontrol'))]
-        # rohVendorFrame = rohVendorFrame.assign(isVendorMethod = True)
-        # #Those ROH labeled recontrol with action required = report are labeled plant methods
-        # rohVendorFrameRecon = rohFrame[(self.help.caselessContains(rohFrame.ACTION_REQUIRED, 'report'))& (self.help.caselessContains(rohFrame.S_APPLICATION,'recontrol'))]
-        # rohVendorFrameRecon = rohVendorFrameRecon.assign(isVendorMethod = False)
-        # #Those ROH with plant testing levels F or FR are labeled plant methods
-        # rohPlantFrame = rohFrame[(rohFrame.PLANT_TESTING_LEVEL == 'F') | (rohFrame.PLANT_TESTING_LEVEL == 'FR')]
-        # rohPlantFrame = rohPlantFrame.assign(isVendorMethod = False)
         # #All rows treated as ROH products that do not fall into one of the three categories above are dropeed
 
         # #HALB products with Test Group = PACKED or PACKED RELEASE. a Criticality Factor != Logisitcs, a characteristic not in the list above, and with activiated and authorized to produce = TRUE
-        # halbFrame1 = input_arr[(self.help.caselessContains(input_arr.BAP_SAP_TYPE,'HALB')) & ((self.help.caselessContains(input_arr.S_TEST_GROUP,'PACKED')) | (self.help.caselessContains(input_arr.S_TEST_GROUP,'PACKED RELEASE'))) & (~self.help.caselessContains(input_arr.CRITICALITY_FACTOR,'LOGISTICS')) & ~input_arr.S_CHARACTERISTIC.str.lower().isin(characteristicList) & (input_arr.ACTIVATED != 'FALSE') & ((input_arr.AUTHORIZED_TO_USE != 'FALSE')|(input_arr.AUTHORIZED_TO_PRODUCE != 'FALSE'))]
-        # halbFrame1 = halbFrame1.assign(isVendorMethod = False)
-        # #HALB products with Test Group != PACKED or PACKED RELEASE, a test group not containing 'as recieved', and authorized to use = TRUE 
-        # halbFrame2 = input_arr[(self.help.caselessContains(input_arr.BAP_SAP_TYPE,'HALB')) & (~self.help.caselessContains(input_arr.S_TEST_GROUP,'PACKED')) & (~self.help.caselessContains(input_arr.S_TEST_GROUP,'PACKED RELEASE')) & (~self.help.caselessContains(input_arr.S_TEST_GROUP, 'as received')) & (input_arr.ACTIVATED != 'FALSE') & ((input_arr.AUTHORIZED_TO_USE != 'FALSE')|(input_arr.AUTHORIZED_TO_PRODUCE != 'FALSE'))]
-        # halbFrame2 = halbFrame2.assign(isVendorMethod = False)
         # #All HALB products not falling into the above two categories or treated as a ROH product are dropped
         # #All FERT products are dropped
 
-        self.help.excel(new_arr,'this is new_arr')
         return new_arr
 
     def units_pull(self, key):
@@ -220,33 +208,6 @@ class Extraction_Verification:
         units_table.set_index('enovia_unit',inplace=True)
         units_dict = units_table.to_dict()['lvs_unit']
         return units_dict
-
-    def ev_param_matcher(self, single_match_frame):
-        #--------------------------------------------------------------------------- 
-        # DESCRIPTION:  returns values in dataframe where CHARACTERISTIC IN PARAMID
-        #                This is used for determining the reportable parameters after matching
-        # INPUTS:  
-        #     single_match_frame - input df containting two sets of parameter data merged
-        # OUTPUTS:   
-        #     param_match - those rows in the input frame that had matches on characteristic IN paramid
-        # NOTES: other versions of this function exist elsewhere in the code - tmt, helper functions
-        # REVISION HISTORY  
-        # Name            Date         Reason    Github Commit  
-        # Patrick Bray    Aug-2020    Created   UKN
-        #---------------------------------------------------------------------------
-        # returns values in dataframe where CHARACTERISTIC IN PARAMID
-        # prepare regex column
-        single_match_frame['S_CHARACTERISTIC_REGEX'] = ".* "  + single_match_frame['S_CHARACTERISTIC'].str.strip() +  " .*"
-        # prepare paramID
-        single_match_frame['PARAMID_buffer'] = "  "  + single_match_frame['PARAMID'].str.strip() +  "  "
-
-        # match on characteristic IN paramid
-        # filters out those where condition is not satisfied
-        param_idx = [i for i, regex in enumerate(single_match_frame['S_CHARACTERISTIC_REGEX']) if re.match(regex, single_match_frame.iloc[i]['PARAMID_buffer'], re.IGNORECASE)]
-        param_match = single_match_frame.iloc[list(param_idx)]
-        # only want where model method variant is reportable (could solve datatype misalignment issues)
-        param_match = param_match[param_match['VARIANTID'] == 'Reportable']
-        return param_match
 
     def sandbox_pull_no_trn(self, where_clause):
         #--------------------------------------------------------------------------- 
@@ -292,7 +253,7 @@ class Extraction_Verification:
         pi.calcrule,
         pi.reportflag,
         pi.mandatoryflag,
-        pi.instrumentfieldid as INSTRUMENTFIELDID,
+        pi.instrumentfieldid as M_INSTRUMENTFIELDID,
         pi.u_adhocspec,
         pi.defaultvalue as M_DEFAULTVALUE,
         wi.repeatcount,
@@ -348,7 +309,7 @@ class Extraction_Verification:
         pi.calcrule,
         pi.reportflag,
         pi.mandatoryflag,
-        pi.instrumentfieldid as INSTRUMENTFIELDID,
+        pi.instrumentfieldid as M_INSTRUMENTFIELDID,
         pi.u_adhocspec,
         pi.defaultvalue as M_DEFAULTVALUE,
         wi.repeatcount,
@@ -437,7 +398,7 @@ class Extraction_Verification:
         from workitem w 
         JOIN (SELECT workitemid, max (workitemversionid) maxvers FROM workitem GROUP BY workitemid) maxvers ON maxvers.maxvers = w.workitemversionid AND maxvers.workitemid = w.workitemid
         JOIN workitemreagenttype wir on wir.workitemid = w.workitemid and wir.workitemversionid = w.workitemversionid
-        WHERE w.activeflag = 'Y' and w.versionstatus not in ('E') {}'''.format(workitem_string)
+        WHERE w.activeflag = 'Y' and w.versionstatus not in ('E','A') {}'''.format(workitem_string)
 
         # ATTRIBUTES SQL
         attribute_sql = '''Select
@@ -492,12 +453,46 @@ class Extraction_Verification:
         JOIN (SELECT workitemid, max (workitemversionid) maxvers FROM workitem GROUP BY workitemid) maxvers ON maxvers.maxvers = w.workitemversionid AND maxvers.workitemid = w.workitemid
         --left join paramlist p on pi.paramlistid = p.paramlistid and pi.variantid = p.variantid and pi.paramlistversionid = p.paramlistversionid 
         join workitemitem wi on  w.workitemid = wi.workitemid and wi.workitemversionid = w.workitemversionid
+        join paramlistitem pi on wi.keyid1 = pi.paramlistid and wi.keyid3 = variantid and wi.keyid2 = paramlistversionid
+        join paramlimits pll on pll.paramlistid = pi.paramlistid and 
+            pll.variantid = pi.variantid and pll.paramlistversionid = pi.paramlistversionid and pll.paramid = pi.paramid and pll.paramtype = pi.paramtype
+        where wi.keyid2 <> 'C' and w.activeflag = 'Y' and w.versionstatus not in ('E','A') {0}
+        
+        UNION
+
+        Select
+        w.workitemid,
+        w.versionstatus,
+		--ParamListItems
+		pi.paramlistid, 
+        pi.variantid,  
+        pi.paramid, 
+		--ParamLimits
+        pll.paramtype as pll_paramtype, 
+        pll.limitfailedactionid as pll_limitfailedactionid, 
+        pll.limittypeid as pll_limittypeid, 
+        pll.managedflag as pll_managedflag, 
+        pll.operator as pll_operator, 
+        pll.value1 as value1,
+        pll.value2 as value2,
+        pll.paramid as pll_paramid, 
+        pll.unitsid as pll_unitsid, 
+        pll.usersequence as pll_usersequence
+        
+        from workitem w 
+        JOIN (SELECT workitemid, max (workitemversionid) maxvers FROM workitem GROUP BY workitemid) maxvers ON maxvers.maxvers = w.workitemversionid AND maxvers.workitemid = w.workitemid
+        --left join paramlist p on pi.paramlistid = p.paramlistid and pi.variantid = p.variantid and pi.paramlistversionid = p.paramlistversionid 
+        join workitemitem wi on  w.workitemid = wi.workitemid and wi.workitemversionid = w.workitemversionid
         join paramlistitem pi on wi.keyid1 = pi.paramlistid and wi.keyid3 = variantid
         join (SELECT paramlistid, variantid, max (paramlistversionid) maxvers 
         FROM paramlist GROUP BY paramlistid, variantid) maxvers ON maxvers.paramlistid = pi.paramlistid and maxvers.variantid = pi.variantid AND maxvers.maxvers = pi.paramlistversionid
         join paramlimits pll on pll.paramlistid = pi.paramlistid and 
             pll.variantid = pi.variantid and pll.paramlistversionid = pi.paramlistversionid and pll.paramid = pi.paramid and pll.paramtype = pi.paramtype
-        where w.activeflag = 'Y' and w.versionstatus not in ('E') {}'''.format(workitem_string)
+        where wi.keyid2 = 'C' and w.activeflag = 'Y' and w.versionstatus not in ('E','A') {0}
+        
+        
+        
+        '''.format(workitem_string)
 
         # PERFORM QUERIES
         instrument_data = pd.read_sql(instrument_sql, con = conn)
@@ -551,13 +546,12 @@ class Extraction_Verification:
         new_arr['S_TM_NAME'] = new_arr['S_TM_NAME'].str.split('.').str[0]
         new_arr['S_TM_NAME'] = new_arr['S_TM_NAME'].str.strip()
 
+        new_arr = new_arr.drop(columns=['COMPONENT_EQUIVALENTS'],axis=1)
         #Extracting first list value from list for PRODUCT_CATEGORY_PLATFORM
-        for i in  new_arr.index:
+        for i in new_arr.index:
             product_category_platform =new_arr['PRODUCT_CATEGORY_PLATFORM'][i]
             new_arr['PRODUCT_CATEGORY_PLATFORM'][i] =product_category_platform[0] if product_category_platform else ''
-
-        # Dropping as its coming in dict format
-        new_arr = new_arr.drop(columns=['COMPONENT_EQUIVALENTS'])
+        
         new_arr = new_arr.drop_duplicates()
         
         new_arr['index1'] = new_arr.index
@@ -634,7 +628,7 @@ class Extraction_Verification:
         # Patrick Bray   May-2020     Created     UKN  
         #---------------------------------------------------------------------------
         new_arr['MockTMName']  = (new_arr['S_CHARACTERISTIC'] + ' ' + new_arr['TEST_METHOD_ORIGIN'] + ' ' + new_arr['S_OTHER_TEST_METHOD_NUMBER'] + ' ' + new_arr['BAP_SAP_DESCRIPTION'] + ' ' + new_arr['BAT_SAP_DESCRIPTION']).fillna('')
-        new_arr.loc[new_arr['MockTMName'].str.lower().str.contains('mct|micro', regex = True), 'isMicroMethod'] = True
+        new_arr.loc[new_arr['MockTMName'].str.lower().str.contains('mct|micro|gram stain', regex = True), 'isMicroMethod'] = True
         new_arr['isMicroMethod'] = new_arr['isMicroMethod'].fillna(False)
         new_arr = new_arr.drop(['MockTMName'], axis = 1)
         return new_arr
@@ -729,10 +723,15 @@ class Extraction_Verification:
         #     return ddf[1]['error_message']
         #     else:
         # DEFINE DATA FRAMES
+        #Parts lists only product description, type, version
         df_parts = ddf['df_parts']
+        #spec limits per test per product
         df_specs = ddf['df_specs']
+        #test method gcas to description matching
         df_methods = ddf['df_methods']
+        #plants has which site codes run which products 
         df_plants = ddf['df_plants']
+        #component equivalent have which sites run which suppliers for the product variant 
         df_componentEquivalents = ddf['df_componentEquivalents']
         
         # FILTER DATA FRAMES
@@ -761,9 +760,10 @@ class Extraction_Verification:
 
         # MERGE DATA FRAMES
         no_bat_df2 = pd.merge(df_parts, df_plants, how = 'inner', on=['NAME','REVISION','TYPE'])
-        #help.excel(no_bat_df2, 'v_no_bat_df2_NoSpecs')
-        no_bat_df2 = pd.merge(no_bat_df2, df_specs, how = 'inner', left_on=['NAME'], right_on=['NAME'])
-        #help.excel(no_bat_df2, 'v_no_bat_df2_Specs')
+        help.excel(no_bat_df2, 'v_no_bat_df2_NoSpecs')
+        
+        no_bat_df2 = pd.merge(no_bat_df2, df_specs, how = 'inner', left_on=['NAME','REVISION','TYPE'], right_on=['NAME','REVISION','TYPE'])
+        help.excel(no_bat_df2, 'v_no_bat_df2_Specs')
         df_componentEquivalents = pd.merge(df_parts, df_componentEquivalents, how = 'left', left_on=['NAME','REVISION','TYPE'], right_on=['PART_NAME','PART_REVISION','PART_TYPE'])
         #help.excel(df_componentEquivalents, 'df_componentEquivalents_postJoin')
 
@@ -786,14 +786,14 @@ class Extraction_Verification:
         'TEST_METHOD_SPECIFICS':'S_TEST_METHOD_SPECIFICS',
         'OTHER_TEST_METHOD_NUMBER':'S_OTHER_TEST_METHOD_NUMBER',
         'PLANT_NAME':'PLANT',
-        'TYPE_x':'BAP_TYPE',
+        'TYPE':'BAP_TYPE',
         'SAP_TYPE':'BAP_SAP_TYPE',
         'SAP_DESCRIPTION':'BAP_SAP_DESCRIPTION',
         'DESCRIPTION':'BAP_DESCRIPTION',
         'STATUS':'BAP_STATUS',
         'REVISION_x':'BOM_VERSION',
         'SAMPLING':'S_SAMPLING',
-        'REVISION_x':'BAP_VERSION',
+        'REVISION':'BAP_VERSION',
         'TEST_METHOD_REFERENCE_DOCUMENT_NAME':'TEST_METHOD_REF_DOC_NAME'
         },inplace=True)
 
@@ -809,7 +809,6 @@ class Extraction_Verification:
 
         # Create additional columns
         no_bat_df2['FP_SITECODE'] = site_code_str
-        no_bat_df2['FP_GCAS'] = gcas_str
 
         df_methods['METHOD_MERGED'] = df_methods['TEST_METHOD_NAME'] + "." + df_methods['TEST_METHOD_REVISION']	
     
@@ -978,7 +977,9 @@ class Extraction_Verification:
         dsn_tns = cx_Oracle.makedsn(self.key.def_cred.makedsn1, self.key.def_cred.makedsn2, self.key.def_cred.makedsn3)
         pool = cx_Oracle.SessionPool(dsn = dsn_tns, homogeneous = False, encoding = "UTF-8")
         conn = pool.acquire(user = self.key.def_cred.user, password = self.key.def_cred.password)
-        sql = 'select * from sysuser'
+        sql = '''select su.sysuserid, su.logonname from sysuser su 
+                join sysuserjobtype sj on su.sysuserid = sj.sysuserid 
+                where jobtypeid in ('GlobalMasterData','SysAdmin','NonProd_GlobalMD','LocalMasterData') '''
         user_data = pd.read_sql(sql, con = conn)
         conn.close()
         tnum = user_data[user_data['SYSUSERID'].str.contains(username, case = False, na = False)]

@@ -1,10 +1,9 @@
 <div class="center-align">
-    <h4 class="center-align">Approve the Enovia to Nexus Test Method Matching:<br/>Review the Enovia Test Method ID and Characteristics with the Nexus Test Method ID field and press the check box for the desired match<br/>
-    Multiple matches allowed</h4> 
+    <h4 class="center-align">ALL MATCHING:  Approve the Enovia to Nexus Test Method Pairs<br/>Review the Enovia Test Method ID and Reportable Result with Existing Nexus Test Method ID field and press the check box to select the desired match<br/>Multiple matches allowed. Change and add Matches that do not appear in the list.  Modify the Sampling Plan Source Labels for the selected matches. <br/></h4> 
   </div>
   <div class="buttons-align">
     <button class="button button2" (click)="returnWelcome()"> Back</button>
-    <button class="button button1" (click)="getSelectedRows()">Next ></button>
+    <button class="button button1" (click)="getSelectedRows()" [disabled]="errorDefault != ''">Next ></button>
   </div>
   <div class="div-3">{{errorDefault}}</div>
   <ag-grid-angular 

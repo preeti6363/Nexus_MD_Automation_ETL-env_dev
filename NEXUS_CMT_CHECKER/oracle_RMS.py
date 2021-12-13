@@ -18,8 +18,8 @@ class Services:
     os.chdir(key.ch_dir)
     def __init__(self):
         print('Instantiated an instance of the the Oracle "Services" class.')
-        self.conn_mdps = self.__get_connection_mdps()
-        self.conn_prod = self.__get_connection_prod()
+        # self.conn_mdps = self.__get_connection_mdps()
+        # self.conn_prod = self.__get_connection_prod()
         self.today = date.today()
         
         # Once a record is older than this date, it will be removed in the WS tables.
@@ -56,7 +56,6 @@ class Services:
         return conn_prod
 
     
-    
 
     def decrypt(self,encrypted_secret,key):
         s = encrypted_secret
@@ -68,7 +67,7 @@ class Services:
 
     # Method for closing the database connection.
     def close_connection(self):
-        #self.conn_mdps.close()
+        self.conn_mdps.close()
         self.conn_prod.close()
 
     # Query database passing in a list of values to go into the in statement.    

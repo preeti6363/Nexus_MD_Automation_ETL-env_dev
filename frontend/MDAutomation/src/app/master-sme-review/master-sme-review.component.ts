@@ -20,16 +20,16 @@ export class MasterSmeReviewComponent implements OnInit {
 
   constructor(private productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(LOCAL_STORAGE) private storage: StorageService) { }
   columnDefs = [
-    { field: 'TestMethodID', sortable: true, filter: true,  headerName: 'Test Method ID', resizable: true, suppressSizeToFit: false, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true, checkboxSelection: true},
-    { field: 'TestMethodDesc', sortable: true, filter: true,  headerName: 'Test Method Desc', resizable: true, suppressSizeToFit: false },
-    // { field: 'tm_gcas', sortable: true, filter: true,  headerName: 'TM GCAS', resizable: true, suppressSizeToFit: false },
-    { field: 'GeneratedTMID', sortable: true, filter: true,  headerName: 'Existing Method ID', resizable: true, suppressSizeToFit: false, editable: true},
-    { field: 'SuggestedParameter', editable: true , sortable: true, filter: true,  headerName: 'Existing Reportable Parameter', resizable: true, suppressSizeToFit: false },
+    { field: 'MASTER_GCAS', sortable: true, filter: true,  headerName: 'Master GCAS', resizable: true, suppressSizeToFit: false, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true, checkboxSelection: true},
+    { field: 'MASTER_VERSION', sortable: true, filter: true,  headerName: 'Master Rev', resizable: true, suppressSizeToFit: false},
+    { field: 'source_label_s_field', editable: true, sortable: true, filter: true,  headerName: 'Source Label(s)', resizable: true, suppressSizeToFit: false },
+    { field: 'TestMethodID', editable: true, sortable: true, filter: true,  headerName: 'Test Method ID', resizable: true, suppressSizeToFit: false},
+    { field: 'TestMethodDesc', editable: true, sortable: true, filter: true,  headerName: 'Test Method Desc', resizable: true, suppressSizeToFit: false },
+    { field: 'Parameter_Consumable_Instrument', editable: true, sortable: true, filter: true,  headerName: 'Parameter ID', resizable: true, suppressSizeToFit: false},
+    // { field: 'SuggestedParameter', editable: true , sortable: true, filter: true,  headerName: 'Existing Reportable Parameter', resizable: true, suppressSizeToFit: false },
     { field: 'RefKey', editable: true ,sortable: true, filter: true,  headerName: 'Procedure Number', resizable: true, suppressSizeToFit: false},
     { field: 'Refsys', editable: true ,sortable: true, filter: true,  headerName: 'Procedure Source', resizable: true, suppressSizeToFit: false},
-    { field: 'MASTER_VERSION', editable: true ,sortable: true, filter: true,  headerName: 'MASTER VERSION', resizable: true, suppressSizeToFit: false},
-    { field: 'MASTER_GCAS', editable: true ,sortable: true, filter: true,  headerName: 'MASTER GCAS', resizable: true, suppressSizeToFit: false}
-    
+     
   ];
 
   ngOnInit(): void {
@@ -38,10 +38,13 @@ export class MasterSmeReviewComponent implements OnInit {
       this.productservice.logout()
       this.router.navigate(['/'])
     }
-    else if ((this.storage.get(this.productservice.username)) && ('master-review' in this.storage.get(this.productservice.username))  && (this.AuditTrailService.AuditFilter===false)){
+    else if ((this.storage.get(this.productservice.username)) && ('master_review' in this.storage.get(this.productservice.username))  && (this.AuditTrailService.AuditFilter===false)){
       console.log(this.storage.get(this.productservice.username))
       this.res = this.storage.get(this.productservice.username);
       // this.productservice.postTestMethod(this.res)
+    }
+    else if((this.storage.get(this.productservice.username)) && ('master_review' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===true)){
+      this.res = this.AuditTrailService.AuditValues;
     }
     else 
     {
