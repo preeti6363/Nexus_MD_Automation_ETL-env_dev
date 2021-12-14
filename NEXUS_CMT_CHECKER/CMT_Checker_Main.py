@@ -2,11 +2,14 @@ import oracle_RMS as orc
 import pandas as pd
 import numpy as np
 import os
+import sys
+
 from MDAutomation_ETL.MD_Load_Key import MD_Load_Key
-# from MD_Load_Key import MD_Load_Key
+
 import warnings
 from datetime import datetime
 key = MD_Load_Key()
+
 import checker_functions as cf
 from tkinter.constants import TRUE
 import logging
@@ -66,8 +69,8 @@ class cmt_checker_main():
                             df=cf.prod_data(change_request)
                             summary_df=cf.write_results(writer,df,tabname,df_perm_columms,summary_df)   
                         elif (row.code.find('JIRA') != -1) & (dq_chk is False):
-                            if got_jira==0 :  # if we haven't already retrieved JIRA data, get it
-                                merge_df=cf.prep_jira('mdps',change_request)
+                            if got_jira==0 :  # if we haven't already retrieved JIRA data, get it                   
+                                merge_df=cf.prep_jira('mdps',change_request)                                 
                                 got_jira=1
                                 if isinstance(merge_df, str) ==True:  # check if you found any jira data based upon Long Description
                                     jira_row = pd.DataFrame([[1]], columns=['count'])
@@ -98,12 +101,14 @@ class cmt_checker_main():
                         else: #Run the one environment queries
                             df=cf.send_query_to_env(row.code,env,change_request) 
                             summary_df=cf.write_results(writer,df,tabname,df_perm_columms,summary_df)          
-
+                #DEBUG write out merge_df
+                #merge_df.to_excel(writer, sheet_name='merge_df',index=False,encoding = 'utf-8-sig')
+  
                 # write out summary
                 summary_df.to_excel(writer, sheet_name='Summary',index=False,encoding = 'utf-8-sig')
                 print(summary_df[['Tab','count']])
 
-                # # run dependency checks
+                # # # run dependency checks
                 print ('Running Dependency Checks.')
                 depend_df = self.cmt_dependency_main(change_request)
                 depend_df.to_excel(writer, sheet_name = 'Dependencies',index=False,encoding = 'utf-8-sig')

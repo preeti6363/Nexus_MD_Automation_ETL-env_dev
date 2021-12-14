@@ -129,47 +129,6 @@ def pull_mdps_data(change_request):
     xl_file=key.cDrive + "mdps_sql.xlsx"
     df_code=read_excel(xl_file)
     code=df_code['code'].iloc[0]
-    # #get LINKSDCID from CR
-    # code="""           
-    #         select a.changelogid, a.linksdcid, a.linkkeyid1,a.linkkeyid2, a.linkkeyid3, a.instrumentdesc, s.MDPS_VersionStatus
-    #         from 
-    #         (select max(cl.changelogid) changelogid, cl.linksdcid, cl.linkkeyid1,cl.linkkeyid2, cl.linkkeyid3, i.instrumentdesc
-    #         from lv_sensory_prod.changelog cl
-    #         left join lv_sensory_prod.instrument i
-    #         on cl.linkkeyid1=i.instrumentid
-    #         where cl.changerequestid in  ('<Change Request ID>')
-    #         group by cl.linksdcid, cl.linkkeyid1,cl.linkkeyid2, cl.linkkeyid3, i.instrumentdesc) a
-    #         left join (
-    #          select distinct cl.changelogid, 
-    #           (CASE 
-    #           WHEN cl.linksdcid = 'LV_Worksheet' then worksheet.versionstatus
-    #           WHEN cl.linksdcid = 'LV_WorksheetSection' then worksheetsection.versionstatus
-    #           WHEN cl.linksdcid = 'LimitRule' then limitrule.versionstatus
-    #           WHEN cl.linksdcid = 'Product' then s_product.versionstatus
-    #           WHEN cl.linksdcid = 'ProtocolSDC' then protocol.versionstatus
-    #           WHEN cl.linksdcid = 'QCMethod' then s_qcmethod.versionstatus
-    #           WHEN cl.linksdcid = 'SpecSDC' then spec.versionstatus
-    #           WHEN cl.linksdcid = 'ParamList' then paramlist.versionstatus
-    #           WHEN cl.linksdcid = 'WorkItem' then workitem.versionstatus
-    #           WHEN cl.linksdcid = 'LV_ReagentType' then reagenttype.versionstatus
-    #           WHEN cl.linksdcid = 'LV_SamplingPlan' then S_SAMPLINGPLAN.versionstatus
-    #           END
-    #           ) as MDPS_VersionStatus
-    #           from lv_sensory_prod.changelog cl
-    #           left join lv_sensory_prod.worksheet on worksheet.worksheetid = cl.linkkeyid1 and worksheet.worksheetversionid = cl.linkkeyid2
-    #           left join lv_sensory_prod.worksheetsection on worksheetsection.worksheetsectionid = cl.linkkeyid1 and worksheetsection.worksheetsectionversionid = cl.linkkeyid2
-    #           left join lv_sensory_prod.limitrule on limitrule.limitruleid = cl.linkkeyid1 and limitrule.limitruleversionid = cl.linkkeyid2
-    #           left join lv_sensory_prod.s_product on s_product.s_productid = cl.linkkeyid1 and s_product.s_productversionid = cl.linkkeyid2
-    #           left join lv_sensory_prod.protocol on protocol.protocolid = cl.linkkeyid1 and protocol.protocolversionid = cl.linkkeyid2
-    #           left join lv_sensory_prod.s_qcmethod on s_qcmethod.s_qcmethodid = cl.linkkeyid1 and s_qcmethod.s_qcmethodversionid = cl.linkkeyid2
-    #           left join lv_sensory_prod.spec on spec.specid = cl.linkkeyid1 and spec.specversionid = cl.linkkeyid2
-    #           left join lv_sensory_prod.paramlist on paramlist.paramlistid = cl.linkkeyid1 and paramlist.paramlistversionid = cl.linkkeyid2 and paramlist.variantid = cl.linkkeyid3
-    #           left join lv_sensory_prod.workitem on workitem.workitemid = cl.linkkeyid1 and workitem.workitemversionid = cl.linkkeyid2
-    #           left join lv_sensory_prod.reagenttype on reagenttype.reagenttypeid = cl.linkkeyid1 and reagenttype.reagenttypeversionid = cl.linkkeyid2
-    #           left join lv_sensory_prod.S_SAMPLINGPLAN on s_samplingplan.s_samplingplanid = cl.linkkeyid1 and s_samplingplan.s_samplingplanversionid = cl.linkkeyid2
-    #           where cl.changerequestid in  ('<Change Request ID>') ) s
-    #             on a.changelogid=s.changelogid
-    # """   
     mdps_df=send_query_to_env(code,env,change_request)
     mdps_df = mdps_df.fillna('')
     mdps_df = mdps_df.astype(str)
@@ -182,7 +141,6 @@ def filter_df(df,colname,maskval,dtype):
     mask=df[colname].astype(dtype).str.lower().str.contains((maskval))
     df=df[mask]
     return df
-
 
 def df_merge(df1,df2,leftkey,rightkey,merge_type):
     merged_df=df1.merge(df2,left_on=leftkey, right_on=rightkey,how=merge_type, indicator=True)
@@ -240,7 +198,7 @@ def prep_jira_for_matching(jira_df):
                     val='M' 
         else: 
             val=''
-             #RMS 11/18 code added
+            #RMS 11/18 code added
             clean_summary=row.copy_summary
             # RMS end
         version_jira.at[i,'version']=val
@@ -281,7 +239,6 @@ def prep_cr_for_matching(cr_df):
             cr_df.at[i,'match_key2'] =''
 
     version_cr=cr_df[['CHANGELOGID','LINKSDCID','LINKKEYID1','LINKKEYID2','LINKKEYID3','INSTRUMENTDESC','versioned','match_key','match_key2']]
-
     return version_cr
   
 def pull_CR_data(env,change_request):
@@ -321,18 +278,13 @@ def pull_jira_data(env,change_request):
         msg="ERROR Encountered: "+ errs
         return msg
 
-def handle_instrument(merge_df,merge_df2):
-    print("Handle instruments sub routine")
-    # instruments originally matched on LINKKEYID1 but later moved in INSTRUMENT DESC.  We need to handle either option
-    common = merge_df.merge(merge_df2,on=['key','CHANGELOGID'])   
-    not_matched_df=merge_df[(~merge_df.key.isin(common.key))&(~merge_df.CHANGELOGID.isin(common.CHANGELOGID))]
-    merge_df=pd.concat([not_matched_df, merge_df2], ignore_index=True)
-    return merge_df
+
 
 
 def prep_jira(env,change_request):
     cr_df=pull_CR_data(env,change_request)
     jira_df=pull_jira_data(env,change_request)
+
     if isinstance(jira_df, str) ==True:  # skip if we returned an error message vs dataframe
         return(jira_df)
     else:
@@ -344,22 +296,32 @@ def prep_jira(env,change_request):
         looplist=['LINKSDCID','LINKKEYID1','LINKKEYID2','LINKKEYID3','INSTRUMENTDESC']
         for x in looplist:
             cr_df=data_clean(cr_df,x)
-
         #prepare data for matching
         match_cr=prep_cr_for_matching(cr_df)
         match_jira=prep_jira_for_matching(jira_df)
         # remove cards in backlog status
         match_jira=match_jira[(match_jira['status_name']!="1 Backlog")]
-    
+        
         #compare CR to Jira Cards
         merge_df=df_merge(match_jira,match_cr,leftkey='match_key',rightkey='match_key',merge_type='outer')
         if len(merge_df.match_key2.value_counts()) > 0:
-            merge_df2=df_merge(match_jira,match_cr,leftkey='match_key',rightkey='match_key2',merge_type='inner')
-        merge_df=set_jira_actions(merge_df)
+             merge_df2=df_merge(match_jira,match_cr,leftkey='match_key',rightkey='match_key2',merge_type='inner')
         if merge_df2.empty==False:
             merge_df=handle_instrument(merge_df,merge_df2)
-
+        merge_df=set_jira_actions(merge_df)
+        
         return merge_df
+
+#CODE UPDATED 12/14/2021 by R SIEPEL to address bug on instruments.
+def handle_instrument(merge_df,merge_df2):
+    #pd.set_option('display.max_columns', None)
+    print("Handle instruments sub routine")
+    # instruments originally matched on LINKKEYID1 but later moved in INSTRUMENT DESC.  We need to handle either option
+    common = merge_df.merge(merge_df2,on=['key'])     
+    not_matched_df=merge_df[(~merge_df.key.isin(common.key))]
+    not_matched_df=not_matched_df[not_matched_df['key'].notna()]   
+    merge_df=pd.concat([not_matched_df, merge_df2], ignore_index=True)
+    return merge_df
 
 def jira_comp_missing(df):
     # JIRA Cards in proper status

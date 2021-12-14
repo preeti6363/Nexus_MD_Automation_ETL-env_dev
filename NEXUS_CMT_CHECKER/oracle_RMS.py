@@ -7,15 +7,32 @@ import logging
 import math
 import pandas as pd
 import os
+import sys
+#ROOT_PATH = 'NEXUS_MD_AUTOMATION_ETL'
+#sys.path.append(os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..', ROOT_PATH)))
+
 import time
 import traceback
 from MDAutomation_ETL.MD_Load_Key import MD_Load_Key
 import secrets as s
 
+
  # Class for commonly used methods.
 class Services:
     key = MD_Load_Key()
     os.chdir(key.ch_dir)
+    
+    lib_dir = key.ch_dir
+
+    try:
+        cx_Oracle.init_oracle_client(lib_dir=lib_dir)
+    except Exception as err:
+        print("Error connecting: cx_Oracle.init_oracle_client()")
+        print(err);
+        sys.exit(1);
+
+
+
     def __init__(self):
         print('Instantiated an instance of the the Oracle "Services" class.')
         # self.conn_mdps = self.__get_connection_mdps()
