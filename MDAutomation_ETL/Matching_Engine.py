@@ -459,6 +459,9 @@ class Matching_Engine:
         
         match_all = match_all.drop_duplicates(subset=['JoinKey','GeneratedTMID','SuggestedParameter'],
                                             keep = 'first',inplace=False)
+        # Rename columns required for further transformation
+        match_all = match_all.rename(columns = {'Source Label(s)':'source_label_s_field'})
+        matches = matches.rename(columns = {'Source Label(s)':'source_label_s_field'})
 
         # Modify TM_Frame to tag matches
         tm_frame = pd.merge(match_all[['GeneratedTMID','SuggestedParameter','JoinKey','source_label_s_field']], 
