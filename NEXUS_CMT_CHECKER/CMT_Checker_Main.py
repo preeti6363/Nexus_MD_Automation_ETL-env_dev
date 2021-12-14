@@ -1,3 +1,4 @@
+
 import oracle_RMS as orc
 import pandas as pd
 import numpy as np
@@ -107,14 +108,16 @@ class cmt_checker_main():
                 # write out summary
                 summary_df.to_excel(writer, sheet_name='Summary',index=False,encoding = 'utf-8-sig')
                 print(summary_df[['Tab','count']])
+    
 
                 # # # run dependency checks
-                print ('Running Dependency Checks.')
-                depend_df = self.cmt_dependency_main(change_request)
-                depend_df.to_excel(writer, sheet_name = 'Dependencies',index=False,encoding = 'utf-8-sig')
+                # print ('Running Dependency Checks.')
+                # depend_df = self.cmt_dependency_main(change_request)
+                # depend_df.to_excel(writer, sheet_name = 'Dependencies',index=False,encoding = 'utf-8-sig')
 
                 # save file after all sheets appended
                 writer.save()
+            
 
                 # close Oracle  connection
                 # cf.Oserv.close_connection()

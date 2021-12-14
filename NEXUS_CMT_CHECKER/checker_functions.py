@@ -17,8 +17,19 @@ from MDAutomation_ETL.MD_Load_Key import MD_Load_Key
 key = MD_Load_Key()
 import logging
 import traceback
+from openpyxl import load_workbook
 
 Oserv=orc.Services()
+
+#DEBUG
+def debug_write(df,sheet):
+        book = load_workbook(key.path+'CMT_Checks_debug.xlsx')
+        debug_writer = pd.ExcelWriter(key.path+'CMT_Checks_debug.xlsx', engine='openpyxl') 
+        debug_writer.book = book
+        debug_writer.sheets = dict((ws.title, ws) for ws in book.worksheets)
+        df.to_excel(debug_writer, sheet_name=sheet)
+        debug_writer.save()
+#DEBUG END
 
 def read_csv_file(file,dtype_str):
     df=pd.read_csv(file,sep=',',index_col=False,encoding='utf-8-sig',dtype=dtype_str)
@@ -304,22 +315,51 @@ def prep_jira(env,change_request):
         
         #compare CR to Jira Cards
         merge_df=df_merge(match_jira,match_cr,leftkey='match_key',rightkey='match_key',merge_type='outer')
+        merge_df=merge_df[['key','component','summary','fix_version','status_name','versioned_x','expired_flag','version','match_key','match_key2',
+                          'CHANGELOGID','LINKSDCID','LINKKEYID1','LINKKEYID2','LINKKEYID3','INSTRUMENTDESC','keep_flag']]
+        merge_df.rename(columns={'versioned_x': 'versioned'}, inplace=True)
+        merge_df.key.fillna(merge_df.CHANGELOGID, inplace=True)
         if len(merge_df.match_key2.value_counts()) > 0:
-             merge_df2=df_merge(match_jira,match_cr,leftkey='match_key',rightkey='match_key2',merge_type='inner')
+            merge_df2=df_merge(match_jira,match_cr,leftkey='match_key',rightkey='match_key2',merge_type='inner')
+         
+            merge_df2=merge_df2[['key','component','summary','fix_version','status_name','versioned_x','expired_flag','version','match_key_x','match_key2',
+                           'CHANGELOGID','LINKSDCID','LINKKEYID1','LINKKEYID2','LINKKEYID3','INSTRUMENTDESC','keep_flag']]
+            merge_df2.rename(columns={'versioned_x': 'versioned','match_key_x': 'match_key'}, inplace=True)
         if merge_df2.empty==False:
             merge_df=handle_instrument(merge_df,merge_df2)
+
         merge_df=set_jira_actions(merge_df)
-        
+   
         return merge_df
 
 #CODE UPDATED 12/14/2021 by R SIEPEL to address bug on instruments.
 def handle_instrument(merge_df,merge_df2):
-    #pd.set_option('display.max_columns', None)
+
     print("Handle instruments sub routine")
     # instruments originally matched on LINKKEYID1 but later moved in INSTRUMENT DESC.  We need to handle either option
-    common = merge_df.merge(merge_df2,on=['key'])     
-    not_matched_df=merge_df[(~merge_df.key.isin(common.key))]
-    not_matched_df=not_matched_df[not_matched_df['key'].notna()]   
+    common = merge_df.merge(merge_df2,on=['key']).drop_duplicates().reset_index(drop=True)
+    common=common[['key','component_x','summary_x','fix_version_x','status_name_x','versioned_x','expired_flag_x','version_x','match_key_x',
+                           'CHANGELOGID_y','LINKSDCID_y','LINKKEYID1_y','LINKKEYID2_y','LINKKEYID3_y','INSTRUMENTDESC_y','keep_flag_y']]
+    common.rename(columns={'component_x':'component',
+                            'summary_x':'summary',
+                            'fix_version_x':'fix_version',
+                            'status_name_x':'status_name',
+                            'versioned_x':'versioned',
+                            'expired_flag_x':'expired_flag',
+                            'version_x':'version',
+                            'match_key_x':'match_key',
+                            'CHANGELOGID_y':'CHANGELOGID',
+                            'LINKSDCID_y':'LINKSDCID',
+                            'LINKKEYID1_y':'LINKKEYID1',
+                            'LINKKEYID2_y':'LINKKEYID2',
+                            'LINKKEYID3_y':'LINKKEYID3',
+                            'INSTRUMENTDESC_y':'INSTRUMENTDESC',
+                            'keep_flag_y'  :'keep_flag'  
+                            }, inplace=True)
+
+    not_matched_df=merge_df[(~merge_df.key.isin(common.key))].drop_duplicates().reset_index(drop=True)
+    not_matched_df=not_matched_df[(~not_matched_df.key.isin(common.CHANGELOGID))].drop_duplicates().reset_index(drop=True)
+
     merge_df=pd.concat([not_matched_df, merge_df2], ignore_index=True)
     return merge_df
 
@@ -433,7 +473,7 @@ def pull_prod_depend_data(object_df):
 def jira_version(df):
     # JIRA Cards has required version
     df= df[(df['keep_flag'].isin(("left_only","both")))]  
-    df=df.dropna(subset = ['versioned_x'])
+    df=df.dropna(subset = ['versioned'])
     version_df=filter_df(df,"version","M","str")
     version_df=jira_output_columns(version_df,1)
     return version_df
