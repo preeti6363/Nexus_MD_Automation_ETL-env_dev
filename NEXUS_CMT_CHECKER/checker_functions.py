@@ -11,6 +11,9 @@ pd.options.mode.chained_assignment = None  # default='warn'
 import os
 import jira
 import glob
+import json
+from numbers import Number
+from decimal import Decimal
 
 from MDAutomation_ETL.MD_Load_Key import MD_Load_Key
 # from MD_Load_Key import MD_Load_Key
@@ -21,7 +24,7 @@ from openpyxl import load_workbook
 
 Oserv=orc.Services()
 
-#DEBUG
+#utility to write out data for debugging purposes
 def debug_write(df,sheet):
         book = load_workbook(key.path+'CMT_Checks_debug.xlsx')
         debug_writer = pd.ExcelWriter(key.path+'CMT_Checks_debug.xlsx', engine='openpyxl') 
@@ -29,7 +32,7 @@ def debug_write(df,sheet):
         debug_writer.sheets = dict((ws.title, ws) for ws in book.worksheets)
         df.to_excel(debug_writer, sheet_name=sheet)
         debug_writer.save()
-#DEBUG END
+
 
 def read_csv_file(file,dtype_str):
     df=pd.read_csv(file,sep=',',index_col=False,encoding='utf-8-sig',dtype=dtype_str)
@@ -42,6 +45,13 @@ def read_excel(xl_file):
 
 def write_excel_sheet(writer, sheet,df):
     df.to_excel(writer, sheet_name=sheet,index=False,encoding='utf-8-sig')
+
+def is_float(value):
+  try:
+    float(value)
+    return True
+  except:
+    return False
 
 def write_results(writer,df,tabname,df_perm_columms,summary_df):
     #write out results 
@@ -178,44 +188,47 @@ def prep_jira_for_matching(jira_df):
         # work expired
         expired=lower_val.split('-')
 
-        if 'expired' in expired: 
+        if 'expired' in expired[len(expired)-1]: # account for variations on how expired is written
             val='E'
             if '-expired' in lower_val:
                 #version_jira.at[i,'copy_summary'] = lower_val.replace('-expired','')
-                lower_val = row.copy_summary.lower().replace('-expired','')
-                
-            else: 
+                lower_val = row.copy_summary.lower().replace('-expired','')              
+            else:
                 #version_jira.at[i,'copy_summary'] = lower_val.replace('expired','')
                 lower_val = row.copy_summary.lower().replace('expired','')
         else: 
             val=''
+        # if i>30 and i<40:
+        #     print(i,"row",row.summary)
+        #     print("copy_summary",row.copy_summary)
+        #     print("expired flag", val)
         version_jira.at[i,'expired_flag']=val
 
         # version
         if row.versioned=='Y':
-            #lower_val=row.copy_summary.lower() 
             v=lower_val.split('-v')[-1]  # find the dash and then extract after -
-            #RMS 11/18 code added
             clean_summary=lower_val.split('-v')[0]
-            # RMS end
             if v==lower_val:  # no version found
                 val='M'
             else:  # version found 
-               # v=v.replace('v','') # remove the v
-                if v.isnumeric():  # if remaining is number, consider it the version
-                    val=v
-                    version= lower_val.replace('-v' + val,'')
+                if is_float(v):
+                    val=v.split('.')[0]         
                 else:
                     val='M' 
         else: 
             val=''
-            #RMS 11/18 code added
             clean_summary=row.copy_summary
-            # RMS end
         version_jira.at[i,'version']=val
-         #RMS 11/18 code updated
+
+        # if i>30 and i<40:
+        #     print("versioned",row.versioned)
+        #     print("split for version",lower_val.split('-v')[-1])
+        #     print("numeric check",is_float(lower_val.split('-v')[-1]))
+        #     print("clean_summary",clean_summary)
+        #     print("identified version",val)
+        #     #print("version",lower_val.replace('-v' + v,'').split('.')[0])
+        #     print("matchkey",row.copy_LINKSDCID + '|' + clean_summary + '|' + val)
         version_jira.at[i,'match_key'] = row.copy_LINKSDCID + '|' + clean_summary + '|' + val
-        # RMS end
     version_jira=version_jira[['key','component','summary','fix_version', 'status_name','versioned','expired_flag','version','match_key']]
     return version_jira
 
@@ -240,7 +253,6 @@ def prep_cr_for_matching(cr_df):
         else: 
             cr_df.at[i,'match_key'] = row.copy_LINKSDCID + '|' + row.copy_LINKKEYID1 + '|' 
         # instruments have a second possible match so add addtional key
-        # UPDATE 11/1 to trap for empty instrument desc and skip
         if row.LINKSDCID=='Instrument':
             if row.copy_INSTRUMENTDESC!=None:
                 cr_df.at[i,'match_key2'] = row.copy_LINKSDCID + '|' + str(row.copy_INSTRUMENTDESC) + '|' 
@@ -254,7 +266,6 @@ def prep_cr_for_matching(cr_df):
   
 def pull_CR_data(env,change_request):
     mdps_df=pull_mdps_data(change_request)
-    #outfile=filepath('JIRA_'+change_request+'.xlsx')
     mapfile=key.cDrive + 'LV_JIRA_object_mapping.xlsx'
     map_df=read_excel(mapfile)
     #Merge the mapping to the jira and mdps dataframes
@@ -264,19 +275,33 @@ def pull_CR_data(env,change_request):
 
 
 def pull_jira_data(env,change_request):
+    global longdesc
     j = jira.JIRA()
     # get Fixversion from query to get CR Long Description
     code="select longdescription from lv_sensory_prod.changerequest where changerequestid =  '<Change Request ID>' "
     ldesc=send_query_to_env(code,env,change_request)
     maskval=ldesc.iloc[0]['LONGDESCRIPTION']
+    longdesc=maskval
+
     project_name = 'E2E LIMS ELN'
-    data=j.fetch_issues(project_name,maskval)
-    #data=j.get_jira_issue_search_post_json(project_name,maskval)
+    data=j.get_jira_issue_search_post_json(project_name,maskval)
+
     if data.get('errorMessages')==None:
-        cr_jira=j.convert_json_to_df('issue_search_post')
+        file = combine_csv_into_one(key.path+'temp',longdesc)
+        cr_jira=read_csv_file(file,'str')
+        cr_jira=cr_jira[['key','component_name','summary','assigneefix_version_name','status_name']]
+        cr_jira.rename(columns={'component_name': 'component','assigneefix_version_name': 'fix_version'}, inplace=True)
+        #create multiple rows for each component value in JIRA
+        col_list='component'
+     
+        print("Jira object count",len(cr_jira.index))
+        #debug_write(cr_jira,'cr_jira')
+        #delete csv from temp file
+        delete_all_csv(key.path+'temp',longdesc)
         # read in mappings to translate JIRA objects to LV Objects
         mapfile=key.cDrive + 'LV_JIRA_object_mapping.xlsx'
         map_df=read_excel(mapfile)
+      
         #Merge the mapping to the jira and mdps dataframes - changed to outer to keep empty components
         cr_jira=df_merge(cr_jira,map_df,leftkey='component',rightkey='component',merge_type='outer')
         cr_jira = cr_jira[cr_jira.key.notnull()]
@@ -289,12 +314,18 @@ def pull_jira_data(env,change_request):
         msg="ERROR Encountered: "+ errs
         return msg
 
-
+def save_json_to_file(data,filename):
+    # Make a temporary directory if it does not exist.
+    if not os.path.exists('temp'):
+        os.makedirs('temp')
+        with open('temp/' + filename + '.json', 'w') as outfile:
+            json.dump(data, outfile, indent=4)
 
 
 def prep_jira(env,change_request):
     cr_df=pull_CR_data(env,change_request)
     jira_df=pull_jira_data(env,change_request)
+    #debug_write(jira_df,'jira_df')
 
     if isinstance(jira_df, str) ==True:  # skip if we returned an error message vs dataframe
         return(jira_df)
@@ -312,24 +343,33 @@ def prep_jira(env,change_request):
         match_jira=prep_jira_for_matching(jira_df)
         # remove cards in backlog status
         match_jira=match_jira[(match_jira['status_name']!="1 Backlog")]
+         #compare CR to Jira Cards
         
-        #compare CR to Jira Cards
+        #debug_write(match_jira,'match_jira')
+        #debug_write(match_cr,'match_cr')
+        
         merge_df=df_merge(match_jira,match_cr,leftkey='match_key',rightkey='match_key',merge_type='outer')
+        #debug_write(merge_df,'merge_df1')
         merge_df=merge_df[['key','component','summary','fix_version','status_name','versioned_x','expired_flag','version','match_key','match_key2',
                           'CHANGELOGID','LINKSDCID','LINKKEYID1','LINKKEYID2','LINKKEYID3','INSTRUMENTDESC','keep_flag']]
         merge_df.rename(columns={'versioned_x': 'versioned'}, inplace=True)
         merge_df.key.fillna(merge_df.CHANGELOGID, inplace=True)
+        
+        #debug_write(merge_df,'merge_df2')
+        
         if len(merge_df.match_key2.value_counts()) > 0:
             merge_df2=df_merge(match_jira,match_cr,leftkey='match_key',rightkey='match_key2',merge_type='inner')
          
             merge_df2=merge_df2[['key','component','summary','fix_version','status_name','versioned_x','expired_flag','version','match_key_x','match_key2',
                            'CHANGELOGID','LINKSDCID','LINKKEYID1','LINKKEYID2','LINKKEYID3','INSTRUMENTDESC','keep_flag']]
             merge_df2.rename(columns={'versioned_x': 'versioned','match_key_x': 'match_key'}, inplace=True)
+            #debug_write(merge_df2,'merge_df3')
+        
         if merge_df2.empty==False:
             merge_df=handle_instrument(merge_df,merge_df2)
-
+        #debug_write(merge_df,'pre jira actions')    
         merge_df=set_jira_actions(merge_df)
-   
+        #debug_write(merge_df,'post jira actions')    
         return merge_df
 
 #CODE UPDATED 12/14/2021 by R SIEPEL to address bug on instruments.
@@ -516,3 +556,29 @@ def count_objects_in_cr(change_request):
     countobj=send_query_to_env(code,env,change_request)
     print(countobj, 'this is obj in cr')
     return countobj
+
+
+def combine_csv_into_one(source_dir,longdesc):
+    # All files ending with .csv
+    csv_filename=longdesc.replace(" ", "_") 
+    all_filenames=glob.glob(source_dir+"/*"+csv_filename+"*.csv")
+    
+    combined_csv_data = pd.concat([pd.read_csv(source_dir) for source_dir in all_filenames])
+    #sort the combined record by key and then updated desc
+    combined_csv_data.sort_values(by=['key','updated'],ascending=False,inplace=True)
+    # keep only the first record for each key
+    combined_csv_data.drop_duplicates(subset='key', keep="first",inplace=True)
+    #write out csv file
+    file='combined_csv_data.csv'
+    combined_csv_data.to_csv(file,index=False,encoding='utf-8-sig' ) 
+    return file
+
+def delete_all_csv(f,longdesc):
+    dir_name = f
+    csv_filename=longdesc.replace(" ", "_")
+    test = os.listdir(dir_name)
+    for item in test:
+        if item.endswith(".csv") :
+            if csv_filename in item:
+                os.remove(os.path.join(dir_name, item))
+       

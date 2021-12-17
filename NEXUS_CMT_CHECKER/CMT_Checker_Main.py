@@ -90,7 +90,7 @@ class cmt_checker_main():
                                 elif (row.code=='JIRA_status'):
                                     df=cf.jira_status(merge_df)
                                     summary_df=cf.write_results(writer,df,tabname,df_perm_columms,summary_df)
-                                elif (row.code=='JIRA_version'):
+                                elif (row.code=='JIRA_version'): 
                                     df=cf.jira_version(merge_df)
                                     summary_df=cf.write_results(writer,df,tabname,df_perm_columms,summary_df)
                                 elif (row.code=='JIRA_jira_not_CR'):

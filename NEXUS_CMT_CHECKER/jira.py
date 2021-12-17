@@ -10,6 +10,9 @@ import pandas as pd
 import numpy as np
 from datetime import datetime
 from pandas.io.json import json_normalize
+import glob
+from MDAutomation_ETL.MD_Load_Key import MD_Load_Key
+key = MD_Load_Key()
 
 
 import secrets as s
@@ -23,40 +26,16 @@ class JIRA:
         self.headers = {'Accept':'application/json'}
         self.auth = HTTPBasicAuth(email, api_key)
 
+
     # Method to save json data to a file.  NOTE: Created as a method as it will likley be reused.
     def save_json_to_file(self,data,filename):
         # Make a temporary directory if it does not exist.
-        if not os.path.exists('temp'):
-            os.makedirs('temp')
-        with open('temp/' + filename + '.json', 'w') as outfile:
+        if not os.path.exists(key.path+'temp'):
+            os.makedirs(key.path+'temp')
+        with open(key.path+'temp/' + filename + '.json', 'w') as outfile:
             json.dump(data, outfile, indent=4)
 
-    #Method for fetching issues.
-    def fetch_issues(self,project,fixversion):
-        url = self.base_url + 'search'
-        headers = {
-                "Accept": "application/json",
-                "Content-Type": "application/json"
-            }
-
-        payload = json.dumps( {
-                "expand": ["issues"],
-                "jql": "project = '"+project+"' AND status != '11 Descoped' AND fixVersion='"+fixversion+"'",
-                "maxResults": 5000,
-                "fieldsByKeys": False,
-                 "fields": ["key","summary","assignee","status","labels","components","updated","summary","description","fixVersions"]
-   
-                } )
-
-            # API Call.        
-        response = requests.request('POST', url=url, data=payload, headers=headers, auth=self.auth)
-        data = response.json()
-        self.save_json_to_file(data,'issue_search_post')
-        return data
-
-    
-        
-    def convert_json_to_df(self,filename):
+    def convert_json_to_csv(self,filename,csv_filename):
         # Method for string concatenation for lists.
         def concat(base_value, new_value):
             delimitor = '|'
@@ -66,10 +45,8 @@ class JIRA:
                 base_value = base_value + delimitor + new_value
             return base_value
 
-        # Open JSON File and load content in to memory.
-        
-        with open('temp/'+filename+'.json') as json_file:
-            #print("json filename:", json_file)
+        # Open JSON File and load content in to memory.        
+        with open(key.path+'temp/'+filename+'.json') as json_file:
             data = json.load(json_file)
 
         # Itterate thru dictionary to flatten data into pandas dataframe.
@@ -97,7 +74,7 @@ class JIRA:
             id = issue['id']
 
             # Fetch the Issue Key
-            key = issue['key']
+            ikey = issue['key']
 
             # Fetch the Issue Summary
             summary = issue['fields']['summary']
@@ -155,7 +132,7 @@ class JIRA:
             df1 = pd.DataFrame(
                 [[
                     id,
-                    key,
+                    ikey,
                     summary,
                     component_name,
                     description_content_content_text,
@@ -174,18 +151,108 @@ class JIRA:
 
         df = df.replace(np.nan, '', regex=True)
         df.reset_index(inplace=True, drop=True)
-        df=df[['key','component_name','summary','description_content_content_text','assigneefix_version_name','status_name']]
-        df.rename(columns={'component_name': 'component','description_content_content_text': 'description','assigneefix_version_name': 'fix_version'}, inplace=True)
+        df.to_csv(key.path+'temp/'+csv_filename+'.csv',index=False,encoding='utf-8-sig')
+
+    # Fetch Issues via Post Request.  NOTE: Must specificy the field you are looking for in method, or refact to pass into method.
+    def get_jira_issue_search_post_json(self,project,fixversion):    
+        #Method for getting the total issues for a project
+        def get_jira_project_totals(self,project,cutoff_date):
+                # https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-search/#api-rest-api-3-search-get
+                url = self.base_url + 'search'
+                #query = {'jql':"project = '"+project+"' AND updated>='"+cutoff_date+"'",}
+                query = {'jql':"project = '"+project+"'AND issuetype = 'Task' AND status != '11 Descoped' AND fixVersion='"+fixversion+"'",}
+                response = requests.request('GET', url=url, headers=self.headers, auth=self.auth, params=query)
+                data = response.json()
+                total = data['total']
+                return total
+
+        #Method for recursively fetching issues.
+        def fetch_issues(project,startAt, maxResults,sub_total,fixversion):
+            url = self.base_url + 'search'
+            headers = {
+                "Accept": "application/json",
+                "Content-Type": "application/json"
+            }
+
+            payload = json.dumps( {
+                "expand": ["issues"],
+                
+                "jql":"project = '"+project+"'AND issuetype = 'Task' AND status != '11 Descoped' AND fixVersion='"+fixversion+"'",
+                "maxResults": maxResults,
+                "fieldsByKeys": False,
+                 "fields": ["key","summary","assignee","status","labels","components","updated","summary","description","fixVersions"],
+                "startAt": startAt
+                } )
+
+            # API Call.        
+            response = requests.request('POST', url=url, data=payload, headers=headers, auth=self.auth)
+            data = response.json()
+
+            #Query next page of issues and append to current list of issues
+
+            if(startAt + maxResults < sub_total):
+                startAt = startAt + maxResults
+                data_new = fetch_issues(project,startAt,maxResults,sub_total,fixversion)
+                data['issues'] =  data['issues'] + data_new['issues']
+            return data
+
+        #Method for recursively fetching issues since cutoff date.
+        
+        def fetch_issues_by_fixversion(project,startAt, maxResults,sub_total,fixversion):
+            #KEEP FUNCTION
+            #https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-search/#api-rest-api-3-search-post
+            url = self.base_url + 'search'
+            headers = {
+                "Accept": "application/json",
+                "Content-Type": "application/json"
+            }
+            # Add jira documentation URL
+            payload = json.dumps( {
+                "expand": ["issues"],
+                "jql": "project = '"+project+"'AND issuetype = 'Task' AND status != '11 Descoped' AND fixVersion='"+fixversion+"'",
+                "maxResults": maxResults,
+                "fieldsByKeys": False,
+                "fields": ["key","summary","assignee","status","labels","components","updated","summary","description","fixVersions"],
+                "startAt": startAt
+                } )
+
+            # API Call.        
+            response = requests.request('POST', url=url, data=payload, headers=headers, auth=self.auth)
+            data = response.json()
+
+            #Query next page of issues and append to current list of issues
+
+            if(startAt + maxResults < sub_total):
+                startAt = startAt + maxResults
+                data_new = fetch_issues(project,startAt,maxResults,sub_total,fixversion)
+                data['issues'] =  data['issues'] + data_new['issues']
+            return data
+
+
+        # The maximum number of issues returned per api call.  Start with the first issue.
+        total=get_jira_project_totals(self,project,fixversion)
  
-        return df
+        maxResults = 50
+        startAt = 0
+        # write out csv files in chunks
+        total_fetched = 0
+        issues_df=pd.DataFrame
+       
+        if total<1000:
+            sub_total=total
+        else:
+            sub_total=1000
+                  
+        while (total_fetched<total):
+            data = fetch_issues_by_fixversion(project,startAt,maxResults,sub_total+startAt,fixversion)
+            self.save_json_to_file(data,'issue_search_post')
+            csv_filename=fixversion+"_"+str(startAt)
+            csv_filename=csv_filename.replace(" ", "_")
+            self.convert_json_to_csv("issue_search_post",csv_filename)
+            total_fetched=total_fetched+len(data['issues'])
+            startAt=total_fetched
+        return data 
 
 
-        
-
-
-
-
-        
-        
 
     
