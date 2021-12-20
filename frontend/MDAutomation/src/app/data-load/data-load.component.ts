@@ -31,27 +31,33 @@ export class DataLoadComponent implements OnInit {
       // console.log(this.productservice.getMAFrame())
       // recall the selected product data
       this.SelectedProd = this.productservice.getMAFrame();
+      // this.loadApproval = true;
       // include load request as part of this response
       this.SelectedProd.push(this.loadApproval);
       // submit api request to finish transformation and begin load
       this.productservice.postTMSelected(this.SelectedProd).subscribe((data) => {
         this.res = data;
         this.loadSuccess = true;
-        if (this.loadApproval) {
+        if ((this.loadApproval) && !(this.res['Error_Unit_Suppler']) && !(this.res['Error_Supplier']) && !(this.res['Error_Unit'])) {
           this.MsgToDisplay = 'Load Successful';
         }
-        else if (this.res['Error_Unit']){
-          this.MsgToDisplay = this.res['Error_Unit'];
+        else if (this.res['Error_Unit_Suppler']){
+          this.MsgToDisplay = this.res['Error_Unit_Suppler'];
           this.loading = false;
         }
         else if (this.res['Error_Supplier']){
           this.MsgToDisplay = this.res['Error_Supplier'];
           this.loading = false;
         }
+        else if (this.res['Error_Unit']){
+          this.MsgToDisplay = this.res['Error_Unit'];
+          this.loading = false;
+        }
         else {
           this.MsgToDisplay = 'Transformation Successful';
         }
         this.loading = false;
+        this.SelectedProd.pop();
       },
       error => {
         this.loading = false;
