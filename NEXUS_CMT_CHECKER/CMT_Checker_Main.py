@@ -110,10 +110,10 @@ class cmt_checker_main():
                 print(summary_df[['Tab','count']])
     
 
-                # # # run dependency checks
-                # print ('Running Dependency Checks.')
-                # depend_df = self.cmt_dependency_main(change_request)
-                # depend_df.to_excel(writer, sheet_name = 'Dependencies',index=False,encoding = 'utf-8-sig')
+                # run dependency checks
+                print ('Running Dependency Checks.')
+                depend_df = self.cmt_dependency_main(change_request)
+                depend_df.to_excel(writer, sheet_name = 'Dependencies',index=False,encoding = 'utf-8-sig')
 
                 # save file after all sheets appended
                 writer.save()
