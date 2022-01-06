@@ -163,7 +163,10 @@ class JIRA:
                 query = {'jql':"project = '"+project+"'AND issuetype = 'Task' AND status != '11 Descoped' AND fixVersion='"+fixversion+"'",}
                 response = requests.request('GET', url=url, headers=self.headers, auth=self.auth, params=query)
                 data = response.json()
-                total = data['total']
+                try:
+                    total = data['total']
+                except:
+                    total=0
                 return total
 
         #Method for recursively fetching issues.
@@ -231,26 +234,28 @@ class JIRA:
 
         # The maximum number of issues returned per api call.  Start with the first issue.
         total=get_jira_project_totals(self,project,fixversion)
- 
-        maxResults = 50
-        startAt = 0
-        # write out csv files in chunks
-        total_fetched = 0
-        issues_df=pd.DataFrame
-       
-        if total<1000:
-            sub_total=total
+        if total==0:
+            data={'errorMessages': ["The name does not exist for the field 'fixVersion'."], 'warningMessages': []}
         else:
-            sub_total=1000
-                  
-        while (total_fetched<total):
-            data = fetch_issues_by_fixversion(project,startAt,maxResults,sub_total+startAt,fixversion)
-            self.save_json_to_file(data,'issue_search_post')
-            csv_filename=fixversion+"_"+str(startAt)
-            csv_filename=csv_filename.replace(" ", "_")
-            self.convert_json_to_csv("issue_search_post",csv_filename)
-            total_fetched=total_fetched+len(data['issues'])
-            startAt=total_fetched
+            maxResults = 50
+            startAt = 0
+            # write out csv files in chunks
+            total_fetched = 0
+            issues_df=pd.DataFrame
+        
+            if total<1000:
+                sub_total=total
+            else:
+                sub_total=1000
+                    
+            while (total_fetched<total):
+                data = fetch_issues_by_fixversion(project,startAt,maxResults,sub_total+startAt,fixversion)
+                self.save_json_to_file(data,'issue_search_post')
+                csv_filename=fixversion+"_"+str(startAt)
+                csv_filename=csv_filename.replace(" ", "_")
+                self.convert_json_to_csv("issue_search_post",csv_filename)
+                total_fetched=total_fetched+len(data['issues'])
+                startAt=total_fetched
         return data 
 
 
