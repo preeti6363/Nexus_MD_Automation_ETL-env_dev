@@ -26,11 +26,11 @@ export class CmtOutputPageComponent implements OnInit {
     ];
 
   ngOnInit(): void {
-    // if (!this.productservice.token) {
-    //   this.productservice.logout()
-    //   this.router.navigate(['/'])
-    // }
-    // else
+    if (!this.productservice.token) {
+      this.productservice.logout()
+      this.router.navigate(['/'])
+    }
+    else
     {
     this.res = this.CmtCheckerService.getSummaryFrame();
   }
