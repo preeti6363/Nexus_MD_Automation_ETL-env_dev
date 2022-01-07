@@ -120,10 +120,11 @@ class Extraction_Verification:
             print (a, b)
             #new_arr_new, units_dict_new, df_componentEquivalents_new = self.data_pull(a, b, help, test, site_info, key)
             new_arr_new, df_methods, df_componentEquivalents_new = self.construct_initial_query(a, b, help) 
-            new_arr_new = self.enovia_row_splitting(new_arr_new)
+            # new_arr_new = self.enovia_row_splitting(new_arr_new)
             if (new_arr_new.__contains__('not found')):
                 print(new_arr_new, 'new_arr_new')
                 return new_arr_new, '', ''
+            new_arr_new = self.enovia_row_splitting(new_arr_new)
             new_arr_list.append(new_arr_new)
             df_componentEquivalents_list.append(df_componentEquivalents_new)
         final_new_arr = pd.concat(new_arr_list)
