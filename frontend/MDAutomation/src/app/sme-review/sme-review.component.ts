@@ -20,7 +20,7 @@ export class SmeReviewComponent implements OnInit {
 
   constructor(private productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(LOCAL_STORAGE) private storage: StorageService) { }
   columnDefs = [
-    { field: 'JoinKey', sortable: true, filter: true,  headerName: 'Part GCAS', resizable: true, suppressSizeToFit: false, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true, checkboxSelection: true },
+    { field: 'JoinKey', cellRenderer: this.checkseln.bind(this), sortable: true, filter: true,  headerName: 'Part GCAS', resizable: true, suppressSizeToFit: false, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true, checkboxSelection: true },
     { field: 'PART_TYPE', sortable: true, filter: true,  headerName: 'Part Type', resizable: true, suppressSizeToFit: false},
     { field: 'source_label_s_field', sortable: true, filter: true,  headerName: 'Source Label(s)', resizable: true, suppressSizeToFit: false, editable: true},
     { field: 'TestMethodID', editable: true , sortable: true, filter: true,  headerName: 'Test Method ID', resizable: true, suppressSizeToFit: false },
@@ -64,6 +64,19 @@ export class SmeReviewComponent implements OnInit {
                   }        
       )
               }
+  }
+
+  checkseln (params: any): any {
+    // actions that complete upon creation of the grid
+    // Autosize columns to the screen size
+    params.api.sizeColumnsToFit();
+    params.api.forEachLeafNode( (Node: any) => {
+      Node.setSelected(Node.data.approve_match == 'Y');
+    })
+      params.forEachNode((row: { id: any; }, index: any) => {
+        params.getRowNode(row.id).selectThisNode(true);
+      });
+    
   }
 
   onGridReady(params: { api: { sizeColumnsToFit: () => void; }; }) {

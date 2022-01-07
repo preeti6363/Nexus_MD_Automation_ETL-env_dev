@@ -24,8 +24,8 @@ class UI_Transformation:
     # Multiple Finished Product Selection
     def retrieve_fp_info(self):
         # placeholder until this data can be input from the UI
-        gcas_str = ['80305406']
-        site_code_str = ['1725']
+        gcas_str = ['80326729']
+        site_code_str = ['1719']
         # gcasversion_str = ['001','001', '002', '001']
         # fptype_str = ['Finished Product Part','Finished Product Part','Finished Product Part','Finished Product Part']
         return gcas_str, site_code_str

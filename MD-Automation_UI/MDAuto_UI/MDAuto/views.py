@@ -651,7 +651,7 @@ def masterReviewapi(request):
             return JsonResponse({'MatchingError': '! ERROR: The Test Method, Parameter combinations below do not exist in MDPS !'})
         else:
             help.excel(tm_match_keys,'55.whatis tm_match_keys before in pop')
-            matches, match_all = me.populate_matches(tm_match_keys_ui)
+            matches, match_all = me.populate_matches(tm_match_keys)
             # Attaches new_arr, adds source_label to tm_frame, tags matches
             matches, tm_frame = me.attach_new_arr(matches, tm_frame, new_arr, match_all)
             print(str(len(matches)), 'MATCHES:\n')
@@ -698,6 +698,7 @@ def reviewapi(request):
         # Load Result from Frontend
         result=json.loads(request.body)
         master_tmrev = pd.DataFrame(result)
+        master_tmrev['approve_match'] = 'Y'
         if not master_tmrev.empty:
             store_data(master_tmrev, 'a_master_review_frame', key)
         # qs = AMasterReviewFrame.objects.all()

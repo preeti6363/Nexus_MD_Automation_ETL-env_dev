@@ -25,10 +25,10 @@ export class CmtInputPageComponent implements OnInit {
    }
 
   ngOnInit(): void {
-    // if (!this.productservice.token) {
-    //   this.productservice.logout()
-    //   this.router.navigate(['/'])
-    // }
+    if (!this.productservice.token) {
+      this.productservice.logout()
+      this.router.navigate(['/'])
+    }
   }
 
   onSubmit() {
