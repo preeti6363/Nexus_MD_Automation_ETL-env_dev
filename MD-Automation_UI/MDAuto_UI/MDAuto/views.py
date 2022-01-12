@@ -349,8 +349,6 @@ def productapi(request):
         help.write_pickle_dataframe(site_code_list,'site_code_str')
         help.write_pickle_dataframe(rand, 'rand')
         # json format to post thru API
-        new_json = new_arr.to_json(orient = 'records')
-        request.session['new_arr'] = new_json
         # parsing the DataFrame in json format. 
         json_records = prod_frame.reset_index().to_json(orient ='records') 
         data = [] 
@@ -411,8 +409,6 @@ def masterframeapi(request):
         store_data(master_frame, 'a_master_frame', key)
         store_data(tm_new_arr, 'a_tm_new_arr', key)
         store_data(prod_frame, 'a_prod_frame', key)
-        new_json = master_frame.to_json(orient = 'records')
-        request.session['master_frame'] = new_json
         # parsing the DataFrame in json format. 
         json_records = master_frame.reset_index().to_json(orient ='records') 
         data = [] 
@@ -475,8 +471,6 @@ def testmethodapi(request):
         tm_frame_merged = pd.merge(tm_frame, new_arr, left_on = ['JoinIndex', 'JoinKey'], right_on = ['index1','S_GCAS'], how = 'left')
         help.excel(tm_frame, 'tm_frame_test1.0')
         store_data(tm_frame, 'a_tm_frame', key)
-        new_json = tm_frame_merged.to_json(orient = 'records')
-        request.session['testMethods'] = new_json
         # parsing the DataFrame in json format. 
         json_records = tm_frame_merged.reset_index().to_json(orient ='records') 
         data = [] 
@@ -541,9 +535,7 @@ def mastermatchingapi(request):
         store_data(tm_match_keys, 'a_method_match_store', key)
         store_data(tm_frame, 'a_tm_frame', key)
         store_data(new_arr, 'a_new_arr', key)
-        # Dataframe in Jspn format
-        new_json = master_match.to_json(orient = 'records')
-        request.session['master_match'] = new_json
+        # Dataframe in Json format
         # parsing the DataFrame in json format. 
         json_records = master_match.reset_index().to_json(orient ='records') 
         data = [] 
@@ -600,15 +592,11 @@ def matchingapi(request):
         # store_data(tm_frame, 'a_tm_frame_intermediate', key)
         # store_data(matches, 'a_match_frame_mm', key)
         store_data(tm_match_keys, 'a_method_match_store', key)
-        # Dataframe in Jspn format
-        new_json = tm_match_keys.to_json(orient = 'records')
-        request.session['tm_match_keys'] = new_json
         # parsing the DataFrame in json format. 
         json_records = tm_match_keys.reset_index().to_json(orient ='records') 
         data = [] 
         data = json.loads(json_records) 
         context = {'match_store': data} 
-
         return JsonResponse(context)
     except Exception as e:
         print(traceback.format_exc())
@@ -661,8 +649,7 @@ def masterReviewapi(request):
             store_data(master_tmrev, 'a_master_review_frame', key)
             store_data(tm_frame, 'a_tm_frame_intermediate', key)
             store_data(matches, 'a_match_frame_mm', key)
-            new_json = master_tmrev.to_json(orient = 'records')
-            request.session['master_review'] = new_json
+            # parsing the DataFrame in json format. 
             json_records = master_tmrev.reset_index().to_json(orient ='records') 
             data = [] 
             data = json.loads(json_records) 
@@ -727,8 +714,7 @@ def reviewapi(request):
         #     tm_frame['dataload_id'] = DI
         store_data(main_tmrev, 'a_tm_frame_review', key)
         # tm_frame = tm_frame.drop_duplicates(['TestMethodID', 'PLVariant', 'ParameterListID', 'Parameter_Consumable_Instrument'])
-        new_json = main_tmrev.to_json(orient = 'records')
-        request.session['tm_frame_review'] = new_json
+        # parsing the DataFrame in json format. 
         json_records = main_tmrev.reset_index().to_json(orient ='records') 
         data = [] 
         data = json.loads(json_records) 
@@ -800,8 +786,6 @@ def modelassignapi(request):
         # Extract selected products and methods
         # Should pull all JoinKey, JoinIndex
         # parsing the DataFrame in json format. 
-        new_json = tm_frame_new.to_json(orient = 'records')
-        request.session['tm_frame_model_matched'] = new_json
         json_records = tm_frame_new.to_json(orient ='records') 
         data = [] 
         data = json.loads(json_records) 
