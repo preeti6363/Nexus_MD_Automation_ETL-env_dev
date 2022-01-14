@@ -445,6 +445,7 @@ def testmethodapi(request):
         # Load Result from Frontend
         result=json.loads(request.body)
         master_frame = pd.DataFrame(result)
+        master_frame['approve_match'] = 'Y'
         # Split type approval
         typeApprove = help.read_pickle_dataframe('typeApprove')
         changeRequestID = help.read_pickle_dataframe('changeRequestID')
@@ -655,6 +656,25 @@ def masterReviewapi(request):
             # Attaches new_arr, adds source_label to tm_frame, tags matches
             matches, tm_frame = me.attach_new_arr(matches, tm_frame, new_arr, match_all)
             print(str(len(matches)), 'MATCHES:\n')
+            #add source label
+            
+            tm_frame.loc[((tm_frame['source_label_s_field'].str.lower().str.contains('vendor data', regex = True))), 'isVendorMethod'] = True
+            matches.loc[((matches['source_label_s_field'].str.lower().str.contains('vendor data', regex = True))), 'isVendorMethod'] = True
+            tm_frame.loc[(~(tm_frame['source_label_s_field'].str.lower().str.contains('vendor data', regex = True))), 'isVendorMethod'] = False
+            matches.loc[(~(matches['source_label_s_field'].str.lower().str.contains('vendor data', regex = True))), 'isVendorMethod'] = False
+            
+            tm_frame.loc[((tm_frame['isVendorMethod'] == True) & (tm_frame['isInternalMethod'] == True) & (tm_frame['MicroMethod'] == True)), 'source_label_s_field'] = 'Micro,Vendor Data'
+            tm_frame.loc[((tm_frame['isVendorMethod'] == True) & (tm_frame['isInternalMethod'] == True) & (tm_frame['MicroMethod'] == False)), 'source_label_s_field'] = 'Analytical,Vendor Data'
+            tm_frame.loc[((tm_frame['isVendorMethod'] == False)& (tm_frame['isInternalMethod'] == True) & (tm_frame['MicroMethod'] == False)), 'source_label_s_field'] = 'Analytical'
+            tm_frame.loc[((tm_frame['isVendorMethod'] == False)& (tm_frame['isInternalMethod'] == True) & (tm_frame['MicroMethod'] == True)), 'source_label_s_field'] = 'Micro'
+            tm_frame.loc[((tm_frame['isVendorMethod'] == True) & (tm_frame['isInternalMethod'] == False)), 'source_label_s_field'] = 'Vendor Data'
+            
+            # matches.loc[((matches['isVendorMethod'] == True) & (matches['isInternalMethod'] == True) & (matches['MicroMethod'] == True)), 'source_label_s_field'] = 'Micro,Vendor Data'
+            # matches.loc[((matches['isVendorMethod'] == True) & (matches['isInternalMethod'] == True) & (matches['MicroMethod'] == False)), 'source_label_s_field'] = 'Analytical,Vendor Data'
+            # matches.loc[((matches['isVendorMethod'] == False)& (matches['isInternalMethod'] == True) & (matches['MicroMethod'] == False)), 'source_label_s_field'] = 'Analytical'
+            # matches.loc[((matches['isVendorMethod'] == False)& (matches['isInternalMethod'] == True) & (matches['MicroMethod'] == True)), 'source_label_s_field'] = 'Micro'
+            # matches.loc[((matches['isVendorMethod'] == True) & (matches['isInternalMethod'] == False)), 'source_label_s_field'] = 'Vendor Data'
+            
             #Master tm_frame review
             master_tmrev = tmt.master_tmrev_stage(tm_frame)
             help.excel(master_tmrev, 'master_tmrev-test13.0')
