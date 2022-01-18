@@ -2242,7 +2242,7 @@ class TestMethod_Transformation:
             'S_TEST_METHOD_SPECIFICS','TEST_METHOD_REF_DOC_NAME','S_SAMPLING','SUBGROUP','PLANT_TESTING_LEVEL','PLANT_TESTING_RETESTING',
             'RETESTING_UNIT_OF_MEASURE','LOWER_SPECIFICATION_LIMIT','LOWER_RRL','LOWER_TARGET','S_TARGET','UPPER_TARGET','UPPER_RRL',
             'UPPER_SPECIFICATION_LIMIT','UNIT_OF_MEASURE','REPORT_TO_NEAREST','REPORT_TYPE','RELEASE_CRITERIA','ACTION_REQUIRED','CRITICALITY_FACTOR',
-            'S_BASIS','S_TEST_GROUP','S_APPLICATION', 'approve_match']]
+            'S_BASIS','S_TEST_GROUP','S_APPLICATION']]
             self.help.excel(master_frame, 'master_frame-test1.0')
             
             master_frame = master_frame.fillna('')
@@ -2256,7 +2256,7 @@ class TestMethod_Transformation:
             'S_BASIS','S_TEST_GROUP','S_APPLICATION'],
             how = 'inner')
             
-            tm_frame_a = tm_frame_a[['TestMethodID','TestMethodDesc','RefKey','Department','ProductCategoryPlatform','TestingLabType','WorkAreaType','PLVariant','PLSequence','ParameterListID','ParameterListDesc','Cancellable','Modifiable','IntegratedInstrumentType','InstrumentModel','ParamSequence','Parameter_Consumable_Instrument','SuggestedParameter','ParameterDesc','ParameterType','DataType','Replicates','TMAttribute','Units','RefType','Reportable','Mandatory','DecimalPlace','Calculation','DefaultValue','InstrumentFieldID','QuantityPerRepeat','QuantityUnits','SeperateContainersperTest','SeparateContainersperRepeat','DefaultofRepeats','DestructiveTest','ContainerReuseTest','JoinKey','JoinIndex','tm_gcas','Refsys','Category','GeneratedTMID','PART_TYPE','PART_DESC','MASTER_GCAS','MASTER_VERSION','frame','isCharacterDuplicate','isVendorMethod','isInternalMethod','MicroMethod','isCharacterStillDuplicate','orig_datatype', 'approve_match']]
+            tm_frame_a = tm_frame_a[['TestMethodID','TestMethodDesc','RefKey','Department','ProductCategoryPlatform','TestingLabType','WorkAreaType','PLVariant','PLSequence','ParameterListID','ParameterListDesc','Cancellable','Modifiable','IntegratedInstrumentType','InstrumentModel','ParamSequence','Parameter_Consumable_Instrument','SuggestedParameter','ParameterDesc','ParameterType','DataType','Replicates','TMAttribute','Units','RefType','Reportable','Mandatory','DecimalPlace','Calculation','DefaultValue','InstrumentFieldID','QuantityPerRepeat','QuantityUnits','SeperateContainersperTest','SeparateContainersperRepeat','DefaultofRepeats','DestructiveTest','ContainerReuseTest','JoinKey','JoinIndex','tm_gcas','Refsys','Category','GeneratedTMID','PART_TYPE','PART_DESC','MASTER_GCAS','MASTER_VERSION','frame','isCharacterDuplicate','isVendorMethod','isInternalMethod','MicroMethod','isCharacterStillDuplicate','orig_datatype']]
             tm_frame_a = tm_frame_a.copy().fillna('')
             
             tm_frame = tm_frame.fillna('')

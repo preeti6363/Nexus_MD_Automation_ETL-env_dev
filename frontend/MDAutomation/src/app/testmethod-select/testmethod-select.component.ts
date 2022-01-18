@@ -22,7 +22,8 @@ export class TestmethodSelectComponent implements OnInit {
   constructor(public productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(LOCAL_STORAGE) private storage: StorageService) { }
   // Column properties for Ag-Grid
   columnDefs = [
-    { field: 'S_GCAS', sortable: true, filter: true, checkboxSelection: true, headerName: 'ENOV Part GCAS', suppressSizeToFit: true, resizable: true, sort: 'asc', headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true},
+    { field: '', cellRenderer: this.checkseln.bind(this), checkboxSelection: true, headerName: '', headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true},
+    { field: 'S_GCAS', sortable: true, filter: true, headerName: 'ENOV Part GCAS', resizable: true, suppressSizeToFit: true},
     { field: 'BAP_TYPE', sortable: true, filter: true,  headerName: 'ENOV Prod Type', resizable: true, suppressSizeToFit: true},
     { field: 'BAP_SAP_DESCRIPTION', sortable: true, filter: true,  headerName: 'ENOV Prod Description', resizable: true, suppressSizeToFit: true},
     { field: 'S_NO',sortable: true, filter: true,  headerName: 'ENOV Spec No', resizable: true, suppressSizeToFit: true},
@@ -86,8 +87,22 @@ export class TestmethodSelectComponent implements OnInit {
     // Navigate to new page
     this.router.navigate(['home/prod-select/prod/master-frame/test-method/master-method-match']);
   }
+
   returnWelcome() {
     this.router.navigate(['home/prod-select/prod/master-frame']);
+  }
+
+  checkseln (params: any): any {
+    // actions that complete upon creation of the grid
+    // Autosize columns to the screen size
+    params.api.sizeColumnsToFit();
+    params.api.forEachLeafNode( (Node: any) => {
+      Node.setSelected(Node.data.MASTER_GCAS != '');
+    })
+      params.forEachNode((row: { id: any; }, index: any) => {
+        params.getRowNode(row.id).selectThisNode(true);
+      });
+    
   }
 }
 

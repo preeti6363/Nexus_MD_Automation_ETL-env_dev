@@ -394,18 +394,26 @@ def masterframeapi(request):
         new_arr = read_frame(qs1)
         new_arr = new_arr[new_arr['S_GCAS'].isin(product_list)]
         prod_frame = prod_frame[prod_frame['U_REFERENCEKEY'].isin(product_list)]
-        
+        qs2 = AMasterFrame.objects.all()
+        master_frame_old = read_frame(qs2)
+        if not(master_frame_old.empty):
+            json_records = master_frame_old.reset_index().to_json(orient ='records') 
+            data = [] 
+            data = json.loads(json_records) 
+            context = {'master_frame': data} 
+            return JsonResponse(context)
         tm_frame = tmt.tm_transform(new_arr, help, test, site_info, key, units_dict)
         master_frame, tm_new_arr = tmt.master_remove_stage(tm_frame, new_arr)
         if(typeApprove):
             tm_frame['dataload_id'] = np.where((tm_frame['PART_TYPE'].str.contains('Packag')), "DL_{0}_{1}_{2}".format(changeRequestID, 'PKG', rand), np.where((tm_frame['PART_TYPE'].str.contains('Raw Material', regex=False)), "DL_{0}_{1}_{2}".format(changeRequestID, 'RM', rand), np.where((tm_frame['PART_TYPE'].str.contains('Formul', regex=False)), "DL_{0}_{1}_{2}".format(changeRequestID, 'FP', rand), '')))
             prod_frame['dataload_id'] = np.where((prod_frame['PRODUCTCLASSIFICATION'].str.contains('Packag')), "DL_{0}_{1}_{2}".format(changeRequestID, 'PKG', rand), np.where((prod_frame['PRODUCTCLASSIFICATION'].str.contains('Raw Material', regex=False)), "DL_{0}_{1}_{2}".format(changeRequestID, 'RM', rand), np.where((prod_frame['PRODUCTCLASSIFICATION'].str.contains('Formul', regex=False)), "DL_{0}_{1}_{2}".format(changeRequestID, 'FP', rand), '')))
             tm_new_arr['dataload_id'] = np.where((tm_new_arr['PART_TYPE'].str.contains('Packag')), "DL_{0}_{1}_{2}".format(changeRequestID, 'PKG', rand), np.where((tm_new_arr['PART_TYPE'].str.contains('Raw Material', regex=False)), "DL_{0}_{1}_{2}".format(changeRequestID, 'RM', rand), np.where((tm_new_arr['PART_TYPE'].str.contains('Formul', regex=False)), "DL_{0}_{1}_{2}".format(changeRequestID, 'FP', rand), '')))
+            master_frame['dataload_id'] = np.where((master_frame['REFERENCE_TYPE'].str.contains('Packag')), "DL_{0}_{1}_{2}".format(changeRequestID, 'PKG', rand), np.where((master_frame['REFERENCE_TYPE'].str.contains('Raw Material', regex=False)), "DL_{0}_{1}_{2}".format(changeRequestID, 'RM', rand), np.where((master_frame['REFERENCE_TYPE'].str.contains('Formul', regex=False)), "DL_{0}_{1}_{2}".format(changeRequestID, 'FP', rand), '')))
         else:
             prod_frame['dataload_id'] = DI
             tm_frame['dataload_id'] = DI
             tm_new_arr['dataload_id'] = DI
-        
+            master_frame['dataload_id'] = DI
         store_data(tm_frame, 'a_tm_frame', key)
         store_data(new_arr, 'a_new_arr', key)
         store_data(master_frame, 'a_master_frame', key)
@@ -509,6 +517,7 @@ def mastermatchingapi(request):
         # Post API result
         result = json.loads(request.body)
         tm_frame = pd.DataFrame(result)
+        print(tm_frame)
         # Split type approval
         typeApprove = help.read_pickle_dataframe('typeApprove')
         changeRequestID = help.read_pickle_dataframe('changeRequestID')
