@@ -1,0 +1,31 @@
+<div class="center-container">
+    <div class="scroll">
+        <form [formGroup]="CmtDetails" (ngSubmit)="onSubmit()">
+        <h1 class="center-align">Enter the identifying information of the CMT Checker</h1>
+        <div class="form-group">
+            <label class="center-block">Enter Change Request:
+            <input class="form-control" formControlName="ChangeRequest" placeholder="ChangeRequest">
+            </label>
+        <div *ngIf="CmtDetails.controls['ChangeRequest'].invalid && CmtDetails.controls['ChangeRequest'].touched " class="alert alert-danger">
+            <div *ngIf="CmtDetails.controls['ChangeRequest'].errors.required">
+            <h4>ChangeRequest is required. </h4>
+            </div>
+        </div>
+        <div class="form-check" id = 'checkboxDiv'>
+            <label class="form-check-label" for="checkbox1" id = "loadLabel">Data Quality Checks only</label>
+            <label class="switch">
+              <input type="checkbox" (change)="toggleLoad($event)" id = "loadCheckbox" [disabled]="loading">
+              <span class="slider round"></span>
+            </label>
+        </div>
+        <div class="display-msg">
+            {{errorDefault}}
+        </div>
+        <div class="center-align">
+            <div *ngIf="loading" class="lds-spinner"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div><div></div>
+            <button class="button button2" (click)="returnWelcome()" [disabled]="loading">Back</button>
+            <button type="submit" class="button button1" [disabled]="loading">Submit</button>
+        </div>
+    </div>
+</form>
+</div>

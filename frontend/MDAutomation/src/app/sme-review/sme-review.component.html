@@ -1,0 +1,20 @@
+<div class="center-align">
+    <h1 class="center-align">MAIN(NOT MASTER) CREATE NEW TEST METHOD REVIEW:  Review the generated Test Method information from the ENOVIA Performance Spec<br>Modify Test Method Identity information according to the Naming Guide Best Practices. Do not name test methods with the same name as a NEXUS test method (See Previous Matching Page)<br/></h1>
+  </div>
+  <div class="buttons-align">
+      <button class="button button2" (click)="returnWelcome()"> Back</button>
+      <button class="button button1" (click)="getSelectedRows()" [disabled]="errMsg != ''">Next ></button>
+    </div>
+    <div class="div-3">{{errMsg}}</div>
+    <ag-grid-angular 
+      (gridReady)="onGridReady($event)"
+      #agGrid
+      style="width: 100%; height: 1000px;"
+      class="ag-theme-alpine"
+      [rowData]="res.review_frame"
+      [columnDefs]="columnDefs"
+      rowSelection="multiple"
+      pagination="True"
+      paginationAutoPageSize="True"
+      suppressRowClickSelection="True">
+    </ag-grid-angular>

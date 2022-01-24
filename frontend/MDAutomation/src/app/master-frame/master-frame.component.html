@@ -1,0 +1,20 @@
+<div class="center-align">
+    <div><h1>Master Row Selector: Choose Test Methods to Load for the Master Performance Specs<br/>Review the Application Field and ensure your Site uses the Method</h1></div>
+    <!-- <h2 class="center-align">Choose Test Methods to Load from the Product Selected:<br/>Review the Application Field and ensure your Site uses the Method</h2>  -->
+  </div>
+  <div class="buttons-align">
+    <button class="button button2" (click)="returnWelcome()"> Back</button>
+    <button class="button button1" (click)="getSelectedRows()">Next ></button>
+  </div>
+  <ag-grid-angular 
+    (gridReady)="onGridReady($event)"
+    #agGrid
+    style="width: 100%; height: 1000px;"
+    class="ag-theme-alpine"
+    [rowData]="res.master_frame"
+    [columnDefs]="columnDefs"
+    rowSelection="multiple"
+    pagination="True"
+    paginationAutoPageSize="True"
+    suppressRowClickSelection="True">
+  </ag-grid-angular>

@@ -1,0 +1,74 @@
+<div class="center-container">
+  <div class="scroll">
+  <form [formGroup]="ProductDetails" (ngSubmit)="onSubmit()">
+    <h1 class="center-align">Select Finished Product</h1>
+    <h3 class="center-align">Enter the identifying information of the finished product data you would like to create</h3>
+    <div class="form-group">
+      <label class="center-block">Enter Site Code:
+        <input class="form-control" formControlName="SiteCode" placeholder="SiteCode">
+      </label>
+    <div *ngIf="ProductDetails.controls['SiteCode'].invalid && ProductDetails.controls['SiteCode'].touched " class="alert alert-danger">
+      <div *ngIf="ProductDetails.controls['SiteCode'].errors.required">
+        <h4>SiteCode is required. </h4>
+      </div>
+    </div>
+    <label class="center-block">Enter FPGCAS:
+      <input class="form-control" formControlName="GCAS" placeholder="Finished Product GCAS">
+    </label>
+    <div *ngIf="ProductDetails.controls['GCAS'].invalid && ProductDetails.controls['GCAS'].touched " class="alert alert-danger">
+      <div *ngIf="ProductDetails.controls['GCAS'].errors.required">
+        <h4>FPGCAS is required.</h4>
+        </div>
+      </div>
+    </div>
+    <div class="center-align">
+      <div class="form-group" formArrayName="FpGCAS">
+        <p class="center-align"><strong>Add Multiple FpGCASs:</strong></p>
+        <button type="button" (click)="addFpGCAS()" class="btn btn-primary" style="background-color:#4CAF50" [disabled]="loading">Add More FpGCAS</button>
+        <div *ngFor="let FpGCAS of FpGCAS().controls; let i=index" [formGroupName]="i">
+          Enter FpGCAS :
+          <input type="text" formControlName="FpGCAS" class="form-control" placeholder="Finished Product GCAS">
+          <button (click)="removeFpGCAS(i)" class="btn btn-danger" style="background-color:#ff0000" [disabled]="loading">Remove</button>
+        </div>
+      </div>
+    </div>
+    <div></div><div></div><div></div><br>
+    <!-- <hr>
+    <div class="form-check" id = 'checkboxDiv'>
+      <label class="form-check-label" for="checkbox1" id = "loadLabel"><strong> Split By Type </strong></label>
+      <label class="switch">
+        <input type="checkbox" (change)="toggleLoad($event)" id = "loadCheckbox" [disabled]="loading">
+        <span class="slider round"></span>
+      </label>
+      <p class="center-align"><strong>Check the box: </strong>Separates the Data Load into 3 different data loads by the Part Types (Raw Material, Formulation & Packaging) this allow the user to load raw materials before loading packaging materials etc. </p><br>
+      <p class="center-align"><strong>Leave the box unchecked: </strong> All products types will be included in one load. Use this option if all product types will be loaded at once.</p><br>
+    </div>
+    <hr> -->
+    <p class="center-align"><strong>Assign a Change Request to a Data Load: </strong> Choose A or B (NOT BOTH)</p><br>
+    <div class="form-group">
+      <label class="center-block">A. Provide Existing Change Request ID:</label>
+      <input class="form-control" formControlName="CRExist" placeholder="Change Request ID">
+      <div *ngIf="ProductDetails.controls['CRExist'].invalid && ProductDetails.controls['CRExist'].touched" class="alert alert-danger">
+        <div *ngIf="ProductDetails.controls['CRExist'].errors.required">
+        Change Request ID is required.
+      </div></div>
+    </div>
+    <div class="form-group">
+      <label class="center-block">B. Create New Change Request ID:</label>
+      <!-- and Provide Description: -->
+      <input class="form-control" formControlName="CRCreate" placeholder="Max length 255 Char">
+      <div *ngIf="ProductDetails.controls['CRCreate'].invalid && ProductDetails.controls['CRCreate'].touched && ProductDetails.controls['CRExist'].value" class="alert alert-danger">
+        <div *ngIf="ProductDetails.controls['CRCreate'].errors.required">
+        Change Request ID is required.
+      </div></div>
+    </div>
+    <div class="display-msg">
+      {{errorDefault}}
+    </div>
+    <div class="center-align">
+    <div *ngIf="loading" class="lds-spinner"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div><div></div>
+      <button class="button button2" (click)="returnWelcome()" [disabled]="loading">Back</button>
+      <button type="submit" class="button button1" [disabled]="loading">Submit</button>
+    </div>
+  </form>
+</div>
