@@ -99,9 +99,9 @@ export class TestmethodSelectComponent implements OnInit {
     params.api.forEachLeafNode( (Node: any) => {
       Node.setSelected(Node.data.MASTER_GCAS != '');
     })
-      params.forEachNode((row: { id: any; }, index: any) => {
-        params.getRowNode(row.id).selectThisNode(true);
-      });
+      // params.forEachNode((row: { id: any; }, index: any) => {
+      //   params.getRowNode(row.id).selectThisNode(true);
+      // });
     
   }
 }
