@@ -1053,6 +1053,7 @@ class AMasterMatchStore(models.Model):
     existing_method_id = models.TextField(blank=True, null=True)
     existing_reportable_parameter = models.TextField(blank=True, null=True)
     method_gcas = models.TextField(blank=True, null=True)
+    dataload_id = models.TextField(blank=True, null=True)
     MASTER_GCAS = models.TextField(db_column='MASTER_GCAS', blank=True, null=True)
     MASTER_VERSION = models.TextField(db_column='MASTER_VERSION', blank=True, null=True)
 
