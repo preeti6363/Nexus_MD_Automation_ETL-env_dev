@@ -512,8 +512,10 @@ class Matching_Engine:
         match_keys['temp_key'] = match_keys['Part GCAS'].astype(str) + match_keys['Incoming Method ID'] + match_keys['Incoming Reportable Parameter']
         match_df = match_keys.copy()
         match_keys = match_keys[match_keys['Approve Match'] == 'Y']
+        self.help.excel(match_df, 'match_df_check1.0')
         match_df = match_df[~match_df['temp_key'].isin(match_keys['temp_key'])]
-        
+        self.help.excel(match_df, 'match_df_check2.0')
+        self.help.excel(match_keys, 'match_keys_check1.0')
         if match_keys.empty:
 
             match_df = self.return_df_format(match_df)

@@ -98,7 +98,7 @@ export class MethodMatchComponent implements OnInit {
     // Autosize columns to the screen size
     params.api.sizeColumnsToFit();
     params.api.forEachLeafNode( (Node: any) => {
-      Node.setSelected(Node.data.approve_match == 'Y');
+      Node.setSelected(Node.data.MASTER_GCAS != '');
     })
       params.forEachNode((row: { id: any; }, index: any) => {
         params.getRowNode(row.id).selectThisNode(true);
