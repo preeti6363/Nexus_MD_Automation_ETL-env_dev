@@ -569,7 +569,13 @@ def matchingapi(request):
         result = json.loads(request.body)
         master_match_ui = pd.DataFrame(result)
         master_match_ui['approve_match'] = 'Y'
+
+        # if no master matches are provided in UI, instantiate DF with necessary columns for subsequent transformations
+        if(master_match_ui.empty):
+            master_match_ui = pd.DataFrame(columns=['source_label_s_field','incoming_method_id','incoming_reportable_parameter','approve_match','existing_method_id','existing_reportable_parameter','method_gcas','MASTER_GCAS','MASTER_VERSION'])
+
         print(master_match_ui)
+
         # Split type approval
         typeApprove = help.read_pickle_dataframe('typeApprove')
         changeRequestID = help.read_pickle_dataframe('changeRequestID')
