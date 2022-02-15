@@ -1,4 +1,5 @@
 from os import read, stat_result
+from pickle import TRUE
 from re import T, match
 from time import process_time_ns
 from typing import Sequence
@@ -392,18 +393,32 @@ def masterframeapi(request):
         new_arr = read_frame(qs1)
         new_arr = new_arr[new_arr['S_GCAS'].isin(product_list)]
         prod_frame = prod_frame[prod_frame['U_REFERENCEKEY'].isin(product_list)]
-        
+        # added to mitigate failure to load master frame the first time Part masters are shown to user
+        if(AMasterFrame.objects == True):
+            qs2 = AMasterFrame.objects.all()
+            master_frame_old = read_frame(qs2)
+        # filter = master_frame_old['dataload_id'] == DI
+        # master_frame_old = master_frame_old.where(filter, inplace = True)
+        # print(master_frame_old)
+        # if not(master_frame_old.empty):
+        #     json_records = master_frame_old.reset_index().to_json(orient ='records') 
+        #     data = [] 
+        #     data = json.loads(json_records) 
+        #     context = {'master_frame': data} 
+        #     print('direct pull')
+        #     return JsonResponse(context)
         tm_frame = tmt.tm_transform(new_arr, help, test, site_info, key, units_dict)
         master_frame, tm_new_arr = tmt.master_remove_stage(tm_frame, new_arr)
         if(typeApprove):
             tm_frame['dataload_id'] = np.where((tm_frame['PART_TYPE'].str.contains('Packag')), "DL_{0}_{1}_{2}".format(changeRequestID, 'PKG', rand), np.where((tm_frame['PART_TYPE'].str.contains('Raw Material', regex=False)), "DL_{0}_{1}_{2}".format(changeRequestID, 'RM', rand), np.where((tm_frame['PART_TYPE'].str.contains('Formul', regex=False)), "DL_{0}_{1}_{2}".format(changeRequestID, 'FP', rand), '')))
             prod_frame['dataload_id'] = np.where((prod_frame['PRODUCTCLASSIFICATION'].str.contains('Packag')), "DL_{0}_{1}_{2}".format(changeRequestID, 'PKG', rand), np.where((prod_frame['PRODUCTCLASSIFICATION'].str.contains('Raw Material', regex=False)), "DL_{0}_{1}_{2}".format(changeRequestID, 'RM', rand), np.where((prod_frame['PRODUCTCLASSIFICATION'].str.contains('Formul', regex=False)), "DL_{0}_{1}_{2}".format(changeRequestID, 'FP', rand), '')))
             tm_new_arr['dataload_id'] = np.where((tm_new_arr['PART_TYPE'].str.contains('Packag')), "DL_{0}_{1}_{2}".format(changeRequestID, 'PKG', rand), np.where((tm_new_arr['PART_TYPE'].str.contains('Raw Material', regex=False)), "DL_{0}_{1}_{2}".format(changeRequestID, 'RM', rand), np.where((tm_new_arr['PART_TYPE'].str.contains('Formul', regex=False)), "DL_{0}_{1}_{2}".format(changeRequestID, 'FP', rand), '')))
+            master_frame['dataload_id'] = np.where((master_frame['REFERENCE_TYPE'].str.contains('Packag')), "DL_{0}_{1}_{2}".format(changeRequestID, 'PKG', rand), np.where((master_frame['REFERENCE_TYPE'].str.contains('Raw Material', regex=False)), "DL_{0}_{1}_{2}".format(changeRequestID, 'RM', rand), np.where((master_frame['REFERENCE_TYPE'].str.contains('Formul', regex=False)), "DL_{0}_{1}_{2}".format(changeRequestID, 'FP', rand), '')))
         else:
             prod_frame['dataload_id'] = DI
             tm_frame['dataload_id'] = DI
             tm_new_arr['dataload_id'] = DI
-        
+            master_frame['dataload_id'] = DI
         store_data(tm_frame, 'a_tm_frame', key)
         store_data(new_arr, 'a_new_arr', key)
         store_data(master_frame, 'a_master_frame', key)
@@ -441,6 +456,7 @@ def testmethodapi(request):
         # Load Result from Frontend
         result=json.loads(request.body)
         master_frame = pd.DataFrame(result)
+        master_frame['approve_match'] = 'Y'
         # Split type approval
         typeApprove = help.read_pickle_dataframe('typeApprove')
         changeRequestID = help.read_pickle_dataframe('changeRequestID')
@@ -502,6 +518,7 @@ def mastermatchingapi(request):
         # Post API result
         result = json.loads(request.body)
         tm_frame = pd.DataFrame(result)
+        print(tm_frame)
         # Split type approval
         typeApprove = help.read_pickle_dataframe('typeApprove')
         changeRequestID = help.read_pickle_dataframe('changeRequestID')
@@ -510,10 +527,24 @@ def mastermatchingapi(request):
         tm_frame = read_frame(qs)
         qs1 = ANewArr.objects.all()
         new_arr = read_frame(qs1)
+        # qs2 = AMasterMatchStore.objects.all()
+        # master_match_old = read_frame(qs2)
         DI = tm_frame['dataload_id'].iloc[0]
+        print(tm_frame.loc[:0,'dataload_id'])
         tm_list = [x['TestMethodID'] for x in result if type(x) == dict]
         joinindex_list = [x['JoinIndex'] for x in result if type(x) == dict]
         joinkey_list = [x['JoinKey'] for x in result if type(x) == dict]
+        dataload_id_list = [x['dataload_id'] for x in tm_frame if type(x) == dict]
+        print(dataload_id_list)
+        # master_match_old = master_match_old.loc[(master_match_old['dataload_id'].isin(dataload_id_list))]
+        # print(master_match_old)
+        # if not(master_match_old.empty):
+        #     json_records = master_match_old.reset_index().to_json(orient ='records') 
+        #     data = [] 
+        #     data = json.loads(json_records) 
+        #     context = {'master_match': data} 
+        #     print('direct pull')
+        #     return JsonResponse(context)
         #should we still be using this here?
         tm_frame = tm_frame.loc[(tm_frame['TestMethodID'].isin(tm_list))&(tm_frame['JoinIndex'].isin(joinindex_list))&(tm_frame['JoinKey'].isin(joinkey_list))]
         new_arr = new_arr.loc[(new_arr['index1'].isin(joinindex_list))&(new_arr['S_GCAS'].isin(joinkey_list))]
@@ -529,6 +560,7 @@ def mastermatchingapi(request):
             tm_match_keys['dataload_id'] = np.where((tm_match_keys['Part Type'].str.contains('Packag')), "DL_{0}_{1}_{2}".format(changeRequestID, 'PKG', rand), np.where((tm_match_keys['Part Type'].str.contains('Raw Material', regex=False)), "DL_{0}_{1}_{2}".format(changeRequestID, 'RM', rand), np.where((tm_match_keys['Part Type'].str.contains('Formul', regex=False)), "DL_{0}_{1}_{2}".format(changeRequestID, 'FP', rand), '')))
         else:
             tm_match_keys['dataload_id'] = DI
+            master_match['dataload_id'] = DI
         tm_match_keys.rename(columns= {'Part GCAS':'part_gcas','Part Type':'part_type','Part Description':'part_description', 'Incoming Method ID':'incoming_method_id','Incoming Reportable Parameter':'incoming_reportable_parameter', 'Approve Match':'approve_match','Existing Method ID':'existing_method_id', 'Existing Reportable Parameter':'existing_reportable_parameter', 'Method GCAS':'method_gcas'},inplace=True)
         master_match.rename(columns= {'Incoming Method ID':'incoming_method_id','Incoming Reportable Parameter':'incoming_reportable_parameter', 'Approve Match':'approve_match','Existing Method ID':'existing_method_id', 'Existing Reportable Parameter':'existing_reportable_parameter', 'Method GCAS':'method_gcas'},inplace=True)
         store_data(master_match, 'a_master_match_store', key)
@@ -645,10 +677,33 @@ def masterReviewapi(request):
             return JsonResponse({'MatchingError': '! ERROR: The Test Method, Parameter combinations below do not exist in MDPS !'})
         else:
             help.excel(tm_match_keys,'55.whatis tm_match_keys before in pop')
-            matches, match_all = me.populate_matches(tm_match_keys_ui)
+            matches, match_all = me.populate_matches(tm_match_keys)
+            help.excel(matches,'55.whatis matches before in pop')
+            help.excel(match_all,'55.whatis match_all before in pop')
             # Attaches new_arr, adds source_label to tm_frame, tags matches
             matches, tm_frame = me.attach_new_arr(matches, tm_frame, new_arr, match_all)
+            help.excel(matches,'55.whatis matches before in pop after newarr')
+            help.excel(tm_frame,'55.whatis tm_frame before in pop after newarr')
             print(str(len(matches)), 'MATCHES:\n')
+            #add source label
+            
+            tm_frame.loc[((tm_frame['source_label_s_field'].str.lower().str.contains('vendor data', regex = True))), 'isVendorMethod'] = True
+            matches.loc[((matches['source_label_s_field'].str.lower().str.contains('vendor data', regex = True))), 'isVendorMethod'] = True
+            tm_frame.loc[(~(tm_frame['source_label_s_field'].str.lower().str.contains('vendor data', regex = True))), 'isVendorMethod'] = False
+            matches.loc[(~(matches['source_label_s_field'].str.lower().str.contains('vendor data', regex = True))), 'isVendorMethod'] = False
+            
+            tm_frame.loc[((tm_frame['isVendorMethod'] == True) & (tm_frame['isInternalMethod'] == True) & (tm_frame['MicroMethod'] == True)), 'source_label_s_field'] = 'Micro,Vendor Data'
+            tm_frame.loc[((tm_frame['isVendorMethod'] == True) & (tm_frame['isInternalMethod'] == True) & (tm_frame['MicroMethod'] == False)), 'source_label_s_field'] = 'Analytical,Vendor Data'
+            tm_frame.loc[((tm_frame['isVendorMethod'] == False)& (tm_frame['isInternalMethod'] == True) & (tm_frame['MicroMethod'] == False)), 'source_label_s_field'] = 'Analytical'
+            tm_frame.loc[((tm_frame['isVendorMethod'] == False)& (tm_frame['isInternalMethod'] == True) & (tm_frame['MicroMethod'] == True)), 'source_label_s_field'] = 'Micro'
+            tm_frame.loc[((tm_frame['isVendorMethod'] == True) & (tm_frame['isInternalMethod'] == False)), 'source_label_s_field'] = 'Vendor Data'
+            
+            # matches.loc[((matches['isVendorMethod'] == True) & (matches['isInternalMethod'] == True) & (matches['MicroMethod'] == True)), 'source_label_s_field'] = 'Micro,Vendor Data'
+            # matches.loc[((matches['isVendorMethod'] == True) & (matches['isInternalMethod'] == True) & (matches['MicroMethod'] == False)), 'source_label_s_field'] = 'Analytical,Vendor Data'
+            # matches.loc[((matches['isVendorMethod'] == False)& (matches['isInternalMethod'] == True) & (matches['MicroMethod'] == False)), 'source_label_s_field'] = 'Analytical'
+            # matches.loc[((matches['isVendorMethod'] == False)& (matches['isInternalMethod'] == True) & (matches['MicroMethod'] == True)), 'source_label_s_field'] = 'Micro'
+            # matches.loc[((matches['isVendorMethod'] == True) & (matches['isInternalMethod'] == False)), 'source_label_s_field'] = 'Vendor Data'
+            
             #Master tm_frame review
             master_tmrev = tmt.master_tmrev_stage(tm_frame)
             help.excel(master_tmrev, 'master_tmrev-test13.0')
@@ -691,6 +746,7 @@ def reviewapi(request):
         # Load Result from Frontend
         result=json.loads(request.body)
         master_tmrev = pd.DataFrame(result)
+        master_tmrev['approve_match'] = 'Y'
         if not master_tmrev.empty:
             store_data(master_tmrev, 'a_master_review_frame', key)
         # qs = AMasterReviewFrame.objects.all()
@@ -844,7 +900,7 @@ def transformapi(request):
         cr_frame = help.read_pickle_dataframe('cr_frame')
         gcas_str = ' '.join(gcas_str)
         site_code_str = ' '.join(site_code_str)
-        site_code = site_code_str[0]
+        site_code = site_code_str[0] if (type(site_code_str) == 'list') else site_code_str
         # Load data from models/ mssql database
         units_dict = units_pull()
         qs = ANewArr.objects.all()
@@ -1078,30 +1134,32 @@ def transformapi(request):
 @csrf_exempt
 def cmtCheckerApi(request):
     try:
-        # Create a logger for this file
-        # Create a logger for this file
-        # handler = logging.FileHandler(key.logs+'CMT_Checker.log')
-        # logger.addHandler(handler)
 
+        #loads input data json
         result=json.loads(request.body)
         if (result['ChangeRequest'] != ''):
             print(result['ChangeRequest'])
+
+            #assign input ChangeRequest to a variable
             ChangeRequest = result['ChangeRequest']
-            # Extract load choice
+
+            #assign data quality check bool to a variable
             dq_chk = result['dqValue']
             print('***DQ Check BOOLEAN = ', dq_chk, '***')
-            # dq_chk = False
+
+            #instantiate cmt checker class
             cmt = cmt_checker_main()
-            # if (cmt.cmt_checker_main(ChangeRequest, dq_chk) == 'NotFound'):
-            #     return JsonResponse ({'notFound' : 'Found no items in the Change Request'})
-            # else:
+
+            #run checks based on inputs
             summary_frame = cmt.cmt_checker_main(ChangeRequest, dq_chk)
-            # logger.info("Views Info: ", exc_info =  True)
-            # logger.error("Views Error Found", exc_info =  True)
-            new_json = summary_frame.to_json(orient = 'records')
-            request.session['summary_frame'] = new_json
-            # parsing the DataFrame in json format. 
-            json_records = summary_frame.reset_index().to_json(orient ='records') 
+
+            #new_json = summary_frame.to_json(orient = 'records')
+            #request.session['summary_frame'] = new_json
+
+            # convert summary frame of checks back to json for output
+            json_records = summary_frame.reset_index().to_json(orient ='records')
+            
+            #wrap json results in variable 'data', and outputs as 'context' in JsonResponse
             data = [] 
             data = json.loads(json_records) 
             context = {'summary': data} 
@@ -1119,7 +1177,7 @@ def cmtCheckerApi(request):
         # logger.exception('Exception', exc_info = True)
         # logger.error("Error Found", exc_info =  True)
         print('response_data:',response_data)
-    return
+    return response
 
 @csrf_exempt
 def dataloadapi(request): 
