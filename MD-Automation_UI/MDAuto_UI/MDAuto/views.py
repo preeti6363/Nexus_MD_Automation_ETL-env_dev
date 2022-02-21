@@ -1127,30 +1127,32 @@ def transformapi(request):
 @csrf_exempt
 def cmtCheckerApi(request):
     try:
-        # Create a logger for this file
-        # Create a logger for this file
-        # handler = logging.FileHandler(key.logs+'CMT_Checker.log')
-        # logger.addHandler(handler)
 
+        #loads input data json
         result=json.loads(request.body)
         if (result['ChangeRequest'] != ''):
             print(result['ChangeRequest'])
+
+            #assign input ChangeRequest to a variable
             ChangeRequest = result['ChangeRequest']
-            # Extract load choice
+
+            #assign data quality check bool to a variable
             dq_chk = result['dqValue']
             print('***DQ Check BOOLEAN = ', dq_chk, '***')
-            # dq_chk = False
+
+            #instantiate cmt checker class
             cmt = cmt_checker_main()
-            # if (cmt.cmt_checker_main(ChangeRequest, dq_chk) == 'NotFound'):
-            #     return JsonResponse ({'notFound' : 'Found no items in the Change Request'})
-            # else:
+
+            #run checks based on inputs
             summary_frame = cmt.cmt_checker_main(ChangeRequest, dq_chk)
-            # logger.info("Views Info: ", exc_info =  True)
-            # logger.error("Views Error Found", exc_info =  True)
-            new_json = summary_frame.to_json(orient = 'records')
-            request.session['summary_frame'] = new_json
-            # parsing the DataFrame in json format. 
-            json_records = summary_frame.reset_index().to_json(orient ='records') 
+
+            #new_json = summary_frame.to_json(orient = 'records')
+            #request.session['summary_frame'] = new_json
+
+            # convert summary frame of checks back to json for output
+            json_records = summary_frame.reset_index().to_json(orient ='records')
+            
+            #wrap json results in variable 'data', and outputs as 'context' in JsonResponse
             data = [] 
             data = json.loads(json_records) 
             context = {'summary': data} 
@@ -1168,7 +1170,7 @@ def cmtCheckerApi(request):
         # logger.exception('Exception', exc_info = True)
         # logger.error("Error Found", exc_info =  True)
         print('response_data:',response_data)
-    return
+    return response
 
 @csrf_exempt
 def dataloadapi(request): 
