@@ -10,11 +10,13 @@
     <!-- <button (click)="logout()">Log out -->
       <!-- <span class="glyphicon glyphicon-log-out"></span> Log out -->
     <!-- </button> -->
-      <button (click)="returnWelcome()" class="btn btn-primary">Home</button>&nbsp;
-    <div class="col-sm-12">{{ productservice.username }}<br/>
+    <div *ngIf = "productservice.username != null">
+      {{ productservice.username }}<br/>
+      <button *ngIf="this.isButtonVisible" (click)="returnWelcome()" class="btn btn-primary">Home</button>&nbsp;
       <!-- Token Expires: {{ productservice.token_expires }}<br /> -->
       <!-- <button (click)="refreshToken()" class="btn btn-primary">Refresh Token</button>&nbsp; -->
       <button (click)="logout()" class="btn btn-primary">Log Out</button>&nbsp;
+      <!-- </div> -->
     </div>
     <!-- <a aria-label="Angular on twitter" target="_blank" rel="noopener" href="https://twitter.com/angular" title="Twitter">
       <svg id="twitter-logo" height="24" data-name="Logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">

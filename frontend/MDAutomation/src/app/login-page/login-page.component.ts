@@ -24,6 +24,7 @@ import { LOCAL_STORAGE, StorageService } from 'ngx-webstorage-service';
 )
 export class LoginPageComponent implements OnInit {
   public login: FormGroup;
+  isButtonVisible = false;
   loading = false;
   errorMsg = '';
   errorDefault = '';

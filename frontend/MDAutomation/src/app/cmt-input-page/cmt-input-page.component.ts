@@ -71,7 +71,7 @@ export class CmtInputPageComponent implements OnInit {
           console.log(this.errorMsg);
         } else {
             this.errorMsg = `Error: ${error.message}`;
-            this.errorDefault = 'Change Request ID not found for this Input';
+            this.errorDefault = 'Please check the Nexus SharePoint for output. Contact the support team if no output present.';
             this.loading = false;
             this.CmtDetails.enable();
             // this.CmtDetails.reset();

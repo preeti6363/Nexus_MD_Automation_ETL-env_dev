@@ -28,7 +28,7 @@ z-index: -1;
 .button2 {background-color: #ff0000;} 
 
 .center-align{ 
-  height: 14em;
+  height: 18em;
   display: flex;
   align-items: center;
   justify-content: center;
