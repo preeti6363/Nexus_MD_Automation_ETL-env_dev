@@ -1186,11 +1186,12 @@ class helper_functions:
         The strongest matches between these two fields for each unique value in the a grouped by (by - string column name(s))
         are kept. Other duplicate values from the by field with weaker matches are deleted.
         '''
-        df['match_strength'] = df.apply(lambda x: fuzz.ratio(x[key1], x[key2]), axis = 1)
-        # Match with the best parameter in that series
-        idx = df.groupby(by)['match_strength'].transform(max) == df['match_strength']
-        df = df[idx]
-        df = df.drop('match_strength', axis = 1)
+        if(not df.empty):
+            df['match_strength'] = df.apply(lambda x: fuzz.ratio(x[key1], x[key2]), axis = 1)
+            # Match with the best parameter in that series
+            idx = df.groupby(by)['match_strength'].transform(max) == df['match_strength']
+            df = df[idx]
+            df = df.drop('match_strength', axis = 1)
         return df
 
     def dataframe_tolist(self,ID_todrop):

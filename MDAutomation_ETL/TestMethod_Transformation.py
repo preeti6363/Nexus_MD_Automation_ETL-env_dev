@@ -2316,6 +2316,8 @@ class TestMethod_Transformation:
                     ,how = 'inner')
         master_merge = master_merge.fillna('').drop_duplicates().reset_index()
         
+        if(main_tmrev.empty):
+            main_tmrev = pd.DataFrame(columns=master_merge.columns)
         
         main_merge = main_tmrev.merge(tm_frame_b,
                     on = ['JoinKey','GeneratedTMID','SuggestedParameter']

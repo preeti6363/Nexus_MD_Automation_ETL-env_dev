@@ -1,4 +1,5 @@
 from os import read, stat_result
+from pickle import TRUE
 from re import T, match
 from time import process_time_ns
 from typing import Sequence
@@ -392,8 +393,10 @@ def masterframeapi(request):
         new_arr = read_frame(qs1)
         new_arr = new_arr[new_arr['S_GCAS'].isin(product_list)]
         prod_frame = prod_frame[prod_frame['U_REFERENCEKEY'].isin(product_list)]
-        qs2 = AMasterFrame.objects.all()
-        master_frame_old = read_frame(qs2)
+        # added to mitigate failure to load master frame the first time Part masters are shown to user
+        if(AMasterFrame.objects == True):
+            qs2 = AMasterFrame.objects.all()
+            master_frame_old = read_frame(qs2)
         # filter = master_frame_old['dataload_id'] == DI
         # master_frame_old = master_frame_old.where(filter, inplace = True)
         # print(master_frame_old)
@@ -675,8 +678,12 @@ def masterReviewapi(request):
         else:
             help.excel(tm_match_keys,'55.whatis tm_match_keys before in pop')
             matches, match_all = me.populate_matches(tm_match_keys)
+            help.excel(matches,'55.whatis matches before in pop')
+            help.excel(match_all,'55.whatis match_all before in pop')
             # Attaches new_arr, adds source_label to tm_frame, tags matches
             matches, tm_frame = me.attach_new_arr(matches, tm_frame, new_arr, match_all)
+            help.excel(matches,'55.whatis matches before in pop after newarr')
+            help.excel(tm_frame,'55.whatis tm_frame before in pop after newarr')
             print(str(len(matches)), 'MATCHES:\n')
             #add source label
             
@@ -893,7 +900,7 @@ def transformapi(request):
         cr_frame = help.read_pickle_dataframe('cr_frame')
         gcas_str = ' '.join(gcas_str)
         site_code_str = ' '.join(site_code_str)
-        site_code = site_code_str[0]
+        site_code = site_code_str[0] if (type(site_code_str) == 'list') else site_code_str
         # Load data from models/ mssql database
         units_dict = units_pull()
         qs = ANewArr.objects.all()

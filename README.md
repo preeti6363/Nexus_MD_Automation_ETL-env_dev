@@ -30,7 +30,7 @@
 # For Development and Testing purpose
 1. To start Django server 
     cd /MD-Automation_ETL/MD-Automation_UI/MDAuto_UI
-    python mange.py runserver 8080
+    python manage.py runserver 8080
 2. To start Angular serve 
     cd /MD-Automation_ETL/frontend/MDAutomation
     ng serve -o
