@@ -102,18 +102,17 @@ class cmt_checker_main():
                         else: #Run the one environment queries
                             df=cf.send_query_to_env(row.code,env,change_request) 
                             summary_df=cf.write_results(writer,df,tabname,df_perm_columms,summary_df)          
-                #DEBUG write out merge_df
-                #merge_df.to_excel(writer, sheet_name='merge_df',index=False,encoding = 'utf-8-sig')
   
                 # write out summary
                 summary_df.to_excel(writer, sheet_name='Summary',index=False,encoding = 'utf-8-sig')
                 print(summary_df[['Tab','count']])
     
-
+                # dependency checks will toggle based on dq_chk toggle
+                if (not dq_chk):
                 # run dependency checks
-                print ('Running Dependency Checks.')
-                depend_df = self.cmt_dependency_main(change_request)
-                depend_df.to_excel(writer, sheet_name = 'Dependencies',index=False,encoding = 'utf-8-sig')
+                    print ('Running Dependency Checks.')
+                    depend_df = self.cmt_dependency_main(change_request)
+                    depend_df.to_excel(writer, sheet_name = 'Dependencies',index=False,encoding = 'utf-8-sig')
 
                 # save file after all sheets appended
                 writer.save()
