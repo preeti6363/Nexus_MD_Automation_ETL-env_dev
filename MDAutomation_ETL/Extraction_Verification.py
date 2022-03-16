@@ -15,6 +15,8 @@ import sys
 import fpm
 from MDAutomation_ETL.Config_FPM import Config_FPM
 import pyodbc
+from MDAuto.models import (TrnUnits)
+from django_pandas.io import read_frame
 import itertools
 from sqlalchemy.dialects.oracle import \
             BFILE, BLOB, CHAR, CLOB, DATE, \
@@ -201,13 +203,18 @@ class Extraction_Verification:
         # Name            Date         Reason    Github Commit  
         # VT            Mar-2020      Created     N/A
         #--------------------------------------------------------------------------- 
-        oracle_db = sa.create_engine("oracle://nx_migrate:Fri06_Mar@am-use1-db-or-lims-dev-1.chttpy0ujv2p.us-east-1.rds.amazonaws.com:1521/limsdb", encoding="utf8")
-        connection = oracle_db.connect()
-        #connection = pyodbc.connect(r'DRIVER={ODBC Driver 13 for SQL Server};Server=azw-nxautomwin;Database=azw-nxautowin;Trusted_Connection=yes;')
-        sql = '''select * from trn_units'''
+        # oracle_db = sa.create_engine("oracle://nx_migrate:Fri06_Mar@am-use1-db-or-lims-dev-1.chttpy0ujv2p.us-east-1.rds.amazonaws.com:1521/limsdb", encoding="utf8")
+        # connection = oracle_db.connect()
+        connection = pyodbc.connect(r'DRIVER={ODBC Driver 13 for SQL Server};Server=azw-nxautomwin;Database=azw-nxautowin;Trusted_Connection=yes;')
+
+        # qs = TrnUnits.objects.all()
+        # units_table = read_frame(qs)
+        # units_table = units_table.rename(columns={"ENOVIA_UNIT": "enovia_unit", "LVS_UNIT":"lvs_unit"})
+
+        sql = '''select * from TRN_UNITS'''
         units_table = pd.read_sql(sql, con = connection)
-        units_table.set_index('enovia_unit',inplace=True)
-        units_dict = units_table.to_dict()['lvs_unit']
+        units_table.set_index('ENOVIA_UNIT',inplace=True)
+        units_dict = units_table.to_dict()['LVS_UNIT ']
         return units_dict
 
     def sandbox_pull_no_trn(self, where_clause):

@@ -125,6 +125,7 @@ export class LoginPageComponent implements OnInit {
             this.loading = false;
             this.login.enable();
             this.login.reset();
+            this.productservice.username = null;
             this.router.navigate(['/']);
 
           } 
@@ -137,6 +138,7 @@ export class LoginPageComponent implements OnInit {
           // }
           else {
           this.loading = false;
+          this.productservice.username = this.loginForm['user']
           this.productservice.setProductFrame(this.loginForm);
           this.router.navigate(['/home']);
         }},
@@ -146,6 +148,7 @@ export class LoginPageComponent implements OnInit {
           this.loading = false;
           this.login.enable();
           this.login.reset();
+          this.productservice.username = null;
           console.log(this.errorMsg);
         } else {
             this.errorMsg = `Error: ${error.message}`;
@@ -153,6 +156,7 @@ export class LoginPageComponent implements OnInit {
             this.loading = false;
             this.login.enable();
             this.login.reset();
+            this.productservice.username = null;
             console.log(this.errorMsg);
       }});
   }
