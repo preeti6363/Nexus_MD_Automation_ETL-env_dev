@@ -16,6 +16,7 @@ from sqlalchemy.dialects.oracle import \
             VARCHAR2
 from datetime import datetime
 import utils
+import pyodbc
 
 class Matching_Engine:
     #Initializer
@@ -106,11 +107,12 @@ class Matching_Engine:
         applysql = "incoming_method_id in (" + wi_id_str + ") OR tm_gcas in (" + pg_tmname + ") "
 
         sql = '''select distinct incoming_method_id as "incoming_method_id", incoming_reportable_parameter as "incoming_reportable_parameter", existing_method_id as "existing_method_id", existing_reportable_parameter as "existing_reportable_parameter", tm_gcas as "tm_gcas" 
-        from trn_method_approved where {}
+        from a_trn_method_approved where {}
         '''.format(applysql)
 
-        dsn_tns = cx_Oracle.makedsn(self.key.source_cred.makedsn1, self.key.source_cred.makedsn2, self.key.source_cred.makedsn3)
-        conn = cx_Oracle.connect(user=self.key.source_cred.user, password=self.key.source_cred.password, dsn=dsn_tns)
+        # dsn_tns = cx_Oracle.makedsn(self.key.source_cred.makedsn1, self.key.source_cred.makedsn2, self.key.source_cred.makedsn3)
+        # conn = cx_Oracle.connect(user=self.key.source_cred.user, password=self.key.source_cred.password, dsn=dsn_tns)
+        conn = pyodbc.connect(r'DRIVER={ODBC Driver 13 for SQL Server};Server=azw-nxautomwin;Database=azw-nxautowin;Trusted_Connection=yes;')
         df = pd.read_sql(sql, con = conn)
         conn.close()
 

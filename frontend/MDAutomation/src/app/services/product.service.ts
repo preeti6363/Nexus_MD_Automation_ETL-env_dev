@@ -81,7 +81,7 @@ export class ProductService {
   }
   public postLogin(body: login ){
     const url = environment.apiUrl + 'mdauto/loginapi/';
-    this.username = body.username
+    // this.username = body.username
     this.token = body.username
     return this.httpClient.post(url, body);
   }
