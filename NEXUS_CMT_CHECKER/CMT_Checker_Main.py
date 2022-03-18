@@ -25,7 +25,7 @@ class cmt_checker_main():
     def cmt_checker_main(self, change_request, dq_chk):
         
         try:
-            handler = logging.FileHandler(key.log_path+'CMT_Checker.log' + datetime.now().strftime(" %m_%d %H_%M_%S"))
+            handler = logging.FileHandler(key.log_path+'DataQualityReview_.log' + datetime.now().strftime(" %m_%d %H_%M_%S"))
             logger.addHandler(handler)
             #Create empty summary dataframe
             summary_df=pd.DataFrame(columns=['Tab','Chk_type','Check','Actions_Needed'])
@@ -39,7 +39,7 @@ class cmt_checker_main():
                 return 'NotFound'
             else:
                 #Define variables
-                file='CMT_Checks_'+change_request+datetime.now().strftime(" %m_%d %H_%M_%S")+'.xlsx'
+                file='DataQualityReview_'+change_request+datetime.now().strftime(" %m_%d %H_%M_%S")+'.xlsx'
                 outfile=key.path+file
                 #Initiate writer
                 writer = pd.ExcelWriter(outfile, engine='openpyxl')
@@ -54,8 +54,8 @@ class cmt_checker_main():
                 checks_df=cf.filter_chks(checks_df,dq_chk)
 
                 print("Running checks")
-                jira_ok=1
-                got_jira=0
+                # jira_ok=1
+                # got_jira=0
                 # loop through each row in the checks file
                 for i,row  in checks_df.iterrows():
                     # create dataframe with fixed columns
@@ -69,36 +69,36 @@ class cmt_checker_main():
                         if (row.code=='get_prod_data') & (dq_chk is False): 
                             df=cf.prod_data(change_request)
                             summary_df=cf.write_results(writer,df,tabname,df_perm_columms,summary_df)   
-                        elif (row.code.find('JIRA') != -1) & (dq_chk is False):
-                            if got_jira==0 :  # if we haven't already retrieved JIRA data, get it                   
-                                merge_df=cf.prep_jira('mdps',change_request)                                 
-                                got_jira=1
-                                if isinstance(merge_df, str) ==True:  # check if you found any jira data based upon Long Description
-                                    jira_row = pd.DataFrame([[1]], columns=['count'])
-                                    summary_df=cf.write_results(writer,jira_row,tabname,df_perm_columms,summary_df)
-                                    jira_ok=0                                   
-                                else:                                                      
-                                    jira_row = pd.DataFrame()
-                                    summary_df=cf.write_results(writer,jira_row,tabname,df_perm_columms,summary_df)
-                                    jira_ok=1
+#                         elif (row.code.find('JIRA') != -1) & (dq_chk is False):
+#                             if got_jira==0 :  # if we haven't already retrieved JIRA data, get it                   
+#                                 merge_df=cf.prep_jira('mdps',change_request)                                 
+#                                 got_jira=1
+#                                 if isinstance(merge_df, str) ==True:  # check if you found any jira data based upon Long Description
+#                                     jira_row = pd.DataFrame([[1]], columns=['count'])
+#                                     summary_df=cf.write_results(writer,jira_row,tabname,df_perm_columms,summary_df)
+#                                     jira_ok=0                                   
+#                                 else:                                                      
+#                                     jira_row = pd.DataFrame()
+#                                     summary_df=cf.write_results(writer,jira_row,tabname,df_perm_columms,summary_df)
+#                                     jira_ok=1
 
-                            elif (row.code.find('JIRA') != -1) & (dq_chk is False) & jira_ok==1:
-                                #merge_df=cf.prep_jira('mdps',change_request)
-                                if (row.code=='JIRA_comp_missing'):
-                                    df=cf.jira_comp_missing(merge_df)
-                                    summary_df=cf.write_results(writer,df,tabname,df_perm_columms,summary_df)
-                                elif (row.code=='JIRA_status'):
-                                    df=cf.jira_status(merge_df)
-                                    summary_df=cf.write_results(writer,df,tabname,df_perm_columms,summary_df)
-                                elif (row.code=='JIRA_version'): 
-                                    df=cf.jira_version(merge_df)
-                                    summary_df=cf.write_results(writer,df,tabname,df_perm_columms,summary_df)
-                                elif (row.code=='JIRA_jira_not_CR'):
-                                    df=cf.compare_jira_CR(merge_df,'JIRA')
-                                    summary_df=cf.write_results(writer,df,tabname,df_perm_columms,summary_df)
-                                else:
-                                    df=cf.compare_jira_CR(merge_df,'CR')   
-                                    summary_df=cf.write_results(writer,df,tabname,df_perm_columms,summary_df) 
+#                             elif (row.code.find('JIRA') != -1) & (dq_chk is False) & jira_ok==1:
+#                                 #merge_df=cf.prep_jira('mdps',change_request)
+#                                 if (row.code=='JIRA_comp_missing'):
+#                                     df=cf.jira_comp_missing(merge_df)
+#                                     summary_df=cf.write_results(writer,df,tabname,df_perm_columms,summary_df)
+#                                 elif (row.code=='JIRA_status'):
+#                                     df=cf.jira_status(merge_df)
+#                                     summary_df=cf.write_results(writer,df,tabname,df_perm_columms,summary_df)
+#                                 elif (row.code=='JIRA_version'): 
+#                                     df=cf.jira_version(merge_df)
+#                                     summary_df=cf.write_results(writer,df,tabname,df_perm_columms,summary_df)
+#                                 elif (row.code=='JIRA_jira_not_CR'):
+#                                     df=cf.compare_jira_CR(merge_df,'JIRA')
+#                                     summary_df=cf.write_results(writer,df,tabname,df_perm_columms,summary_df)
+#                                 else:
+#                                     df=cf.compare_jira_CR(merge_df,'CR')   
+#                                     summary_df=cf.write_results(writer,df,tabname,df_perm_columms,summary_df) 
                         else: #Run the one environment queries
                             df=cf.send_query_to_env(row.code,env,change_request) 
                             summary_df=cf.write_results(writer,df,tabname,df_perm_columms,summary_df)          
