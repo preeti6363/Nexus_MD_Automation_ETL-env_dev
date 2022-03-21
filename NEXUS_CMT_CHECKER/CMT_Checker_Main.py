@@ -25,7 +25,7 @@ class cmt_checker_main():
     def cmt_checker_main(self, change_request, dq_chk):
         
         try:
-            handler = logging.FileHandler(key.log_path+'DataQualityReview_.log' + datetime.now().strftime(" %m_%d %H_%M_%S"))
+            handler = logging.FileHandler(key.log_path+'DataQualityReview.log' + datetime.now().strftime(" %m_%d %H_%M_%S"))
             logger.addHandler(handler)
             #Create empty summary dataframe
             summary_df=pd.DataFrame(columns=['Tab','Chk_type','Check','Actions_Needed'])
