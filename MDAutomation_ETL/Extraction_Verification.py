@@ -214,7 +214,7 @@ class Extraction_Verification:
         sql = '''select * from TRN_UNITS'''
         units_table = pd.read_sql(sql, con = connection)
         units_table.set_index('ENOVIA_UNIT',inplace=True)
-        units_dict = units_table.to_dict()['LVS_UNIT ']
+        units_dict = units_table.to_dict()['LVS_UNIT']
         return units_dict
 
     def sandbox_pull_no_trn(self, where_clause):
