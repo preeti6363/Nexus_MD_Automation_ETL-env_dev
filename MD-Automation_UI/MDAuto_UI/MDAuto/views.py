@@ -844,7 +844,8 @@ def modelassignapi(request):
         tm_frame_nonDup = ~tm_frame_model_matched['TestMethodID'].duplicated()
         tm_frame_model_matched = tm_frame_model_matched[tm_frame_notna & tm_frame_nonDup]
         tm_frame_new = tm_frame_model_matched.drop_duplicates(['WORKITEMID','TestMethodID'])
-        store_data(tm_frame_new, 'a_tm_frame_model_matched', key)
+        if not tm_frame_new.empty:
+            store_data(tm_frame_new, 'a_tm_frame_model_matched', key)
         # Extract selected products and methods
         # Should pull all JoinKey, JoinIndex
         # parsing the DataFrame in json format. 
@@ -880,7 +881,8 @@ def transformapi(request):
         # Load Result from Frontend
         result=json.loads(request.body)
         tm_frame_model_matched_ui = pd.DataFrame(result[:-1])
-        store_data(tm_frame_model_matched_ui, 'a_tm_frame_model_matched', key)
+        if not tm_frame_model_matched_ui.empty:
+            store_data(tm_frame_model_matched_ui, 'a_tm_frame_model_matched', key)
         load_boolean = result.pop(-1)
         print('***LOAD BOOLEAN = ', load_boolean, '***')
         tmp_list = result[:-1]
@@ -932,23 +934,24 @@ def transformapi(request):
         #tm_frame_new does not have matched methods in it
 
         #choice needs matches added to it
-        tm_frame_model_matched = tmt.choice_model_ex(tm_frame_model_matched_ui, new_arr)
-        tm_frame = tmt.model_match_method_recovery(tm_frame_model_matched, tm_frame)
-        help.excel(tm_frame, 'tm_frame-aft choice md')
+        if not tm_frame_model_matched_ui.empty:
+            tm_frame_model_matched = tmt.choice_model_ex(tm_frame_model_matched_ui, new_arr)
+            tm_frame = tmt.model_match_method_recovery(tm_frame_model_matched, tm_frame)
+            help.excel(tm_frame, 'tm_frame-aft choice md')
         # tm_frame = tm_frame.drop(['CALCRULE', 'WORKITEMITEMRULE', 'WORKITEMDESCARRAY'], axis=1)
         # store_data(tm_frame, 'a_tm_frame_final_1', key)
         # reorder columns
 
-        # hardcode blank values
-        tm_frame = tmt.tm_hardcoder(tm_frame)
-        # enforce uniformity across the refkey
-        # tm_frame = tmt.refkey_uniformity(tm_frame)
-        # enforce uniformity across the parameterlist description (accounts for changes to PL Variant from models / TEKO)
-        tm_frame = tmt.parameterlistdesc_uniformity(tm_frame)
+            # hardcode blank values
+            tm_frame = tmt.tm_hardcoder(tm_frame)
+            # enforce uniformity across the refkey
+            # tm_frame = tmt.refkey_uniformity(tm_frame)
+            # enforce uniformity across the parameterlist description (accounts for changes to PL Variant from models / TEKO)
+            tm_frame = tmt.parameterlistdesc_uniformity(tm_frame)
+            # manage PLSequence creation
+            tm_frame = tmt.create_PLSequence(tm_frame)
         # assign verions
         tm_frame = tmt.version_assign(tm_frame)
-        # manage PLSequence creation
-        tm_frame = tmt.create_PLSequence(tm_frame)
 
         order_tm = ['TestMethodID','TestMethodDesc','TestMethodVersionID','RefKey','Department','ProductCategoryPlatform','TestingLabType','WorkAreaType','PLVariant','PLSequence','ParameterListID','ParameterListDesc','ParamListVersionID','Cancellable','Modifiable','IntegratedInstrumentType','InstrumentModel','ParamSequence','Parameter_Consumable_Instrument','SuggestedParameter','ParameterDesc','ParameterType','DataType','Replicates','TMAttribute','Units','RefType','Reportable','Mandatory','DecimalPlace','Calculation','DefaultValue','InstrumentFieldID','QuantityPerRepeat','QuantityUnits','SeperateContainersperTest','SeparateContainersperRepeat','DefaultofRepeats','DestructiveTest','ContainerReuseTest','Refsys','frame','isCharacterDuplicate','isVendorMethod','isInternalMethod','source_label_s_field','isTEKOPartner','match_bool','orig_datatype','orig_TestMethodID','orig_Param_Cons_ins','orig_TestMethodDesc','orig_RefKey','orig_RefSys','GeneratedTMID','GeneratedTMID2','MASTER_GCAS','MASTER_VERSION','WORKITEMID','JoinIndex','JoinKey','WORKITEMITEMID','REPEATCOUNT','WORKITEMITEMRULE','LIMITRULEID','LIMITRULEVERSIONID','S_PARAMLISTTYPE','DISPLAYUNITS','DISPLAYFORMAT','TRANSFORMRULE','MM_MatchID','WORKITEM_FORCENEW','MODIFIABLEFLAG','WORKITEM_MANDATORY','QCB_VARIANTID','QCB_PARAMLISTID','isCharacterStillDuplicate','isMatchModel','CREATEWORKSHEETRULE','CREATELESRULE','U_DESCREENAUTOCALCSCOPE','PREFERREDDATAENTRYVIEW','U_ADJUSTREPEATCOUNTSCOPE','S_TRAININGREQFLAG','S_OVERRIDEALLOWEDFLAG','S_CANCELLABLEFLAG','P_CREATEWORKSHEETRULE','S_DEFAULTUSAGETIME','INC_INCUBATIONFLAG','P_TESTINGDEPARTMENTID','P_WORKAREADEPARTMENTID','P_AUTOASSIGNANALYSTID','P_AUTOASSIGNRULE','P_TESTINGLABTYPE','ENTRYSDCID','CALCRULEEDITABLEFLAG','UNCERTAINTYFUNCTION','UNCERTAINTYDISPLAYFORMAT','UNCERTAINTYMANAGEDFLAG','UNCERTAINTYASYMMETRICFLAG','UNCERTAINTYFUNCTIONUPPER','UNCERTAINTYDISPLAYFORMATUPPER','DISPLAYUNDERPARAMNAME','DISPLAYUNDERPARAMTYPE','MAPPINGPARAMID','MAPPINGPARAMTYPE','QCTRANSFERFLAG','EDITORSTYLEID','S_SHIPPABLEFLAG','TESTINGDEPARTMENTID','DUEDTOFFSET','DUEDTOFFSETTIMEUNIT','WORKAREADEPARTMENTID','AUTOASSIGNANALYSTID','AUTOASSIGNRULE','TESTINGLABTYPE']
         tm_frame = tm_frame.reindex(order_tm, axis = 1)
@@ -970,7 +973,8 @@ def transformapi(request):
         # Delete these row indexes from dataFrame
         tm_frame.drop(indexNames , inplace=True)
         # OBTAIN EXTRA TABLES TO JOIN TO TEST METHODS
-        instrument_frame, reagent_frame, attribute_frame, param_limit_frame = tmt.extra_datframes_creator(ev, tm_frame)
+        if not tm_frame_model_matched_ui.empty:
+            instrument_frame, reagent_frame, attribute_frame, param_limit_frame = tmt.extra_datframes_creator(ev, tm_frame)
         # CREATE SPECIFICATION INTERMEDIATE TABLE
         spec_frame = st.spec_transform(new_arr, tm_frame,  help, test, site_info, key)
         help.excel(spec_frame,'spec_frame_test11.0')
@@ -1011,32 +1015,35 @@ def transformapi(request):
         
         #TEST METHOD LOAD TABLES
         tms = TM_Load_Staging.TM_Load_Staging(help, test, site_info, key)
-        workitem_table, workitemitem_table, paramlist_table, paramlistitem_table, param_table = tms.tm_stage(tm_frame, units_dict, site_info.tm_version,  help, test, site_info, key)
-        instrument_frame_table = tms.instruments_stage(instrument_frame, help, test, site_info, key)
-        reagent_frame_table = tms.reagents_stage(reagent_frame, help, test, site_info, key)
-        attribute_frame_table = tms.attributes_stage(attribute_frame, help, test, site_info, key)
-        # Add Report Group CoA Attributes to Parameter Lists
-        attribute_frame_table = attribute_frame_table.append(tms.sdi_attributes_stage(tm_frame, help, test, site_info, key), ignore_index = True)
+        if not tm_frame_model_matched_ui.empty:
+            workitem_table, workitemitem_table, paramlist_table, paramlistitem_table, param_table = tms.tm_stage(tm_frame, units_dict, site_info.tm_version,  help, test, site_info, key)
+            instrument_frame_table = tms.instruments_stage(instrument_frame, help, test, site_info, key)
+            reagent_frame_table = tms.reagents_stage(reagent_frame, help, test, site_info, key)
+            attribute_frame_table = tms.attributes_stage(attribute_frame, help, test, site_info, key)
+            # Add Report Group CoA Attributes to Parameter Lists
+            attribute_frame_table = attribute_frame_table.append(tms.sdi_attributes_stage(tm_frame, help, test, site_info, key), ignore_index = True)
 
-        help.excel(workitem_table, 'TM-workitem_table') 
-        help.excel(workitemitem_table, 'TM-workitemitem_table') 
-        help.excel(paramlist_table, 'TM-paramlist_table') 
-        help.excel(paramlistitem_table, 'TM-paramlistitem_table') 
-        help.excel(param_table, 'TM-param_table')
-        help.excel(instrument_frame_table, 'TM-instrument_frame_table')
-        help.excel(reagent_frame_table, 'TM-reagent_frame_table')
-        help.excel(attribute_frame_table, 'TM-attribute_frame_table')
+            help.excel(workitem_table, 'TM-workitem_table') 
+            help.excel(workitemitem_table, 'TM-workitemitem_table') 
+            help.excel(paramlist_table, 'TM-paramlist_table') 
+            help.excel(paramlistitem_table, 'TM-paramlistitem_table') 
+            help.excel(param_table, 'TM-param_table')
+            help.excel(instrument_frame_table, 'TM-instrument_frame_table')
+            help.excel(reagent_frame_table, 'TM-reagent_frame_table')
+            help.excel(attribute_frame_table, 'TM-attribute_frame_table')
 
         #SPEC LOAD TABLES
         ss = Spec_Load_Staging.Spec_Load_Staging(help, test, site_info, key)
         spec_table, specrule_table, specparamitems_table, specparamlimits_table, speclimittype_table = ss.spec_stage(spec_frame, units_dict, site_info.spec_version,  help, test, site_info, key)
-        param_limits_table = ss.param_limit_stage(param_limit_frame, help, test, site_info, key)
+        if not tm_frame_model_matched_ui.empty:
+            param_limits_table = ss.param_limit_stage(param_limit_frame, help, test, site_info, key)
+            help.excel(param_limits_table, 'SPEC-param_limits_table')
         help.excel(spec_table, 'SPEC-spec_table')
         help.excel(specrule_table, 'SPEC-specrule_table')
         help.excel(specparamitems_table, 'SPEC-specparamitems_table')
         help.excel(specparamlimits_table, 'SPEC-specparamlimits_table')
         help.excel(speclimittype_table, 'SPEC-speclimittype_table')
-        help.excel(param_limits_table, 'SPEC-param_limits_table')
+        
 
         #SAMPLING PLAN LOAD TABLES
         sps = SP_Load_Staging.SP_Load_Staging(help, test, site_info, key)
@@ -1061,6 +1068,10 @@ def transformapi(request):
         # Begin Load Process
         if load_boolean:
             print('*** BEGIN LOAD PIECE - 10 steps ***')
+            if tm_frame_model_matched_ui.empty:
+                print('*** Loads only Specs, Sampling Plans, Products & PV ***')
+                workitem_table = pd.DataFrame(columns = ['WORKITEMID','WORKITEMDESC','WORKITEMTYPEFLAG','NOTES','AUDITSEQUENCE','TEMPLATEFLAG','CREATEDT','CREATEBY','CREATETOOL','MODDT','MODBY','MODTOOL','DUEDTOFFSET','DUEDTOFFSETTIMEUNIT','QUANTITY','QUANTITYUNITS','QUANTITYTYPE','CONTAINERSPERTESTFLAG','CONTAINERSPERREPEATFLAG','NUMREPEATS','DESTRUCTIVETESTFLAG','REUSECONTAINERFLAG','CREATEWORKSHEETRULE','ACTIVEFLAG','WORKITEMVERSIONID','CREATELESRULE','U_PROCEDURESOURCE','U_PROCEDURENUMBER','TESTINGLABTYPE','U_DESCREENAUTOCALCSCOPE','WORKITEMUSEFLAG'])
+                paramlist_table = pd.DataFrame(columns = ['PARAMLISTID','PARAMLISTVERSIONID','VARIANTID','LIMITRULEID','LIMITRULEVERSIONID','APPROVALTYPEID','PARAMLISTDESC','MODIFIABLEFLAG','AUDITSEQUENCE','CREATEDT','CREATEBY','CREATETOOL','MODDT','MODBY','MODTOOL','VERSIONSTATUS','S_PARAMLISTTYPE','S_TRAININGREQFLAG','S_OVERRIDEALLOWEDFLAG','S_INSTRUMENTTYPE','S_CANCELLABLEFLAG','S_INSTRUMENTMODEL','CREATEWORKSHEETRULE','ACTIVEFLAG','S_DEFAULTUSAGETIME','INC_INCUBATIONFLAG','TESTINGDEPARTMENTID','WORKAREADEPARTMENTID','AUTOASSIGNANALYSTID','AUTOASSIGNRULE','TESTINGLABTYPE'])
 
             if cr_frame.empty:
                 print('* Change Request API Load Begins *')
@@ -1069,12 +1080,14 @@ def transformapi(request):
                 print("longDescription :", LongDescription)
                 print("Department :", DepartmentID)
 
-            print('* 1. Param List API Load Begins *')
-            api_ld.paramlist_load(paramlist_table, param_table, paramlistitem_table, param_limits_table, help, key, logger)
+            if tm_frame_model_matched_ui.empty:
+                print('* 1. Param List API Load Begins *')
+                api_ld.paramlist_load(paramlist_table, param_table, paramlistitem_table, param_limits_table, help, key, logger)
             
-            print("-----------------------------------")
-            print('* 2. Test Method API Load Begins *')
-            api_ld.workitem_load(workitem_table, workitemitem_table, instrument_frame_table, reagent_frame_table, attribute_frame_table, help, key, logger)
+            if tm_frame_model_matched_ui.empty:
+                print("-----------------------------------")
+                print('* 2. Test Method API Load Begins *')
+                api_ld.workitem_load(workitem_table, workitemitem_table, instrument_frame_table, reagent_frame_table, attribute_frame_table, help, key, logger)
 
             print("-----------------------------------")            
             print('* 3. Spec API Load Begins *')
@@ -1084,9 +1097,10 @@ def transformapi(request):
             print('* 4. Sampling Plan API Load Begins *')
             api_ld.samplingplan_load(samplingplan_table, processstage_table, spdetail_table, spitem_table, spdetailitem_table, help, key,logger)
             
-            print("-----------------------------------")
-            print('* 5. QC Method API Load Begins *')
-            api_ld.qcmethod_load(workitem_table, help, key,logger)
+            if tm_frame_model_matched_ui.empty:
+                print("-----------------------------------")
+                print('* 5. QC Method API Load Begins *')
+                api_ld.qcmethod_load(workitem_table, help, key,logger)
 
             print("-----------------------------------")
             print('* 6. Product API Load Begins *')
@@ -1107,9 +1121,10 @@ def transformapi(request):
             print('* 9. CMT Load Begins *')
             api_ld.cmt_load(samplingplan_table, spec_table, workitem_table, paramlist_table, prod_frame, site_code, categoryid, changeRequestID, help, key,logger)
             
-            print("-----------------------------------")
-            print('* 10. LES Worksheet Template API *')
-            api_ld.lesworksheet_load(workitem_table, help, key,logger)
+            if tm_frame_model_matched_ui.empty:
+                print("-----------------------------------")
+                print('* 10. LES Worksheet Template API *')
+                api_ld.lesworksheet_load(workitem_table, help, key,logger)
 
             print("-----------------------------------")
             print('* 11. Dataload Audit table update status')
