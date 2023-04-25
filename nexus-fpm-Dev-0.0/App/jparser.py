@@ -225,11 +225,12 @@ class jSpecParser:
 
                 # Test Tmethods. Structure all for 1:*, there presented as a list.
                 test_method_name = [] # Verified against 10047972
-                for method in d['testMethods']['methods']:
-                    test_method_name.append(str(method['name'])+'.'+str(method['revision']))
-
-                    df_methods = df_methods.append(pd.DataFrame([[name,revision,etype,method['name'],method['revision']]],columns=method_headers))
-                
+                if d['testMethods']['methods'] is not None:
+                    for method in d['testMethods']['methods']:
+                        test_method_name.append(str(method['name']) + '.' + str(method['revision']))
+                        df_methods = df_methods.append(
+                            pd.DataFrame([[name, revision, etype, method['name'], method['revision']]],
+                                         columns=method_headers))
                 test_method_logic = d['testMethods']['logic'] # Verified against 10047972
                 test_method_origin = d['testMethods']['origin'] # Verified against 10000001
                 other_test_method_number = d['testMethods']['number'] # Verified against 10000001

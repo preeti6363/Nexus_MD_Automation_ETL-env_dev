@@ -122,8 +122,9 @@ def loginapi(request):
         # test = Testing.Testing(help, key)
         
         result = json.loads(request.body)
+        print(result ,'result')
         username = ev.check_login(result['username'])
-        print(username)
+        print(username ,'username')
         if (username != 'Invalid'):
             if (username.lower() == result['username'].lower() and key.login_password == result['password']):
                 context = {'user': username} 
@@ -914,7 +915,7 @@ def transformapi(request):
         qs2 = ATmFrameIntermediate.objects.all()
         tm_frame = read_frame(qs2)
         qs3 = ATmFrameModelMatched.objects.all()
-        tm_frame_model_matched = read_frame(qs3)
+#        tm_frame_model_matched = read_frame(qs3)
 
 
         # tm_frame_model_matched_ui = tm_frame_model_matched_ui[['TestMethodID', 'WORKITEMID']]
@@ -1068,6 +1069,9 @@ def transformapi(request):
         # Begin Load Process
         if load_boolean:
             print('*** BEGIN LOAD PIECE - 10 steps ***')
+            #two print statements below were added by Yasir on 1/20
+            print('here is the TM frame model matched UI variable:')
+            print(tm_frame_model_matched_ui)
             if tm_frame_model_matched_ui.empty:
                 print('*** Loads only Specs, Sampling Plans, Products & PV ***')
                 workitem_table = pd.DataFrame(columns = ['WORKITEMID','WORKITEMDESC','WORKITEMTYPEFLAG','NOTES','AUDITSEQUENCE','TEMPLATEFLAG','CREATEDT','CREATEBY','CREATETOOL','MODDT','MODBY','MODTOOL','DUEDTOFFSET','DUEDTOFFSETTIMEUNIT','QUANTITY','QUANTITYUNITS','QUANTITYTYPE','CONTAINERSPERTESTFLAG','CONTAINERSPERREPEATFLAG','NUMREPEATS','DESTRUCTIVETESTFLAG','REUSECONTAINERFLAG','CREATEWORKSHEETRULE','ACTIVEFLAG','WORKITEMVERSIONID','CREATELESRULE','U_PROCEDURESOURCE','U_PROCEDURENUMBER','TESTINGLABTYPE','U_DESCREENAUTOCALCSCOPE','WORKITEMUSEFLAG'])
@@ -1079,12 +1083,12 @@ def transformapi(request):
                 print("changeRequestID :", changeRequestID)
                 print("longDescription :", LongDescription)
                 print("Department :", DepartmentID)
-
-            if tm_frame_model_matched_ui.empty:
+#the "not" was added by Yasir on 1/20
+            if not tm_frame_model_matched_ui.empty:
                 print('* 1. Param List API Load Begins *')
                 api_ld.paramlist_load(paramlist_table, param_table, paramlistitem_table, param_limits_table, help, key, logger)
-            
-            if tm_frame_model_matched_ui.empty:
+#the "not" was added by yasir on 1/20
+            if not tm_frame_model_matched_ui.empty:
                 print("-----------------------------------")
                 print('* 2. Test Method API Load Begins *')
                 api_ld.workitem_load(workitem_table, workitemitem_table, instrument_frame_table, reagent_frame_table, attribute_frame_table, help, key, logger)
@@ -1096,8 +1100,8 @@ def transformapi(request):
             print("-----------------------------------")
             print('* 4. Sampling Plan API Load Begins *')
             api_ld.samplingplan_load(samplingplan_table, processstage_table, spdetail_table, spitem_table, spdetailitem_table, help, key,logger)
-            
-            if tm_frame_model_matched_ui.empty:
+# the "not" was added by yasir on 1/20
+            if not tm_frame_model_matched_ui.empty:
                 print("-----------------------------------")
                 print('* 5. QC Method API Load Begins *')
                 api_ld.qcmethod_load(workitem_table, help, key,logger)
@@ -1119,9 +1123,9 @@ def transformapi(request):
             
             print("-----------------------------------")
             print('* 9. CMT Load Begins *')
-            api_ld.cmt_load(samplingplan_table, spec_table, workitem_table, paramlist_table, prod_frame, site_code, categoryid, changeRequestID, help, key,logger)
-            
-            if tm_frame_model_matched_ui.empty:
+            api_ld.cmt_load(samplingplan_table, spec_table, workitem_table, paramlist_table, prod_frame, pv_frame,update_pv_frame,site_code, categoryid, changeRequestID, help, key,logger)
+#the "not" was added by yasir 1/20
+            if not tm_frame_model_matched_ui.empty:
                 print("-----------------------------------")
                 print('* 10. LES Worksheet Template API *')
                 api_ld.lesworksheet_load(workitem_table, help, key,logger)

@@ -126,7 +126,7 @@ class SamplingPlan_Transformation:
                                               keep = 'first',
                                               inplace=False)
         sampling_plan_frame_spec = pd.merge(sampling_plan_frame_spec,
-                                            spec_temp[['SpecID','JoinKey','JoinIndex','match_bool','source_label_s_field']],
+                                            spec_temp.reindex(columns=['SpecID','JoinKey','JoinIndex','match_bool','source_label_s_field']),
                                             how = 'left',
                                             left_on = ['JoinKey', 'JoinIndex'],
                                             right_on = ['JoinKey', 'JoinIndex'])

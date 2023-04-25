@@ -15,7 +15,7 @@ import sys
 import fpm
 from MDAutomation_ETL.Config_FPM import Config_FPM
 import pyodbc
-from MDAuto.models import (TrnUnits)
+#from MDAuto.models import (TrnUnits)
 from django_pandas.io import read_frame
 import itertools
 from sqlalchemy.dialects.oracle import \
@@ -984,9 +984,11 @@ class Extraction_Verification:
     def check_login(self, username):
         dsn_tns = cx_Oracle.makedsn(self.key.def_cred.makedsn1, self.key.def_cred.makedsn2, self.key.def_cred.makedsn3)
         pool = cx_Oracle.SessionPool(dsn = dsn_tns, homogeneous = False, encoding = "UTF-8")
+        #pool.close(force=True)
         conn = pool.acquire(user = self.key.def_cred.user, password = self.key.def_cred.password)
-        sql = '''select su.sysuserid, su.logonname from sysuser su 
-                join sysuserjobtype sj on su.sysuserid = sj.sysuserid 
+
+        sql = '''select su.sysuserid, su.logonname from sysuser su
+                join sysuserjobtype sj on su.sysuserid = sj.sysuserid
                 where jobtypeid in ('GlobalMasterData','SysAdmin','NonProd_GlobalMD','LocalMasterData') '''
         user_data = pd.read_sql(sql, con = conn)
         conn.close()
