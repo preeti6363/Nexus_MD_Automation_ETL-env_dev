@@ -87,3 +87,7 @@ export class masterReview{
 export class saveFrame{
     saveFrame: any = [];
 }
+export class productSelection{
+    SamplingPlanId: string ='';
+    SourceLabel: string ='';
+}

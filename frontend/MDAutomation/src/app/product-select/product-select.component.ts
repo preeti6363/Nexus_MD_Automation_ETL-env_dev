@@ -21,7 +21,29 @@ export class ProductSelectComponent implements OnInit {
   errorDefault = '';
   typeApproval: any = false;
   loading = false;
+  isEnabled = false;
   _isDisabled = false;
+  autoRenew: any = false;
+  currentSpecVersion: any = false;
+  selected:any;
+  selectedTemplate:any;
+  selectedSourceLabel:any;
+  typeOfWorks = [
+    { catalogname: '', value:'Select'},
+    { catalogname: 'GxP', value:'GxP'},
+    { catalogname: 'Non-Gxp', value:'Non-Gxp'},
+    { catalogname: 'NonGxp with Approval', value:'NonGxp with Approval'}
+  ];
+  templates = [
+    { catalogname: '', value:'Select'},
+    { catalogname: 'RetainCreateDt+12M_A', value:'RetainCreateDt+12M_A'},
+    { catalogname: 'RetainCreateDt+12M', value:'RetainCreateDt+12M'},
+    { catalogname: 'RetainCreateDt+14M', value:'RetainCreateDt+14M'}
+  ];
+  SourceLabel = [
+    { catalogname: '', value:'Select'},
+    { catalogname: 'Retain', value:'Retain'}
+  ];
   constructor(private router: Router, private productservice: ProductService, private formBuilder: FormBuilder, @Inject(LOCAL_STORAGE) private storage: StorageService) {
     this.ProductDetails = this.formBuilder.group({
       SiteCode: [{value: '', disabled: false}, Validators.required],
@@ -30,22 +52,28 @@ export class ProductSelectComponent implements OnInit {
       CRExist: [{value: '', disabled: false}, Validators.required],
       CRCreate: [{value: '', disabled: false}, Validators.required],
       typeApprove: this.typeApproval,
-      username: ''
+      username: '',
+      SamplingPlanId: [{value: '', disabled: false}],
+      SourceLabel: this.SourceLabel,
+      autoRenew: this.autoRenew,
+      currentSpecVersion: this.currentSpecVersion,
+      typeOfWorks: this.typeOfWorks,
+      templates: this.templates
     });
-   }
-   FpGCAS (): FormArray {
+  }
+  FpGCAS (): FormArray {
     return this.ProductDetails.get("FpGCAS") as FormArray
   }
   newFpGCAS(): FormGroup {
     return this.formBuilder.group({
       FpGCAS: ''
-      
+
     })
-  } 
+  }
   addFpGCAS() {
     this.FpGCAS().push(this.newFpGCAS());
   }
-   
+
   removeFpGCAS(i:number) {
     this.FpGCAS().removeAt(i);
   }
@@ -55,39 +83,41 @@ export class ProductSelectComponent implements OnInit {
       this.productservice.logout()
       this.router.navigate(['/'])
     }
-    
+    this.selectedSourceLabel = this.SourceLabel[0].catalogname;
+    this.selectedTemplate = this.SourceLabel[0].catalogname;
+    this.selected = this.typeOfWorks[0].catalogname;
   }
   toggleLoad(event: { target: { checked: any; }; }) {
     // variable passed into view variable (load_boolean)
     this.typeApproval = !this.typeApproval;
-}
+  }
   isDisabled(value: boolean) {
     this._isDisabled = value;
     console.log(value)
     if(value) {
-     this.ProductDetails.controls['CRCreate'].disable();
+      this.ProductDetails.controls['CRCreate'].disable();
     } else {
-       this.ProductDetails.controls['CRCreate'].enable();
-     }
-   }
-   dis() {
-     if (this.ProductDetails.value['CRCreate']!=''){
-     this.ProductDetails.controls['CRExist'].disable();
-     }
-     else {
-      this.ProductDetails.controls['CRExist'].enable();
-     }
-    //  console.log(this.ProductDetails.value['CRCreate'])
-   }
-
-   dis1() {
-    if (this.ProductDetails.value['CRExist']!=''){
-    this.ProductDetails.controls['CRCreate'].disable();
+      this.ProductDetails.controls['CRCreate'].enable();
+    }
+  }
+  dis() {
+    if (this.ProductDetails.value['CRCreate']!=''){
+      this.ProductDetails.controls['CRExist'].disable();
     }
     else {
-     this.ProductDetails.controls['CRCreate'].enable();
+      this.ProductDetails.controls['CRExist'].enable();
     }
-   //  console.log(this.ProductDetails.value['CRCreate'])
+    //  console.log(this.ProductDetails.value['CRCreate'])
+  }
+
+  dis1() {
+    if (this.ProductDetails.value['CRExist']!=''){
+      this.ProductDetails.controls['CRCreate'].disable();
+    }
+    else {
+      this.ProductDetails.controls['CRCreate'].enable();
+    }
+    //  console.log(this.ProductDetails.value['CRCreate'])
   }
   onSubmit() {
     this.errorDefault = '';
@@ -108,7 +138,7 @@ export class ProductSelectComponent implements OnInit {
             // this.ProductDetails.reset();
             this.router.navigate(['home/prod-select']);
 
-          } 
+          }
           else if (this.products['productsError']){
             this.errorDefault = this.products['productsError'];
             this.loading = false;
@@ -133,30 +163,44 @@ export class ProductSelectComponent implements OnInit {
             this.router.navigate(['/home/prod-select']);
           }
           else {
-          this.loading = false;
-          this.productservice.setProductFrame(this.products);
-          this.storage.remove(this.productservice.username)
-          this.router.navigate(['home/prod-select/prod']);
-        }},
+            this.loading = false;
+            this.productservice.setProductFrame(this.products);
+            this.storage.remove(this.productservice.username)
+            this.router.navigate(['home/prod-select/prod']);
+          }},
         error => {
           console.log(error);
-          
-        if (error.error instanceof ErrorEvent) {
-          this.errorMsg = `Error: ${error.error.message}`;
-          this.loading = false;
-          this.ProductDetails.enable();
-          // this.ProductDetails.reset();
-          console.log(this.errorMsg);
-        } else {
+
+          if (error.error instanceof ErrorEvent) {
+            this.errorMsg = `Error: ${error.error.message}`;
+            this.loading = false;
+            this.ProductDetails.enable();
+            // this.ProductDetails.reset();
+            console.log(this.errorMsg);
+          } else {
             this.errorMsg = `Error: ${error.message}`;
             this.errorDefault = 'Finished Product not found for this site';
             this.loading = false;
             this.ProductDetails.enable();
             // this.ProductDetails.reset();
             console.log(this.errorMsg);
-      }});
+          }});
   }
-    returnWelcome() {
-      this.router.navigate(['/home']);
-    }
+  returnWelcome() {
+    this.router.navigate(['/home']);
+  }
+
+  toggleAutoRenew(event: { target: { checked: any; }; }) {
+    // variable passed into view variable (load_boolean)
+    this.autoRenew = !this.autoRenew;
+  }
+  toggleCurrentSpec(event: { target: { checked: any; }; }) {
+    // variable passed into view variable (load_boolean)
+    this.currentSpecVersion = !this.currentSpecVersion;
+  }
+
+  enable() {
+    console.log('enable');
+    this.isEnabled=true;
+  }
 }

@@ -79,7 +79,7 @@
   section {
     display: table;
   }
-  
+
   .example-label {
     display: table-cell;
     font-size: 14px;
@@ -127,7 +127,16 @@
   .center-align {
     text-align: center;
   }
-
+  .left-block {
+    text-align: left;
+  }
+  .table-center {
+    margin-left: auto;
+    margin-right: auto;
+ }
+  th, td {
+    padding: 10px;
+  }
   .center-container {
     height: 100em;
     position: relative;
