@@ -30,8 +30,7 @@ export class ProductService {
   private httpOptions: any;
   // the actual JWT token
   public token: any;
-  public productSampleId = new String('');
-  public productSelectionObj = new productSelection();
+  res: any = [];
   // the token expiration date
   public token_expires: any;
   // the username of the logged in user
@@ -49,14 +48,7 @@ export class ProductService {
   }
   public postProd(body: prodDetails){
     const url = environment.apiUrl + 'mdauto/productapi/';
-    this.productSampleId=body.SamplingPlanId;
-
-    const obj: { SamplingPlanId: string, SourceLabel: string} = {
-      SamplingPlanId: body.SamplingPlanId,
-      SourceLabel: body.SourceLabel
-    };
-    this.productSelectionObj=obj;
-    console.log(obj);
+    console.log(this.res);
     return this.httpClient.post(url, body);
     // return this.httpClient.post(url, body, { observe: 'response', responseType: "json" });
   }

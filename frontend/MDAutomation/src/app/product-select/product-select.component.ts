@@ -126,6 +126,7 @@ export class ProductSelectComponent implements OnInit {
     this.res = this.ProductDetails.value;
     this.ProductDetails.disable();
     this.loading = true;
+    this.productservice.res=this.res;
     this.productservice.postProd(this.res)
       .subscribe(
         data => {
