@@ -24,7 +24,7 @@ export class ProductSelectComponent implements OnInit {
   isEnabled = false;
   _isDisabled = false;
   autoRenew: any = false;
-  currentSpecVersion: any = false;
+  curTstMethodVersion: any = false;
   selected:any;
   selectedTemplate:any;
   selectedSourceLabel:any;
@@ -38,7 +38,12 @@ export class ProductSelectComponent implements OnInit {
     { catalogname: '', value:'Select'},
     { catalogname: 'RetainCreateDt+12M_A', value:'RetainCreateDt+12M_A'},
     { catalogname: 'RetainCreateDt+12M', value:'RetainCreateDt+12M'},
-    { catalogname: 'RetainCreateDt+14M', value:'RetainCreateDt+14M'}
+    { catalogname: 'RetainCreateDt+14M', value:'RetainCreateDt+14M'},
+    { catalogname: 'RetainCreateDt+18M_A', value:'RetainCreateDt+18M_A'},
+    { catalogname: 'RetainCreateDt+18M', value:'RetainCreateDt+18M'},
+    { catalogname: 'RetainCreateDt+24M', value:'RetainCreateDt+24M'},
+    { catalogname: 'RetainCreateDt+2M', value:'RetainCreateDt+2M'},
+    { catalogname: 'RetainCreateDt+2M_A', value:'RetainCreateDt+2M_A'}    
   ];
   SourceLabel = [
     { catalogname: '', value:'Select'},
@@ -56,7 +61,7 @@ export class ProductSelectComponent implements OnInit {
       SamplingPlanId: [{value: '', disabled: false}],
       SourceLabel: this.SourceLabel,
       autoRenew: this.autoRenew,
-      currentSpecVersion: this.currentSpecVersion,
+      curTstMethodVersion: this.curTstMethodVersion,
       typeOfWorks: this.typeOfWorks,
       templates: this.templates
     });
@@ -195,9 +200,9 @@ export class ProductSelectComponent implements OnInit {
     // variable passed into view variable (load_boolean)
     this.autoRenew = !this.autoRenew;
   }
-  toggleCurrentSpec(event: { target: { checked: any; }; }) {
+  toggleCurTstMethodVersion(event: { target: { checked: any; }; }) {
     // variable passed into view variable (load_boolean)
-    this.currentSpecVersion = !this.currentSpecVersion;
+    this.curTstMethodVersion = !this.curTstMethodVersion;
   }
 
   enable() {

@@ -1,19 +1,19 @@
 <div class="center-container">
   <div class="scroll">
-    <form [formGroup]="ProductDetails" (ngSubmit)="onSubmit()">
+    <form [formGroup]="ProductDetails" (ngSubmit)="onSubmit()" name="ProductDetails">
       <h1 class="center-align">Select Finished Product</h1>
       <h3 class="center-align">Enter the identifying information of the finished product data you would like to create</h3>
       <div class="form-group">
-        <table class="example-full-width" cellspacing="1" class="table-center" width="100%" cellpadding="10">
+        <table fixedLayout="true" table-layout="auto;" width=100% class="table-center">
           <tr>
             <td align="left">
               <label class="center-block">Enter Site Code:</label>
             </td>
             <td>
-              <input class="form-control" formControlName="SiteCode" placeholder="SiteCode">
+              <input class="form-control" name="SiteCode" formControlName="SiteCode" placeholder="SiteCode">
               <div *ngIf="ProductDetails.controls['SiteCode'].invalid && ProductDetails.controls['SiteCode'].touched " class="alert alert-danger">
                 <div *ngIf="ProductDetails.controls['SiteCode'].errors.required">
-                  <h4>SiteCode is required. </h4>
+                  <Label>SiteCode is required. </Label>
                 </div>
               </div>
             </td>
@@ -24,7 +24,7 @@
               <input class="form-control" formControlName="GCAS" placeholder="Finished Product GCAS">
               <div *ngIf="ProductDetails.controls['GCAS'].invalid && ProductDetails.controls['GCAS'].touched " class="alert alert-danger">
                 <div *ngIf="ProductDetails.controls['GCAS'].errors.required">
-                  <h4>FPGCAS is required.</h4>
+                  <p>FPGCAS is required.</p>
                 </div>
               </div>
             </td>
@@ -35,20 +35,21 @@
             </td>
             <td>
               <input class="form-control" formControlName="SamplingPlanId" placeholder="SamplingPlanId">
-              <div *ngIf="ProductDetails.controls['SamplingPlanId'].invalid && ProductDetails.controls['SamplingPlanId'].touched" class="alert alert-danger">
-                <div *ngIf="ProductDetails.controls['SamplingPlanId'].errors.required">
-                  <h4>Sampling Plan Id is required. </h4>
-                </div>
-              </div>
             </td>
             <td align="left" colspan="1">
               <label class="center-block">Type of work:</label>
             </td>
             <td>
               <div>
-                <select class="form-control" [(ngModel)]="selected" formControlName="typeOfWorks">
-                  <option *ngFor="let catalog of typeOfWorks" [ngValue]="catalog.catalogname">{{catalog.value}}</option>
-                </select>
+                <mat-form-field class="form-control">
+                  <mat-select placeholder = "" formControlName="typeOfWorks" 
+                     [(ngModel)] = "selected" name = "typeOfWorks">
+                     <mat-option *ngFor = "let catalog of typeOfWorks" 
+                     [value] = "catalog.catalogname">
+                     {{catalog.value}}
+                     </mat-option>
+                  </mat-select>
+                </mat-form-field>
               </div>
             </td>
           </tr>
@@ -58,9 +59,15 @@
               <label class="center-block">Enter Source Label: </label>
             </td>
             <td>
-              <select class="form-control" [(ngModel)]="selectedSourceLabel" formControlName="SourceLabel">
-                <option *ngFor="let catalog of SourceLabel" [ngValue]="catalog.catalogname" (click)="enable()">{{catalog.value}}</option>
-              </select>
+              <mat-form-field class="form-control">
+                <mat-select placeholder = "" formControlName="SourceLabel" 
+                   [(ngModel)] = "selectedSourceLabel" name = "SourceLabel">
+                   <mat-option *ngFor = "let catalog of SourceLabel" 
+                   [value] = "catalog.catalogname">
+                   {{catalog.value}}
+                   </mat-option>
+                </mat-select>
+              </mat-form-field>
             </td>
 
             <td align="left" colspan="1">
@@ -68,25 +75,39 @@
             </td>
             <td>
               <div>
-                <select class="form-control" [(ngModel)]="selectedTemplate" formControlName="templates" [disabled]="isEnabled">
-                  <option *ngFor="let catalog of templates" [ngValue]="catalog.catalogname">{{catalog.value}}</option>
-                </select>
+                <mat-form-field class="form-control">
+                  <mat-select placeholder = "" formControlName="templates" 
+                     [(ngModel)] = "selectedTemplate" name = "templates" [disabled]="isEnabled">
+                     <mat-option *ngFor = "let catalog of templates" 
+                     [value] = "catalog.catalogname">
+                     {{catalog.value}}
+                     </mat-option>
+                  </mat-select>
+                </mat-form-field>
               </div>
             </td>
           </tr>
           <tr>
             <td align="left">
               <div>
-                <label for="checkbox1" id = "currentSpecVersion" class="center-block">Current Spec Version</label>
+                <label for="checkbox1" id = "curTstMethodVersion" class="">Current Test Method Version</label>
+              </div>
+            </td>
+            <td>
+              <div>
                 <label class="switch">
-                  <input class="form-control" formControlName="autoRenew" type="checkbox" (change)="toggleCurrentSpec($event)" id = "autoRenew" [disabled]="loading">
+                  <input class="form-control" formControlName="curTstMethodVersion" type="checkbox" (change)="toggleCurTstMethodVersion($event)" id = "curTstMethodVersion" [disabled]="loading">
                   <span class="slider round"></span>
                 </label>
               </div>
             </td>
             <td align="left">
               <div>
-                <label for="checkbox2" id = "autoRenewal" class="center-block">Auto Renewal</label>
+                <label for="checkbox2" id = "autoRenewal" class="">Auto Renewal</label>
+              </div>
+            </td>
+            <td>
+              <div>
                 <label class="switch">
                   <input class="form-control" formControlName="autoRenew" type="checkbox" (change)="toggleAutoRenew($event)" id = "autoRenew" [disabled]="loading">
                   <span class="slider round"></span>
