@@ -179,7 +179,14 @@
               <div class="center-align">
                 <div *ngIf="loading" class="lds-spinner"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div><div></div>
                 <button class="button button2" (click)="returnWelcome()" [disabled]="loading">Back</button>
-                <button type="submit" class="button button1" [disabled]="loading">Submit</button>
+                <button type="submit" [ngClass]="(ProductDetails.controls['SiteCode'].invalid || 
+                ProductDetails.controls['GCAS'].invalid ||
+                (ProductDetails.controls['CRExist'].invalid &&
+                ProductDetails.controls['CRCreate'].invalid))? 'button button1 disabled' : 'button button1'" 
+                [disabled]="ProductDetails.controls['SiteCode'].invalid || 
+                ProductDetails.controls['GCAS'].invalid || 
+                (ProductDetails.controls['CRExist'].invalid &&
+                ProductDetails.controls['CRCreate'].invalid)">Submit</button>
               </div>
             </td>
           </tr>
