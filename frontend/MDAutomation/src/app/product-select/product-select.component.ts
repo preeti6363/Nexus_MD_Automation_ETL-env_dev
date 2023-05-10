@@ -23,7 +23,7 @@ export class ProductSelectComponent implements OnInit {
   loading = false;
   isEnabled = false;
   _isDisabled = false;
-  autoRenew: any = false;
+  autoBatchApproval: any = false;
   curTstMethodVersion: any = false;
   selected:any;
   selectedTemplate:any;
@@ -60,7 +60,7 @@ export class ProductSelectComponent implements OnInit {
       username: '',
       SamplingPlanId: [{value: '', disabled: false}],
       SourceLabel: this.SourceLabel,
-      autoRenew: this.autoRenew,
+      autoBatchApproval: this.autoBatchApproval,
       curTstMethodVersion: this.curTstMethodVersion,
       typeOfWorks: this.typeOfWorks,
       templates: this.templates
@@ -196,9 +196,9 @@ export class ProductSelectComponent implements OnInit {
     this.router.navigate(['/home']);
   }
 
-  toggleAutoRenew(event: { target: { checked: any; }; }) {
+  toggleAutoBatchApproval(event: { target: { checked: any; }; }) {
     // variable passed into view variable (load_boolean)
-    this.autoRenew = !this.autoRenew;
+    this.autoBatchApproval = !this.autoBatchApproval;
   }
   toggleCurTstMethodVersion(event: { target: { checked: any; }; }) {
     // variable passed into view variable (load_boolean)

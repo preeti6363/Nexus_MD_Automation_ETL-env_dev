@@ -46,7 +46,7 @@
 <div class="center-container">
     <form [formGroup]="login" (ngSubmit)="onSubmit()">
     <!-- <h3 class="center-align">Enter the identifying information of the finished product data you would like to create</h3> -->
-      <table>
+      <table class="table-center" fixedLayout="true" table-layout="auto;" width=100%>
         <tr>
           <td colspan="2">
             <div class="form-group">
@@ -55,10 +55,10 @@
           </td>
         </tr>
         <tr>
-          <td>
-              <label for="username"><strong>UserName</strong></label>
+          <td align="center">
+              <label for="username"class="center-block" ><strong>UserName</strong></label>
           </td>
-          <td>
+          <td align="center">
                 <p><input type="text" formControlName="username" placeholder="UserName"></p>
                 <div *ngIf="login.controls['username'].invalid && login.controls['username'].touched " class="alert alert-danger">
                   <div *ngIf="login.controls['username'].errors.required">username is required</div>
@@ -66,12 +66,12 @@
           </td>
         </tr>
         <tr>
-          <td>
+          <td align="center">
             <div class="form-group">
-              <label for="password"><strong>Password</strong></label>
+              <label for="password" class="center-block"><strong>Password</strong></label>
             </div>
           </td>
-          <td>
+          <td align="center">
             <p><input type="password" formControlName="password" placeholder="Password"></p>
             <div *ngIf="login.controls['password'].invalid && login.controls['password'].touched " class="alert alert-danger">
               <div *ngIf="login.controls['password'].errors.required">Password is required</div>
