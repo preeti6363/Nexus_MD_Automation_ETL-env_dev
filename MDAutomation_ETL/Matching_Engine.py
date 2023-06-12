@@ -62,7 +62,7 @@ class Matching_Engine:
         # name to save match pickle as
         self.match_store_name = 'method_match_store'
 
-    def tm_match_main(self, tm_frame, strength_threshold=90, suggest_count=20):
+    def tm_match_main(self, tm_frame,product_api_call_list, strength_threshold=90, suggest_count=20):
         # DESCRIPTION: facilitates preliminary matching for test methods id's
         # INPUTS:   
         #     tm_frame - test method intermediate dataframe without models or TEKO applied
@@ -200,11 +200,13 @@ class Matching_Engine:
         reqparam_df = self.help.match_best_keys(reqparam_df, 'SuggestedParameter', 'PARAMID', ['GeneratedTMID','WORKITEMID','SuggestedParameter'])
         noreq_param['PARAMID'] = noreq_param['existing_reportable_parameter']
 
+
         # Concat existing matches with new params
         tm_match_keys_df = pd.concat([reqparam_df,noreq_param], ignore_index = True)
+        print('tm_match_keys_df check' , tm_match_keys_df)
 
         # Remove columns, Rename Columns, and sort for final output to user
-        tm_match_keys_df = self.prepare_df_for_approval(tm_match_keys_df)
+        tm_match_keys_df = self.prepare_df_for_approval(tm_match_keys_df,product_api_call_list)
 
         return tm_match_keys_df
 
@@ -404,25 +406,39 @@ class Matching_Engine:
 
         return gen_merged_df
 
-
-    def prepare_df_for_approval(self, df):
+    def template_selection_bool(self, product_api_call_list):
+        for i in product_api_call_list:
+            if i["SourceLabel"] == 'Retain':
+                return True
+            else:
+                return False
+    def prepare_df_for_approval(self, df,product_api_call_list):
         # performs the actions necessary to format the matching dataframe for approval
         # Remove unwanted fields and sorts the values
         #add source label
-        df.loc[((df['isVendorMethod'] == True) & (df['isInternalMethod'] == True) & (df['MicroMethod'] == True)), 'source_label_s_field'] = 'Micro,Vendor Data'
-        df.loc[((df['isVendorMethod'] == True) & (df['isInternalMethod'] == True) & (df['MicroMethod'] == False)), 'source_label_s_field'] = 'Analytical,Vendor Data'
-        df.loc[((df['isVendorMethod'] == False)& (df['isInternalMethod'] == True) & (df['MicroMethod'] == False)), 'source_label_s_field'] = 'Analytical'
-        df.loc[((df['isVendorMethod'] == False)& (df['isInternalMethod'] == True) & (df['MicroMethod'] == True)), 'source_label_s_field'] = 'Micro'
-        df.loc[((df['isVendorMethod'] == True) & (df['isInternalMethod'] == False)), 'source_label_s_field'] = 'Vendor Data'
+        if self.template_selection_bool(product_api_call_list) == True:
+            df.loc[((df['isVendorMethod'] == True) & (df['isInternalMethod'] == True) & (df['MicroMethod'] == True)), 'source_label_s_field'] = 'Micro,Vendor Data,Retain'
+            df.loc[((df['isVendorMethod'] == True) & (df['isInternalMethod'] == True) & (df['MicroMethod'] == False)), 'source_label_s_field'] = 'Analytical,Vendor Data,Retain'
+            df.loc[((df['isVendorMethod'] == False)& (df['isInternalMethod'] == True) & (df['MicroMethod'] == False)), 'source_label_s_field'] = 'Analytical,Retain'
+            df.loc[((df['isVendorMethod'] == False)& (df['isInternalMethod'] == True) & (df['MicroMethod'] == True)), 'source_label_s_field'] = 'Micro,Retain'
+            df.loc[((df['isVendorMethod'] == True) & (df['isInternalMethod'] == False)), 'source_label_s_field'] = 'Vendor Data,Retain'
+        else:
+            df.loc[((df['isVendorMethod'] == True) & (df['isInternalMethod'] == True) & (df['MicroMethod'] == True)), 'source_label_s_field'] = 'Micro,Vendor Data'
+            df.loc[((df['isVendorMethod'] == True) & (df['isInternalMethod'] == True) & (df['MicroMethod'] == False)), 'source_label_s_field'] = 'Analytical,Vendor Data'
+            df.loc[((df['isVendorMethod'] == False) & (df['isInternalMethod'] == True) & (df['MicroMethod'] == False)), 'source_label_s_field'] = 'Analytical'
+            df.loc[((df['isVendorMethod'] == False) & (df['isInternalMethod'] == True) & (df['MicroMethod'] == True)), 'source_label_s_field'] = 'Micro'
+            df.loc[((df['isVendorMethod'] == True) & (df['isInternalMethod'] == False)), 'source_label_s_field'] = 'Vendor Data'
 
         # Rename Fields
         df = df.rename(columns = self.rename_dict)
+        print('fields to add data' ,df)
         try:
             df = df.drop(['isVendorMethod','isInternalMethod','MicroMethod','existing_method_id','incoming_method_id','incoming_reportable_parameter','existing_reportable_parameter','frame'], axis = 1)
         except:
             print('Fields to drop not found')
 
         # Reorder Columns
+        print('after drop fields to add data', df)
         df = self.reorder_columns(df, self.approve_order)
         # Sort Values
         df = df.sort_values(by = ['Incoming Method ID','Approve Match','Existing Method ID'])

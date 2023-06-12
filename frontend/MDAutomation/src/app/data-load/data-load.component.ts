@@ -25,6 +25,8 @@ export class DataLoadComponent implements OnInit {
   }
 
   beginTransformLoad() {
+      console.log('begin Transform Load');
+      console.log(this.productservice.res);
       // disable "begin" button
       this.loading = true;
       this.MsgToDisplay = '';

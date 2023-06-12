@@ -215,7 +215,7 @@ class API_Load:
             ['S_PRODVARIANTID', 'SAMPLINGPLANID']]
         test_unique_update_prodVariantID = test_df_tmp_pv_update.values.tolist()
         print("test_unique_update_prodVariantID", test_unique_update_prodVariantID)
-        print("prodvariantid_list_cl list ",prodvariantid_list_cl)
+        print("prodvariantid_list_cl list ", prodvariantid_list_cl)
         handler = logging.FileHandler(key.log_path + 'CMT_Main.log')
         logger.addHandler(handler)
         try:
@@ -257,6 +257,7 @@ class API_Load:
             cmt_prod_frame = pd.DataFrame(dict_product_changeLog)
             help.excel(cmt_prod_frame, 'cmt_prod_frame')
             print('Product ChangeLog of Length: ', len(dict_product_changeLog))
+            print('print product changelog' ,dict_product_changeLog)
             for i in range(len(dict_product_changeLog)):
                 try:
                     product_changeLog_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',
@@ -485,7 +486,7 @@ class API_Load:
                 try:
                     dict_addsdi['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdi['actionblock'][0]['action']['property'] = dict_sp_addsdi[i]
-
+                    print('dict_addsdi', dict_addsdi)
                     samplingplan_addSDI_post = requests.post(key.dest_cred.url + '/' + 'actions', json=dict_addsdi,
                                                              headers={'Authorization': key.Token_id},
                                                              verify=self.verify)
@@ -507,9 +508,6 @@ class API_Load:
             sp_processStage_api_frame = pd.DataFrame(dict_processStage_addsdi)
             help.excel(sp_processStage_api_frame, 'sp_processStage_api_frame')
             print('ProcessStage AddSDIDetail of length: ', len(dict_processStage_addsdi))
-            # conn = requests.get(key.dest_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
-            #                     verify=self.verify)
-            # connID = conn.json()['connections']['connectionid']
             dict_addsdiDetail = {"actionblock": [
                 {"action": {
                     "id": "AddSDIDetail",
@@ -521,6 +519,7 @@ class API_Load:
                 try:
                     dict_addsdiDetail['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdiDetail['actionblock'][0]['action']['property'] = dict_processStage_addsdi[i]
+                    print('dict_addsdiDetail', dict_addsdiDetail)
                     processstage_addSDIDetail_post = requests.post(key.dest_cred.url + '/' + 'actions',
                                                                    json=dict_addsdiDetail,
                                                                    headers={'Authorization': key.Token_id},
@@ -544,9 +543,6 @@ class API_Load:
             spDetail_api_frame = pd.DataFrame(dict_spDetail_addsdi)
             help.excel(spDetail_api_frame, 'spDetail_api_frame')
             print('SPDETAIL AddSDIDetail of length: ', len(dict_spDetail_addsdi))
-            # conn = requests.get(key.dest_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
-            #                     verify=self.verify)
-            # connID = conn.json()['connections']['connectionid']
             dict_addsdiDetail = {"actionblock": [
                 {"action": {
                     "id": "AddSDIDetail",
@@ -558,6 +554,7 @@ class API_Load:
                 try:
                     dict_addsdiDetail['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdiDetail['actionblock'][0]['action']['property'] = dict_spDetail_addsdi[i]
+                    print('dict_addsdiDetail1', dict_addsdiDetail)
                     spdetail_addSDIDetail_post = requests.post(key.dest_cred.url + '/' + 'actions',
                                                                json=dict_addsdiDetail,
                                                                headers={'Authorization': key.Token_id},
@@ -580,9 +577,6 @@ class API_Load:
             spItem_api_frame = pd.DataFrame(dict_spItem_addsdi)
             help.excel(spItem_api_frame, 'spItem_api_frame')
             print('SPITEM AddSDIDetail of length: ', len(dict_spItem_addsdi))
-            # conn = requests.get(key.dest_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
-            #                     verify=self.verify)
-            # connID = conn.json()['connections']['connectionid']
             dict_addsdiDetail = {"actionblock": [
                 {"action": {
                     "id": "AddSDIDetail",
@@ -594,6 +588,7 @@ class API_Load:
                 try:
                     dict_addsdiDetail['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdiDetail['actionblock'][0]['action']['property'] = dict_spItem_addsdi[i]
+                    print('dict_addsdiDetail2', dict_addsdiDetail)
                     spitem_addSDIDetail_post = requests.post(key.dest_cred.url + '/' + 'actions',
                                                              json=dict_addsdiDetail,
                                                              headers={'Authorization': key.Token_id},
@@ -618,9 +613,6 @@ class API_Load:
             spDetailItem_api_frame = pd.DataFrame(dict_spDetailItem_addsdi)
             help.excel(spDetailItem_api_frame, 'spDetailItem_api_frame')
             print('SPDETAILITEM AddSDIDetail of length: ', len(dict_spDetailItem_addsdi))
-            # conn = requests.get(key.dest_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
-            #                     verify=self.verify)
-            # connID = conn.json()['connections']['connectionid']
             dict_addsdiDetail = {"actionblock": [
                 {"action": {
                     "id": "AddSDIDetail",
@@ -632,6 +624,7 @@ class API_Load:
                 try:
                     dict_addsdiDetail['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdiDetail['actionblock'][0]['action']['property'] = dict_spDetailItem_addsdi[i]
+                    print('dict_addsdiDetail4', dict_addsdiDetail)
                     spdetailitem_addSDIDetail_post = requests.post(key.dest_cred.url + '/' + 'actions',
                                                                    json=dict_addsdiDetail,
                                                                    headers={'Authorization': key.Token_id},
@@ -672,17 +665,21 @@ class API_Load:
                                   'samplingplanid', 'samplingplanversionid', 'currentstateid', 'productid',
                                   'manufactureraddressid', 'manufactureraddresstype', 'supplieraddressid',
                                   'supplieraddresstype', 'usersequence', 'productionsiteaddressid',
-                                  'productionsiteaddresstype', 'u_revisionnumber', 'u_processnum', 'u_unitsid',
+                                  'productionsiteaddresstype', 'u_revisionnumber', 'u_processnum', 'u_autoreleaseflag',
+                                  'u_typeofwork', 'u_unitsid',
                                   'productversionid']
         key_prodvariant_addcategoryitem = ['sdcid', 'keyid1', 'categoryid', 'propsmatch']
         key_prodvariant_editsdi = ['sdcid', 'keyid1', 'samplingplanid']
+        key_productvariant_addsdispec = ['sdcid', 'keyid1', 'specid', 'savespecversionascurrent', 'specversionid',
+                                         'applyflag']
 
         df_tmp_pv = pv_frame.drop_duplicates(
             ['S_PRODVARIANTID', 'PRODUCTID', 'SAMPLINGPLANID', 'SUPPLIERADDRESSID', 'MANUFACTURERADDRESSID'])[
             ['S_PRODVARIANTID', 'PRODVARIANTDESC', 'PRODVARIANTTYPE', 'PRODVARIANTRULEID', 'SAMPLINGPLANID',
              'SAMPLINGPLANVERSIONID', 'CURRENTSTATEID', 'PRODUCTID', 'MANUFACTURERADDRESSID', 'MANUFACTURERADDRESSTYPE',
              'SUPPLIERADDRESSID', 'SUPPLIERADDRESSTYPE', 'USERSEQUENCE', 'PRODUCTIONSITEADDRESSID',
-             'PRODUCTIONSITEADDRESSTYPE', 'U_REVISIONNUMBER', 'U_PROCESSNUM', 'U_UNITSID', 'PRODUCTVERSIONID']]
+             'PRODUCTIONSITEADDRESSTYPE', 'U_REVISIONNUMBER', 'U_PROCESSNUM', 'U_AUTORELEASEFLAG', 'U_TYPEOFWORK',
+             'U_UNITSID', 'PRODUCTVERSIONID', 'SPECID', 'SAVESPECVERSIONASCURRENT', 'SPECVERSIONID', 'APPLYFLAG']]
         prodvariant_list = df_tmp_pv.values.tolist()
 
         df_tmp_pv_update = update_pv_frame.drop_duplicates(['S_PRODVARIANTID'])[['S_PRODVARIANTID', 'SAMPLINGPLANID']]
@@ -701,7 +698,7 @@ class API_Load:
             pv_api_frame = pd.DataFrame(nested_dict_addsdi)
             help.excel(pv_api_frame, 'pv_api_frame')
             print('ProdVariant AddSDI of length: ', len(nested_dict_addsdi))
-            print(nested_dict_addsdi)
+            print("Prod variant with new attribute", nested_dict_addsdi)
 
             for i in range(len(nested_dict_addsdi)):
                 try:
@@ -715,10 +712,9 @@ class API_Load:
                     # Get change log id for newly created Product Variant.
                     prodvariant_changelog_df = self.help.get_change_log(linkkeyid1=productvariantid, linkkeyid2=False)
                     prodvariant_changelogid = prodvariant_changelog_df.iloc[0]['changelogid']
-                    print('PRODUCT VARIANT CHANGE LOG ID', prodvariant_changelogid)
                     # Add info to Product Variant Change Log
                     # Check in Change Log for the Product Variant
-                    self.help.checkin_changelog(prodvariant_changelogid,{'Authorization': key.Token_id},self.verify)
+                    self.help.checkin_changelog(prodvariant_changelogid, {'Authorization': key.Token_id}, self.verify)
                     prodvariantid_list_cl.append([productvariantid, nested_dict_addsdi[i]['samplingplanid']])
                 except:
                     e = sys.exc_info()[0]
@@ -726,6 +722,7 @@ class API_Load:
                     print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'AddSDI'))
                     logger.error("Error Found", exc_info=True)
                 prodvariant_addSDI_post.close()
+
             # EditSDI load
             handler = logging.FileHandler(key.log_path + 'PV_EditSDI.log')
             logger.addHandler(handler)
@@ -734,9 +731,6 @@ class API_Load:
             pv_edit_api_frame = pd.DataFrame(nested_dict_editsdi)
             help.excel(pv_edit_api_frame, 'pv_edit_api_frame')
             print('ProdVariant EditSDI of length: ', len(nested_dict_editsdi))
-            # conn = requests.get(key.dest_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
-            #                     verify=self.verify)
-            # connID = conn.json()['connections']['connectionid']
             print(f"""productvariant data {nested_dict_editsdi}""")
             for i in range(len(nested_dict_editsdi)):
                 try:
@@ -751,12 +745,39 @@ class API_Load:
                     print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'EditSDI'))
                     logger.error("Error Found", exc_info=True)
                 prodvariant_editSDI_post.close()
+
+            # Add additional spec
+            handler = logging.FileHandler(key.log_path + 'PV_AdditionalSpec.log')
+            logger.addHandler(handler)
+            nested_dict_addsdispec = help.prodvariant_addSDISpec_api_call(prodvariantid_list,prodvariant_list,
+                                                                          key_productvariant_addsdispec)
+            pv_api_frame = pd.DataFrame(nested_dict_addsdispec)
+            help.excel(pv_api_frame, 'pv_api_frame')
+            print('ProdVariant AddSDI Spec of length: ', len(nested_dict_addsdispec))
+            print("Prod variant with added spec", nested_dict_addsdispec)
+
+            for i in range(len(nested_dict_addsdispec)):
+                try:
+                    prodvariant_addSDISpec_post = requests.post(
+                        key.dest_cred.url + '/' + 'actions' + '/' + 'AddSDISpec',
+                        json=nested_dict_addsdispec[i],
+                        headers={'Authorization': key.Token_id},
+                        verify=self.verify)
+                    print('prodvariant_addSDISpec_post.json', prodvariant_addSDISpec_post.json())
+
+                except:
+                    e = sys.exc_info()[0]
+                    print('Product Variant AddSDI Spec API error', prodvariant_addSDISpec_post)
+                    print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'AddSDISpec'))
+                    logger.error("Error Found", exc_info=True)
+                prodvariant_addSDISpec_post.close()
+
             # AddCategoryItem load
             handler = logging.FileHandler(key.log_path + 'PV_AddCategoryItem.log')
             logger.addHandler(handler)
             # adding edited product variant IDsfor category tagging
             for i in update_pv_frame.index:
-                print('update pv frame',update_pv_frame)
+                print('update pv frame', update_pv_frame)
                 prodvariantid_list.append(update_pv_frame['S_PRODVARIANTID'][i])
                 prodvariantid_list_cl.append(
                     [update_pv_frame['S_PRODVARIANTID'][i], update_pv_frame['SAMPLINGPLANID'][i]])
@@ -767,9 +788,6 @@ class API_Load:
             help.excel(pv_cat_api_frame, 'pv_cat_api_frame')
             print('ProdVariant AddCategoryItem of length: ', len(nested_dict_addcategoryitem))
             print('category', nested_dict_addcategoryitem)
-            # conn = requests.get(key.dest_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
-            #                     verify=self.verify)
-            # connID = conn.json()['connections']['connectionid']
             dict_addcategoryitem = {'actionblock': [
                 {"action": {
                     "id": "AddCategoryItem",
@@ -1505,10 +1523,10 @@ class API_Load:
         df_tmp_spec = spec_table.drop_duplicates(['SPECID', 'SPECVERSIONID'])[
             ['SPECID', 'SPECVERSIONID', 'SPECDESC', 'RULETYPEFLAG', 'SPECTYPEFLAG', 'SPECUSETYPE', 'U_REFERENCESYSTEM',
              'U_REFERENCEKEY', 'SECURITYDEPARTMENT']]
-        print(f"""Drop duplicates {df_tmp_spec}""")
-        print(f"""spec table {spec_table}""")
+        # print(f"""Drop duplicates {df_tmp_spec}""")
+        # print(f"""spec table {spec_table}""")
         spec_list = df_tmp_spec.values.tolist()
-        print(f"""after duplicates {spec_list}""")
+        # print(f"""after duplicates {spec_list}""")
         df_tmp_slt = speclimittype_table.drop_duplicates(['SPECID', 'SPECVERSIONID', 'LIMITTYPESEQUENCE'])[
             ['SPECID', 'SPECVERSIONID', 'LIMITTYPESEQUENCE', 'LIMITTYPEID', 'CONDITION', 'OPERATOR1DISPLAY',
              'OPERATOR2DISPLAY', 'VALUE1DISPLAY', 'VALUE2DISPLAY', 'SEPARATORDISPLAY', 'USERSEQUENCE']]
@@ -1552,6 +1570,7 @@ class API_Load:
                 try:
                     dict_addsdi['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdi['actionblock'][0]['action']['property'] = nested_dict_addsdi[i]
+                    print("spec request", dict_addsdi)
                     spec_addSDI_post = requests.post(key.dest_cred.url + '/' + 'actions', json=dict_addsdi,
                                                      headers={'Authorization': key.Token_id},
                                                      verify=self.verify)

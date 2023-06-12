@@ -14,10 +14,21 @@ from datetime import datetime
 import sys
 import fpm
 from MDAutomation_ETL.Config_FPM import Config_FPM
+from MDAutomation_ETL.SamplingPlan_Transformation import SamplingPlan_Transformation
 import pyodbc
 #from MDAuto.models import (TrnUnits)
 from django_pandas.io import read_frame
 import itertools
+from MDAutomation_ETL.Testing import Testing
+from MDAutomation_ETL.Site_Info import Site_Info
+from MDAutomation_ETL.MD_Load_Key import MD_Load_Key
+
+site_info = Site_Info()
+key = MD_Load_Key()  # add to security and path
+
+# site_info = Site_Info.Site_Info()
+# key = MD_Load_Key.MD_Load_Key()
+test = Testing(help, key)
 from sqlalchemy.dialects.oracle import \
             BFILE, BLOB, CHAR, CLOB, DATE, \
             DOUBLE_PRECISION, FLOAT, INTERVAL, LONG, NCLOB, NCHAR, \
@@ -29,7 +40,7 @@ today = date.today()
 
 # Instantiate base class
 cf = Config_FPM()
-
+st = SamplingPlan_Transformation(help, test, site_info, key)
 class Extraction_Verification:
     def __init__(self, help, test, site_info, key):
         self.help = help
@@ -70,24 +81,25 @@ class Extraction_Verification:
         
         # MERGE BAT AND NON BAT
         new_arr = new_arr.merge(df_methods, left_on = ['S_GCAS','BAP_VERSION','S_TM_NAME'], right_on = ['NAME','REVISION','TEST_METHOD_NAME'], how = 'left')
-
+        new_arr.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\file7.csv')
         # REMOVE VALIDATION DOCUMENTS
         new_arr = self.remove_validation_documents(new_arr)
-
+        new_arr.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\file8.csv')
         #REMOVE VERSION FROM ASTM METHODS 5-26
         new_arr = self.astm_version_remover(new_arr)
-
+        new_arr.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\file9.csv')
         # creates vendor methods and also labels existing rows as vendor methods if needed
         new_arr = self.discern_plant_vendor_methods(new_arr)
-
+        new_arr.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\file10.csv')
         #Split Frame
         # Some methods had an enovia method GCAS and in TM_Origin had compendia listed
         # wanted one enoiva method and one compendia methods
         new_arr = self.enov_comp_splitter(new_arr)
-
+        new_arr.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\file11.csv')
         #ASSIGN MICRO METHODS
         # checks for micro or mct in test method id fields used for source label assignment
         new_arr = self.assign_micro_methods(new_arr)
+        new_arr.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\file12.csv')
 
         #units table data pull
         units_dict = self.units_pull(key)
@@ -107,10 +119,12 @@ class Extraction_Verification:
         #creates new column that marks duplicates across the columns below
         #information is used for Parameter Consumable Instrument Assignment
         new_arr = self.mark_characterisitic_duplicates(new_arr)
+        new_arr.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\file13.csv')
         # Search for Identification Characteristics (ABC)
         # Searching for single, Isolated and capital letter (A-Z) with filters 
         # where S_CHARACTERISTIC_SPECIFICS is empty string & S_CHARACTERISTIC = 'Identification'
         new_arr = self.assign_characteristics(new_arr)
+        new_arr.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\file14.csv')
         
         return new_arr, units_dict
 
@@ -118,13 +132,12 @@ class Extraction_Verification:
         new_arr_list = []
         df_componentEquivalents_list = []
         # iterates over 3 lists and till all are exhausted
+        print('getting multiple')
         for (a, b) in itertools.zip_longest(gcas_str, site_code_str):
             print (a, b)
             #new_arr_new, units_dict_new, df_componentEquivalents_new = self.data_pull(a, b, help, test, site_info, key)
-            new_arr_new, df_methods, df_componentEquivalents_new = self.construct_initial_query(a, b, help) 
-            # new_arr_new = self.enovia_row_splitting(new_arr_new)
+            new_arr_new, df_methods, df_componentEquivalents_new = self.construct_initial_query(a, b, help)
             if (new_arr_new.__contains__('not found')):
-                print(new_arr_new, 'new_arr_new')
                 return new_arr_new, '', ''
             new_arr_new = self.enovia_row_splitting(new_arr_new)
             new_arr_list.append(new_arr_new)
@@ -133,7 +146,7 @@ class Extraction_Verification:
         
         final_new_arr = final_new_arr.drop_duplicates()
         final_new_arr, units_dict_new = self.data_pull(gcas_str, site_code_str, help, test, site_info, key, final_new_arr, df_methods)
-
+        final_new_arr.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\file6.csv')
         final_df_CE = pd.concat(df_componentEquivalents_list)
 
         return final_new_arr, units_dict_new, final_df_CE
@@ -152,21 +165,26 @@ class Extraction_Verification:
         #---------------------------------------------------------------------------
         
         #Determine which performance spec rows are run at the lab per site
-        characteristicList = ['code dating','contamination','count','expiration period','expiration','sampling','storage','height','label information','pallet','sampling','shelf life','storage conditions','unit count','weight','width'] 
-       
-        rohFrame = input_arr[((input_arr.BAP_SAP_TYPE == 'ROH') | ((input_arr.BAP_SAP_TYPE == 'HALB') & (self.help.caselessContains(input_arr.S_TEST_GROUP,"as received")))) ] 
+        characteristicList = ['code dating','contamination','count','expiration period','expiration','sampling','storage','height','label information','pallet','sampling','shelf life','storage conditions','unit count','weight','width']
+        input_arr.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\input_arr1.csv')
+        test_column = self.help.caselessContains(input_arr.S_TEST_GROUP,"as received")
+        #rohFrame = input_arr[(input_arr.BAP_SAP_TYPE == 'FERT')]
+        #rohFrame = input_arr[((input_arr.BAP_SAP_TYPE == 'ROH') | ((input_arr.BAP_SAP_TYPE == 'FERT') & (self.help.caselessContains(input_arr.S_TEST_GROUP, "as received"))))]
+        #rohFrame = input_arr[((input_arr.BAP_SAP_TYPE == 'ROH') | ((input_arr.BAP_SAP_TYPE == 'HALB') |((input_arr.BAP_SAP_TYPE == 'FERT') & (self.help.caselessContains(input_arr.S_TEST_GROUP,"as received"))))) ]
+        rohFrame = input_arr[((input_arr.BAP_SAP_TYPE == 'ROH') | ((input_arr.BAP_SAP_TYPE == 'HALB') |((input_arr.BAP_SAP_TYPE == 'FERT') ))) ]
         rohFrame.loc[((rohFrame['ACTION_REQUIRED'] == 'REPORT') & (~(rohFrame['S_APPLICATION'].str.lower().str.contains('recontrol', regex = True)))), 'isVendorMethod'] = True
         rohFrame.loc[((rohFrame['ACTION_REQUIRED'] == 'REPORT') & ((rohFrame['S_APPLICATION'].str.lower().str.contains('recontrol', regex = True)))), 'isInternalMethod'] = True
         rohFrame.loc[((rohFrame['PLANT_TESTING_LEVEL'] == 'F') | (rohFrame.PLANT_TESTING_LEVEL == 'FR')), 'isInternalMethod'] = True
-
+        rohFrame.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\rohFrame.csv')
         #HALB products with Test Group = PACKED or PACKED RELEASE. a Criticality Factor != Logisitcs, a characteristic not in the list above, and with activiated and authorized to produce = TRUE
         halbFrame1 = input_arr[(self.help.caselessContains(input_arr.BAP_SAP_TYPE,'HALB')) & 
-        ((self.help.caselessContains(input_arr.S_TEST_GROUP,'PACKED')) | 
-        (self.help.caselessContains(input_arr.S_TEST_GROUP,'PACKED RELEASE'))) & 
+        ((self.help.caselessContains(input_arr.S_TEST_GROUP,'PACKED')) |
+        (self.help.caselessContains(input_arr.S_TEST_GROUP,'PACKED RELEASE'))) &
         (~self.help.caselessContains(input_arr.CRITICALITY_FACTOR,'LOGISTICS')) & 
         ~input_arr.S_CHARACTERISTIC.str.lower().isin(characteristicList) & 
         (input_arr.ACTIVATED != 'FALSE') & ((input_arr.AUTHORIZED_TO_USE != 'FALSE')|(input_arr.AUTHORIZED_TO_PRODUCE != 'FALSE'))]
         halbFrame1 = halbFrame1.assign(isInternalMethod = True)
+        halbFrame1.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\halbFrame1.csv')
         #HALB products with Test Group != PACKED or PACKED RELEASE, a test group not containing 'as recieved', and authorized to use = TRUE 
         halbFrame2 = input_arr[(self.help.caselessContains(input_arr.BAP_SAP_TYPE,'HALB')) &
          (~self.help.caselessContains(input_arr.S_TEST_GROUP,'PACKED')) & 
@@ -174,8 +192,11 @@ class Extraction_Verification:
          (~self.help.caselessContains(input_arr.S_TEST_GROUP, 'as received')) & 
          (input_arr.ACTIVATED != 'FALSE') & ((input_arr.AUTHORIZED_TO_USE != 'FALSE')|(input_arr.AUTHORIZED_TO_PRODUCE != 'FALSE'))]
         halbFrame2 = halbFrame2.assign(isInternalMethod = True)
+        halbFrame2.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\halbFrame2.csv')
         #Join all tables above
+
         output_arr = pd.concat([rohFrame, halbFrame1, halbFrame2])
+        output_arr.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\output_arr.csv')
         #Remove Blanks and or everything that has a false
         remove_arr = output_arr[(output_arr['isVendorMethod'] == True) | (output_arr['isInternalMethod'] == True)]
         remove_arr['isInternalMethod'] = remove_arr['isInternalMethod'].fillna(False)
@@ -900,7 +921,7 @@ class Extraction_Verification:
             spec_lst_to_drop = self.help.dataframe_tolist(specID_drop)
             
             # Sampling plans records to drop already in LVS
-            sampIDSeries = new_arr['S_GCAS'].astype(str) + '_Common_' + new_arr['FP_SITECODE'].astype(str)
+            sampIDSeries = st.checkSamplingPlanId(self.help,new_arr)
             sampID = self.help.generate_unique_sql_string(sampIDSeries,sep=',', are_strings=True)
             samp_sql = 'select distinct S_SAMPLINGPLANID from S_SAMPLINGPLAN where S_SAMPLINGPLANID IN ({0})'.format(sampID)
             sampID_drop = self.custom_sql_query_mda(samp_sql)

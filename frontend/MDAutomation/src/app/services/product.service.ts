@@ -30,6 +30,7 @@ export class ProductService {
   private httpOptions: any;
   // the actual JWT token
   public token: any;
+  res: any = [];
   // the token expiration date
   public token_expires: any;
   // the username of the logged in user
@@ -40,14 +41,14 @@ export class ProductService {
     this.httpOptions = {
       headers: new HttpHeaders({'Content-Type': 'application/json'})
     };
-   }
+  }
   public postTMSelected(body: selectProduct){
     const url = environment.apiUrl + 'mdauto/transformapi/';
     return this.httpClient.post(url, body);
   }
   public postProd(body: prodDetails){
     const url = environment.apiUrl + 'mdauto/productapi/';
-    console.log(body)
+    console.log(this.res);
     return this.httpClient.post(url, body);
     // return this.httpClient.post(url, body, { observe: 'response', responseType: "json" });
   }
@@ -102,7 +103,7 @@ export class ProductService {
       }
     );
   }
- 
+
   // Refreshes the JWT token, to extend the time the user is logged in
   public refreshToken() {
     const url = environment.apiUrl + 'api-token-refresh/';
@@ -118,18 +119,18 @@ export class ProductService {
       }
     );
   }
- 
+
   public logout() {
     this.token = null;
     this.token_expires = null;
     this.username = null;
   }
- 
+
   private updateData(token: any) {
     this.token = token;
     this.errors = [];
     console.log(this.token)
- 
+
     // decode the token to read the username and expiration timestamp
     const token_parts = this.token.split(/\./);
     // console.log(this.token_parts)
@@ -142,7 +143,7 @@ export class ProductService {
   list() {
     const url = environment.apiUrl + 'mdauto/api/posts';
     return this.httpClient.get(url);
-    // return environment.apiUrl + 
+    // return environment.apiUrl +
     // return this.httpClient.get('mdauto/api/posts');
   }
 
@@ -161,13 +162,13 @@ export class ProductService {
       })
     };
   }
- 
-  setProductSelect(body: Body) {​​​​​​​​
+
+  setProductSelect(body: Body) {
     this.prodBody = body;
   }
-  getProductSelect() {​​​​​​​​
+  getProductSelect() {
     return this.prodBody;
-      }​​​​​​​​
+  }
   setRawiProducts(body: rawiProduct) {
     // saves collection of raw and intermediate products selected
     this.rawiProductSelect = body;
@@ -176,52 +177,52 @@ export class ProductService {
     // retrieves collection of raw and intermediate products selected
     this.rawiProductSelect = body;
   }
-  setProductFrame(body: productFrame) {​​​​​​​​
+  setProductFrame(body: productFrame) {
     this.prodBody = body;
   }
-  getProductFrame() {​​​​​​​​
+  getProductFrame() {
     return this.prodBody;
-      }​​​​​​​​
-  getTMFrame() {​​​​​​​​
+  }
+  getTMFrame() {
     return this.tmBody;
-      }​​​​​​​​
-  setTMFrame(body: Body) {​​​​​​​​
+  }
+  setTMFrame(body: Body) {
     this.tmBody = body;
   }
-  setMMFrame(body: selectedMM) {​​​​​​​​
+  setMMFrame(body: selectedMM) {
     this.MMBody = body;
   }
-  getMMFrame() {​​​​​​​​
+  getMMFrame() {
     return this.MMBody;
-      }​​​​​​​​
-  setMAFrame(body: modelAssignFrame) {​​​​​​​​
+  }
+  setMAFrame(body: modelAssignFrame) {
     this.MABody = body;
   }
-  getMAFrame() {​​​​​​​​
+  getMAFrame() {
     return this.MABody;
-      }​​​​​​​​
-  setReviewFrame(body: reviewFrame) {​​​​​​​​
+  }
+  setReviewFrame(body: reviewFrame) {
     this.REVBody = body;
   }
-  getReviewFrame() {​​​​​​​​
+  getReviewFrame() {
     return this.REVBody;
-      }​​​​​​​​
-  setMasterFrame(body: masterFrame) {​​​​​​​​
+  }
+  setMasterFrame(body: masterFrame) {
     this.masterBody = body;
   }
-  getMasterFrame() {​​​​​​​​
+  getMasterFrame() {
     return this.masterBody;
-      }​​​​​​​​
-  setMasterMatch(body: mastermatch) {​​​​​​​​
+  }
+  setMasterMatch(body: mastermatch) {
     this.masterMatch = body;
   }
-  getMasterMatch() {​​​​​​​​
+  getMasterMatch() {
     return this.masterMatch;
-      }​​​​​​​​
-  setMasterReview(body: masterReview) {​​​​​​​​
+  }
+  setMasterReview(body: masterReview) {
     this.masterReview = body;
   }
-  getMasterReview() {​​​​​​​​
+  getMasterReview() {
     return this.masterReview;
-      }​​​​​​​​
+  }
 }

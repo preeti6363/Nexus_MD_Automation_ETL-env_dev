@@ -4,6 +4,7 @@ import pickle
 import re
 import sys
 import io
+import os
 from datetime import datetime
 # from .Site_Info import Site_Info
 # from .MD_Load_Key import MD_Load_Key
@@ -541,10 +542,10 @@ class helper_functions:
 
         # divide frames based on datatype category
         nFrame = split_table[(split_table['DATATYPES'] == 'N') | (split_table['DATATYPES'] == 'NC') | (
-                    (split_table['DATATYPES'] == 'A') & (split_table['ENOV_DATATYPES'] == 'N'))]
+                (split_table['DATATYPES'] == 'A') & (split_table['ENOV_DATATYPES'] == 'N'))]
         vFrame = split_table[(split_table['DATATYPES'] == 'V') | (split_table['DATATYPES'] == 'TC') | (
-                    split_table['DATATYPES'] == 'T') | (
-                                         (split_table['DATATYPES'] == 'A') & (split_table['ENOV_DATATYPES'] == 'V'))]
+                split_table['DATATYPES'] == 'T') | (
+                                     (split_table['DATATYPES'] == 'A') & (split_table['ENOV_DATATYPES'] == 'V'))]
 
         vFrame1 = vFrame[vFrame['LIMITTYPESEQUENCE'] == 1]
         vFrame3 = vFrame[vFrame['LIMITTYPESEQUENCE'] == 3]
@@ -891,8 +892,8 @@ class helper_functions:
 
         # join teogether potential partners on Model and Enov combos
         preferenced = input_frame[(
-                    input_frame['JoinIndex'].astype(str) + input_frame['JoinKey'].astype(str) + input_frame[
-                database_match_name].astype(str)).isin(
+                input_frame['JoinIndex'].astype(str) + input_frame['JoinKey'].astype(str) + input_frame[
+            database_match_name].astype(str)).isin(
             matched_frame['JoinIndex'].astype(str) + matched_frame['JoinKey'].astype(str) + matched_frame[
                 database_match_name].astype(str))]
         # find single matches
@@ -922,7 +923,7 @@ class helper_functions:
     def remove_non_parameters(self, param_match):
         # prevent non parameters from matching a parameter!
         param_match = param_match[(param_match['DataType'] != 'Instrument') & (param_match['DataType'] != 'Reagent') & (
-                    param_match['TMAttribute'] != 'Y')]
+                param_match['TMAttribute'] != 'Y')]
         return param_match
 
     # returns those that are partners but not param matches, and those that are not partners nor param matches
@@ -932,15 +933,15 @@ class helper_functions:
         all_param_matches = param_match.append(multi_param_match)
         # those test that aren't represented in the param_match frame OR multi_param_match
         non_param_matches = single_match_frame[~(
-                    single_match_frame[unique_source_keys[0]].astype(str) + single_match_frame[
-                unique_source_keys[1]].astype(str)).isin(
+                single_match_frame[unique_source_keys[0]].astype(str) + single_match_frame[
+            unique_source_keys[1]].astype(str)).isin(
             all_param_matches[unique_source_keys[0]].astype(str) + all_param_matches[unique_source_keys[1]].astype(
                 str))]
 
         # those test methods that are represented in the param_match frame
         params_and_partners = single_match_frame[(
-                    single_match_frame[unique_source_keys[0]].astype(str) + single_match_frame[
-                unique_source_keys[1]].astype(str)).isin(
+                single_match_frame[unique_source_keys[0]].astype(str) + single_match_frame[
+            unique_source_keys[1]].astype(str)).isin(
             param_match[unique_source_keys[0]].astype(str) + param_match[unique_source_keys[1]].astype(str))]
         # those rows of the test method that are repepresented in param BUT do not match on param
         partners = params_and_partners[~((params_and_partners[unique_source_keys[0]].astype(str) + params_and_partners[
@@ -951,8 +952,8 @@ class helper_functions:
 
         # find rows represented in multi_param_match
         multi_params_and_partners = single_match_frame[(
-                    single_match_frame[unique_source_keys[0]].astype(str) + single_match_frame[
-                unique_source_keys[1]].astype(str)).isin(
+                single_match_frame[unique_source_keys[0]].astype(str) + single_match_frame[
+            unique_source_keys[1]].astype(str)).isin(
             multi_param_match[unique_source_keys[0]].astype(str) + multi_param_match[unique_source_keys[1]].astype(
                 str))]
         # those rows of the test method that are repepresented in multi param BUT do not match on param
@@ -1645,6 +1646,8 @@ class helper_functions:
             list_val.append(i[16])
             list_val.append(i[17])
             list_val.append(i[18])
+            list_val.append(i[19])
+            list_val.append(i[20])
         num = len(key_prodvariant_addsdi)
         nested_val_addsdi = self.create_nested_lst(list_val, num)
         nested_dict_addsdi = []
@@ -1652,6 +1655,31 @@ class helper_functions:
             nested_dict_addsdi.append(dict(zip(key_prodvariant_addsdi, nested_val_addsdi[i])))
 
         return nested_dict_addsdi
+
+    def getscid(self, prodvariant_list):
+        for i in prodvariant_list:
+            return i[21]
+
+    def prodvariant_addSDISpec_api_call(self, prodvariantid_list, prodvariant_list, key_productvariant_addsdispec):
+        '''
+        AddSDISpec  API call to create additional spec in product variant
+        '''
+        list_val = []
+
+        for i in prodvariantid_list:
+            list_val.append('LV_ProdVariant')
+            list_val.append(i)
+            list_val.append(self.getscid(prodvariant_list))
+            list_val.append('Y')
+            list_val.append('C')
+            list_val.append('N')
+        num = len(key_productvariant_addsdispec)
+        nested_val_addsdispec = self.create_nested_lst(list_val, num)
+        nested_dict_addsdispec = []
+        for i in range(len(nested_val_addsdispec)):
+            nested_dict_addsdispec.append(dict(zip(key_productvariant_addsdispec, nested_val_addsdispec[i])))
+
+        return nested_dict_addsdispec
 
     # Load a tm_frame via a csv before the spec is built
     def tm_frame_selection(self, tm_frame):
@@ -1939,6 +1967,7 @@ class helper_functions:
 
     def tm_frame_casting(self, tm_frame):
         tm_frame['TestMethodVersionID'] = tm_frame['TestMethodVersionID'].astype(int)
+        print('TM frame casting', tm_frame['TestMethodVersionID'])
         tm_frame['Department'] = tm_frame['Department'].astype(str)
         tm_frame['ParamListVersionID'] = tm_frame['ParamListVersionID'].astype(int)
         tm_frame['ParamSequence'] = tm_frame['ParamSequence'].astype(int)
@@ -2399,21 +2428,21 @@ class helper_functions:
                 where += " AND " + str(key) + " = '" + str(value) + "'"
 
         sql = "SELECT * FROM LV_SENSORY_PROD.CHANGELOG " + where
+        print('sql used above', sql)
         df = self.query_oracle_to_df(sql)
 
         return df
 
     def query_oracle_to_df(self, sql):
-        print('*** SQL USED FOR QUERY AGAINST DATABASE')
-        print(sql)
+        os.chdir(key.ch_dir)
+
         df = pd.read_sql_query(sql, con=key.conn_mdps())
+        print('df in progress', df)
         df = df.rename(columns=str.lower)
-        print('*** PANDAS DATAFRAME OF RECORDS RETURNED')
-        print(df)
+        print('df after lower', df)
         return df
 
     def checkin_changelog(self, changelogid, headers, verify):
-        print('*** CHECKING IN CHANGE LOG')
         url = key.dest_cred.url + '/actions'
 
         field_dictionary = {
@@ -2439,3 +2468,19 @@ class helper_functions:
         print(response.text)
 
         return response
+
+    def checkpov(self, pv):
+        print('Quering to check if PV is promoted')
+        print(pv)
+        sql = f"""select * from LV_SENSORY_PROD.CHANGELOG     JOIN LV_SENSORY_PROD.CHANGEREQUEST         ON CHANGELOG.CHANGEREQUESTID = CHANGEREQUEST.CHANGEREQUESTID             where LINKKEYID1 = '{pv}'"""
+        print(sql)
+        df = self.query_oracle_to_df(sql)
+        print('print the df', df)
+
+        df = df['CHANGEREQUESTSTATUS'].tolist()
+        print(df)
+
+        if df == 'Completed' or df == 'Approved':
+            return False
+        else:
+            return True

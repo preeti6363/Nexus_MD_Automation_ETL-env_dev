@@ -8,8 +8,8 @@ import math
 import pandas as pd
 import os
 import sys
-#ROOT_PATH = 'NEXUS_MD_AUTOMATION_ETL'
-#sys.path.append(os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..', ROOT_PATH)))
+# ROOT_PATH = 'NEXUS_MD_AUTOMATION_ETL'
+# sys.path.append(os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..', ROOT_PATH)))
 
 import time
 import traceback
@@ -17,11 +17,11 @@ from MDAutomation_ETL.MD_Load_Key import MD_Load_Key
 import secrets as s
 
 
- # Class for commonly used methods.
+# Class for commonly used methods.
 class Services:
     key = MD_Load_Key()
     os.chdir(key.ch_dir)
-    
+
     lib_dir = key.ch_dir
 
     try:
@@ -31,50 +31,46 @@ class Services:
         print(err);
         sys.exit(1);
 
-
-
     def __init__(self):
         print('Instantiated an instance of the the Oracle "Services" class.')
         # self.conn_mdps = self.__get_connection_mdps()
         # self.conn_prod = self.__get_connection_prod()
         self.today = date.today()
-        
+
         # Once a record is older than this date, it will be removed in the WS tables.
-        #self.record_retention_days = 1 # 155 previous
-        
-    #Establish a server connection to MDPS.
+        # self.record_retention_days = 1 # 155 previous
+
+    # Establish a server connection to MDPS.
     def __get_connection_mdps(self):
         # Instantiate Server Configuration Class Info.
-        server = 'azl-adlg3614d.np-cloud-pg.com'
-        port = '1524'
-        sid = 'GRDLQ301'
-        username = s.uname()
-        password=s.pw()
-        dsn_tns = cx_Oracle.makedsn('server', 'port', 'sid')
+        server = self.key.get_keyvault_secret("MDPS-SERVER")
+        port = self.key.get_keyvault_secret("MDPS-PORT")
+        sid = self.key.get_keyvault_secret("MDPS-SID")
+        username = self.key.get_keyvault_secret("PROD-USERNAME")
+        password = self.key.get_keyvault_secret("PROD-PASSWORD")
+        # dsn_tns = cx_Oracle.makedsn('server', 'port', 'sid')
         dsn_tns = cx_Oracle.makedsn(server, port, sid)
-       
+
         conn_mdps = cx_Oracle.connect(user=username, password=password, dsn=dsn_tns, encoding='UTF-8')
 
         return conn_mdps
 
     def __get_connection_prod(self):
         # Instantiate Server Configuration Class Info.
-        server = 'azl-adlg3978.cloud-pg.com'
-        port = '1524'
-        sid = 'GRDLP201'
-        username = s.uname()
-        password=s.pw()
-    
-        dsn_tns = cx_Oracle.makedsn('server', 'port', 'sid')
+        server = self.key.get_keyvault_secret("PROD-SERVER")
+        port = self.key.get_keyvault_secret("PROD-PORT")
+        sid = self.key.get_keyvault_secret("PROD-SID")
+        username = self.key.get_keyvault_secret("PROD-USERNAME")
+        password = self.key.get_keyvault_secret("PROD-PASSWORD")
+
+        # dsn_tns = cx_Oracle.makedsn('server', 'port', 'sid')
         dsn_tns = cx_Oracle.makedsn(server, port, sid)
-       
+
         conn_prod = cx_Oracle.connect(user=username, password=password, dsn=dsn_tns, encoding='UTF-8')
 
         return conn_prod
 
-    
-
-    def decrypt(self,encrypted_secret,key):
+    def decrypt(self, encrypted_secret, key):
         s = encrypted_secret
         s = s.encode()
         f = Fernet(key)
@@ -90,17 +86,15 @@ class Services:
     # Query database passing in a list of values to go into the in statement.    
     def query_to_df(self, conn, sql_in):
         try:
-            df = pd.read_sql_query(sql = sql_in, con = conn)
-            #print("Try")
+            df = pd.read_sql_query(sql=sql_in, con=conn)
+            # print("Try")
 
         except Exception as e:
             print("Exception")
             print(traceback.format_exc())
             print(e)
             print(sql_in)
-            logging.warning('oracle.query_to_df e='+str(e)+' sql='+sql_in)
+            logging.warning('oracle.query_to_df e=' + str(e) + ' sql=' + sql_in)
             quit()
 
         return df
-
-    
