@@ -32,7 +32,7 @@ export class ProductSelectComponent implements OnInit {
     { catalogname: '', value:'Select'},
     { catalogname: 'GxP', value:'GxP'},
     { catalogname: 'Non-Gxp', value:'Non-Gxp'},
-    { catalogname: 'NonGxp with Approval', value:'NonGxp with Approval'}
+    { catalogname: 'NonGxp with Approval', value:'Non-Gxp with Approval'}
   ];
   templates = [
     { catalogname: '', value:'Select'},
