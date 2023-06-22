@@ -30,7 +30,7 @@ class TEKO_Extraction:
         # Name            Date         Reason    Github Commit  
         # Vinith T       Jun-2020     Created     UKN 
         #---------------------------------------------------------------------------
-        os.chdir(key.ch_dir)
+        #os.chdir(key.ch_dir)
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
         dsn_tns = cx_Oracle.makedsn(key.source_cred.makedsn1, key.source_cred.makedsn2, key.source_cred.makedsn3)
         conn = cx_Oracle.connect(user=key.source_cred.user, password=key.source_cred.password, dsn=dsn_tns)

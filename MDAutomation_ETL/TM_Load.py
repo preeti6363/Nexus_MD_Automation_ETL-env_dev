@@ -42,7 +42,7 @@ class TM_Load:
         if ('Category' in workitem_table.columns):
             workitem_table = workitem_table.drop(['Category'], axis = 1)
 
-        os.chdir(key.ch_dir)
+        #os.chdir(key.ch_dir)
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
         
         handler = logging.FileHandler(key.log_path+"workitem_table.log")

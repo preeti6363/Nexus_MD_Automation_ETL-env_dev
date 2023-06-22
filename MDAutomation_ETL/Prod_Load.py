@@ -24,7 +24,7 @@ class Prod_Load:
         self.logger = logger
 
     def prod_load(self, prod_frame, key, logger):
-        os.chdir(key.ch_dir)
+        #os.chdir(key.ch_dir)
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
         # Remove Category Columm

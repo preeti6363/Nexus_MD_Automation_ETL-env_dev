@@ -60,9 +60,7 @@ class SamplingPlan_Transformation:
 
         # TEST METHOD ROWS
         sampling_plan_frame_tm['isVendorMethod'] = new_arr['isVendorMethod']
-        print('sampling_plan_frame_tm isVendorMethod', sampling_plan_frame_tm['isVendorMethod'])
         sampling_plan_frame_tm['isMicroMethod'] = new_arr['isMicroMethod']
-        print('sampling_plan_frame_tm isMicroMethod', sampling_plan_frame_tm['isMicroMethod'])
         sampling_plan_frame_tm['SamplingPlanID'] = self.checkSamplingPlanId(product_api_call_list, new_arr)
         sampling_plan_frame_tm['SamplingPlanDescription'] = new_arr['S_GCAS'].astype(str) + ' Common ' + new_arr[
             'FP_SITECODE'].astype(str)
@@ -97,7 +95,6 @@ class SamplingPlan_Transformation:
         # Adding 'TestMethodID' to the subset argument will remove this issue but causes problems with Process Stages being blank, cause is unknown.
         # temp = temp.drop_duplicates(subset=['JoinKey', 'JoinIndex'], keep = 'first', inplace=False)
         temp = temp.drop_duplicates(subset=['TestMethodID', 'JoinKey', 'JoinIndex'], keep='first', inplace=False)
-        # print('temp veriosn', temp)
         sampling_plan_frame_tm = pd.merge(sampling_plan_frame_tm, temp[
             ['TestMethodID', 'TestMethodVersionID', 'JoinKey', 'JoinIndex', 'match_bool', 'source_label_s_field']],
                                           how='left',
@@ -108,7 +105,6 @@ class SamplingPlan_Transformation:
         sampling_plan_frame_tm['SP_Linked_Item_ID'] = sampling_plan_frame_tm['TestMethodID']
         # Version will be 1 unless coming from a matched method
         sampling_plan_frame_tm['SP_Linked_Item_Version'] = sampling_plan_frame_tm['TestMethodVersionID']
-        print('test method versionid', sampling_plan_frame_tm['SP_Linked_Item_Version'])
 
         # Assign a 'full' testing counterpart to each test method that undergoes 'Reduced' testing
         smp_df = sampling_plan_frame_tm.loc[sampling_plan_frame_tm['SP_Level'] == 'Reduced']
@@ -202,16 +198,10 @@ class SamplingPlan_Transformation:
         # Fill blank source labels with the 'Analytical' Tag
         # Split Source Label by commas
         sampling_plan_frame['SP_SourceLabel'] = sampling_plan_frame['source_label_s_field']
-
-        #sampling_plan_frame['SP_SourceLabel'] = sampling_plan_frame.append(retail_source_label,ignore_index=True)
-        print('print the SP source label to add source', sampling_plan_frame['SP_SourceLabel'])
         sampling_plan_frame = sampling_plan_frame.fillna('')
-        print('Before Retail frame', sampling_plan_frame)
         y = sampling_plan_frame.assign(
             **{'SP_SourceLabel': sampling_plan_frame['SP_SourceLabel'].str.split(r",", expand=False)})
         sampling_plan_frame = y.explode('SP_SourceLabel')
-        print('Retail frame', sampling_plan_frame)
-        print('Retail frame source lable', sampling_plan_frame['SP_SourceLabel'])
         # Sorts sampling plans by ID. For development clarity
         sampling_plan_frame.sort_values("SamplingPlanID", axis=0, ascending=True, inplace=True, na_position='last')
 
@@ -308,19 +298,14 @@ class SamplingPlan_Transformation:
     def sp_template_selection(self, product_api_call_list ,sp_sourceLabel_list):
         #for  in product_api_call_list:
         template_list = []
-        print('datatype for spec',sp_sourceLabel_list.dtypes)
         sp_sourceLabel_list_values = sp_sourceLabel_list.values.tolist()
-        print('full frame data', sp_sourceLabel_list_values )
         for sourceLabel_list_values in sp_sourceLabel_list_values:
-            print('value for  sample in spec ' , sourceLabel_list_values)
             if sourceLabel_list_values == 'Retain':
                 for item in product_api_call_list:
-                    print('selected template for retain', item["templates"])
                     source_template = item["templates"]
                     source_template = source_template.split()
                     template_list.append(source_template)
             else:
-                print('default template in spec ')
                 source_template = 'ReceptReq'
                 source_template = source_template.split()
                 template_list.append(source_template)

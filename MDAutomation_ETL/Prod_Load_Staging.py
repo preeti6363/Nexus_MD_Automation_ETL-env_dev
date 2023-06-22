@@ -35,6 +35,7 @@ class Prod_Load_Staging:
                      'U_ENOVIAPRODCATEGORY', 'U_ENOVIAPRODSEGMENT', 'U_LONGDESC', 'U_ENOVIAPRODSTATUS'])
 
         # Product Frame Field Assignments
+        print('prod frame executed')
         prod_frame['S_PRODUCTID'] = prod_version + new_arr['S_GCAS']
         prod_frame['PRODUCTDESC'] = new_arr['BAP_SAP_DESCRIPTION']
         prod_frame['SAMPLETYPEID'] = new_arr.apply(lambda x: help.rawmats(x['BAP_SAP_TYPE']), axis=1)
@@ -69,10 +70,10 @@ class Prod_Load_Staging:
 
         # Trim spaces from dataframe
         prod_frame = help.cleanup_dataframe(prod_frame)
-
+        prod_frame.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\testfiles\prod_frame_prod_load.csv')
         return prod_frame
 
-    def pv_stage(self, new_arr, df_componentEquivalents, prod_version, prod_frame, product_api_call_list, help, test,
+    def pv_stage(self, new_arr, df_componentEquivalents, prod_version, prod_frame, product_api_call_list,finished_product_list, help, test,
                  site_info, key):
 
         # product variant
@@ -106,13 +107,16 @@ class Prod_Load_Staging:
         pv_id = pv_id.str.lstrip('20-')
 
         # Create Product Variants without a supplier and manufacturer - this is a fix for the SAP Integration may be removed at a future date
-        pv_frame['PRODVARIANTDESC'] = new_arr['S_GCAS'] + ' Common ' + new_arr['FP_SITECODE']
-        pv_frame['PRODVARIANTTYPE'] = new_arr.apply(lambda x: help.rawmats(x['BAP_SAP_TYPE']), axis=1)
+        #pv_frame['PRODVARIANTDESC'] = new_arr['S_GCAS'] + ' Common ' + new_arr['FP_SITECODE']
+        pv_frame['PRODVARIANTDESC'] = help.get_prodvariant_desc(new_arr,finished_product_list)
+        print('pv rame desc',pv_frame['PRODVARIANTDESC'])
+        pv_frame['PRODVARIANTTYPE'] = help.get_prodvariant_type(new_arr,finished_product_list)
+        print('pv frame type', pv_frame['PRODVARIANTTYPE'])
         pv_frame['PRODVARIANTRULEID'] = 'ManuallyAdjusted'
         pv_frame['SAMPLINGPLANID'] = st.checkSamplingPlanId(product_api_call_list, new_arr)
-        print('Sampling Plan id for pV', pv_frame['SAMPLINGPLANID'])
         pv_frame['CURRENTSTATEID'] = 'Unqualified'
-        pv_frame['PRODUCTID'] = prod_version + new_arr['S_GCAS']
+        pv_frame['PRODUCTID'] =  prod_version +  help.get_prodvariant_id(new_arr,finished_product_list)
+        print('pv product id ' ,pv_frame['PRODUCTID'] )
         pv_frame['USERSEQUENCE'] = 1
         pv_frame['AUDITSEQUENCE'] = 1
         pv_frame['CREATEDT'] = today.strftime("%d-%b-%Y")
@@ -148,12 +152,12 @@ class Prod_Load_Staging:
                      'AUDITSEQUENCE', 'CREATEDT', 'CREATEBY', 'CREATETOOL', 'MODDT', 'MODBY', 'MODTOOL',
                      'PRODUCTIONSITEADDRESSID', 'PRODUCTIONSITEADDRESSTYPE', 'ACTIVEFLAG', 'U_COUNTRYOFSALES',
                      'U_REVISIONNUMBER', 'NOCOMPEQ_REM'])
-        pv_frame_ce['PRODVARIANTDESC'] = new_arr_CE['S_GCAS'] + ' Common ' + new_arr_CE['FP_SITECODE']
-        pv_frame_ce['PRODVARIANTTYPE'] = new_arr_CE.apply(lambda x: help.rawmats(x['BAP_SAP_TYPE']), axis=1)
+        pv_frame_ce['PRODVARIANTDESC'] = help.get_prodvariant_desc(new_arr,finished_product_list)
+        pv_frame_ce['PRODVARIANTTYPE'] = help.get_prodvariant_type(new_arr,finished_product_list)
         pv_frame_ce['PRODVARIANTRULEID'] = 'ManuallyAdjusted'
         pv_frame_ce['SAMPLINGPLANID'] = prod_version + st.checkSamplingPlanId(product_api_call_list, new_arr)
         pv_frame_ce['CURRENTSTATEID'] = 'Unqualified'
-        pv_frame_ce['PRODUCTID'] = prod_version + new_arr_CE['S_GCAS']
+        pv_frame_ce['PRODUCTID'] = prod_version + help.get_prodvariant_id(new_arr,finished_product_list)
         pv_frame_ce['USERSEQUENCE'] = 1
         pv_frame_ce['AUDITSEQUENCE'] = 1
         pv_frame_ce['CREATEDT'] = today.strftime("%d-%b-%Y")
@@ -263,9 +267,11 @@ class Prod_Load_Staging:
 
             update_pv_frame = pv_nosamp[
                 (pv_nosamp['E_PRODVARIANTID'] != '') & (pv_nosamp['E_SAMPLINGPLANID'] == 'No Samples')]
+            update_pv_frame.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\update_pv_frame1.csv')
             update_pv_frame['S_PRODVARIANTID'] = update_pv_frame['E_PRODVARIANTID']
+            update_pv_frame.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\update_pv_frame2.csv')
             update_pv_frame = update_pv_frame.reset_index(drop=True)
-            pv_frame.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\pv_frame_final1.csv')
+            update_pv_frame.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\update_pv_frame3.csv')
             pv_frame = pv_nosamp[(pv_nosamp['E_PRODVARIANTID'] == '')]
             pv_frame.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\pv_frame_final2.csv')
             pv_frame = pv_frame.reset_index(drop=True)
@@ -276,9 +282,11 @@ class Prod_Load_Staging:
         conn.close()
 
         # Identify Products that already exist
+        print('prodid',prod_id_var)
+        prod_frame.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\prod_frame2.csv')
         prod_frame = prod_frame.merge(prod_id_var, how='left', left_on=['S_PRODUCTID'], right_on=['PRODUCTID'])
         prod_frame = prod_frame.fillna('')
-        pv_frame.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\pv_frame_test4.csv')
+        prod_frame.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\prod_frame1.csv')
         return pv_frame, update_pv_frame, prod_frame
 
     def check_auto_batch_approval(self, product_api_call_list):

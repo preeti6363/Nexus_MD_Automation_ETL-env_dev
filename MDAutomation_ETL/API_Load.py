@@ -35,7 +35,7 @@ class API_Load:
         # Name         Date        Reason    Github Commit
         # Siraz        May-2021    Created    UKN
         # ---------------------------------------------------------------------------
-        os.chdir(key.ch_dir)
+        #os.chdir(key.ch_dir)
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
         # S_QCMETHOD Table Load - Initializing key columns required for QCMethod api post method
@@ -179,7 +179,7 @@ class API_Load:
         # Name         Date        Reason    Github Commit
         # Siraz        May-2021    Created    UKN
         # ---------------------------------------------------------------------------
-        os.chdir(key.ch_dir)
+        #os.chdir(key.ch_dir)
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
         # Initializing key columns required for CMT API post method
@@ -283,6 +283,7 @@ class API_Load:
             cmt_sp_frame = pd.DataFrame(dict_sp_changeLog)
             help.excel(cmt_sp_frame, 'cmt_sp_frame')
             print('SamplingPlan ChangeLog of Length: ', len(dict_sp_changeLog))
+            print('SamplingPlan ChangeLog value: ', dict_sp_changeLog)
             for i in range(len(dict_sp_changeLog)):
                 try:
                     sp_changeLog_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',
@@ -309,6 +310,7 @@ class API_Load:
             cmt_spec_frame = pd.DataFrame(dict_spec_changeLog)
             help.excel(cmt_spec_frame, 'cmt_spec_frame')
             print('Spec ChangeLog of Length: ', len(dict_spec_changeLog))
+            print('Spec ChangeLog of value: ', dict_spec_changeLog)
             for i in range(len(dict_spec_changeLog)):
                 try:
                     spec_changeLog_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',
@@ -421,7 +423,7 @@ class API_Load:
         # Ashley       May-2021    Release 5 upgrades  UKN
         # ---------------------------------------------------------------------------
 
-        os.chdir(key.ch_dir)
+        #os.chdir(key.ch_dir)
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
         # Initializing key columns required for api post method
@@ -658,7 +660,7 @@ class API_Load:
         # Name         Date        Reason    Github Commit
         # Ashley       May-2021    Created    UKN
         # ---------------------------------------------------------------------------
-        os.chdir(key.ch_dir)
+        #os.chdir(key.ch_dir)
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
         key_prodvariant_addsdi = ['sdcid', 'keyid1', 'prodvariantdesc', 'prodvarianttype', 'prodvariantruleid',
@@ -832,7 +834,7 @@ class API_Load:
         # Name         Date        Reason    Github Commit
         # Ashley       May-2021    Release 5 upgrades  UKN
         # ---------------------------------------------------------------------------
-        os.chdir(key.ch_dir)
+        #os.chdir(key.ch_dir)
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
         # Initializing key columns required for api post method
@@ -1043,7 +1045,7 @@ class API_Load:
         # Name         Date        Reason    Github Commit
         # Ashley       May-2021    Release 5 upgrades  UKN
         # ---------------------------------------------------------------------------
-        os.chdir(key.ch_dir)
+        #os.chdir(key.ch_dir)
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
         # SDIWORKSHEETRULE Table Load for QCMethods and WorkItems - Initializing key columns required for LES Worksheet api post method
@@ -1157,7 +1159,7 @@ class API_Load:
         # Name         Date        Reason    Github Commit
         # Siraz        May-2021    Created    UKN
         # ---------------------------------------------------------------------------
-        os.chdir(key.ch_dir)
+        #os.chdir(key.ch_dir)
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
         # Initializing key columns required for CMT API post method
@@ -1264,7 +1266,7 @@ class API_Load:
     def workitem_load(self, workitem_table, workitemitem_table, instrument_frame_table, reagent_frame_table,
                       attribute_frame_table, help, key, logger):
 
-        os.chdir(key.ch_dir)
+        #os.chdir(key.ch_dir)
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
         # Initializing key columns required for api post method
@@ -1502,7 +1504,7 @@ class API_Load:
     def spec_load(self, spec_table, specrule_table, specparamitems_table, specparamlimits_table, speclimittype_table,
                   help, key, logger):
 
-        os.chdir(key.ch_dir)
+        #os.chdir(key.ch_dir)
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
         # Initializing key columns required for api post method
@@ -1742,7 +1744,7 @@ class API_Load:
         # Name         Date        Reason    Github Commit
         # Aparna       August-2021    Release 6 upgrades  UKN
         # ---------------------------------------------------------------------------
-        os.chdir(key.ch_dir)
+        #os.chdir(key.ch_dir)
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
         # Initializing key columns required for api post method
@@ -1802,7 +1804,7 @@ class API_Load:
         # Name         Date           Reason    Github Commit
         # Aparna       August-2021    Created
         # ---------------------------------------------------------------------------
-        os.chdir(key.ch_dir)
+        #os.chdir(key.ch_dir)
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
         key_prod_addsdi = ['sdcid', 's_productid', 's_productversionid', 'productdesc', 'sampletypeid', 'templateflag',
@@ -1831,9 +1833,6 @@ class API_Load:
             p_api_frame = pd.DataFrame(nested_dict_addsdi)
             help.excel(p_api_frame, 'product_api_frame')
             print('Product AddSDI of length: ', len(nested_dict_addsdi))
-            # conn = requests.get(key.dest_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
-            #                     verify=self.verify)
-            # connID = conn.json()['connections']['connectionid']
             dict_addsdi = {'actionblock': [
                 {"action": {
                     "id": "AddSDI",
@@ -1845,6 +1844,7 @@ class API_Load:
                 try:
                     dict_addsdi['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdi['actionblock'][0]['action']['property'] = nested_dict_addsdi[i]
+                    print('product data' ,dict_addsdi)
                     product_addSDI_post = requests.post(key.dest_cred.url + '/' + 'actions', json=dict_addsdi,
                                                         headers={'Authorization': key.Token_id},
                                                         verify=self.verify)

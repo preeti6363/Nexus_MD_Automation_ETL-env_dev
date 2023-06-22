@@ -116,12 +116,9 @@ class SP_Load_Staging:
         spdetail_table['S_SAMPLINGPLANID'] = sampling_plan_version +  sampling_plan_frame['SamplingPlanID']
         spdetail_table['S_SAMPLINGPLANVERSIONID'] = 1
         spdetail_table['LEVELID'] = sampling_plan_frame['SP_Level']
-        print('Level id for sp',spdetail_table['LEVELID'])
         #spdetail_table['SOURCELABEL'] = "Retain"
-        print('source labels in spec',sampling_plan_frame['SP_SourceLabel'])
         spdetail_table['SOURCELABEL'] = sampling_plan_frame['SP_SourceLabel']
         spdetail_table['TEMPLATEKEYID1'] = self.template_selection(product_api_call_list,sampling_plan_frame['SP_SourceLabel'])
-        print("template lables new", spdetail_table['TEMPLATEKEYID1'])
         #spdetail_table['TEMPLATEKEYID1'] = 'ReceptReq'
         spdetail_table['TEMPLATESDCID'] = 'Sample'
         spdetail_table['COUNTRULETYPE'] = 'Number'
@@ -144,7 +141,6 @@ class SP_Load_Staging:
         spdetail_table = spdetail_table.sort_values(by = ['S_SAMPLINGPLANID', 'PROCESSSTAGEID', 'LEVELID','SOURCELABEL'])
 
         spdetail_table_drop = spdetail_table.drop_duplicates(subset = ['SOURCELABEL', 'LEVELID', 'PROCESSSTAGEID', 'S_SAMPLINGPLANID'], keep = 'first')
-        print("after droping spdeail" ,spdetail_table_drop)
         #Assigns increasing sampling plan details no's on each new sampling plan id
         spID = list(spdetail_table_drop['S_SAMPLINGPLANID'])
         counts = {i:spID.count(i) for i in spID}.values()
@@ -277,19 +273,14 @@ class SP_Load_Staging:
     def template_selection(self, product_api_call_list ,sp_sourceLabel_list):
         #for  in product_api_call_list:
         template_list = []
-        print('datatype for spec',sp_sourceLabel_list.dtypes)
         sp_sourceLabel_list_values = sp_sourceLabel_list.values.tolist()
-        print('full frame data', sp_sourceLabel_list_values )
         for sourceLabel_list_values in sp_sourceLabel_list_values:
-            print('value for  sample in spec ' , sourceLabel_list_values)
             if sourceLabel_list_values == 'Retain':
                 for i in product_api_call_list:
-                    print('selected template for retain', i["templates"])
                     source_template = i["templates"]
                     source_template = source_template.split()
                     template_list.append(source_template)
             else:
-                print('default template in spec ')
                 source_template = 'ReceptReq'
                 source_template = source_template.split()
                 template_list.append(source_template)

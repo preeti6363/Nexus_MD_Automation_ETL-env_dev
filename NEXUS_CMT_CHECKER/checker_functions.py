@@ -22,7 +22,7 @@ import logging
 import traceback
 from openpyxl import load_workbook
 
-Oserv=orc.Services()
+#Oserv=orc.Services()
 
 #utility to write out data for debugging purposes
 def debug_write(df,sheet):
@@ -95,11 +95,13 @@ def send_query_to_env(code,env,change_request):
     if code.find("<Change Request ID>"):
         sql=code.replace("<Change Request ID>",change_request)
     else:
-        sql=code   
-    if env=='prod': 
-        conn = key.conn_prod()
-    else: 
-        conn = key.conn_mdps()
+        sql=code
+    conn = key.conn
+    print('print the key',key.Token_id)
+    # if env=='prod':
+    #     conn = key.conn_prod()
+    # else:
+    #     conn = key.conn_mdps()
     df=run_query(conn,sql)
     return df
 

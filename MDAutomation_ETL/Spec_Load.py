@@ -45,7 +45,7 @@ class Spec_Load:
         if ('Category' in spec_table.columns):
             spec_table = spec_table.drop(['Category'], axis = 1)
 
-        os.chdir(key.ch_dir)
+        #os.chdir(key.ch_dir)
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
         # PB_EDIT SPECLOAD
         handler = logging.FileHandler(key.log_path+"spec.log")

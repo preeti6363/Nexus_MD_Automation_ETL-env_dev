@@ -30,7 +30,7 @@ class API_Load:
         # Name         Date        Reason    Github Commit  
         # Siraz        May-2021    Created    UKN  
         #--------------------------------------------------------------------------- 
-        os.chdir(key.ch_dir)
+        #os.chdir(key.ch_dir)
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
         # Initializing key columns required for api post method 
@@ -142,7 +142,7 @@ class API_Load:
         # Name         Date        Reason    Github Commit  
         # Siraz        May-2021    Created    UKN  
         #---------------------------------------------------------------------------
-        os.chdir(key.ch_dir)
+        #os.chdir(key.ch_dir)
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
         # Initializing key columns required for CMT API post method 

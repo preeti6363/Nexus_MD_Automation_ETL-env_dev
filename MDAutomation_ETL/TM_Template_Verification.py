@@ -36,7 +36,7 @@ test = Testing(help, key)
 site_info = Site_Info()
 ev = Extraction_Verification(help, test, site_info, key)
 tmt = TestMethod_Transformation(help, test, site_info, key)
-os.chdir(key.ch_dir)
+#os.chdir(key.ch_dir)
 os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
 class TM_Template_Verification:

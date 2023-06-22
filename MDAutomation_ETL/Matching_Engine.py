@@ -203,7 +203,6 @@ class Matching_Engine:
 
         # Concat existing matches with new params
         tm_match_keys_df = pd.concat([reqparam_df,noreq_param], ignore_index = True)
-        print('tm_match_keys_df check' , tm_match_keys_df)
 
         # Remove columns, Rename Columns, and sort for final output to user
         tm_match_keys_df = self.prepare_df_for_approval(tm_match_keys_df,product_api_call_list)
@@ -431,14 +430,12 @@ class Matching_Engine:
 
         # Rename Fields
         df = df.rename(columns = self.rename_dict)
-        print('fields to add data' ,df)
         try:
             df = df.drop(['isVendorMethod','isInternalMethod','MicroMethod','existing_method_id','incoming_method_id','incoming_reportable_parameter','existing_reportable_parameter','frame'], axis = 1)
         except:
             print('Fields to drop not found')
 
         # Reorder Columns
-        print('after drop fields to add data', df)
         df = self.reorder_columns(df, self.approve_order)
         # Sort Values
         df = df.sort_values(by = ['Incoming Method ID','Approve Match','Existing Method ID'])
@@ -569,76 +566,17 @@ class Matching_Engine:
             if match_issue.empty:
                 # Saves the decisions made as part of this load to the match_store for future reference
                 #remove part columns, drop duplicates, rename columns to table
-                print('Prepare Matches to DB')
-         
                 df = match_app.drop(['Part GCAS','Part Description','Part Type','Approve Match','T_PRIMARYKEY'], axis = 1)
                 df = df.drop_duplicates()
                 df.rename(columns={'Incoming Method ID':'incoming_method_id', 'Incoming Reportable Parameter':'incoming_reportable_parameter', 'Existing Method ID':'existing_method_id','Method GCAS':'tm_gcas','Existing Reportable Parameter':'existing_reportable_parameter'},inplace=True)
 
-            # Change to MSSQL DB
-                #save to db
-                # os.chdir(self.key.ch_dir)
-                # os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'          
-                # #handler = self.logging.FileHandler(self.key.log_path+"approve_table.log")
-                # #self.logger.addHandler(handler)
-                
-                # dsn_tns = cx_Oracle.makedsn(self.key.source_cred.makedsn1, self.key.source_cred.makedsn2, self.key.source_cred.makedsn3)
-                # pool = cx_Oracle.SessionPool(dsn = dsn_tns, homogeneous = False, encoding = "UTF-8")
-                # conn = pool.acquire(user = self.key.source_cred.user, password = self.key.source_cred.password)
-                # oracle_db = sa.create_engine(self.key.source_cred.get_engine())
-                # connection = oracle_db.connect()
-    
-            #ADD Only save matches that are not already saved  
-                # df_match = df.copy().fillna('')
-                # df_match = df_match.astype(str)
-                # df_match.loc[df_match['tm_gcas'] == '', 'T_PRIMARYKEY1'] = df_match['incoming_method_id'] + "','" + df_match['incoming_reportable_parameter'] + "','" + df_match['existing_method_id'] + "','" + df_match['existing_reportable_parameter']
-                # df_match.loc[df_match['tm_gcas'] != '', 'T_PRIMARYKEY2'] = df_match['tm_gcas'] + "','" + df_match['incoming_reportable_parameter'] + "','" + df_match['existing_method_id'] + "','" + df_match['existing_reportable_parameter']
-                # print(df_match, 'df_match')
-                # wa_id_str1 = self.help.generate_unique_sql_string(df_match.T_PRIMARYKEY1, sep='),(', are_strings=True)
-                # wa_id_str2 = self.help.generate_unique_sql_string(df_match.T_PRIMARYKEY2, sep='),(', are_strings=True)
-                
-                # sql = '''select incoming_method_id,
-                #              incoming_reportable_parameter, 
-                #              existing_method_id, 
-                #              existing_reportable_parameter, 
-                #              tm_gcas
-                #             from trn_method_approved 
-                #             --where (incoming_method_id, incoming_reportable_parameter, existing_method_id, 
-                #             --existing_reportable_parameter) IN (({0})) 
-                #             --or (tm_gcas, incoming_reportable_parameter, existing_method_id, 
-                #             --existing_reportable_parameter) IN (({1})) '''.format(wa_id_str1,wa_id_str2)
-
-                # sql_df = pd.read_sql(sql, con = conn)
-                
-                # df_gen = df[df['tm_gcas'] == '']
-                # df_gen = df_gen.merge(sql_df[['INCOMING_METHOD_ID','INCOMING_REPORTABLE_PARAMETER','EXISTING_METHOD_ID','EXISTING_REPORTABLE_PARAMETER']]
-                #     ,left_on = ['incoming_method_id','incoming_reportable_parameter','existing_method_id','existing_reportable_parameter']
-                #     ,right_on = ['INCOMING_METHOD_ID','INCOMING_REPORTABLE_PARAMETER','EXISTING_METHOD_ID','EXISTING_REPORTABLE_PARAMETER']
-                #     ,how='left')
-
-                
-                # df_pg = df[df['tm_gcas'] != '']
-                # df_pg = df_pg.merge(sql_df[['TM_GCAS','INCOMING_REPORTABLE_PARAMETER','EXISTING_METHOD_ID','EXISTING_REPORTABLE_PARAMETER']]
-                #     ,left_on = ['tm_gcas','incoming_reportable_parameter','existing_method_id','existing_reportable_parameter']
-                #     ,right_on = ['TM_GCAS','INCOMING_REPORTABLE_PARAMETER','EXISTING_METHOD_ID','EXISTING_REPORTABLE_PARAMETER']
-                #     ,how='left')
-
                 if len(df) > 0:
                     print('Saving Matches to DB')
                     utils.store_data_append(df[['incoming_method_id','incoming_reportable_parameter', 'existing_method_id', 'existing_reportable_parameter', 'tm_gcas']], 'a_trn_method_approved', self.key)
-                    # for i in range(len(df)):
-                    #     try:
-                    #         df.iloc[i:i+1].to_sql(name = 'trn_method_approved', con=connection, if_exists = 'append')
-                    #     except:
-                    #         e = sys.exc_info()[0]
-                    #         print('ERROR:{0} / Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i),'trn_method_approved'))
-                    #         #df.iloc[i:i+1].to_csv(self.key.path + 'failed_approve_table' + str(i) + '.csv')
-                    #         #self.logger.error("Duplicate Found", exc_info  = True)
                     match_df = self.return_df_format(match_df)
                     match_app = self.return_df_format(match_app)
                 else:
                     print("All Matches already exist nothing to save")
-                    #conn.close()
                     match_df = self.return_df_format(match_df)
                     match_app = self.return_df_format(match_app)
             else:

@@ -2434,9 +2434,9 @@ class helper_functions:
         return df
 
     def query_oracle_to_df(self, sql):
-        os.chdir(key.ch_dir)
-
-        df = pd.read_sql_query(sql, con=key.conn_mdps())
+        #os.chdir(key.ch_dir)
+        #df = pd.read_sql_query(sql, con=key.conn_mdps())
+        df = pd.read_sql_query(sql, con=key.conn)
         print('df in progress', df)
         df = df.rename(columns=str.lower)
         print('df after lower', df)
@@ -2484,3 +2484,41 @@ class helper_functions:
             return False
         else:
             return True
+
+    def get_finished_product(self, result):
+        for product in result:
+            if product['PRODUCTCLASSIFICATION'] == 'Finished Product Part':
+                data = {
+                    "PRODVARIANTTYPE": product['SAMPLETYPEID'],
+                    "S_PRODUCTID": product['S_PRODUCTID']
+                }
+                return data
+
+    def get_prodvariant_desc(self, new_arr, finished_product_list):
+        if finished_product_list !=[None]:
+            for fp in finished_product_list:
+                return fp['S_PRODUCTID']  + ' Common ' + new_arr['FP_SITECODE']
+        else:
+            return new_arr['S_GCAS'] + ' Common ' + new_arr['FP_SITECODE']
+
+    def get_prodvariant_id(self, new_arr, finished_product_list):
+        if finished_product_list !=[None]:
+            for fp in finished_product_list:
+                return fp['S_PRODUCTID']
+        else:
+            return new_arr['S_GCAS']
+
+    def get_prodvariant_type(self, new_arr, finished_product_list):
+        if finished_product_list !=[None]:
+            for fp in finished_product_list:
+                return fp['PRODVARIANTTYPE']
+        else:
+            return new_arr.apply(lambda x: self.rawmats(x['BAP_SAP_TYPE']), axis=1)
+
+    def get_product_list(self, result ,finished_product_list):
+        if finished_product_list !=[None]:
+            return [x['S_PRODUCTID'] for x in finished_product_list if type(x) == dict]
+
+        else:
+            print('p lis',[x['U_REFERENCEKEY'] for x in result if type(x) == dict])
+            return [x['U_REFERENCEKEY'] for x in result if type(x) == dict]

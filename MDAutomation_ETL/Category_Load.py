@@ -32,7 +32,7 @@ class Category_Load:
         category_integrity_fail = pd.DataFrame(columns = category_table.columns)
         categoryitem_integrity_fail = pd.DataFrame(columns = categoryitem_table.columns)
         
-        os.chdir(key.ch_dir)
+        #os.chdir(key.ch_dir)
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
         
         handler = logging.FileHandler(key.log_path+"category_table.log")

@@ -33,7 +33,7 @@ class SP_Load:
         if ('Category' in samplingplan_table.columns):
             samplingplan_table = samplingplan_table.drop(['Category'], axis = 1)
         
-        os.chdir(key.ch_dir)
+        #os.chdir(key.ch_dir)
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
         #PB_EDIT SAMPLINGPLAN LOAD
         samplingplan_table = samplingplan_table.drop_duplicates()

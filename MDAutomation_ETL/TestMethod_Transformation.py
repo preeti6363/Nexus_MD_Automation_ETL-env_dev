@@ -680,9 +680,7 @@ class TestMethod_Transformation:
         return tm_frame
 
     def test_method_version(self, tm_match_frame, product_api_call_list):
-        print('list productApiCallList', product_api_call_list)
         for i in product_api_call_list:
-            print('what is the value', bool(i['curTstMethodVersion']))
             if i["curTstMethodVersion"]:
                 return 'C'
             else:
@@ -706,13 +704,6 @@ class TestMethod_Transformation:
         if len(tm_match_frame) > 0:
             tm_match_frame['TestMethodID'] = tm_match_frame['WORKITEMID']
             tm_match_frame['TestMethodVersionID'] = self.test_method_version(tm_match_frame, product_api_call_list)
-
-            print("Test version", tm_match_frame['TestMethodVersionID'])
-            print("Test version id", tm_match_frame['WORKITEMVERSIONID'])
-
-            # tm_match_frame['TestMethodVersionID'] = 'C'
-            # tm_match_frame['TestMethodVersionID'] = tm_match_frame['WORKITEMVERSIONID']
-            print('find tm verison', tm_match_frame['TestMethodVersionID'])
             tm_match_frame['ParameterListID'] = tm_match_frame['PARAMLISTID']
             tm_match_frame['ParamListVersionID'] = tm_match_frame['PARAMLISTVERSIONID']
             tm_match_frame['TestMethodDesc'] = tm_match_frame['TestMethodID']
@@ -1388,7 +1379,6 @@ class TestMethod_Transformation:
         tm_frame_for_model_match = tm_frame_merged[(tm_frame_merged['match_bool'] != 'T')]
         # merge in data used for model matching
         # tm_frame_for_model_match['JoinIndex'] = tm_frame_for_model_match['JoinIndex'].astype(str)
-        print(tm_frame_for_model_match['JoinIndex'].dtypes, 'tm_frame_for_model_match')
         tm_frame_for_model_match = pd.merge(tm_frame_for_model_match, new_arr[
             ['BAT_SAP_DESCRIPTION', 'S_TEST_METHOD_SPECIFICS', 'S_CHARACTERISTIC', 'index1', 'S_GCAS']],
                                             left_on=['JoinIndex', 'JoinKey'], right_on=['index1', 'S_GCAS'], how='left')
@@ -1846,7 +1836,6 @@ class TestMethod_Transformation:
                 rematch_list['newtm'] = rematch_list.apply(
                     lambda x: x['TestMethodID'] if (x['_3Change Test Method ID_'] == '') else x[
                         '_3Change Test Method ID_'], axis=1)
-                print(rematch_list)
                 rematch_list = rematch_list.fillna('')
 
                 tmIDSeries = rematch_list.apply(lambda x: x['newtm'], axis=1)
@@ -1858,8 +1847,6 @@ class TestMethod_Transformation:
                 pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
                 conn = pool.acquire(user=self.key.dest_cred.user, password=self.key.dest_cred.password)
                 tmID_drop = pd.read_sql(tmID_sql, con=conn)
-                print("TmID_Drop")
-                print(tmID_drop)
                 conn.close()
 
                 # tm_lst_to_drop = self.help.dataframe_tolist(tmID_drop)
@@ -2402,7 +2389,6 @@ class TestMethod_Transformation:
         tm_mod = tm_mod.reindex(order_tm, axis=1)
 
         wi_id_str = help.generate_unique_sql_string(match_ids['Test Method ID'], sep=',', are_strings=True)
-        print(wi_id_str)
         sql = '''
             SELECT DISTINCT w.u_procedurenumber,
             w.workitemid,
@@ -2566,7 +2552,6 @@ class TestMethod_Transformation:
         # GENERATE SQL STRING TO PULL BACK SOURCE DATA FROM TM_FRAME
         id_str = help.generate_unique_sql_string(model_only['WORKITEMID'], sep=',', are_strings=True)
         id_str = " and w.workitemid in (" + id_str + ") "
-        print(id_str)
         new_model_met = self.ev.sandbox_pull_no_trn(id_str)
         new_model_met['ModelIndex'] = new_model_met.index.astype(str)
 
@@ -2645,10 +2630,7 @@ class TestMethod_Transformation:
         return tm_frame, new_arr, match_frame, review_frame
 
     def master_remove_stage(self, tm_frame, new_arr):
-        tm_frame = tm_frame[tm_frame['MASTER_GCAS'] != '']
-
-        # tm_new_arr = tm_frame.merge(new_arr[['S_GCAS','index1','S_CHARACTERISTIC','S_CHARACTERISTIC_SPECIFICS','S_TM_NAME','TEST_METHOD_LOGIC','TEST_METHOD_ORIGIN','S_OTHER_TEST_METHOD_NUMBER','S_TEST_METHOD_SPECIFICS','TEST_METHOD_REF_DOC_NAME','S_SAMPLING','SUBGROUP','PLANT_TESTING_LEVEL','PLANT_TESTING_RETESTING','RETESTING_UNIT_OF_MEASURE','LOWER_SPECIFICATION_LIMIT','LOWER_RRL','LOWER_TARGET','S_TARGET','UPPER_TARGET','UPPER_RRL','UPPER_SPECIFICATION_LIMIT','UNIT_OF_MEASURE','REPORT_TO_NEAREST','REPORT_TYPE','RELEASE_CRITERIA','ACTION_REQUIRED','CRITICALITY_FACTOR','S_BASIS','S_TEST_GROUP','S_APPLICATION','REFERENCE_SPECIFICATION_TYPE','REFERENCE_NAME','REFERENCE_REVISION','REFERENCE_TYPE']]
-        # tm_frame = tm_frame.drop(['isVendorMethod','isInternalMethod','isCharacterDuplicate','isCharacterStillDuplicate'],axis=1).fillna('')
+        tm_frame = tm_frame[tm_frame['MASTER_GCAS'].ne('') & tm_frame['MASTER_GCAS'].ne('Checking...')]
         tm_new_arr = tm_frame.merge(new_arr[
                                         ['S_NO', 'S_GCAS', 'index1', 'S_CHARACTERISTIC', 'S_CHARACTERISTIC_SPECIFICS',
                                          'S_TM_NAME', 'TEST_METHOD_LOGIC', 'TEST_METHOD_ORIGIN',
@@ -2662,7 +2644,6 @@ class TestMethod_Transformation:
                                          'REFERENCE_SPECIFICATION_TYPE', 'REFERENCE_NAME', 'REFERENCE_REVISION',
                                          'REFERENCE_TYPE']]
                                     , left_on=['JoinKey', 'JoinIndex'], right_on=['S_GCAS', 'index1'], how='inner')
-
         master_frame = tm_new_arr.fillna('')
         master_frame = master_frame.drop(
             columns=['PART_DESC', 'PART_TYPE', 'JoinKey', 'JoinIndex', 'index1', 'S_GCAS', 'isCharacterDuplicate',
@@ -2679,6 +2660,7 @@ class TestMethod_Transformation:
     def master_remove_exec(self, master_frame, tm_frame, tm_new_arr):
         if master_frame.empty:
             tm_frame = tm_frame[tm_frame['MASTER_GCAS'] == '']
+            #tm_frame = tm_frame[tm_frame['MASTER_GCAS'].ne('') & tm_frame['MASTER_GCAS'].ne('Checking...')]
             return tm_frame
         else:
             # read master options back in - hypothetical as this will be done in the UI
@@ -2730,6 +2712,7 @@ class TestMethod_Transformation:
 
             tm_frame = tm_frame.fillna('')
             tm_frame = tm_frame[tm_frame['MASTER_GCAS'] == '']
+            #tm_frame = tm_frame[tm_frame['MASTER_GCAS'].ne('') & tm_frame['MASTER_GCAS'].ne('Checking...')]
 
             frames = [tm_frame, tm_frame_a]
             tm_frame = pd.concat(frames)
