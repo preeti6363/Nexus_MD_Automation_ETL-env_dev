@@ -9,7 +9,7 @@ table, th , td  {
   .table tr:nth-child(even) {
     background-color: #ffffff;
   }
-  
+
   .button {
   border: none;
   color: white;
@@ -23,10 +23,10 @@ table, th , td  {
   width: 100px;
   height: 30px;
 }
-.button1 {background-color: #4CAF50;} 
-.button2 {background-color: #ff0000;} 
+.button1 {background-color: #4CAF50;}
+.button2 {background-color: #ff0000;}
 
-.center-align{ 
+.center-align{
     height: 12em;
     display: flex;
     align-items: center;
@@ -37,4 +37,9 @@ table, th , td  {
   /* height: 12em; */
   text-align: center;
   position: relative;
+}
+.alert-danger {
+  color: red;
+  text-align: center;
+  font-size: large;
 }
