@@ -31,8 +31,8 @@ export class ProductSelectComponent implements OnInit {
   typeOfWorks = [
     { catalogname: '', value:'Select'},
     { catalogname: 'GxP', value:'GxP'},
-    { catalogname: 'Non-Gxp', value:'Non-Gxp'},
-    { catalogname: 'NonGxp with Approval', value:'Non-Gxp with Approval'}
+    { catalogname: 'Non-GxP', value:'Non-GxP'},
+    { catalogname: 'Non-GxP with Approval', value:'Non-GxP with Approval'}
   ];
   templates = [
     { catalogname: '', value:'Select'},

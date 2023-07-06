@@ -20,6 +20,10 @@ from MDAutomation_ETL.Extraction_Verification import Extraction_Verification
 from MDAutomation_ETL.Testing import Testing
 from MDAutomation_ETL.Site_Info import Site_Info
 from MDAutomation_ETL.MD_Load_Key import MD_Load_Key
+import requests
+from shareplum import Office365
+from office365.runtime.auth.user_credential import UserCredential
+from office365.sharepoint.client_context import ClientContext
 
 site_info = Site_Info()
 key = MD_Load_Key()  # add to security and path
@@ -1629,7 +1633,6 @@ class helper_functions:
             list_val.append('LV_ProdVariant')
             list_val.append(i[0])
             list_val.append(i[1])
-            list_val.append(i[2])
             list_val.append(i[3])
             list_val.append(i[4])
             list_val.append(i[5])
@@ -1648,6 +1651,7 @@ class helper_functions:
             list_val.append(i[18])
             list_val.append(i[19])
             list_val.append(i[20])
+            list_val.append(i[21])
         num = len(key_prodvariant_addsdi)
         nested_val_addsdi = self.create_nested_lst(list_val, num)
         nested_dict_addsdi = []
@@ -1658,9 +1662,30 @@ class helper_functions:
 
     def getscid(self, prodvariant_list):
         for i in prodvariant_list:
-            return i[21]
+            return i[2]
 
     def prodvariant_addSDISpec_api_call(self, prodvariantid_list, prodvariant_list, key_productvariant_addsdispec):
+        '''
+        AddSDISpec  API call to create additional spec in product variant
+        '''
+        list_val = []
+
+        for i in prodvariantid_list:
+            list_val.append('LV_ProdVariant')
+            list_val.append(i)
+            list_val.append(self.getscid(prodvariant_list))
+            list_val.append('Y')
+            list_val.append('C')
+            list_val.append('N')
+        num = len(key_productvariant_addsdispec)
+        nested_val_addsdispec = self.create_nested_lst(list_val, num)
+        nested_dict_addsdispec = []
+        for i in range(len(nested_val_addsdispec)):
+            nested_dict_addsdispec.append(dict(zip(key_productvariant_addsdispec, nested_val_addsdispec[i])))
+
+        return nested_dict_addsdispec
+
+    def prodvariant_editSDISpec_api_call(self, prodvariantid_list, prodvariant_list, key_productvariant_addsdispec):
         '''
         AddSDISpec  API call to create additional spec in product variant
         '''
@@ -2407,6 +2432,8 @@ class helper_functions:
             list_val.append('LV_ProdVariant')
             list_val.append(i[0])
             list_val.append(i[1])
+            list_val.append(i[3])
+            list_val.append(i[4])
         num = len(key_prodvariant_editsdi)
         nested_val_editsdi = self.create_nested_lst(list_val, num)
         nested_dict_editsdi = []
@@ -2428,18 +2455,15 @@ class helper_functions:
                 where += " AND " + str(key) + " = '" + str(value) + "'"
 
         sql = "SELECT * FROM LV_SENSORY_PROD.CHANGELOG " + where
-        print('sql used above', sql)
         df = self.query_oracle_to_df(sql)
 
         return df
 
     def query_oracle_to_df(self, sql):
-        #os.chdir(key.ch_dir)
-        #df = pd.read_sql_query(sql, con=key.conn_mdps())
+        # os.chdir(key.ch_dir)
+        # df = pd.read_sql_query(sql, con=key.conn_mdps())
         df = pd.read_sql_query(sql, con=key.conn)
-        print('df in progress', df)
         df = df.rename(columns=str.lower)
-        print('df after lower', df)
         return df
 
     def checkin_changelog(self, changelogid, headers, verify):
@@ -2495,30 +2519,47 @@ class helper_functions:
                 return data
 
     def get_prodvariant_desc(self, new_arr, finished_product_list):
-        if finished_product_list !=[None]:
+        if finished_product_list != [None]:
             for fp in finished_product_list:
-                return fp['S_PRODUCTID']  + ' Common ' + new_arr['FP_SITECODE']
+                return fp['S_PRODUCTID'] + ' Common ' + new_arr['FP_SITECODE']
         else:
             return new_arr['S_GCAS'] + ' Common ' + new_arr['FP_SITECODE']
 
     def get_prodvariant_id(self, new_arr, finished_product_list):
-        if finished_product_list !=[None]:
+        if finished_product_list != [None]:
             for fp in finished_product_list:
                 return fp['S_PRODUCTID']
         else:
             return new_arr['S_GCAS']
 
     def get_prodvariant_type(self, new_arr, finished_product_list):
-        if finished_product_list !=[None]:
+        if finished_product_list != [None]:
             for fp in finished_product_list:
                 return fp['PRODVARIANTTYPE']
         else:
             return new_arr.apply(lambda x: self.rawmats(x['BAP_SAP_TYPE']), axis=1)
 
-    def get_product_list(self, result ,finished_product_list):
-        if finished_product_list !=[None]:
+    def get_product_list(self, result, finished_product_list):
+        if finished_product_list != [None]:
             return [x['S_PRODUCTID'] for x in finished_product_list if type(x) == dict]
 
         else:
-            print('p lis',[x['U_REFERENCEKEY'] for x in result if type(x) == dict])
+            print('p lis', [x['U_REFERENCEKEY'] for x in result if type(x) == dict])
             return [x['U_REFERENCEKEY'] for x in result if type(x) == dict]
+
+    def template_selection(self, product_api_call_list, sp_sourceLabel_list):
+        # for  in product_api_call_list:
+        template_list = []
+        sp_sourceLabel_list_values = sp_sourceLabel_list.values.tolist()
+        for sourceLabel_list_values in sp_sourceLabel_list_values:
+            if sourceLabel_list_values == 'Retain':
+                for i in product_api_call_list:
+                    source_template = i["templates"]
+                    source_template = source_template.split()
+                    template_list.append(source_template)
+            else:
+                source_template = 'ReceptReq'
+                source_template = source_template.split()
+                template_list.append(source_template)
+        df = pd.DataFrame(template_list)
+        return df

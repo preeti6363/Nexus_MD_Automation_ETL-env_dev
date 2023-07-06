@@ -56,10 +56,8 @@ test = Testing.Testing(help, key)
 logger = logging.getLogger()
 site_info = Site_Info.Site_Info()
 api_ld = API_Load.API_Load(help, test, site_info, key, logger)
-# Instantiate Secondary Classes
 ev = Extraction_Verification.Extraction_Verification(help, test, site_info, key)
 test = Testing.Testing(help, key)
-# ev = help.read_pickle_dataframe('ev')
 tmt = TestMethod_Transformation.TestMethod_Transformation(help, test, site_info, key)
 me = Matching_Engine.Matching_Engine(help, test, site_info, key, tmt, ev)
 st = Specification_Transformation.Specification_Transformation(help, test, site_info, key)
@@ -107,8 +105,6 @@ class UserViewSet(viewsets.ModelViewSet):
     Provides basic CRUD functions for the User model
     """
     queryset = User.objects.using('default').all()
-    # queryset = Sysuser.objects.using('mdps').all()
-    # print(queryset)
     serializer_class = serializers.UserSerializer
     permission_classes = (ReadOnly,)
 
@@ -160,7 +156,6 @@ def productapi(request):
     # ---------------------------------------------------------------------------
     try:
         key = MD_Load_Key.MD_Load_Key()
-        print('key to check ', key.Token_id)
         result = json.loads(request.body)
         global product_api_call_list
         product_api_call_list = []
@@ -170,9 +165,6 @@ def productapi(request):
         username = result['username']
         help.write_pickle_dataframe(typeApprove, 'typeApprove')
         username = result['username']
-
-        # source_label = result['SourceLabel']
-        # help.write_pickle_dataframe(source_label, 'source_label')
 
         CRNew = result['CRCreate']
         CRExist = result['CRExist']
@@ -201,12 +193,10 @@ def productapi(request):
             for i in gcas_list:
                 sampling_plan_Id_list.append(result['SamplingPlanId'])
                 help.write_pickle_dataframe(sampling_plan_Id_list, 'sampling_plan_Id_str')
-        print("Sampling Plan Id: ", sampling_plan_Id_list)
         site_code_list = []
         for i in gcas_list:
             site_code_list.append(result['SiteCode'])
         print("Site Code: ", site_code_list)
-        # if (result['CRExist'] != None or result['CRExist'] != ''):
         categoryid = CRExist
         cr_desc = CRExist
         cat_check, cr_frame = ev.check_existing_Category(key, categoryid, cr_desc)
@@ -232,7 +222,6 @@ def productapi(request):
             categoryid = CRNew[0:40]
             cr_desc = CRNew
             changeRequestID = CRNew
-            # changeRequestID = api_ld.cr_creation(cr_desc, site_code_list[0], key, logger)
             help.write_pickle_dataframe(changeRequestID, "changeRequestID")
             print("changeRequestID :", changeRequestID)
             print("longDescription :", cr_desc)
@@ -256,8 +245,6 @@ def productapi(request):
             data = json.loads(new_arr)
             context = {'productsError': data}
             return JsonResponse(context)
-        # remove dataset already existing in destination LV system
-        # new_arr = ev.remove_existing_child_rec(new_arr)
         # Exit control when data already exists in target system
         if new_arr.empty:
             print("All Data already exists in the target system")
@@ -271,8 +258,6 @@ def productapi(request):
             ['S_GCAS', 'OLD_TM_NAME', 'BAP_VERSION', 'BAP_TYPE', 'OLD_TM_NAME', 'BAP_DESCRIPTION', 'BAP_STATUS'])[
             ['S_GCAS', 'OLD_TM_NAME', 'BAP_VERSION', 'BAP_TYPE', 'OLD_TM_NAME', 'BAP_DESCRIPTION', 'BAP_STATUS']]
         prod_frame = ps.prod_stage(new_arr, site_info.prod_version, help, test, site_info, key)
-        prod_frame.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\testfiles\productprodframe.csv')
-        # store_data(df_componentEquivalents, 'componentEquivalents', key)
         # Inserts into dataload for Audit purpose
         rand = counter_pull(changeRequestID) + 1
         dataload = pd.DataFrame()
@@ -395,7 +380,6 @@ def productapi(request):
             else:
                 counter_frame = pd.DataFrame.from_dict(data)
                 store_data_append(counter_frame, 'a_counter', key)
-        prod_frame.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\testfiles\prodframe in productapi.csv')
         store_data(new_arr, 'a_new_arr', key)
         store_data(prod_frame, 'a_prod_frame', key)
 
@@ -404,7 +388,7 @@ def productapi(request):
         help.write_pickle_dataframe(site_code_list, 'site_code_str')
         help.write_pickle_dataframe(rand, 'rand')
         # json format to post thru API
-        # parsing the DataFrame in json format. 
+        # parsing the DataFrame in json format.
         json_records = prod_frame.reset_index().to_json(orient='records')
         data = []
         data = json.loads(json_records)
@@ -423,13 +407,13 @@ def productapi(request):
 def masterframeapi(request):
     # DESCRIPTION: performs all steps after user intervention is completed to create
     #  the staging tables that are prepared for load to LVS
-    # INPUTS:  
+    # INPUTS:
     #     API gets inputs
-    # OUTPUTS:   
+    # OUTPUTS:
     #     master frame
-    # NOTES: <any caveats to running of this script>  
-    # REVISION HISTORY  
-    # Name         Date               Reason    Github Commit  
+    # NOTES: <any caveats to running of this script>
+    # REVISION HISTORY
+    # Name         Date               Reason    Github Commit
     # Siraz        oct-2021        created   None
     # ---------------------------------------------------------------------------
     try:
@@ -437,14 +421,10 @@ def masterframeapi(request):
         global finished_product_list
         finished_product_list = []
         result = json.loads(request.body)
-        print('result', result)
         finished_product = help.get_finished_product(result)
         finished_product_list.append(finished_product)
-        print('finished_product_list', finished_product_list)
         product_list = [x['U_REFERENCEKEY'] for x in result if type(x) == dict]
-        print('product_list', product_list)
         fp_product_list = help.get_product_list(result, finished_product_list)
-        print('fp list', fp_product_list)
         typeApprove = help.read_pickle_dataframe('typeApprove')
         changeRequestID = help.read_pickle_dataframe('changeRequestID')
         rand = help.read_pickle_dataframe('rand')
@@ -452,34 +432,16 @@ def masterframeapi(request):
         qs = AProdFrame.objects.all()
         qs1 = ANewArr.objects.all()
         prod_frame = read_frame(qs)
-        prod_frame.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\testfiles\prod_data_load.csv')
         DI = prod_frame['dataload_id'].iloc[0]
         new_arr = read_frame(qs1)
         new_arr = new_arr[new_arr['S_GCAS'].isin(product_list)]
-        prod_frame.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\testfiles\prod_frame_ini.csv')
         prod_frame = prod_frame[prod_frame['U_REFERENCEKEY'].isin(fp_product_list)]
-        prod_frame.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\testfiles\prod_frame_ini_after.csv')
-        # print('prod_frame',prod_frame)
         # added to mitigate failure to load master frame the first time Part masters are shown to user
         if (AMasterFrame.objects == True):
             qs2 = AMasterFrame.objects.all()
             master_frame_old = read_frame(qs2)
-        # filter = master_frame_old['dataload_id'] == DI
-        # master_frame_old = master_frame_old.where(filter, inplace = True)
-        # print(master_frame_old)
-        # if not(master_frame_old.empty):
-        #     json_records = master_frame_old.reset_index().to_json(orient ='records') 
-        #     data = [] 
-        #     data = json.loads(json_records) 
-        #     context = {'master_frame': data} 
-        #     print('direct pull')
-        #     return JsonResponse(context)
         tm_frame = tmt.tm_transform(new_arr, help, test, site_info, key, units_dict)
-        # print(tm_frame ,'tm_frame')
         master_frame, tm_new_arr = tmt.master_remove_stage(tm_frame, new_arr)
-        # new_arr.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\master_frame_new_arr.csv')
-        # tm_frame.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\master_frame_tm_frame.csv')
-        # master_frame.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\testfiles\master_frame.csv')
         if (typeApprove):
             tm_frame['dataload_id'] = np.where((tm_frame['PART_TYPE'].str.contains('Packag')),
                                                "DL_{0}_{1}_{2}".format(changeRequestID, 'PKG', rand), np.where(
@@ -515,7 +477,7 @@ def masterframeapi(request):
         store_data(master_frame, 'a_master_frame', key)
         store_data(tm_new_arr, 'a_tm_new_arr', key)
         store_data(prod_frame, 'a_prod_frame', key)
-        # parsing the DataFrame in json format. 
+        # parsing the DataFrame in json format.
         json_records = master_frame.reset_index().to_json(orient='records')
         data = []
         data = json.loads(json_records)
@@ -534,13 +496,13 @@ def masterframeapi(request):
 def testmethodapi(request):
     # DESCRIPTION: performs all steps after user intervention is completed to create
     #  the staging tables that are prepared for load to LVS
-    # INPUTS:  
+    # INPUTS:
     #     selected Raw and Intermediate product GCAS's
-    # OUTPUTS:   
+    # OUTPUTS:
     #     saves staging table dataframes to views class
-    # NOTES: <any caveats to running of this script>  
-    # REVISION HISTORY  
-    # Name         Date               Reason    Github Commit  
+    # NOTES: <any caveats to running of this script>
+    # REVISION HISTORY
+    # Name         Date               Reason    Github Commit
     # Siraz        May-2021        created   None
     # ---------------------------------------------------------------------------
     try:
@@ -548,7 +510,6 @@ def testmethodapi(request):
         # Load Result from Frontend
         result = json.loads(request.body)
         master_frame = pd.DataFrame(result)
-        master_frame.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\master_frame_test.csv')
         master_frame['approve_match'] = 'Y'
         # Split type approval
         typeApprove = help.read_pickle_dataframe('typeApprove')
@@ -560,7 +521,6 @@ def testmethodapi(request):
         qs3 = ATmNewArr.objects.all()
         qs4 = ATmFrame.objects.all()
         prod_frame = read_frame(qs)
-        prod_frame.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\prod_frame_master.csv')
         new_arr = read_frame(qs1)
 
         tm_new_arr = read_frame(qs3)
@@ -572,8 +532,6 @@ def testmethodapi(request):
         # extract dataload ID
         DI = prod_frame['dataload_id'].iloc[0]
         # remove master
-        # tm_frame.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\tm_frame_test.csv')
-        # tm_new_arr.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\tm_new_arr_test.csv')
         tm_frame = tmt.master_remove_exec(master_frame, tm_frame, tm_new_arr)
         help.excel(tm_frame, 'tm_frame_bef')
         if (typeApprove):
@@ -589,7 +547,7 @@ def testmethodapi(request):
                                    how='left')
         help.excel(tm_frame, 'tm_frame_test1.0')
         store_data(tm_frame, 'a_tm_frame', key)
-        # parsing the DataFrame in json format. 
+        # parsing the DataFrame in json format.
         json_records = tm_frame_merged.reset_index().to_json(orient='records')
         data = []
         data = json.loads(json_records)
@@ -638,15 +596,6 @@ def mastermatchingapi(request):
         joinindex_list = [x['JoinIndex'] for x in result if type(x) == dict]
         joinkey_list = [x['JoinKey'] for x in result if type(x) == dict]
         dataload_id_list = [x['dataload_id'] for x in tm_frame if type(x) == dict]
-        # master_match_old = master_match_old.loc[(master_match_old['dataload_id'].isin(dataload_id_list))]
-        # print(master_match_old)
-        # if not(master_match_old.empty):
-        #     json_records = master_match_old.reset_index().to_json(orient ='records') 
-        #     data = [] 
-        #     data = json.loads(json_records) 
-        #     context = {'master_match': data} 
-        #     print('direct pull')
-        #     return JsonResponse(context)
         # should we still be using this here?
         tm_frame = tm_frame.loc[
             (tm_frame['TestMethodID'].isin(tm_list)) & (tm_frame['JoinIndex'].isin(joinindex_list)) & (
@@ -654,7 +603,7 @@ def mastermatchingapi(request):
         new_arr = new_arr.loc[(new_arr['index1'].isin(joinindex_list)) & (new_arr['S_GCAS'].isin(joinkey_list))]
         # extract dataload ID
 
-        # Method Matching 
+        # Method Matching
         # Make All Matches and output excel/UI to user
         tm_match_keys = me.tm_match_main(tm_frame, product_api_call_list)
         # MASTER MATCHES
@@ -687,7 +636,7 @@ def mastermatchingapi(request):
         store_data(tm_frame, 'a_tm_frame', key)
         store_data(new_arr, 'a_new_arr', key)
         # Dataframe in Json format
-        # parsing the DataFrame in json format. 
+        # parsing the DataFrame in json format.
         json_records = master_match.reset_index().to_json(orient='records')
         data = []
         data = json.loads(json_records)
@@ -743,7 +692,6 @@ def matchingapi(request):
         store_data(master_match_ui, 'a_master_match_store', key)
         qs4 = AMethodMatchStore.objects.all()
         tm_match_keys = read_frame(qs4)
-        # DI = tm_frame['dataload_id'].iloc[0]
         # rename columns as per transformation in backend
         tm_match_keys.rename(
             columns={'part_gcas': 'Part GCAS', 'part_type': 'Part Type', 'part_description': 'Part Description',
@@ -766,10 +714,8 @@ def matchingapi(request):
                      'Existing Reportable Parameter': 'existing_reportable_parameter', 'Method GCAS': 'method_gcas'},
             inplace=True)
         # Save dataframe to db
-        # store_data(tm_frame, 'a_tm_frame_intermediate', key)
-        # store_data(matches, 'a_match_frame_mm', key)
         store_data(tm_match_keys, 'a_method_match_store', key)
-        # parsing the DataFrame in json format. 
+        # parsing the DataFrame in json format.
         json_records = tm_match_keys.reset_index().to_json(orient='records')
         data = []
         data = json.loads(json_records)
@@ -796,17 +742,8 @@ def masterReviewapi(request):
         tm_frame = read_frame(qs)
         qs2 = AMethodMatchStore.objects.all()
         tm_match_keys = read_frame(qs2)
-        # tm_match_keys.rename(columns= {'source_label_s_field':'Source Label(s)','part_gcas':'Part GCAS','part_type':'Part Type','part_description':'Part Description', 'incoming_method_id':'Incoming Method ID','incoming_reportable_parameter':'Incoming Reportable Parameter', 'approve_match':'Approve Match','existing_method_id':'Existing Method ID', 'existing_reportable_parameter':'Existing Reportable Parameter', 'method_gcas':'Method GCAS'},inplace=True)
         qs3 = ANewArr.objects.all()
         new_arr = read_frame(qs3)
-        # qs4 = AMasterReviewFrame.objects.all()
-        # master_tmrev = read_frame(qs4)
-        # if not master_tmrev.empty:
-        #     json_records = master_tmrev.reset_index().to_json(orient ='records') 
-        #     data = [] 
-        #     data = json.loads(json_records) 
-        #     context = {'master_review': data} 
-        #     return JsonResponse(context)
         tm_match_keys = tm_match_keys.loc[~(tm_match_keys['approve_match'] == 'Y')]
         tm_match_keys = pd.concat([tm_match_keys, tm_match_keys_ui], ignore_index=True)
         tm_match_keys_ui.rename(
@@ -860,19 +797,13 @@ def masterReviewapi(request):
             tm_frame.loc[((tm_frame['isVendorMethod'] == True) & (
                     tm_frame['isInternalMethod'] == False)), 'source_label_s_field'] = 'Vendor Data'
 
-            # matches.loc[((matches['isVendorMethod'] == True) & (matches['isInternalMethod'] == True) & (matches['MicroMethod'] == True)), 'source_label_s_field'] = 'Micro,Vendor Data'
-            # matches.loc[((matches['isVendorMethod'] == True) & (matches['isInternalMethod'] == True) & (matches['MicroMethod'] == False)), 'source_label_s_field'] = 'Analytical,Vendor Data'
-            # matches.loc[((matches['isVendorMethod'] == False)& (matches['isInternalMethod'] == True) & (matches['MicroMethod'] == False)), 'source_label_s_field'] = 'Analytical'
-            # matches.loc[((matches['isVendorMethod'] == False)& (matches['isInternalMethod'] == True) & (matches['MicroMethod'] == True)), 'source_label_s_field'] = 'Micro'
-            # matches.loc[((matches['isVendorMethod'] == True) & (matches['isInternalMethod'] == False)), 'source_label_s_field'] = 'Vendor Data'
-
             # Master tm_frame review
             master_tmrev = tmt.master_tmrev_stage(tm_frame)
             help.excel(master_tmrev, 'master_tmrev-test13.0')
             store_data(master_tmrev, 'a_master_review_frame', key)
             store_data(tm_frame, 'a_tm_frame_intermediate', key)
             store_data(matches, 'a_match_frame_mm', key)
-            # parsing the DataFrame in json format. 
+            # parsing the DataFrame in json format.
             json_records = master_tmrev.reset_index().to_json(orient='records')
             data = []
             data = json.loads(json_records)
@@ -890,13 +821,13 @@ def masterReviewapi(request):
 @csrf_exempt
 def reviewapi(request):
     # DESCRIPTION: this API helps user to add, remove and modify TM & param IDs from UI
-    # INPUTS:  
+    # INPUTS:
     #     tm_frame, prod frame, model matched and also related data
-    # OUTPUTS:   
+    # OUTPUTS:
     #     saves staging table dataframes to views class
-    # NOTES: <any caveats to running of this script>  
-    # REVISION HISTORY  
-    # Name            Date                  Reason    Github Commit  
+    # NOTES: <any caveats to running of this script>
+    # REVISION HISTORY
+    # Name            Date                  Reason    Github Commit
     # Siraz           July - 2021          Updated
     # ---------------------------------------------------------------------------
     try:
@@ -911,34 +842,15 @@ def reviewapi(request):
         master_tmrev['approve_match'] = 'Y'
         if not master_tmrev.empty:
             store_data(master_tmrev, 'a_master_review_frame', key)
-        # qs = AMasterReviewFrame.objects.all()
-        # master_tmrev = read_frame(qs)
         qs = ATmFrameIntermediate.objects.all()
         tm_frame = read_frame(qs)
         qs1 = ATmFrameReview.objects.all()
         main_tmrev = read_frame(qs1)
-        # if not main_tmrev.empty:
-        #     new_json = main_tmrev.to_json(orient = 'records')
-        #     request.session['tm_frame_review'] = new_json
-        #     json_records = main_tmrev.reset_index().to_json(orient ='records') 
-        #     data = [] 
-        #     data = json.loads(json_records) 
-        #     context = {'review_frame': data} 
-        #     return JsonResponse(context)
-        # tm_list = [x['incoming_method_id'] for x in result if type(x) == dict]
-        # tm_frame = tm_frame[tm_frame['TestMethodID'].isin(tm_list)]
-        # master_tmrev = master_tmrev[master_tmrev['TestMethodID'].isin(tm_list)]
         DI = tm_frame['dataload_id'].iloc[0]
         # Remove columns and duplicates to create the output for tmrev main page
         main_tmrev = tmt.main_tmrev_stage(tm_frame)
-
-        # if typeApprove:
-        #     tm_frame['dataload_id'] = np.where((tm_frame['PART_TYPE'].str.contains('Packag')), "DL_{0}_{1}_{2}".format(changeRequestID, 'PKG', rand), np.where((tm_frame['PART_TYPE'].str.contains('Raw Material', regex=False)), "DL_{0}_{1}_{2}".format(changeRequestID, 'RM', rand), np.where((tm_frame['PART_TYPE'].str.contains('Formul', regex=False)), "DL_{0}_{1}".format(changeRequestID, 'FP', rand), '')))
-        # else:
-        #     tm_frame['dataload_id'] = DI
         store_data(main_tmrev, 'a_tm_frame_review', key)
-        # tm_frame = tm_frame.drop_duplicates(['TestMethodID', 'PLVariant', 'ParameterListID', 'Parameter_Consumable_Instrument'])
-        # parsing the DataFrame in json format. 
+        # parsing the DataFrame in json format.
         json_records = main_tmrev.reset_index().to_json(orient='records')
         data = []
         data = json.loads(json_records)
@@ -956,13 +868,13 @@ def reviewapi(request):
 @csrf_exempt
 def modelassignapi(request):
     # DESCRIPTION: this API helps user to add, remove and modify model names ie WorkItemIds from UI
-    # INPUTS:  
+    # INPUTS:
     #     match frame for matching models
-    # OUTPUTS:   
+    # OUTPUTS:
     #     saves staging table dataframes to views class
-    # NOTES: <any caveats to running of this script>  
-    # REVISION HISTORY  
-    # Name            Date                  Reason    Github Commit  
+    # NOTES: <any caveats to running of this script>
+    # REVISION HISTORY
+    # Name            Date                  Reason    Github Commit
     # Siraz           June - 2021          Updated
     # ---------------------------------------------------------------------------
     try:
@@ -972,28 +884,16 @@ def modelassignapi(request):
         # Load Result from Frontend
         result = json.loads(request.body)
         main_tmrev = pd.DataFrame(result)
-        # store_data(main_tmrev, 'a_tm_frame_review', key)
-        # extract dataload ID
-        # tm_list = [x['TestMethodID'] for x in result if type(x) == dict]
         qs = ANewArr.objects.all()
         new_arr = read_frame(qs)
         qs1 = AMasterReviewFrame.objects.all()
         master_tmrev = read_frame(qs1)
         qs1 = ATmFrameIntermediate.objects.all()
         tm_frame = read_frame(qs1)
-        # tm_frame = tm_frame[tm_frame['TestMethodID'].isin(tm_list)]
-        # qs2 = ATmFrameReview.objects.all()
-        # main_tmrev = read_frame(qs2)
         tm_frame = tmt.master_tmrev_exec(tm_frame, master_tmrev, main_tmrev)
-
-        # DI = tm_frame['dataload_id'].iloc[0]
-        # if (tmt.tmid_verify(tm_frame) == 'Error_DuplicateIDs'):
-        #    return JsonResponse ({'Error_DuplicateIDs': 'Test Method IDs are already in use. \n Please either rename the Test Method on the previous page or remove existing Parameter Lists from NEXUS'})
-        # store_data(tm_frame, 'a_tm_frame', key)
         tm_frame_for_model_match = tmt.model_match_prepper(tm_frame, new_arr)
         # perform model matching
         tm_frame_model_matched = tmt.model_matching_main(tm_frame_for_model_match, ev, help, wi_list='', ui=False)
-        # tm_frame_model_matched = tm_frame_model_matched.loc[:,~tm_frame_model_matched.columns.duplicated()]
         help.excel(tm_frame_model_matched, 'tm_frame_model_matched-check1')
         store_data(tm_frame_for_model_match, 'a_tm_frame_for_model_match', key)
 
@@ -1008,9 +908,6 @@ def modelassignapi(request):
         tm_frame_new = tm_frame_model_matched.drop_duplicates(['WORKITEMID', 'TestMethodID'])
         if not tm_frame_new.empty:
             store_data(tm_frame_new, 'a_tm_frame_model_matched', key)
-        # Extract selected products and methods
-        # Should pull all JoinKey, JoinIndex
-        # parsing the DataFrame in json format. 
         json_records = tm_frame_new.to_json(orient='records')
         data = []
         data = json.loads(json_records)
@@ -1029,14 +926,14 @@ def modelassignapi(request):
 def transformapi(request):
     # DESCRIPTION: performs all steps after user intervention is completed to create
     #  the staging tables that are prepared for load to LVS
-    # INPUTS:  
+    # INPUTS:
     #     selected Raw and Intermediate product GCAS's
-    # OUTPUTS:   
+    # OUTPUTS:
     #     saves staging table dataframes to views class
-    # NOTES: <any caveats to running of this script>  
+    # NOTES: <any caveats to running of this script>
     # REVISION HISTORY
 
-    # Name            Date                  Reason    Github Commit  
+    # Name            Date                  Reason    Github Commit
     # Patrick Bray    January-12-2021       created   None
     # Siraz           June - 2021          Updated
     # ---------------------------------------------------------------------------
@@ -1052,9 +949,6 @@ def transformapi(request):
         tmp_list = result[:-1]
         WI_frame = pd.DataFrame(result)
 
-        # tm_list = [x['TestMethodID'] for x in result if type(x) == dict]
-        # WI = help.generate_unique_sql_string(WI_frame['WORKITEMID'],sep=',', are_strings=True)
-        # Load saved data
         df_componentEquivalents = help.read_pickle_dataframe('df_componentEquivalents')
         gcas_str = help.read_pickle_dataframe('gcas_str')
         site_code_str = help.read_pickle_dataframe('site_code_str')
@@ -1083,14 +977,10 @@ def transformapi(request):
             tm_frame_model_matched = tmt.choice_model_ex(tm_frame_model_matched_ui, new_arr)
             tm_frame = tmt.model_match_method_recovery(tm_frame_model_matched, tm_frame)
             help.excel(tm_frame, 'tm_frame-aft choice md')
-            # tm_frame = tm_frame.drop(['CALCRULE', 'WORKITEMITEMRULE', 'WORKITEMDESCARRAY'], axis=1)
-            # store_data(tm_frame, 'a_tm_frame_final_1', key)
             # reorder columns
 
             # hardcode blank values
             tm_frame = tmt.tm_hardcoder(tm_frame)
-            # enforce uniformity across the refkey
-            # tm_frame = tmt.refkey_uniformity(tm_frame)
             # enforce uniformity across the parameterlist description (accounts for changes to PL Variant from models / TEKO)
             tm_frame = tmt.parameterlistdesc_uniformity(tm_frame)
             # manage PLSequence creation
@@ -1129,13 +1019,10 @@ def transformapi(request):
         # CREATE TEST METHOD MATCH DATAFRAME USING EXISTING NEXUS LABVANTAGE TEST METHOD DATA
 
         tm_frame_match = tmt.tm_sm_transform(match_frame, product_api_call_list, help)
-        # Print tm_new_arr+Matches - Dev/testing review output
         help.excel(
             pd.merge(tm_frame, new_arr, left_on=['JoinIndex', 'JoinKey'], right_on=['index1', 'S_GCAS'], how='left'),
             'tm_frame_new_arr+Matches')
         # PRODUCT VARIANT LOAD TABLES
-        prod_frame.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\prod_frame_view.csv')
-        # tm_frame.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\tm_frametest.csv')
 
         pv_frame, update_pv_frame, prod_frame = ps.pv_stage(new_arr, df_componentEquivalents, site_info.prod_version,
                                                             prod_frame, product_api_call_list, finished_product_list,
@@ -1180,10 +1067,6 @@ def transformapi(request):
             sampling_plan_frame = sampling_plan_frame_merged
 
         # REMOVE EXISTING RECORDS
-        # Remove specifications already existings in LV system
-        # spec_frame = ev.remove_existing_specs(spec_frame)
-        # Remove sampling plans already existings in LV system
-        # sampling_plan_frame = ev.remove_existing_sampling_plans(sampling_plan_frame)
         # remove existing LV test methods from the test method dataframe
         # we do not want these test methods to be loaded, because they already exist
         indexNames = tm_frame[tm_frame['match_bool'] == 'T'].index
@@ -1346,7 +1229,7 @@ def transformapi(request):
 
             print('*** End Load ***')
 
-        # parsing the DataFrame in json format. 
+        # parsing the DataFrame in json format.
         json_records = prod_frame.reset_index().to_json(orient='records')
         data = []
         data = json.loads(json_records)
@@ -1383,9 +1266,6 @@ def cmtCheckerApi(request):
             # run checks based on inputs
             summary_frame = cmt.cmt_checker_main(ChangeRequest, dq_chk)
 
-            # new_json = summary_frame.to_json(orient = 'records')
-            # request.session['summary_frame'] = new_json
-
             # convert summary frame of checks back to json for output
             json_records = summary_frame.reset_index().to_json(orient='records')
 
@@ -1404,8 +1284,6 @@ def cmtCheckerApi(request):
         response_data = {'error': str(e)}
         response = HttpResponse(json.dumps(response_data), content_type="application/json")
         response.status_code = 400
-        # logger.exception('Exception', exc_info = True)
-        # logger.error("Error Found", exc_info =  True)
         print('response_data:', response_data)
     return response
 
@@ -1413,13 +1291,13 @@ def cmtCheckerApi(request):
 @csrf_exempt
 def dataloadapi(request):
     # DESCRIPTION: Displays Dataload Audit table
-    # INPUTS:  
+    # INPUTS:
     #     fetch Dataload audit table from mssql DB
-    # OUTPUTS:   
+    # OUTPUTS:
     #     output Dataload table
-    # NOTES: <any caveats to running of this script>  
-    # REVISION HISTORY  
-    # Name         Date               Reason    Github Commit  
+    # NOTES: <any caveats to running of this script>
+    # REVISION HISTORY
+    # Name         Date               Reason    Github Commit
     # Siraz        Sep-2021           created   None
     # ---------------------------------------------------------------------------
     try:
@@ -1428,7 +1306,7 @@ def dataloadapi(request):
         dl_frame = read_frame(qs)
         new_json = dl_frame.to_json(orient='records')
         request.session['dl_frame'] = new_json
-        # parsing the DataFrame in json format. 
+        # parsing the DataFrame in json format.
         json_records = dl_frame.reset_index().to_json(orient='records')
         data = []
         data = json.loads(json_records)
@@ -1446,13 +1324,13 @@ def dataloadapi(request):
 @csrf_exempt
 def savedataapi(request):
     # DESCRIPTION: Displays Dataload Audit table
-    # INPUTS:  
+    # INPUTS:
     #     fetch Dataload audit table from mssql DB
-    # OUTPUTS:   
+    # OUTPUTS:
     #     output Dataload table
-    # NOTES: <any caveats to running of this script>  
-    # REVISION HISTORY  
-    # Name         Date               Reason    Github Commit  
+    # NOTES: <any caveats to running of this script>
+    # REVISION HISTORY
+    # Name         Date               Reason    Github Commit
     # Siraz        Sep-2021           created   None
     # ---------------------------------------------------------------------------
     try:
@@ -1461,14 +1339,6 @@ def savedataapi(request):
         a_dataload = pd.DataFrame(result)
         print(a_dataload)
         store_data(a_dataload, 'a_dataload', key)
-        # qs = ADataload.objects.all()
-        # dl_frame = read_frame(qs)
-        # new_json = dl_frame.to_json(orient = 'records')
-        # request.session['dl_frame'] = new_json
-        # parsing the DataFrame in json format. 
-        # json_records = dl_frame.reset_index().to_json(orient ='records') 
-        # data = ['success'] 
-        # data = json.loads(json_records) 
         context = {'dataload': 'success'}
         return JsonResponse(context)
     except Exception as e:

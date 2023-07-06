@@ -118,7 +118,7 @@ class SP_Load_Staging:
         spdetail_table['LEVELID'] = sampling_plan_frame['SP_Level']
         #spdetail_table['SOURCELABEL'] = "Retain"
         spdetail_table['SOURCELABEL'] = sampling_plan_frame['SP_SourceLabel']
-        spdetail_table['TEMPLATEKEYID1'] = self.template_selection(product_api_call_list,sampling_plan_frame['SP_SourceLabel'])
+        spdetail_table['TEMPLATEKEYID1'] = help.template_selection(product_api_call_list,sampling_plan_frame['SP_SourceLabel'])
         #spdetail_table['TEMPLATEKEYID1'] = 'ReceptReq'
         spdetail_table['TEMPLATESDCID'] = 'Sample'
         spdetail_table['COUNTRULETYPE'] = 'Number'
@@ -270,19 +270,19 @@ class SP_Load_Staging:
         df.loc[(sampling_plan_frame['match_bool'] != 'T') | (sampling_plan_frame['SP_Linked_Item_ID'].str.contains('_Common_')), 'ITEMKEYID1'] = sampling_plan_version + df['ITEMKEYID1']
         return df
 
-    def template_selection(self, product_api_call_list ,sp_sourceLabel_list):
-        #for  in product_api_call_list:
-        template_list = []
-        sp_sourceLabel_list_values = sp_sourceLabel_list.values.tolist()
-        for sourceLabel_list_values in sp_sourceLabel_list_values:
-            if sourceLabel_list_values == 'Retain':
-                for i in product_api_call_list:
-                    source_template = i["templates"]
-                    source_template = source_template.split()
-                    template_list.append(source_template)
-            else:
-                source_template = 'ReceptReq'
-                source_template = source_template.split()
-                template_list.append(source_template)
-        df = pd.DataFrame(template_list)
-        return df
+    # def template_selection(self, product_api_call_list ,sp_sourceLabel_list):
+    #     #for  in product_api_call_list:
+    #     template_list = []
+    #     sp_sourceLabel_list_values = sp_sourceLabel_list.values.tolist()
+    #     for sourceLabel_list_values in sp_sourceLabel_list_values:
+    #         if sourceLabel_list_values == 'Retain':
+    #             for i in product_api_call_list:
+    #                 source_template = i["templates"]
+    #                 source_template = source_template.split()
+    #                 template_list.append(source_template)
+    #         else:
+    #             source_template = 'ReceptReq'
+    #             source_template = source_template.split()
+    #             template_list.append(source_template)
+    #     df = pd.DataFrame(template_list)
+    #     return df

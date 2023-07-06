@@ -671,20 +671,19 @@ class API_Load:
                                   'u_typeofwork', 'u_unitsid',
                                   'productversionid']
         key_prodvariant_addcategoryitem = ['sdcid', 'keyid1', 'categoryid', 'propsmatch']
-        key_prodvariant_editsdi = ['sdcid', 'keyid1', 'samplingplanid']
+        key_prodvariant_editsdi = ['sdcid', 'keyid1', 'samplingplanid' ,'u_typeofwork','u_autoreleaseflag']
         key_productvariant_addsdispec = ['sdcid', 'keyid1', 'specid', 'savespecversionascurrent', 'specversionid',
                                          'applyflag']
 
         df_tmp_pv = pv_frame.drop_duplicates(
             ['S_PRODVARIANTID', 'PRODUCTID', 'SAMPLINGPLANID', 'SUPPLIERADDRESSID', 'MANUFACTURERADDRESSID'])[
-            ['S_PRODVARIANTID', 'PRODVARIANTDESC', 'PRODVARIANTTYPE', 'PRODVARIANTRULEID', 'SAMPLINGPLANID',
+            ['S_PRODVARIANTID', 'PRODVARIANTDESC','SPECID', 'PRODVARIANTTYPE', 'PRODVARIANTRULEID', 'SAMPLINGPLANID',
              'SAMPLINGPLANVERSIONID', 'CURRENTSTATEID', 'PRODUCTID', 'MANUFACTURERADDRESSID', 'MANUFACTURERADDRESSTYPE',
              'SUPPLIERADDRESSID', 'SUPPLIERADDRESSTYPE', 'USERSEQUENCE', 'PRODUCTIONSITEADDRESSID',
              'PRODUCTIONSITEADDRESSTYPE', 'U_REVISIONNUMBER', 'U_PROCESSNUM', 'U_AUTORELEASEFLAG', 'U_TYPEOFWORK',
-             'U_UNITSID', 'PRODUCTVERSIONID', 'SPECID', 'SAVESPECVERSIONASCURRENT', 'SPECVERSIONID', 'APPLYFLAG']]
+             'U_UNITSID', 'PRODUCTVERSIONID']]
         prodvariant_list = df_tmp_pv.values.tolist()
-
-        df_tmp_pv_update = update_pv_frame.drop_duplicates(['S_PRODVARIANTID'])[['S_PRODVARIANTID', 'SAMPLINGPLANID']]
+        df_tmp_pv_update = update_pv_frame.drop_duplicates(['S_PRODVARIANTID'])[['S_PRODVARIANTID', 'SAMPLINGPLANID', 'SPECID','U_TYPEOFWORK','U_AUTORELEASEFLAG']]
         update_prodvariant_list = df_tmp_pv_update.values.tolist()
 
         global prodvariantid_list
@@ -748,38 +747,13 @@ class API_Load:
                     logger.error("Error Found", exc_info=True)
                 prodvariant_editSDI_post.close()
 
-            # Add additional spec
-            handler = logging.FileHandler(key.log_path + 'PV_AdditionalSpec.log')
-            logger.addHandler(handler)
-            nested_dict_addsdispec = help.prodvariant_addSDISpec_api_call(prodvariantid_list,prodvariant_list,
-                                                                          key_productvariant_addsdispec)
-            pv_api_frame = pd.DataFrame(nested_dict_addsdispec)
-            help.excel(pv_api_frame, 'pv_api_frame')
-            print('ProdVariant AddSDI Spec of length: ', len(nested_dict_addsdispec))
-            print("Prod variant with added spec", nested_dict_addsdispec)
 
-            for i in range(len(nested_dict_addsdispec)):
-                try:
-                    prodvariant_addSDISpec_post = requests.post(
-                        key.dest_cred.url + '/' + 'actions' + '/' + 'AddSDISpec',
-                        json=nested_dict_addsdispec[i],
-                        headers={'Authorization': key.Token_id},
-                        verify=self.verify)
-                    print('prodvariant_addSDISpec_post.json', prodvariant_addSDISpec_post.json())
-
-                except:
-                    e = sys.exc_info()[0]
-                    print('Product Variant AddSDI Spec API error', prodvariant_addSDISpec_post)
-                    print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'AddSDISpec'))
-                    logger.error("Error Found", exc_info=True)
-                prodvariant_addSDISpec_post.close()
 
             # AddCategoryItem load
             handler = logging.FileHandler(key.log_path + 'PV_AddCategoryItem.log')
             logger.addHandler(handler)
             # adding edited product variant IDsfor category tagging
             for i in update_pv_frame.index:
-                print('update pv frame', update_pv_frame)
                 prodvariantid_list.append(update_pv_frame['S_PRODVARIANTID'][i])
                 prodvariantid_list_cl.append(
                     [update_pv_frame['S_PRODVARIANTID'][i], update_pv_frame['SAMPLINGPLANID'][i]])
@@ -816,6 +790,38 @@ class API_Load:
                                                                                           'AddCategoryItem'))
                     logger.error("Error Found", exc_info=True)
                 prodvariant_addCategoryItem_post.close()
+            # Add additional spec
+            handler = logging.FileHandler(key.log_path + 'PV_AdditionalSpec.log')
+            logger.addHandler(handler)
+            print('total first prodvariant_list', prodvariant_list)
+
+            prodvariant_addspec_list = prodvariant_list + update_prodvariant_list
+
+            print('total prodvariant_addspec_list' ,prodvariant_addspec_list)
+            print('total prodvariantid_list',prodvariantid_list)
+            nested_dict_addsdispec = help.prodvariant_addSDISpec_api_call(prodvariantid_list, prodvariant_addspec_list,
+                                                                          key_productvariant_addsdispec)
+            pv_api_frame = pd.DataFrame(nested_dict_addsdispec)
+            help.excel(pv_api_frame, 'pv_api_frame')
+            print('ProdVariant AddSDI Spec of length: ', len(nested_dict_addsdispec))
+            print("Prod variant with added spec", nested_dict_addsdispec)
+
+            for i in range(len(nested_dict_addsdispec)):
+                try:
+                    prodvariant_addSDISpec_post = requests.post(
+                        key.dest_cred.url + '/' + 'actions' + '/' + 'AddSDISpec',
+                        json=nested_dict_addsdispec[i],
+                        headers={'Authorization': key.Token_id},
+                        verify=self.verify)
+                    print('prodvariant_addSDISpec_post.json', prodvariant_addSDISpec_post.json())
+
+                except:
+                    e = sys.exc_info()[0]
+                    print('Product Variant AddSDI Spec API error', prodvariant_addSDISpec_post)
+                    print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i),
+                                                                                          'AddSDISpec'))
+                    logger.error("Error Found", exc_info=True)
+                prodvariant_addSDISpec_post.close()
                 # conn.close()
         except:
             e = sys.exc_info()

@@ -35,7 +35,6 @@ class Prod_Load_Staging:
                      'U_ENOVIAPRODCATEGORY', 'U_ENOVIAPRODSEGMENT', 'U_LONGDESC', 'U_ENOVIAPRODSTATUS'])
 
         # Product Frame Field Assignments
-        print('prod frame executed')
         prod_frame['S_PRODUCTID'] = prod_version + new_arr['S_GCAS']
         prod_frame['PRODUCTDESC'] = new_arr['BAP_SAP_DESCRIPTION']
         prod_frame['SAMPLETYPEID'] = new_arr.apply(lambda x: help.rawmats(x['BAP_SAP_TYPE']), axis=1)
@@ -59,7 +58,7 @@ class Prod_Load_Staging:
         prod_frame['U_ENOVIAPRODSEGMENT'] = new_arr['SEGMENT']
         prod_frame['U_CP3TARGETUSE'] = new_arr['BRAND']
 
-        version = new_arr['BAP_VERSION']  # .astype(str)#.replace('\.0', '', regex=True)
+        version = new_arr['BAP_VERSION']
         version = version.str.zfill(3)
 
         prod_frame['U_REVISIONNUMBER'] = version
@@ -235,14 +234,18 @@ class Prod_Load_Staging:
                                 from s_prodvariant
                                 where productid in ({0}) and productionsiteaddressid = {1} 
                                 and activeflag = 'Y' '''.format(product_id_sql_string, sitecode)
+        print('sql_prodVarId' , sql_prodVarId)
         prodvar_exist = pd.read_sql(sql_prodVarId, con=conn)
         prodvar_exist = prodvar_exist.fillna('')
 
         if prodvar_exist.empty:
+
+            print('pv exits')
             pv_frame = pv_frame.copy().fillna('')
             update_pv_frame = pv_frame[pv_frame['SAMPLINGPLANID'] == 'No Samples']
             # No existing product variants
         else:
+            print('pv  not exits')
             prodvar_exist['KEY'] = prodvar_exist['PRODUCTID'] + prodvar_exist['E_SUPPLIERADDRESSID']
             pv_frame['KEY'] = pv_frame['PRODUCTID'] + pv_frame['SUPPLIERADDRESSID']
 

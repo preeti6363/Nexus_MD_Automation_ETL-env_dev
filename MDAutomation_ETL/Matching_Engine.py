@@ -109,10 +109,15 @@ class Matching_Engine:
         sql = '''select distinct incoming_method_id as "incoming_method_id", incoming_reportable_parameter as "incoming_reportable_parameter", existing_method_id as "existing_method_id", existing_reportable_parameter as "existing_reportable_parameter", tm_gcas as "tm_gcas" 
         from a_trn_method_approved where {}
         '''.format(applysql)
-
+        print('local dev db', sql)
         # dsn_tns = cx_Oracle.makedsn(self.key.source_cred.makedsn1, self.key.source_cred.makedsn2, self.key.source_cred.makedsn3)
         # conn = cx_Oracle.connect(user=self.key.source_cred.user, password=self.key.source_cred.password, dsn=dsn_tns)
-        conn = pyodbc.connect(r'DRIVER={ODBC Driver 13 for SQL Server};Server=azw-nxautomwin;Database=azw-nxautowin;Trusted_Connection=yes;')
+        #conn = pyodbc.connect(r'DRIVER={ODBC Driver 13 for SQL Server};Server=azw-nxautomwind;Database=azw-nxautowind;Trusted_Connection=yes;')
+        driver = (r'DRIVER={ODBC Driver 13 for SQL Server};Server=%s;Database=%s;Trusted_Connection=yes;' % (
+            self.key.server, self.key.database))
+        conn = pyodbc.connect(r'%s' % driver)
+        print('values matching', self.key.server, self.key.database)
+
         df = pd.read_sql(sql, con = conn)
         conn.close()
 
@@ -541,6 +546,7 @@ class Matching_Engine:
     #Change to pull Workitem,ParamID
     #Verify that the test method,param provided actually exists        
             wi_id_str = self.help.generate_unique_sql_string(match_keys.T_PRIMARYKEY, sep='),(', are_strings=True)
+            match_keys.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\match_keysdev.csv')
             sql = self.format_matching_query('''
             w.u_procedurenumber,
             w.workitemid,
@@ -557,15 +563,20 @@ class Matching_Engine:
             pi.transformrule''',
             "(w.workitemid,pi.paramid) IN ((" + wi_id_str + ")) ")
             # Query DB
+            print('sql query to fect match data',sql)
             sql_df = self.ev.custom_sql_query_md_release(sql)
-
+            sql_df.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\sql_df.csv')
             match_app = pd.merge(match_keys, sql_df, how = 'left', left_on = ['Existing Method ID','Existing Reportable Parameter'], right_on = ['WORKITEMID','PARAMID'])        
             match_app = match_app.drop_duplicates().fillna('')
+            match_app.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\match_app.csv')
             match_issue = match_app[(match_app['WORKITEMVERSIONID'] == '')]
+
+            match_issue.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\match_issue.csv')
 
             if match_issue.empty:
                 # Saves the decisions made as part of this load to the match_store for future reference
                 #remove part columns, drop duplicates, rename columns to table
+                print('match found in db')
                 df = match_app.drop(['Part GCAS','Part Description','Part Type','Approve Match','T_PRIMARYKEY'], axis = 1)
                 df = df.drop_duplicates()
                 df.rename(columns={'Incoming Method ID':'incoming_method_id', 'Incoming Reportable Parameter':'incoming_reportable_parameter', 'Existing Method ID':'existing_method_id','Method GCAS':'tm_gcas','Existing Reportable Parameter':'existing_reportable_parameter'},inplace=True)

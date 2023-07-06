@@ -41,9 +41,11 @@ class FPM:
                 self.url = 'https://3753-fpm-test01.na.pg.com/api'
             elif(environment == 'PROD'):
                 self.url = 'https://azw-nxfpmwinsrv.cloud-pg.com/api'
+                #self.url = 'https://azw-nxfpmwind01.cloud-pg.com/api'
             elif(environment == 'CSV'):
                 self.url = 'csv'
                 return
+
             else:
                 print('The environment you provided does match a valid envionrment of TEST or PROD.  You provided',environment)
                 print('The program is now terminating')
@@ -142,7 +144,7 @@ class FPM:
     # 1.3 User Information
     def user_information(self):
         if ONLINE:
-            # print('\nQuerying user_information...')
+            print('\nQuerying user_information...')
             url = self.url + '/users/userinfo'
             r = requests.get(url=url,headers=self.headers,verify=False)
             self.log(url=url,response=str(r))
@@ -194,7 +196,7 @@ class FPM:
 
         if(etype == 'pgFormulatedProduct'):
             url = self.url + '/specifications/'+str(name)+','+str(revision)+','+etype
-            # print('\nQuerying...  '+url)
+            #print('\nQuerying...  '+url)
             r = self.query_api(request_type = 'get', url = url, headers = self.headers)
             # r = requests.get(url=url, headers=self.headers,verify=False)
             # self.log(url=url,response=str(r),name=str(name),revision=str(revision),)
@@ -207,7 +209,7 @@ class FPM:
         else:
             if ONLINE:
                 url = self.url + '/formulas/'+str(name)+','+str(revision)+','+etype
-                # print('\nQuerying...  '+url)
+                #print('\nQuerying...  '+url)
                 r = self.query_api(request_type = 'get', url = url, headers = self.headers)
                 # r = requests.get(url=url, headers=self.headers,verify=False)
                 # self.log(url=url,response=str(r),name=str(name),revision=str(revision),)
@@ -310,7 +312,7 @@ class FPM:
         # Fetch JSON via FPM.
         if ONLINE:
             url = self.url + '/specifications/'+str(name)+','+str(revision)+','+etype
-            # print('\nQuerying...  '+url)
+            #print('\nQuerying...  '+url)
             r = self.query_api(request_type = 'get', url = url, headers = self.headers)
             # r = requests.get(url=url, headers=self.headers,verify=False)
             # self.log(url=url,response=str(r),name=str(name),revision=str(revision))
@@ -481,7 +483,7 @@ class FPM:
         filename = str(name)+'.'+str(revision)+' specficiations'
         if ONLINE:
             url = self.url + '/specifications/'+str(name)+','+str(revision)+','+etype
-            # print('\nQuerying...  '+url)
+            #print('\nQuerying...  '+url)
             r = self.query_api(request_type = 'get', url = url, headers = self.headers)
             # r = requests.get(url=url, headers=self.headers,verify=False)
             # self.log(url=url,response=str(r),name=str(name),revision=str(revision),)
