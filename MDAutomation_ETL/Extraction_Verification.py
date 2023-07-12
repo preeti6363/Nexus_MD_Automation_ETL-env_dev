@@ -764,7 +764,6 @@ class Extraction_Verification:
 
     def custom_sql_query_md_release(self, sql):
         # accepts a string to use as query from md_release
-        print('server credentials ', self.key.ref_cred.makedsn1)
         dsn_tns = cx_Oracle.makedsn(self.key.ref_cred.makedsn1, self.key.ref_cred.makedsn2, self.key.ref_cred.makedsn3)
         pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
         conn = pool.acquire(user=self.key.ref_cred.user, password=self.key.ref_cred.password)

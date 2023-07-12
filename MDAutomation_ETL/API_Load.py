@@ -35,7 +35,7 @@ class API_Load:
         # Name         Date        Reason    Github Commit
         # Siraz        May-2021    Created    UKN
         # ---------------------------------------------------------------------------
-        #os.chdir(key.ch_dir)
+        # os.chdir(key.ch_dir)
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
         # S_QCMETHOD Table Load - Initializing key columns required for QCMethod api post method
@@ -58,7 +58,6 @@ class API_Load:
             nested_dict_addsdi = help.qcmethod_addSDI_api_call(workitem_list, key_qcmethod_addsdi)
             qcMethod_addSDI_frame = pd.DataFrame(nested_dict_addsdi)
             help.excel(qcMethod_addSDI_frame, 'qcMethod_addSDI_frame')
-            print('AddSDI of length: ', len(nested_dict_addsdi))
             conn = requests.get(key.dest_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
                                 verify=self.verify)
             connID = conn.json()['connections']['connectionid']
@@ -79,11 +78,9 @@ class API_Load:
                 except:
                     e = sys.exc_info()[0]
                     print('QCMETHOD AddSDI API error', qcmethod_addSDI_post)
-                    print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'AddSDI'))
                     logger.error("Error Found", exc_info=True)
 
             # S_QCMETHOD_WORKITEM Table AddSDIDetail load
-            # logger.removeHandler(handler)
             handler = logging.FileHandler(key.log_path + "AddSDIDetail.log")
             logger.addHandler(handler)
             # creates required dictionary to post through API
@@ -91,9 +88,6 @@ class API_Load:
             qcMethod_addSDIDetail_frame = pd.DataFrame(nested_dict_addsdiDetail)
             help.excel(qcMethod_addSDIDetail_frame, 'qcMethod_addSDIDetail_frame')
             print('QCMETHOD AddSDIDetail of length: ', len(nested_dict_addsdiDetail))
-            # conn = requests.get(key.dest_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
-            #                     verify=self.verify)
-            # connID = conn.json()['connections']['connectionid']
             dict_addsdiDetail = {"actionblock": [
                 {"action": {
                     "id": "AddSDIDetail",
@@ -110,15 +104,11 @@ class API_Load:
                                                                headers={'Authorization': key.Token_id},
                                                                verify=self.verify)
                     res = qcmethod_addSDIDetail_post.json()
-                    print(res)
                 except:
                     e = sys.exc_info()[0]
                     print('AddSDIDetail API error', qcmethod_addSDIDetail_post)
-                    print(
-                        'ERROR:{0} \n Failed to INSERT record:{1} to table:{2}'.format(str(e), str(i), 'AddSDIDetail'))
                     logger.error("Error Found", exc_info=True)
                 qcmethod_addSDI_post.close()
-            # conn.close()
             logger.removeHandler(handler)
         except:
             e = sys.exc_info()
@@ -160,7 +150,6 @@ class API_Load:
         except:
             e = sys.exc_info()[0]
             print('CMT Change Request error', changeRequest_post)
-            print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), 'AddSDI'))
             logger.error("Error Found", exc_info=True)
         changeRequest_post.close()
 
@@ -179,7 +168,7 @@ class API_Load:
         # Name         Date        Reason    Github Commit
         # Siraz        May-2021    Created    UKN
         # ---------------------------------------------------------------------------
-        #os.chdir(key.ch_dir)
+        # os.chdir(key.ch_dir)
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
         # Initializing key columns required for CMT API post method
@@ -210,12 +199,9 @@ class API_Load:
             ['S_PRODVARIANTID', 'PRODUCTID', 'SAMPLINGPLANID', 'SUPPLIERADDRESSID', 'MANUFACTURERADDRESSID'])[
             ['S_PRODVARIANTID', 'PRODUCTID', 'SAMPLINGPLANID', 'SUPPLIERADDRESSID', 'MANUFACTURERADDRESSID']]
         unique_prodVariantID = df_tmp_pv.values.tolist()
-        print("unique_prodVariantID", unique_prodVariantID)
         test_df_tmp_pv_update = pv_frame.drop_duplicates(['S_PRODVARIANTID', 'SAMPLINGPLANID'])[
             ['S_PRODVARIANTID', 'SAMPLINGPLANID']]
         test_unique_update_prodVariantID = test_df_tmp_pv_update.values.tolist()
-        print("test_unique_update_prodVariantID", test_unique_update_prodVariantID)
-        print("prodvariantid_list_cl list ", prodvariantid_list_cl)
         handler = logging.FileHandler(key.log_path + 'CMT_Main.log')
         logger.addHandler(handler)
         try:
@@ -229,8 +215,6 @@ class API_Load:
                                                                           param_allow=False)
             cmt_pv_update_frame = pd.DataFrame(dict_pv_update_changeLog)
             help.excel(cmt_pv_update_frame, 'cmt_pv_update_frame')
-            print('Product variant Update ChangeLog of Length: ', len(dict_pv_update_changeLog))
-            print(dict_pv_update_changeLog)
             for i in range(len(dict_pv_update_changeLog)):
                 try:
                     pv_update_changeLog_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',
@@ -238,16 +222,13 @@ class API_Load:
                                                              headers={'Authorization': key.Token_id},
                                                              verify=self.verify)
                     pv_update_result = pv_update_changeLog_post.json()
-                    print(pv_update_result)
                 except:
                     e = sys.exc_info()[0]
                     print('Product variant Change Log error', pv_update_changeLog_post)
-                    print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'AddSDI'))
                     logger.error("Error Found", exc_info=True)
                 pv_update_changeLog_post.close()
 
             # Changelog Product load
-            # logger.removeHandler(handler)
             handler = logging.FileHandler(key.log_path + 'Product_changeLog.log')
             logger.addHandler(handler)
             dict_product_changeLog = help.changeLog_AddCheckOutSDI_main(unique_productID, key_changeLog_checkOutSDI,
@@ -257,7 +238,6 @@ class API_Load:
             cmt_prod_frame = pd.DataFrame(dict_product_changeLog)
             help.excel(cmt_prod_frame, 'cmt_prod_frame')
             print('Product ChangeLog of Length: ', len(dict_product_changeLog))
-            print('print product changelog' ,dict_product_changeLog)
             for i in range(len(dict_product_changeLog)):
                 try:
                     product_changeLog_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',
@@ -265,16 +245,13 @@ class API_Load:
                                                            headers={'Authorization': key.Token_id},
                                                            verify=self.verify)
                     prod_res = product_changeLog_post.json()
-                    print(prod_res)
                 except:
                     e = sys.exc_info()[0]
                     print('Product Change Log error', product_changeLog_post)
-                    print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'AddSDI'))
                     logger.error("Error Found", exc_info=True)
                 product_changeLog_post.close()
 
             # Changelog Sampling Plan load
-            # logger.removeHandler(handler)
             handler = logging.FileHandler(key.log_path + 'sp_changeLog.log')
             logger.addHandler(handler)
             dict_sp_changeLog = help.changeLog_AddCheckOutSDI_main(unique_samplingID, key_changeLog_checkOutSDI,
@@ -283,7 +260,6 @@ class API_Load:
             cmt_sp_frame = pd.DataFrame(dict_sp_changeLog)
             help.excel(cmt_sp_frame, 'cmt_sp_frame')
             print('SamplingPlan ChangeLog of Length: ', len(dict_sp_changeLog))
-            print('SamplingPlan ChangeLog value: ', dict_sp_changeLog)
             for i in range(len(dict_sp_changeLog)):
                 try:
                     sp_changeLog_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',
@@ -291,16 +267,13 @@ class API_Load:
                                                       headers={'Authorization': key.Token_id},
                                                       verify=self.verify)
                     sp_result = sp_changeLog_post.json()
-                    print(sp_result)
                 except:
                     e = sys.exc_info()[0]
                     print('SamplingPlan Change Log error', sp_changeLog_post)
-                    print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'AddSDI'))
                     logger.error("Error Found", exc_info=True)
                 sp_changeLog_post.close()
 
             # Changelog Spec load
-            # logger.removeHandler(handler)
             handler = logging.FileHandler(key.log_path + 'Spec_changeLog.log')
             logger.addHandler(handler)
             dict_spec_changeLog = help.changeLog_AddCheckOutSDI_main(unique_specID, key_changeLog_checkOutSDI,
@@ -310,7 +283,6 @@ class API_Load:
             cmt_spec_frame = pd.DataFrame(dict_spec_changeLog)
             help.excel(cmt_spec_frame, 'cmt_spec_frame')
             print('Spec ChangeLog of Length: ', len(dict_spec_changeLog))
-            print('Spec ChangeLog of value: ', dict_spec_changeLog)
             for i in range(len(dict_spec_changeLog)):
                 try:
                     spec_changeLog_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',
@@ -318,16 +290,13 @@ class API_Load:
                                                         headers={'Authorization': key.Token_id},
                                                         verify=self.verify)
                     spec_res = spec_changeLog_post.json()
-                    print(spec_res)
                 except:
                     e = sys.exc_info()[0]
                     print('Spec Change Log error', spec_changeLog_post)
-                    print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'AddSDI'))
                     logger.error("Error Found", exc_info=True)
                 spec_changeLog_post.close()
 
             # Changelog QCMethod load
-            # logger.removeHandler(handler)
             handler = logging.FileHandler(key.log_path + 'qcMethod_changeLog.log')
             logger.addHandler(handler)
             dict_qcMethod_changeLog = help.changeLog_AddCheckOutSDI_main(unique_testMethodID, key_changeLog_checkOutSDI,
@@ -344,16 +313,13 @@ class API_Load:
                                                             headers={'Authorization': key.Token_id},
                                                             verify=self.verify)
                     qcmethod_result = qcMethod_changeLog_post.json()
-                    print(qcmethod_result)
                 except:
                     e = sys.exc_info()[0]
                     print('QCMethod Change Log error', qcMethod_changeLog_post)
-                    print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'AddSDI'))
                     logger.error("Error Found", exc_info=True)
                 qcMethod_changeLog_post.close()
 
             # Changelog WorkItem load
-            # logger.removeHandler(handler)
             handler = logging.FileHandler(key.log_path + 'workItem_changeLog.log')
             logger.addHandler(handler)
             dict_workItem_changeLog = help.changeLog_AddCheckOutSDI_main(unique_testMethodID, key_changeLog_checkOutSDI,
@@ -374,12 +340,10 @@ class API_Load:
                 except:
                     e = sys.exc_info()[0]
                     print('WorkItem Change Log error', workItem_changeLog_post)
-                    print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'AddSDI'))
                     logger.error("Error Found", exc_info=True)
                 workItem_changeLog_post.close()
 
             # Changelog ParamList load
-            # logger.removeHandler(handler)
             handler = logging.FileHandler(key.log_path + 'ParamList_changeLog.log')
             logger.addHandler(handler)
             dict_paramList_changeLog = help.changeLog_AddCheckOutSDI_main(unique_paramlist, key_changeLog_checkOutSDI,
@@ -400,10 +364,8 @@ class API_Load:
                 except:
                     e = sys.exc_info()[0]
                     print('ParamListID Change Log error', paramList_changeLog_post)
-                    print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'AddSDI'))
                     logger.error("Error Found", exc_info=True)
                 paramList_changeLog_post.close()
-                # conn.close()
         except:
             e = sys.exc_info()
             print('CMT error: ', str(e))
@@ -423,7 +385,7 @@ class API_Load:
         # Ashley       May-2021    Release 5 upgrades  UKN
         # ---------------------------------------------------------------------------
 
-        #os.chdir(key.ch_dir)
+        # os.chdir(key.ch_dir)
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
         # Initializing key columns required for api post method
@@ -474,9 +436,6 @@ class API_Load:
             samplingPlan_api_frame = pd.DataFrame(dict_sp_addsdi)
             help.excel(samplingPlan_api_frame, 'samplingPlan_api_frame')
             print('AddSDI of length: ', len(dict_sp_addsdi))
-            # conn = requests.get(key.dest_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
-            #                     verify=self.verify)
-            # connID = conn.json()['connections']['connectionid']
             dict_addsdi = {'actionblock': [
                 {"action": {
                     "id": "AddSDI",
@@ -531,8 +490,6 @@ class API_Load:
                 except:
                     e = sys.exc_info()[0]
                     print('PROCESSSTAGE AddSDIDetail API error', processstage_addSDIDetail_post)
-                    print(
-                        'ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'AddSDIDetail'))
                     logger.error("Error Found", exc_info=True)
                 processstage_addSDIDetail_post.close()
 
@@ -565,8 +522,6 @@ class API_Load:
                 except:
                     e = sys.exc_info()[0]
                     print('SPDETAIL AddSDIDetail API error', spdetail_addSDIDetail_post)
-                    print(
-                        'ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'AddSDIDetail'))
                     logger.error("Error Found", exc_info=True)
                 spdetail_addSDIDetail_post.close()
 
@@ -590,18 +545,14 @@ class API_Load:
                 try:
                     dict_addsdiDetail['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdiDetail['actionblock'][0]['action']['property'] = dict_spItem_addsdi[i]
-                    print('dict_addsdiDetail2', dict_addsdiDetail)
                     spitem_addSDIDetail_post = requests.post(key.dest_cred.url + '/' + 'actions',
                                                              json=dict_addsdiDetail,
                                                              headers={'Authorization': key.Token_id},
                                                              verify=self.verify)
                     spItem_res = spitem_addSDIDetail_post.json()
-                    print(spItem_res)
                 except:
                     e = sys.exc_info()[0]
                     print('SPITEM AddSDIDetail API error', spitem_addSDIDetail_post)
-                    print(
-                        'ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'AddSDIDetail'))
                     logger.error("Error Found", exc_info=True)
                 spitem_addSDIDetail_post.close()
 
@@ -626,26 +577,19 @@ class API_Load:
                 try:
                     dict_addsdiDetail['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdiDetail['actionblock'][0]['action']['property'] = dict_spDetailItem_addsdi[i]
-                    print('dict_addsdiDetail4', dict_addsdiDetail)
                     spdetailitem_addSDIDetail_post = requests.post(key.dest_cred.url + '/' + 'actions',
                                                                    json=dict_addsdiDetail,
                                                                    headers={'Authorization': key.Token_id},
                                                                    verify=self.verify)
                     spdetail_res = spdetailitem_addSDIDetail_post.json()
-                    print(spdetail_res)
                 except:
                     e = sys.exc_info()[0]
                     print('SPDETAILITEM AddSDIDetail API error', spdetailitem_addSDIDetail_post)
-                    print(
-                        'ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'AddSDIDetail'))
                     logger.error("Error Found", exc_info=True)
                 spdetailitem_addSDIDetail_post.close()
-            # conn.close()
-            # logger.removeHandler(handler)
         except:
             e = sys.exc_info()
             print('SamplingPlan error: ', str(e))
-            # print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i),'AddSDIWorksheetRule'))
             logger.error("SamplingPlan main error: ", exc_info=True)
 
     def prodvariant_load(self, pv_frame, update_pv_frame, categoryid, help, key, logger, changeRequestID=None):
@@ -660,7 +604,7 @@ class API_Load:
         # Name         Date        Reason    Github Commit
         # Ashley       May-2021    Created    UKN
         # ---------------------------------------------------------------------------
-        #os.chdir(key.ch_dir)
+        # os.chdir(key.ch_dir)
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
         key_prodvariant_addsdi = ['sdcid', 'keyid1', 'prodvariantdesc', 'prodvarianttype', 'prodvariantruleid',
@@ -671,19 +615,20 @@ class API_Load:
                                   'u_typeofwork', 'u_unitsid',
                                   'productversionid']
         key_prodvariant_addcategoryitem = ['sdcid', 'keyid1', 'categoryid', 'propsmatch']
-        key_prodvariant_editsdi = ['sdcid', 'keyid1', 'samplingplanid' ,'u_typeofwork','u_autoreleaseflag']
+        key_prodvariant_editsdi = ['sdcid', 'keyid1', 'samplingplanid', 'u_typeofwork', 'u_autoreleaseflag']
         key_productvariant_addsdispec = ['sdcid', 'keyid1', 'specid', 'savespecversionascurrent', 'specversionid',
                                          'applyflag']
 
         df_tmp_pv = pv_frame.drop_duplicates(
             ['S_PRODVARIANTID', 'PRODUCTID', 'SAMPLINGPLANID', 'SUPPLIERADDRESSID', 'MANUFACTURERADDRESSID'])[
-            ['S_PRODVARIANTID', 'PRODVARIANTDESC','SPECID', 'PRODVARIANTTYPE', 'PRODVARIANTRULEID', 'SAMPLINGPLANID',
+            ['S_PRODVARIANTID', 'PRODVARIANTDESC', 'SPECID', 'PRODVARIANTTYPE', 'PRODVARIANTRULEID', 'SAMPLINGPLANID',
              'SAMPLINGPLANVERSIONID', 'CURRENTSTATEID', 'PRODUCTID', 'MANUFACTURERADDRESSID', 'MANUFACTURERADDRESSTYPE',
              'SUPPLIERADDRESSID', 'SUPPLIERADDRESSTYPE', 'USERSEQUENCE', 'PRODUCTIONSITEADDRESSID',
              'PRODUCTIONSITEADDRESSTYPE', 'U_REVISIONNUMBER', 'U_PROCESSNUM', 'U_AUTORELEASEFLAG', 'U_TYPEOFWORK',
              'U_UNITSID', 'PRODUCTVERSIONID']]
         prodvariant_list = df_tmp_pv.values.tolist()
-        df_tmp_pv_update = update_pv_frame.drop_duplicates(['S_PRODVARIANTID'])[['S_PRODVARIANTID', 'SAMPLINGPLANID', 'SPECID','U_TYPEOFWORK','U_AUTORELEASEFLAG']]
+        df_tmp_pv_update = update_pv_frame.drop_duplicates(['S_PRODVARIANTID'])[
+            ['S_PRODVARIANTID', 'SAMPLINGPLANID', 'SPECID', 'U_TYPEOFWORK', 'U_AUTORELEASEFLAG']]
         update_prodvariant_list = df_tmp_pv_update.values.tolist()
 
         global prodvariantid_list
@@ -699,7 +644,6 @@ class API_Load:
             pv_api_frame = pd.DataFrame(nested_dict_addsdi)
             help.excel(pv_api_frame, 'pv_api_frame')
             print('ProdVariant AddSDI of length: ', len(nested_dict_addsdi))
-            print("Prod variant with new attribute", nested_dict_addsdi)
 
             for i in range(len(nested_dict_addsdi)):
                 try:
@@ -707,7 +651,6 @@ class API_Load:
                                                             json=nested_dict_addsdi[i],
                                                             headers={'Authorization': key.Token_id},
                                                             verify=self.verify)
-                    print('prodvariant_addSDI_post.json', prodvariant_addSDI_post.json())
                     productvariantid = prodvariant_addSDI_post.json()['output']['newkeyid1']
                     prodvariantid_list.append(productvariantid)
                     # Get change log id for newly created Product Variant.
@@ -720,7 +663,6 @@ class API_Load:
                 except:
                     e = sys.exc_info()[0]
                     print('Product Variant AddSDI API error', prodvariant_addSDI_post)
-                    print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'AddSDI'))
                     logger.error("Error Found", exc_info=True)
                 prodvariant_addSDI_post.close()
 
@@ -731,23 +673,17 @@ class API_Load:
             nested_dict_editsdi = help.prodvariant_editSDI_api_call(update_prodvariant_list, key_prodvariant_editsdi)
             pv_edit_api_frame = pd.DataFrame(nested_dict_editsdi)
             help.excel(pv_edit_api_frame, 'pv_edit_api_frame')
-            print('ProdVariant EditSDI of length: ', len(nested_dict_editsdi))
-            print(f"""productvariant data {nested_dict_editsdi}""")
             for i in range(len(nested_dict_editsdi)):
                 try:
                     prodvariant_editSDI_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'EditSDI',
                                                              json=nested_dict_editsdi[i],
                                                              headers={'Authorization': key.Token_id},
                                                              verify=self.verify)
-                    print(prodvariant_editSDI_post.json())
                 except:
                     e = sys.exc_info()[0]
                     print('Product Variant EditSDI API error', prodvariant_editSDI_post)
-                    print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'EditSDI'))
                     logger.error("Error Found", exc_info=True)
                 prodvariant_editSDI_post.close()
-
-
 
             # AddCategoryItem load
             handler = logging.FileHandler(key.log_path + 'PV_AddCategoryItem.log')
@@ -762,8 +698,6 @@ class API_Load:
                                                                                     key_prodvariant_addcategoryitem)
             pv_cat_api_frame = pd.DataFrame(nested_dict_addcategoryitem)
             help.excel(pv_cat_api_frame, 'pv_cat_api_frame')
-            print('ProdVariant AddCategoryItem of length: ', len(nested_dict_addcategoryitem))
-            print('category', nested_dict_addcategoryitem)
             dict_addcategoryitem = {'actionblock': [
                 {"action": {
                     "id": "AddCategoryItem",
@@ -781,31 +715,22 @@ class API_Load:
                                                                      headers={'Authorization': key.Token_id},
                                                                      verify=self.verify)
                     pv_cat_res = prodvariant_addCategoryItem_post.json()
-                    print(pv_cat_res)
 
                 except:
                     e = sys.exc_info()[0]
                     print('Product Variant AddCategoryItem API error', prodvariant_addCategoryItem_post)
-                    print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i),
-                                                                                          'AddCategoryItem'))
                     logger.error("Error Found", exc_info=True)
                 prodvariant_addCategoryItem_post.close()
             # Add additional spec
             handler = logging.FileHandler(key.log_path + 'PV_AdditionalSpec.log')
             logger.addHandler(handler)
-            print('total first prodvariant_list', prodvariant_list)
 
             prodvariant_addspec_list = prodvariant_list + update_prodvariant_list
-
-            print('total prodvariant_addspec_list' ,prodvariant_addspec_list)
-            print('total prodvariantid_list',prodvariantid_list)
             nested_dict_addsdispec = help.prodvariant_addSDISpec_api_call(prodvariantid_list, prodvariant_addspec_list,
                                                                           key_productvariant_addsdispec)
             pv_api_frame = pd.DataFrame(nested_dict_addsdispec)
             help.excel(pv_api_frame, 'pv_api_frame')
             print('ProdVariant AddSDI Spec of length: ', len(nested_dict_addsdispec))
-            print("Prod variant with added spec", nested_dict_addsdispec)
-
             for i in range(len(nested_dict_addsdispec)):
                 try:
                     prodvariant_addSDISpec_post = requests.post(
@@ -813,20 +738,14 @@ class API_Load:
                         json=nested_dict_addsdispec[i],
                         headers={'Authorization': key.Token_id},
                         verify=self.verify)
-                    print('prodvariant_addSDISpec_post.json', prodvariant_addSDISpec_post.json())
-
                 except:
                     e = sys.exc_info()[0]
                     print('Product Variant AddSDI Spec API error', prodvariant_addSDISpec_post)
-                    print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i),
-                                                                                          'AddSDISpec'))
                     logger.error("Error Found", exc_info=True)
                 prodvariant_addSDISpec_post.close()
-                # conn.close()
         except:
             e = sys.exc_info()
             print('ProdVariant error: ', str(e))
-            # print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i),'AddSDIWorksheetRule'))
             logger.error("ProdVariant main error: ", exc_info=True)
 
     # Param List API
@@ -840,7 +759,7 @@ class API_Load:
         # Name         Date        Reason    Github Commit
         # Ashley       May-2021    Release 5 upgrades  UKN
         # ---------------------------------------------------------------------------
-        #os.chdir(key.ch_dir)
+        # os.chdir(key.ch_dir)
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
         # Initializing key columns required for api post method
@@ -921,11 +840,9 @@ class API_Load:
                                                           headers={'Authorization': key.Token_id},
                                                           verify=self.verify)
                     pl_res = paramlist_addSDI_post.json()
-                    print(pl_res)
                 except:
                     e = sys.exc_info()[0]
                     print('PARAMLIST AddSDI API error', paramlist_addSDI_post)
-                    print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'AddSDI'))
                     logger.error("Error Found", exc_info=True)
                 paramlist_addSDI_post.close()
 
@@ -936,9 +853,6 @@ class API_Load:
             # creates required dictionary to post through API
             nested_dict_addsdi = help.param_addSDI_api_call(param_list, key_param_addsdi)
             print('Param_table AddSDI of length: ', len(nested_dict_addsdi))
-            # conn = requests.get(key.dest_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
-            #                     verify=self.verify)
-            # connID = conn.json()['connections']['connectionid']
             dict_addsdi = {'actionblock': [
                 {"action": {
                     "id": "AddSDI",
@@ -958,21 +872,16 @@ class API_Load:
                 except:
                     e = sys.exc_info()[0]
                     print('param AddSDI API error', param_addSDI_post)
-                    print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'AddSDI'))
                     logger.error("Error Found", exc_info=True)
                 param_addSDI_post.close()
 
             # paramlistitem AddSDIDetail load
-            # logger.removeHandler(handler)
             handler = logging.FileHandler(key.log_path + "paramlistitem_AddSDIDetail.log")
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_addsdiDetail = help.paramlistitem_addSDIDetail_api_call(paramlistitem_list,
                                                                                 key_paramlistitem_addsdiDetail)
             print('paramlistitem_table AddSDIDetail of length: ', len(nested_dict_addsdiDetail))
-            # conn = requests.get(key.dest_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
-            #                     verify=self.verify)
-            # connID = conn.json()['connections']['connectionid']
             dict_addsdiDetail = {"actionblock": [
                 {"action": {
                     "id": "AddSDIDetail",
@@ -993,22 +902,16 @@ class API_Load:
                 except:
                     e = sys.exc_info()[0]
                     print('paramlistitem AddSDIDetail API error', paramlistitem_addSDIDetail_post)
-                    print(
-                        'ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'AddSDIDetail'))
                     logger.error("Error Found", exc_info=True)
                 paramlistitem_addSDIDetail_post.close()
 
             # PARAMLIMITS - AddSDIDetail load
-            # logger.removeHandler(handler)
             handler = logging.FileHandler(key.log_path + "paramlimits_AddSDIDetail.log")
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_addsdiDetail = help.paramlimits_addSDIDetail_api_call(paramlimits_list,
                                                                               key_paramlimits_addsdiDetail)
             print('paramlimits AddSDIDetail of length: ', len(nested_dict_addsdiDetail))
-            # conn = requests.get(key.dest_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
-            #                     verify=self.verify)
-            # connID = conn.json()['connections']['connectionid']
             dict_addsdiDetail = {"actionblock": [
                 {"action": {
                     "id": "AddSDIDetail",
@@ -1025,16 +928,11 @@ class API_Load:
                                                                   headers={'Authorization': key.Token_id},
                                                                   verify=self.verify)
                     pls_res = paramlimits_addSDIDetail_post.json()
-                    print(pls_res)
                 except:
                     e = sys.exc_info()[0]
                     print('paramlimits AddSDIDetail API error', paramlimits_addSDIDetail_post)
-                    print(
-                        'ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'AddSDIDetail'))
                     logger.error("Error Found", exc_info=True)
                 paramlimits_addSDIDetail_post.close()
-            # conn.close()
-            # logger.removeHandler(handler)
         except:
             e = sys.exc_info()
             print('ParamList error: ', str(e))
@@ -1051,7 +949,7 @@ class API_Load:
         # Name         Date        Reason    Github Commit
         # Ashley       May-2021    Release 5 upgrades  UKN
         # ---------------------------------------------------------------------------
-        #os.chdir(key.ch_dir)
+        # os.chdir(key.ch_dir)
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
         # SDIWORKSHEETRULE Table Load for QCMethods and WorkItems - Initializing key columns required for LES Worksheet api post method
@@ -1068,7 +966,6 @@ class API_Load:
         logger.addHandler(handler)
         try:
             # QCMETHOD SDIWorksheetRule load
-            # logger.removeHandler(handler)
             handler = logging.FileHandler(key.log_path + "AddSDIWorksheetRule.log")
             logger.addHandler(handler)
             # creates required dictionary to post through API - AddSDIWorksheetRule
@@ -1096,12 +993,9 @@ class API_Load:
                                                                       json=dict_addsdiWorksheetRule, headers={
                             'Authorization': 'Token {}'.format(connID)}, verify=self.verify)
                     qc_res = qcmethod_addSDIWorksheetRule_post.json()
-                    print(qc_res)
                 except:
                     e = sys.exc_info()[0]
                     print('QCMETHOD AddSDIWorksheetRule API Error: ', qcmethod_addSDIWorksheetRule_post)
-                    print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i),
-                                                                                          'AddSDIWorksheetRule'))
                     logger.error("Error Found", exc_info=True)
                 qcmethod_addSDIWorksheetRule_post.close()
 
@@ -1116,9 +1010,6 @@ class API_Load:
             addSDIWorksheetRuleWI_frame = pd.DataFrame(nested_dict_addSDIWorksheetRuleWI)
             help.excel(addSDIWorksheetRuleWI_frame, 'Workitem_addSDIWorksheetRuleWI_frame')
             print('WORKITEM AddSDIWorksheetRule of length: ', len(nested_dict_addSDIWorksheetRuleWI))
-            # conn = requests.get(key.dest_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
-            #                     verify=self.verify)
-            # connID = conn.json()['connections']['connectionid']
             dict_addsdiWorksheetRule = {"actionblock": [
                 {"action": {
                     "id": "AddSDIWorksheetRule",
@@ -1136,8 +1027,6 @@ class API_Load:
                                                                       headers={'Authorization': key.Token_id},
                                                                       verify=self.verify)
                     qcwi_res = workitem_addSDIWorksheetRule_post.json()
-                    print(workitem_addSDIWorksheetRule_post)
-                    print(qcwi_res)
                 except:
                     e = sys.exc_info()[0]
                     print('WorkItem AddSDIWorksheetRule API Error: ', workitem_addSDIWorksheetRule_post)
@@ -1145,8 +1034,6 @@ class API_Load:
                                                                                           'AddSDIWorksheetRule'))
                     logger.error("Error Found", exc_info=True)
                 workitem_addSDIWorksheetRule_post.close()
-            # conn.close()
-
             logger.removeHandler(handler)
         except:
             e = sys.exc_info()
@@ -1165,15 +1052,13 @@ class API_Load:
         # Name         Date        Reason    Github Commit
         # Siraz        May-2021    Created    UKN
         # ---------------------------------------------------------------------------
-        #os.chdir(key.ch_dir)
+        # os.chdir(key.ch_dir)
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
         # Initializing key columns required for CMT API post method
         key_changeLog_checkOutSDI = ['sdcid', 'keyid1', 'keyid2', 'keyid3', 'changerequestid', 'departmentid']
 
         # creating list of data points required for CMT change log table
-        # df_cat_tmp = category_table[category_table.SDCID!='LV_ProdVariant'].drop_duplicates(['SDCID'])[['CATEGORYID','SDCID']]
-        # unique_categoryID = df_cat_tmp.values.tolist()
         df_param_tmp = paramlist_table.drop_duplicates(['PARAMLISTID', 'PARAMLISTVERSIONID', 'VARIANTID'])[
             ['PARAMLISTID', 'PARAMLISTVERSIONID', 'VARIANTID', 'Category', 'CRDepartment']]
         unique_paramlist = df_param_tmp.values.tolist()
@@ -1183,14 +1068,8 @@ class API_Load:
 
         handler = logging.FileHandler(key.log_path + 'CMT_Main.log')
         logger.addHandler(handler)
-
-        # conn = requests.get(key.dest_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
-        #                     verify=self.verify)
-        # connID = conn.json()['connections']['connectionid']
-
         try:
             # Changelog WorkItem load
-            # logger.removeHandler(handler)
             handler = logging.FileHandler(key.log_path + 'workItem_changeLog.log')
             logger.addHandler(handler)
             dict_workItem_changeLog = help.changeLogTemp_AddCheckOutSDI_main(unique_testMethodID,
@@ -1205,16 +1084,13 @@ class API_Load:
                         key.dest_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI', json=dict_workItem_changeLog[i],
                         headers={'Authorization': key.Token_id}, verify=self.verify)
                     wi_res = workItem_changeLogTemp_post.json()
-                    print(wi_res)
                 except:
                     e = sys.exc_info()[0]
                     print('WorkItem Change Log error', workItem_changeLogTemp_post)
-                    print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'AddSDI'))
                     logger.error("Error Found", exc_info=True)
                 workItem_changeLogTemp_post.close()
 
             # Changelog ParamList load
-            # logger.removeHandler(handler)
             handler = logging.FileHandler(key.log_path + 'ParamList_changeLog.log')
             logger.addHandler(handler)
             dict_paramList_changeLog = help.changeLogTemp_AddCheckOutSDI_main(unique_paramlist,
@@ -1230,16 +1106,13 @@ class API_Load:
                                                              headers={'Authorization': key.Token_id},
                                                              verify=self.verify)
                     param_res = paramList_changeLog_post.json()
-                    print(param_res)
                 except:
                     e = sys.exc_info()[0]
                     print('ParamListID Change Log error', paramList_changeLog_post)
-                    print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'AddSDI'))
                     logger.error("Error Found", exc_info=True)
                 paramList_changeLog_post.close()
 
             # Changelog QCMethod load
-            # logger.removeHandler(handler)
             handler = logging.FileHandler(key.log_path + 'qcMethod_changeLog.log')
             logger.addHandler(handler)
             dict_qcMethod_changeLog = help.changeLogTemp_AddCheckOutSDI_main(unique_testMethodID,
@@ -1255,15 +1128,12 @@ class API_Load:
                                                             headers={'Authorization': key.Token_id},
                                                             verify=self.verify)
                     qcmethod_result = qcMethod_changeLog_post.json()
-                    print(qcmethod_result)
                 except:
                     e = sys.exc_info()[0]
                     print('QCMethod Change Log error', qcMethod_changeLog_post)
-                    print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'AddSDI'))
                     logger.error("Error Found", exc_info=True)
 
                 qcMethod_changeLog_post.close()
-            # conn.close()
         except:
             e = sys.exc_info()
             print('CMT error: ', str(e))
@@ -1272,7 +1142,7 @@ class API_Load:
     def workitem_load(self, workitem_table, workitemitem_table, instrument_frame_table, reagent_frame_table,
                       attribute_frame_table, help, key, logger):
 
-        #os.chdir(key.ch_dir)
+        # os.chdir(key.ch_dir)
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
         # Initializing key columns required for api post method
@@ -1348,11 +1218,9 @@ class API_Load:
                                                          headers={'Authorization': key.Token_id},
                                                          verify=self.verify)
                     wi_res = workitem_addSDI_post.json()
-                    print(wi_res)
                 except:
                     e = sys.exc_info()[0]
                     print('WORKITEM AddSDI API error', workitem_addSDI_post)
-                    print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'AddSDI'))
                     logger.error("Error Found", exc_info=True)
                 workitem_addSDI_post.close()
 
@@ -1364,9 +1232,6 @@ class API_Load:
             nested_dict_addsdiDetail = help.workitemitem_addSDIDetail_api_call(workitemitem_list,
                                                                                key_workitemitem_addsdiDetail)
             print('Workitemitem AddSDIDetail of length: ', len(nested_dict_addsdiDetail))
-            # conn = requests.get(key.dest_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
-            #                     verify=self.verify)
-            # connID = conn.json()['connections']['connectionid']
             dict_addsdiDetail = {'actionblock': [
                 {"action": {
                     "id": "AddSDIDetail",
@@ -1383,26 +1248,19 @@ class API_Load:
                                                                    headers={'Authorization': key.Token_id},
                                                                    verify=self.verify)
                     workitemitem_res = workitemitem_addSDIDetail_post.json()
-                    print(workitemitem_res)
                 except:
                     e = sys.exc_info()[0]
                     print('WorkItemItem AddSDIDetail API error', workitemitem_addSDIDetail_post)
-                    print(
-                        'ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'AddSDIDetail'))
                     logger.error("Error Found", exc_info=True)
                 workitemitem_addSDIDetail_post.close()
 
             # WORKITEMINSTRUMENT - AddSDIDetail load
-            # logger.removeHandler(handler)
             handler = logging.FileHandler(key.log_path + 'workiteminstrument_AddSDIDetail.log')
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_addsdiDetail = help.workiteminstrument_addSDIDetail_api_call(workiteminstrument_list,
                                                                                      key_workiteminstrument_addsdiDetail)
             print('Workiteminstrument AddSDIDetail of length: ', len(nested_dict_addsdiDetail))
-            # conn = requests.get(key.dest_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
-            #                     verify=self.verify)
-            # connID = conn.json()['connections']['connectionid']
             dict_addsdiDetail = {'actionblock': [
                 {"action": {
                     "id": "AddSDIDetail",
@@ -1423,22 +1281,16 @@ class API_Load:
                 except:
                     e = sys.exc_info()[0]
                     print('WorkItemInstrument AddSDIDetail API error', workiteminstrument_addSDIDetail_post)
-                    print(
-                        'ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'AddSDIDetail'))
                     logger.error("Error Found", exc_info=True)
                 workiteminstrument_addSDIDetail_post.close()
 
             # WORKITEMREAGENTTYPE - AddSDIDetail load
-            # logger.removeHandler(handler)
             handler = logging.FileHandler(key.log_path + 'workitemreagenttype_AddSDIDetail.log')
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_addsdiDetail = help.workitemreagenttype_addSDIDetail_api_call(workitemreagenttype_list,
                                                                                       key_workitemreagenttype_addsdiDetail)
             print('Workitemreagenttype AddSDIDetail of length: ', len(nested_dict_addsdiDetail))
-            # conn = requests.get(key.dest_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
-            #                     verify=self.verify)
-            # connID = conn.json()['connections']['connectionid']
             dict_addsdiDetail = {'actionblock': [
                 {"action": {
                     "id": "AddSDIDetail",
@@ -1459,22 +1311,16 @@ class API_Load:
                 except:
                     e = sys.exc_info()[0]
                     print('WorkItemReagentType AddSDIDetail API error', workitemreagenttype_addSDIDetail_post)
-                    print(
-                        'ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'AddSDIDetail'))
                     logger.error("Error Found", exc_info=True)
                 workitemreagenttype_addSDIDetail_post.close()
 
             # TEST Attributes - AddSDIAttribute load
-            # logger.removeHandler(handler)
             handler = logging.FileHandler(key.log_path + 'sdiattribute_AddSDIAttribute.log')
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_addsdiAttribute = help.attribute_addSDIAttribute_api_call(attribute_list,
                                                                                   key_attribute_addsdiAttribute)
             print('Attribute AddSDIAttribute of length: ', len(nested_dict_addsdiAttribute))
-            # conn = requests.get(key.dest_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
-            #                     verify=self.verify)
-            # connID = conn.json()['connections']['connectionid']
             dict_addsdiAttribute = {'actionblock': [
                 {"action": {
                     "id": "AddSDIAttribute",
@@ -1496,12 +1342,9 @@ class API_Load:
                 except:
                     e = sys.exc_info()[0]
                     print('Attribute AddSDIAttribute API error', attribute_addSDIAttribute_post)
-                    print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i),
-                                                                                          'AddSDIAttribute'))
                     logger.error("Error Found", exc_info=True)
                 attribute_addSDIAttribute_post.close()
             # conn.close()
-            # logger.removeHandler(handler)
         except:
             e = sys.exc_info()
             print('WorkItem error: ', str(e))
@@ -1510,7 +1353,7 @@ class API_Load:
     def spec_load(self, spec_table, specrule_table, specparamitems_table, specparamlimits_table, speclimittype_table,
                   help, key, logger):
 
-        #os.chdir(key.ch_dir)
+        # os.chdir(key.ch_dir)
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
         # Initializing key columns required for api post method
@@ -1531,10 +1374,7 @@ class API_Load:
         df_tmp_spec = spec_table.drop_duplicates(['SPECID', 'SPECVERSIONID'])[
             ['SPECID', 'SPECVERSIONID', 'SPECDESC', 'RULETYPEFLAG', 'SPECTYPEFLAG', 'SPECUSETYPE', 'U_REFERENCESYSTEM',
              'U_REFERENCEKEY', 'SECURITYDEPARTMENT']]
-        # print(f"""Drop duplicates {df_tmp_spec}""")
-        # print(f"""spec table {spec_table}""")
         spec_list = df_tmp_spec.values.tolist()
-        # print(f"""after duplicates {spec_list}""")
         df_tmp_slt = speclimittype_table.drop_duplicates(['SPECID', 'SPECVERSIONID', 'LIMITTYPESEQUENCE'])[
             ['SPECID', 'SPECVERSIONID', 'LIMITTYPESEQUENCE', 'LIMITTYPEID', 'CONDITION', 'OPERATOR1DISPLAY',
              'OPERATOR2DISPLAY', 'VALUE1DISPLAY', 'VALUE2DISPLAY', 'SEPARATORDISPLAY', 'USERSEQUENCE']]
@@ -1564,9 +1404,6 @@ class API_Load:
             # creates required dictionary to post through API
             nested_dict_addsdi = help.spec_addSDI_api_call(spec_list, key_spec_addsdi)
             print('AddSDI of length: ', len(nested_dict_addsdi))
-            # conn = requests.get(key.dest_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
-            #                     verify=self.verify)
-            # connID = conn.json()['connections']['connectionid']
             dict_addsdi = {'actionblock': [
                 {"action": {
                     "id": "AddSDI",
@@ -1583,25 +1420,19 @@ class API_Load:
                                                      headers={'Authorization': key.Token_id},
                                                      verify=self.verify)
                     spec_res = spec_addSDI_post.json()
-                    print(spec_res)
                 except:
                     e = sys.exc_info()[0]
                     print('SPEC AddSDI API error', spec_addSDI_post)
-                    print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'AddSDI'))
                     logger.error("Error Found", exc_info=True)
                 spec_addSDI_post.close()
 
             # SPECLIMITTYPE - AddSDIDetail load
-            # logger.removeHandler(handler)
             handler = logging.FileHandler(key.log_path + 'speclimittype_AddSDIDetail.log')
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_addsdiDetail = help.speclimittype_addSDIDetail_api_call(speclimittype_list,
                                                                                 key_speclimittype_addsdiDetail)
             print('Speclimittype AddSDIDetail of length: ', len(nested_dict_addsdiDetail))
-            # conn = requests.get(key.dest_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
-            #                     verify=self.verify)
-            # connID = conn.json()['connections']['connectionid']
             dict_addsdiDetail = {'actionblock': [
                 {"action": {
                     "id": "AddSDIDetail",
@@ -1618,26 +1449,19 @@ class API_Load:
                                                                     headers={'Authorization': key.Token_id},
                                                                     verify=self.verify)
                     slt_res = speclimittype_addSDIDetail_post.json()
-                    print(slt_res)
                 except:
                     e = sys.exc_info()[0]
                     print('SpecLimitType AddSDIDetail API error', speclimittype_addSDIDetail_post)
-                    print(
-                        'ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'AddSDIDetail'))
                     logger.error("Error Found", exc_info=True)
                 speclimittype_addSDIDetail_post.close()
 
             # SPECPARAMITEMS - AddSDIDetail load
-            # logger.removeHandler(handler)
             handler = logging.FileHandler(key.log_path + 'specparamitems_AddSDIDetail.log')
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_addsdiDetail = help.specparamitems_addSDIDetail_api_call(specparamitems_list,
                                                                                  key_specparamitems_addsdiDetail)
             print('Specparamitems AddSDIDetail of length: ', len(nested_dict_addsdiDetail))
-            # conn = requests.get(key.dest_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
-            #                     verify=self.verify)
-            # connID = conn.json()['connections']['connectionid']
             dict_addsdiDetail = {'actionblock': [
                 {"action": {
                     "id": "AddSDIDetail",
@@ -1654,26 +1478,19 @@ class API_Load:
                                                                      headers={'Authorization': key.Token_id},
                                                                      verify=self.verify)
                     spi_res = specparamitems_addSDIDetail_post.json()
-                    print(spi_res)
                 except:
                     e = sys.exc_info()[0]
                     print('SpecParamItems AddSDIDetail API error', specparamitems_addSDIDetail_post)
-                    print(
-                        'ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'AddSDIDetail'))
                     logger.error("Error Found", exc_info=True)
                 specparamitems_addSDIDetail_post.close()
 
             # SPECPARAMLIMITS - AddSDIDetail load
-            # logger.removeHandler(handler)
             handler = logging.FileHandler(key.log_path + 'specparamlimits_AddSDIDetail.log')
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_addsdiDetail = help.specparamlimits_addSDIDetail_api_call(specparamlimits_list,
                                                                                   key_specparamlimits_addsdiDetail)
             print('Specparamlimits AddSDIDetail of length: ', len(nested_dict_addsdiDetail))
-            # conn = requests.get(key.dest_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
-            #                     verify=self.verify)
-            # connID = conn.json()['connections']['connectionid']
             dict_addsdiDetail = {'actionblock': [
                 {"action": {
                     "id": "AddSDIDetail",
@@ -1690,12 +1507,9 @@ class API_Load:
                                                                       headers={'Authorization': key.Token_id},
                                                                       verify=self.verify)
                     spl_res = specparamlimits_addSDIDetail_post.json()
-                    print(spl_res)
                 except:
                     e = sys.exc_info()[0]
                     print('SpecParamLimits AddSDIDetail API error', specparamlimits_addSDIDetail_post)
-                    print(
-                        'ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'AddSDIDetail'))
                     logger.error("Error Found", exc_info=True)
             specparamlimits_addSDIDetail_post.close()
 
@@ -1706,9 +1520,6 @@ class API_Load:
             # creates required dictionary to post through API
             nested_dict_addsdiDetail = help.specrule_addSDIDetail_api_call(specrule_list, key_specrule_addsdiDetail)
             print('Specrule AddSDIDetail of length: ', len(nested_dict_addsdiDetail))
-            # conn = requests.get(key.dest_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
-            #                     verify=self.verify)
-            # connID = conn.json()['connections']['connectionid']
             dict_addsdiDetail = {'actionblock': [
                 {"action": {
                     "id": "AddSDIDetail",
@@ -1725,16 +1536,11 @@ class API_Load:
                                                                headers={'Authorization': key.Token_id},
                                                                verify=self.verify)
                     sr_res = specrule_addSDIDetail_post.json()
-                    print(sr_res)
                 except:
                     e = sys.exc_info()[0]
                     print('SpecRule AddSDIDetail API error', specrule_addSDIDetail_post)
-                    print(
-                        'ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'AddSDIDetail'))
                     logger.error("Error Found", exc_info=True)
                 specrule_addSDIDetail_post.close()
-            # conn.close()
-            # logger.removeHandler(handler)
         except:
             e = sys.exc_info()
             print('Spec error: ', str(e))
@@ -1746,11 +1552,8 @@ class API_Load:
         # OUTPUTS:
         #     Load to LV target system
         # NOTES: <any caveats to running of this script>
-        # REVISION HISTORY
-        # Name         Date        Reason    Github Commit
-        # Aparna       August-2021    Release 6 upgrades  UKN
         # ---------------------------------------------------------------------------
-        #os.chdir(key.ch_dir)
+
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
         # Initializing key columns required for api post method
@@ -1764,11 +1567,6 @@ class API_Load:
             # creates required dictionary to post through API
             nested_dict_addsdi = help.category_addSDI_api_call(categoryid, key_category_addsdi)
             print('AddSDI of length: ', len(nested_dict_addsdi))
-            # conn = requests.get(key.dest_cred.url + '/' + 'connections',
-            #
-            #                     headers={'Authorization': key.Token_id},
-            #                     verify=self.verify)
-            # connID = conn.json()['connections']['connectionid']
             dict_addsdi = {'actionblock': [
                 {"action": {
                     "id": "AddSDI",
@@ -1788,11 +1586,8 @@ class API_Load:
                 except:
                     e = sys.exc_info()[0]
                     print('CATEGORY AddSDI API error', category_addSDI_post)
-                    print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'AddSDI'))
                     logger.error("Error Found", exc_info=True)
                 category_addSDI_post.close()
-            # conn.close()
-            # logger.removeHandler(handler)
         except:
             e = sys.exc_info()
             print('Category error: ', str(e))
@@ -1805,12 +1600,7 @@ class API_Load:
         #     prod_frame
         # OUTPUTS:
         #     Load to LV target system
-        # NOTES: <any caveats to running of this script>
-        # REVISION HISTORY
-        # Name         Date           Reason    Github Commit
-        # Aparna       August-2021    Created
         # ---------------------------------------------------------------------------
-        #os.chdir(key.ch_dir)
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
         key_prod_addsdi = ['sdcid', 's_productid', 's_productversionid', 'productdesc', 'sampletypeid', 'templateflag',
@@ -1850,7 +1640,7 @@ class API_Load:
                 try:
                     dict_addsdi['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdi['actionblock'][0]['action']['property'] = nested_dict_addsdi[i]
-                    print('product data' ,dict_addsdi)
+                    print('product data', dict_addsdi)
                     product_addSDI_post = requests.post(key.dest_cred.url + '/' + 'actions', json=dict_addsdi,
                                                         headers={'Authorization': key.Token_id},
                                                         verify=self.verify)
@@ -1860,10 +1650,8 @@ class API_Load:
                 except:
                     e = sys.exc_info()[0]
                     print('Product AddSDI API error', product_addSDI_post)
-                    print('ERROR:{0} \n Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i), 'AddSDI'))
                     logger.error("Error Found", exc_info=True)
                 product_addSDI_post.close()
-                # conn.close()
         except:
             e = sys.exc_info()
             print('Product error: ', str(e))

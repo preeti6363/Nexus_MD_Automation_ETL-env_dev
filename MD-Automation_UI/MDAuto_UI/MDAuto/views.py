@@ -136,7 +136,6 @@ def loginapi(request):
         response_data = {'error': str(e)}
         response = HttpResponse(json.dumps(response_data), content_type="application/json")
         response.status_code = 400
-        print('response_data:', response_data)
     return response
 
 
@@ -147,12 +146,6 @@ def productapi(request):
     #     select product from web UI to start this view funtion
     # OUTPUTS:
     #     to display product details page using excel files created from MD tool
-    # NOTES: <any caveats to running of this script>
-    # REVISION HISTORY
-    # Name            Date         Reason       Github Commit
-    # Siraz           Nov-2020     created       None
-    # Siraz           May-2021     Updated FPM
-    # Siraz           Sep-2021     Audit save
     # ---------------------------------------------------------------------------
     try:
         key = MD_Load_Key.MD_Load_Key()
@@ -160,7 +153,6 @@ def productapi(request):
         global product_api_call_list
         product_api_call_list = []
         product_api_call_list.append(result)
-        print('product_api_call_list', product_api_call_list)
         typeApprove = result['typeApprove']
         username = result['username']
         help.write_pickle_dataframe(typeApprove, 'typeApprove')
@@ -203,19 +195,14 @@ def productapi(request):
         help.write_pickle_dataframe(cr_frame, "cr_frame")
         if (CRExist != None) & (CRNew == None):
             if not cr_frame.empty:
-                print("Valid Change required ID")
                 changeRequestID = cr_frame['CHANGEREQUESTID'].values[0]
                 help.write_pickle_dataframe(changeRequestID, "changeRequestID")
-                print('ChangeRequestID :', cr_frame['CHANGEREQUESTID'].values[0])
                 LongDescription = cr_frame['LONGDESCRIPTION'].values[0]
                 help.write_pickle_dataframe(LongDescription, "LongDescription")
-                print('LongDescription :', cr_frame['LONGDESCRIPTION'].values[0])
                 DepartmentID = cr_frame['SECURITYDEPARTMENT'].values[0]
-                print('DepartmentID :', cr_frame['SECURITYDEPARTMENT'].values[0])
                 help.write_pickle_dataframe(DepartmentID, "DepartmentID")
 
             elif cr_frame.empty:
-                print("Invalid Change required ID")
                 return JsonResponse({'crError': 'Invalid Change request ID'})
         elif (CRNew != None) & (CRExist == None):
             # CRNew = ''
@@ -247,7 +234,6 @@ def productapi(request):
             return JsonResponse(context)
         # Exit control when data already exists in target system
         if new_arr.empty:
-            print("All Data already exists in the target system")
             response = HttpResponse(json.dumps("All Data already exists in the target system"),
                                     content_type="application/json")
             response.status_code = 204
@@ -411,10 +397,6 @@ def masterframeapi(request):
     #     API gets inputs
     # OUTPUTS:
     #     master frame
-    # NOTES: <any caveats to running of this script>
-    # REVISION HISTORY
-    # Name         Date               Reason    Github Commit
-    # Siraz        oct-2021        created   None
     # ---------------------------------------------------------------------------
     try:
         print('*** BEGIN Master Frame Transformation ***')
@@ -500,10 +482,6 @@ def testmethodapi(request):
     #     selected Raw and Intermediate product GCAS's
     # OUTPUTS:
     #     saves staging table dataframes to views class
-    # NOTES: <any caveats to running of this script>
-    # REVISION HISTORY
-    # Name         Date               Reason    Github Commit
-    # Siraz        May-2021        created   None
     # ---------------------------------------------------------------------------
     try:
         print("*** BEGIN TM Selection ***")
@@ -569,17 +547,12 @@ def mastermatchingapi(request):
     #     selection from web UI to start this view funtion
     # OUTPUTS:
     #     to display master match
-    # NOTES: <any caveats to running of this script>
-    # REVISION HISTORY
-    # Name            Date         Reason       Github Commit
-    # Siraz           Oct-2021     created       None
     # ---------------------------------------------------------------------------
     try:
         print("*** BEGIN Master Matching ***")
         # Post API result
         result = json.loads(request.body)
         tm_frame = pd.DataFrame(result)
-        print(tm_frame)
         # Split type approval
         typeApprove = help.read_pickle_dataframe('typeApprove')
         changeRequestID = help.read_pickle_dataframe('changeRequestID')
@@ -591,17 +564,15 @@ def mastermatchingapi(request):
         # qs2 = AMasterMatchStore.objects.all()
         # master_match_old = read_frame(qs2)
         DI = tm_frame['dataload_id'].iloc[0]
-        print(tm_frame.loc[:0, 'dataload_id'])
         tm_list = [x['TestMethodID'] for x in result if type(x) == dict]
         joinindex_list = [x['JoinIndex'] for x in result if type(x) == dict]
         joinkey_list = [x['JoinKey'] for x in result if type(x) == dict]
         dataload_id_list = [x['dataload_id'] for x in tm_frame if type(x) == dict]
-        # should we still be using this here?
+
         tm_frame = tm_frame.loc[
             (tm_frame['TestMethodID'].isin(tm_list)) & (tm_frame['JoinIndex'].isin(joinindex_list)) & (
                 tm_frame['JoinKey'].isin(joinkey_list))]
         new_arr = new_arr.loc[(new_arr['index1'].isin(joinindex_list)) & (new_arr['S_GCAS'].isin(joinkey_list))]
-        # extract dataload ID
 
         # Method Matching
         # Make All Matches and output excel/UI to user
@@ -658,15 +629,9 @@ def matchingapi(request):
     #     select product from web UI to start this view funtion
     # OUTPUTS:
     #     to display product details page using excel files created from MD tool
-    # NOTES: <any caveats to running of this script>
-    # REVISION HISTORY
-    # Name            Date         Reason       Github Commit
-    # Siraz           May-2021     created       None
-    # Siraz           Oct-2021     updated       Added new columns for match frame
     # ---------------------------------------------------------------------------
     try:
         print("***  Begins Method matching ***")
-        # Post API result
         result = json.loads(request.body)
         master_match_ui = pd.DataFrame(result)
         master_match_ui['approve_match'] = 'Y'
@@ -677,8 +642,6 @@ def matchingapi(request):
                 columns=['source_label_s_field', 'incoming_method_id', 'incoming_reportable_parameter', 'approve_match',
                          'existing_method_id', 'existing_reportable_parameter', 'method_gcas', 'MASTER_GCAS',
                          'MASTER_VERSION'])
-
-        print(master_match_ui)
 
         # Split type approval
         typeApprove = help.read_pickle_dataframe('typeApprove')
@@ -737,7 +700,6 @@ def masterReviewapi(request):
         result = json.loads(request.body)
         tm_match_keys_ui = pd.DataFrame(result)
         tm_match_keys_ui['approve_match'] = 'Y'
-        print(tm_match_keys_ui)
         qs = ATmFrame.objects.all()
         tm_frame = read_frame(qs)
         qs2 = AMethodMatchStore.objects.all()
@@ -825,10 +787,6 @@ def reviewapi(request):
     #     tm_frame, prod frame, model matched and also related data
     # OUTPUTS:
     #     saves staging table dataframes to views class
-    # NOTES: <any caveats to running of this script>
-    # REVISION HISTORY
-    # Name            Date                  Reason    Github Commit
-    # Siraz           July - 2021          Updated
     # ---------------------------------------------------------------------------
     try:
         print("*** BEGIN SME MAIN REVIEW ***")
@@ -872,10 +830,6 @@ def modelassignapi(request):
     #     match frame for matching models
     # OUTPUTS:
     #     saves staging table dataframes to views class
-    # NOTES: <any caveats to running of this script>
-    # REVISION HISTORY
-    # Name            Date                  Reason    Github Commit
-    # Siraz           June - 2021          Updated
     # ---------------------------------------------------------------------------
     try:
         print("*** BEGIN MODEL ASSIGN ***")
@@ -930,12 +884,6 @@ def transformapi(request):
     #     selected Raw and Intermediate product GCAS's
     # OUTPUTS:
     #     saves staging table dataframes to views class
-    # NOTES: <any caveats to running of this script>
-    # REVISION HISTORY
-
-    # Name            Date                  Reason    Github Commit
-    # Patrick Bray    January-12-2021       created   None
-    # Siraz           June - 2021          Updated
     # ---------------------------------------------------------------------------
     try:
         print("*** BEGIN TRANSFORMATION ***")
@@ -1144,8 +1092,6 @@ def transformapi(request):
         if load_boolean:
             print('*** BEGIN LOAD PIECE - 10 steps ***')
             # two print statements below were added by Yasir on 1/20
-            print('here is the TM frame model matched UI variable:')
-            print(tm_frame_model_matched_ui)
             if tm_frame_model_matched_ui.empty:
                 print('*** Loads only Specs, Sampling Plans, Products & PV ***')
                 workitem_table = pd.DataFrame(
@@ -1295,10 +1241,6 @@ def dataloadapi(request):
     #     fetch Dataload audit table from mssql DB
     # OUTPUTS:
     #     output Dataload table
-    # NOTES: <any caveats to running of this script>
-    # REVISION HISTORY
-    # Name         Date               Reason    Github Commit
-    # Siraz        Sep-2021           created   None
     # ---------------------------------------------------------------------------
     try:
         print("*** BEGIN DataLoad Audit Table Fetch ***")
@@ -1328,10 +1270,6 @@ def savedataapi(request):
     #     fetch Dataload audit table from mssql DB
     # OUTPUTS:
     #     output Dataload table
-    # NOTES: <any caveats to running of this script>
-    # REVISION HISTORY
-    # Name         Date               Reason    Github Commit
-    # Siraz        Sep-2021           created   None
     # ---------------------------------------------------------------------------
     try:
         print("*** BEGIN Data save for Audit Table ***")

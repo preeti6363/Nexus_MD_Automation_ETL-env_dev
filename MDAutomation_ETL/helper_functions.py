@@ -2485,29 +2485,24 @@ class helper_functions:
                 }
             ]
         }
-        print(body)
-
         response = requests.post(url=url, json=body, headers=headers, verify=verify)
-        print(response)
-        print(response.text)
-
         return response
 
-    def checkpov(self, pv):
-        print('Quering to check if PV is promoted')
-        print(pv)
-        sql = f"""select * from LV_SENSORY_PROD.CHANGELOG     JOIN LV_SENSORY_PROD.CHANGEREQUEST         ON CHANGELOG.CHANGEREQUESTID = CHANGEREQUEST.CHANGEREQUESTID             where LINKKEYID1 = '{pv}'"""
-        print(sql)
-        df = self.query_oracle_to_df(sql)
-        print('print the df', df)
-
-        df = df['CHANGEREQUESTSTATUS'].tolist()
-        print(df)
-
-        if df == 'Completed' or df == 'Approved':
-            return False
-        else:
-            return True
+    # def checkpov(self, pv):
+    #     print('Quering to check if PV is promoted')
+    #     print(pv)
+    #     sql = f"""select * from LV_SENSORY_PROD.CHANGELOG     JOIN LV_SENSORY_PROD.CHANGEREQUEST         ON CHANGELOG.CHANGEREQUESTID = CHANGEREQUEST.CHANGEREQUESTID             where LINKKEYID1 = '{pv}'"""
+    #     print(sql)
+    #     df = self.query_oracle_to_df(sql)
+    #     print('print the df', df)
+    #
+    #     df = df['CHANGEREQUESTSTATUS'].tolist()
+    #     print(df)
+    #
+    #     if df == 'Completed' or df == 'Approved':
+    #         return False
+    #     else:
+    #         return True
 
     def get_finished_product(self, result):
         for product in result:
@@ -2544,7 +2539,6 @@ class helper_functions:
             return [x['S_PRODUCTID'] for x in finished_product_list if type(x) == dict]
 
         else:
-            print('p lis', [x['U_REFERENCEKEY'] for x in result if type(x) == dict])
             return [x['U_REFERENCEKEY'] for x in result if type(x) == dict]
 
     def template_selection(self, product_api_call_list, sp_sourceLabel_list):
