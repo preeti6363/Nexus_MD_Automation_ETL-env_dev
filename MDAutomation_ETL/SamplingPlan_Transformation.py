@@ -10,12 +10,25 @@ class SamplingPlan_Transformation:
         self.site_info = site_info
         self.key = key
 
-    def checkSamplingPlanId(self, product_api_call_list, new_arr):
-        for i in product_api_call_list:
-            if i["SamplingPlanId"] == "":
-                return new_arr['S_GCAS'].astype(str) + '_Common_' + new_arr['FP_SITECODE'].astype(str)
-            else:
-                return i["SamplingPlanId"]
+    def checkSamplingPlanId(self, product_api_call_list, new_arr, finished_product_list):
+        if finished_product_list != [None]:
+            for i, j in zip(product_api_call_list, finished_product_list):
+                if i["SamplingPlanId"] == "" and j["PRODVARIANTTYPE"] == "Finished":
+                    return j["S_PRODUCTID"] + '_Common_' + new_arr['FP_SITECODE'].astype(str)
+                else:
+                    return i["SamplingPlanId"]
+        else:
+            for i in product_api_call_list:
+                if i["SamplingPlanId"] == "":
+                    return new_arr['S_GCAS'].astype(str) + '_Common_' + new_arr['FP_SITECODE'].astype(str)
+                else:
+                    return i["SamplingPlanId"]
+        # for i in product_api_call_list:
+        #     if i["SamplingPlanId"] == "" :
+        #         return new_arr['S_GCAS'].astype(str) + '_Common_' + new_arr['FP_SITECODE'].astype(str)
+        #     else:
+        #         return i["SamplingPlanId"]
+
     def checkSamplingPlanDesc(self, product_api_call_list, new_arr):
         for i in product_api_call_list:
             if i["SamplingPlanId"] == "":
@@ -23,7 +36,7 @@ class SamplingPlan_Transformation:
             else:
                 return i["SamplingPlanId"]
 
-    def sp_transform(self, new_arr, tm_frame, spec_frame, product_api_call_list, help, test, site_info, key):
+    def sp_transform(self, new_arr, tm_frame, spec_frame, product_api_call_list,finished_product_list, help, test, site_info, key):
         # ---------------------------------------------------------------------------
         # DESCRIPTION: creates new sampling plans from enovia, spec, and test method data
         # INPUTS:
@@ -58,11 +71,17 @@ class SamplingPlan_Transformation:
         # TEST METHOD ROWS
         sampling_plan_frame_tm['isVendorMethod'] = new_arr['isVendorMethod']
         sampling_plan_frame_tm['isMicroMethod'] = new_arr['isMicroMethod']
-        sampling_plan_frame_tm['SamplingPlanID'] = self.checkSamplingPlanId(product_api_call_list, new_arr)
-        sampling_plan_frame_tm['SamplingPlanDescription'] = self.checkSamplingPlanDesc(product_api_call_list, new_arr)
-            # new_arr['S_GCAS'].astype(str) + ' Common ' + new_arr[
-            # 'FP_SITECODE'].astype(str)
-        #sampling_plan_frame_tm['Template'] = self.sp_template_selection(product_api_call_list)
+        sampling_plan_frame_tm['SamplingPlanID'] = self.checkSamplingPlanId(product_api_call_list, new_arr ,finished_product_list)
+        print("sampling_plan_frame_tm['SamplingPlanID']",sampling_plan_frame_tm['SamplingPlanID'])
+        sampling_plan_frame_tm['SamplingPlanDescription'] = sampling_plan_frame_tm['SamplingPlanID']
+        sampling_plan_frame_tm['SamplingPlanDescription'] = sampling_plan_frame_tm['SamplingPlanDescription'].astype(str)
+        print("des type" ,sampling_plan_frame_tm['SamplingPlanDescription'])
+        sampling_plan_frame_tm['SamplingPlanDescription'] = sampling_plan_frame_tm['SamplingPlanDescription'].replace("_", " ")
+        print("SamplingPlanDescription after", sampling_plan_frame_tm['SamplingPlanDescription'])
+        #sampling_plan_frame_tm['SamplingPlanDescription'] = self.checkSamplingPlanDesc(product_api_call_list, new_arr)
+        # new_arr['S_GCAS'].astype(str) + ' Common ' + new_arr[
+        # 'FP_SITECODE'].astype(str)
+        # sampling_plan_frame_tm['Template'] = self.sp_template_selection(product_api_call_list)
         sampling_plan_frame_tm['Template'] = 'ReceptReq'
         sampling_plan_frame_tm['SampleCountRule'] = 1
         sampling_plan_frame_tm['TM_Sequence'] = new_arr['S_NO']
@@ -119,11 +138,13 @@ class SamplingPlan_Transformation:
 
         # SPEC ROWS
         # Sampling_plan_frame_spec is a dataframe of those sampling plan rows that link to specifications
-        sampling_plan_frame_spec['SamplingPlanID'] = self.checkSamplingPlanId(product_api_call_list, new_arr)
+        sampling_plan_frame_spec['SamplingPlanID'] = self.checkSamplingPlanId(product_api_call_list, new_arr ,finished_product_list)
+        print("sampling_plan_frame_spec", sampling_plan_frame_spec['SamplingPlanID'])
         # sampling_plan_frame_spec['SamplingPlanDescription'] = new_arr['S_GCAS'].astype(str) + ' Common ' + new_arr[
         #     'FP_SITECODE'].astype(str)
-        sampling_plan_frame_spec['SamplingPlanDescription'] = self.checkSamplingPlanDesc(product_api_call_list, new_arr)
-        print('samplin plan description',sampling_plan_frame_spec['SamplingPlanDescription'])
+        sampling_plan_frame_spec['SamplingPlanDescription'] = sampling_plan_frame_spec['SamplingPlanID'].astype(str).replace("_", " ")
+        #sampling_plan_frame_spec['SamplingPlanDescription'] = self.checkSamplingPlanDesc(product_api_call_list, new_arr)
+        print('samplin plan description', sampling_plan_frame_spec['SamplingPlanDescription'])
         # sampling_plan_frame_spec['Template'] = 'ReceptReq'
         sampling_plan_frame_spec['SampleCountRule'] = 1
         # sampling_plan_frame_spec['TM_Sequence'] = 0
@@ -133,7 +154,7 @@ class SamplingPlan_Transformation:
         sampling_plan_frame_spec['JoinKey'] = new_arr['S_GCAS']
         sampling_plan_frame_spec['isMicroMethod'] = new_arr['isMicroMethod']
         sampling_plan_frame_spec['isVendorMethod'] = new_arr['isVendorMethod']
-        #sampling_plan_frame_spec['Template'] = self.sp_template_selection(product_api_call_list)
+        # sampling_plan_frame_spec['Template'] = self.sp_template_selection(product_api_call_list)
         sampling_plan_frame_spec['Template'] = 'ReceptReq'
         sampling_plan_frame_spec['SampleCountRule'] = 1
         sampling_plan_frame_spec['TM_Sequence'] = 0
@@ -216,7 +237,7 @@ class SamplingPlan_Transformation:
         # REMOVE NULL SP_LINKED_ITEM_ID SAMPLING PLANS FROM THE FRAME
         sampling_plan_frame = sampling_plan_frame[sampling_plan_frame['SP_Linked_Item_ID'] != '']
 
-        #sampling_plan_frame['Template'] = help.template_selection(product_api_call_list,sampling_plan_frame['SP_SourceLabel'])
+        # sampling_plan_frame['Template'] = help.template_selection(product_api_call_list,sampling_plan_frame['SP_SourceLabel'])
         # DETERIMINE STAGE AND SPECS FOR SAMPLING PLAN if compounding
         sampling_plan_frame = self.assignProcessStageCompounding(sampling_plan_frame)
 

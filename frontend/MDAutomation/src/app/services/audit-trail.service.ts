@@ -17,7 +17,7 @@ export class AuditTrailService {
   AuditFilter: any = false;
   AuditValues: any = '';
   saveFrame: any = [];
-  // key that is used to access the data in local storageconst 
+  // key that is used to access the data in local storageconst
   // STORAGE_KEY = this.productservice;
 
   constructor(private httpClient: HttpClient, @Inject(LOCAL_STORAGE) private storage: StorageService, private productservice: ProductService) {
@@ -37,7 +37,7 @@ export class AuditTrailService {
     console.log(body)
     const url = environment.apiUrl + 'mdauto/savedataapi/';
     console.log(url)
-    
+
     return this.httpClient.post(url, body);
   }
 
@@ -55,9 +55,12 @@ export class AuditTrailService {
     return throwError(
       'Something bad happened; please try again later.');
   }
-
+  public clearStorage() : void{
+    console.log('clearing storage');
+    this.storage.clear();
+  }
   public storeOnLocalStorage(username: string, data: string): void {
-          
+
     // get array of tasks from local storage
     // this.currentStgList = this.storage.get(username) || [];
     // // push new task to array
@@ -68,7 +71,8 @@ export class AuditTrailService {
     // insert updated array to local storage
     this.storage.set(username, data);
     console.log(this.storage.get(username) || 'LocaL storage is empty');
-}
+  }
+
 setSaveFrame(body: saveFrame) {​​​​​​​​
   this.saveFrame = body;
 }

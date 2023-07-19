@@ -29,7 +29,7 @@ export class MasterSmeReviewComponent implements OnInit {
     // { field: 'SuggestedParameter', editable: true , sortable: true, filter: true,  headerName: 'Existing Reportable Parameter', resizable: true, suppressSizeToFit: false },
     { field: 'RefKey', editable: true ,sortable: true, filter: true,  headerName: 'Procedure Number', resizable: true, suppressSizeToFit: false},
     { field: 'Refsys', editable: true ,sortable: true, filter: true,  headerName: 'Procedure Source', resizable: true, suppressSizeToFit: false},
-     
+
   ];
 
   ngOnInit(): void {
@@ -46,7 +46,7 @@ export class MasterSmeReviewComponent implements OnInit {
     else if((this.storage.get(this.productservice.username)) && ('master_review' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===true)){
       this.res = this.AuditTrailService.AuditValues;
     }
-    else 
+    else
     {
     // Retrieve test method data from backend through product service
     this.body = this.productservice.getMMFrame()
@@ -55,18 +55,18 @@ export class MasterSmeReviewComponent implements OnInit {
       .subscribe(
         data => {
           this.res = data;
-          
+
           if (this.res['MatchingError']){
             this.errMsg = this.res['MatchingError'];
             // this.router.navigate(['home/prod-select']);
           }
           else {
-            this.AuditTrailService.storeOnLocalStorage(this.productservice.username, this.res);
+            this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master-sme-review', this.res);
           }
                 },
                 error => {
                   this.errMsg = `Error: ${error.error.message}`;;
-                  }        
+                  }
       )
               }
   }

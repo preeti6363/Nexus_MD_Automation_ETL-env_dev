@@ -19,10 +19,12 @@ export class TestmethodSelectComponent implements OnInit {
   res: any = [];
   body: any = [];
   SelectedTM: any = [];
+  isAlreadyLoaded: boolean= false;
   constructor(public productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(LOCAL_STORAGE) private storage: StorageService) { }
   // Column properties for Ag-Grid
   columnDefs = [
     { field: '', cellRenderer: this.checkseln.bind(this), checkboxSelection: true, headerName: '', headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true},
+    //{ field: 'S_GCAS', sortable: true, filter: true, checkboxSelection: true, headerName: 'ENOV Master GCAS', suppressSizeToFit: true, resizable: true, sort: 'asc', headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true},
     { field: 'S_GCAS', sortable: true, filter: true, headerName: 'ENOV Part GCAS', resizable: true, suppressSizeToFit: true},
     { field: 'BAP_TYPE', sortable: true, filter: true,  headerName: 'ENOV Prod Type', resizable: true, suppressSizeToFit: true},
     { field: 'BAP_SAP_DESCRIPTION', sortable: true, filter: true,  headerName: 'ENOV Prod Description', resizable: true, suppressSizeToFit: true},
@@ -42,14 +44,14 @@ export class TestmethodSelectComponent implements OnInit {
     { field: 'MASTER_GCAS', sortable: true, filter: true,  headerName: 'ENOV Master GCAS', resizable: true, suppressSizeToFit: true},
     { field: 'MASTER_VERSION', sortable: true, filter: true,  headerName: 'ENOV Master Rev', resizable: true, suppressSizeToFit: true}
   ];
-  
+
   ngOnInit(): void {
     // Check authentication
     if (!this.productservice.token) {
       this.productservice.logout()
       this.router.navigate(['/'])
     }
-    
+
     else if ((this.storage.get(this.productservice.username)) && ('testMethods' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===false)){
       console.log(this.storage.get(this.productservice.username))
       this.res = this.storage.get(this.productservice.username);
@@ -66,7 +68,7 @@ export class TestmethodSelectComponent implements OnInit {
       .subscribe(
         data => {
           this.res = data;
-          this.AuditTrailService.storeOnLocalStorage(this.productservice.username, this.res);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-test-method', this.res);
                 },
       )
   }}
@@ -81,6 +83,8 @@ export class TestmethodSelectComponent implements OnInit {
     // retrieve selected rows from UI grid
     const selectedNodes = this.agGrid.api.getSelectedNodes();
     const selectedData = selectedNodes.map(node => node.data );
+    console.log('selected rows:');
+    console.log(selectedData);
     // set selected product data, saving it in the service
     this.SelectedTM = selectedData;
     this.productservice.setTMFrame(this.SelectedTM);
@@ -93,6 +97,9 @@ export class TestmethodSelectComponent implements OnInit {
   }
 
   checkseln (params: any): any {
+    if(this.isAlreadyLoaded){
+      return;
+    }
     // actions that complete upon creation of the grid
     // Autosize columns to the screen size
     params.api.sizeColumnsToFit();
@@ -102,7 +109,8 @@ export class TestmethodSelectComponent implements OnInit {
       // params.forEachNode((row: { id: any; }, index: any) => {
       //   params.getRowNode(row.id).selectThisNode(true);
       // });
-    
+
+    this.isAlreadyLoaded=true;
   }
 }
 

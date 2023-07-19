@@ -43,7 +43,7 @@ export class MasterMethodMatchComponent implements OnInit {
     else if((this.storage.get(this.productservice.username)) && ('master_match' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===true)){
       this.res = this.storage.get(this.productservice.username);
     }
-    else 
+    else
     {
     // Retrieve test method data from backend through product service
     this.body = this.productservice.getTMFrame();
@@ -53,17 +53,17 @@ export class MasterMethodMatchComponent implements OnInit {
       .subscribe(
         data => {
           this.res = data;
-          this.AuditTrailService.storeOnLocalStorage(this.productservice.username, this.res);
-          
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master-method-match', this.res);
+
                 },
                 error => {
-                  
+
                   this.errMsg = error;
-                  
+
                   console.log(error,'antyhing');
                 }        )
               }
-    
+
   }
 
   onGridReady = (params: any) => {
@@ -84,7 +84,7 @@ export class MasterMethodMatchComponent implements OnInit {
     params.forEachNode((row: { id: any; }, index: any) => {
       params.getRowNode(row.id).selectThisNode(true);
     });
-    
+
   }
   getSelectedRows() {
     // retrieve selected rows from UI grid

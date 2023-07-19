@@ -45,7 +45,7 @@ export class SmeReviewComponent implements OnInit {
     else if((this.storage.get(this.productservice.username)) && ('review_frame' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===true)){
       this.res = this.AuditTrailService.AuditValues;
     }
-    else 
+    else
     {
     // Retrieve test method data from backend through product service
     this.body = this.productservice.getMasterReview()
@@ -54,7 +54,7 @@ export class SmeReviewComponent implements OnInit {
       .subscribe(
         data => {
           this.res = data;
-          this.AuditTrailService.storeOnLocalStorage(this.productservice.username, this.res);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-sme-review', this.res);
           if (this.res['MethodMatchError']){
             this.errMsg = this.res['MethodMatchError'];
             // this.router.navigate(['home/prod-select']);
@@ -62,7 +62,7 @@ export class SmeReviewComponent implements OnInit {
                 },
                 error => {
                   this.errMsg = `Error: ${error.error.message}`;
-                  }        
+                  }
       )
               }
   }
@@ -77,7 +77,7 @@ export class SmeReviewComponent implements OnInit {
       params.forEachNode((row: { id: any; }, index: any) => {
         params.getRowNode(row.id).selectThisNode(true);
       });
-    
+
   }
 
   onGridReady(params: { api: { sizeColumnsToFit: () => void; }; }) {
@@ -94,7 +94,7 @@ export class SmeReviewComponent implements OnInit {
     // const selectedData = selectedNodes;
     // set selected product data, saving it in the service
     this.SelectedRev = selectedData;
-    
+
     this.productservice.setReviewFrame(this.SelectedRev);
     // Navigate to new page
     this.router.navigate(['home/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review/sme-review/model-assign']);

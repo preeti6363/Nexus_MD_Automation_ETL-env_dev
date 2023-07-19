@@ -36,7 +36,7 @@ export class MethodMatchComponent implements OnInit {
     { field: 'MASTER_VERSION', sortable: true, filter: true,  headerName: 'Master Rev', resizable: true, suppressSizeToFit: true}
       ];
 
-  ngOnInit(): void {  
+  ngOnInit(): void {
     if (!this.productservice.token) {
       this.productservice.logout()
       this.router.navigate(['/'])
@@ -48,7 +48,7 @@ export class MethodMatchComponent implements OnInit {
     else if((this.storage.get(this.productservice.username)) && ('match_store' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===true)){
       this.res = this.AuditTrailService.AuditValues;
     }
-    else 
+    else
     {
     // Retrieve test method data from backend through product service
     this.body = this.productservice.getMasterMatch();
@@ -58,26 +58,26 @@ export class MethodMatchComponent implements OnInit {
       .subscribe(
         data => {
           this.res = data;
-          
+
           if (this.res['matchError']){
             this.errorDefault = this.res['matchError'];
-            
+
             this.router.navigate(['home/prod-select/prod/master-frame/test-method/master-method-match/method-match']);
 
           }
           else {
-            this.AuditTrailService.storeOnLocalStorage(this.productservice.username, this.res);
+            this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-method-match', this.res);
           }
-          
+
                 },
                 error => {
-                  
+
                   this.errMsg = error;
-                  
+
                   console.log(error,'antyhing');
                 }        )
               }
-    
+
   }
 
   onGridReady = (params: any) => {
@@ -103,7 +103,7 @@ export class MethodMatchComponent implements OnInit {
       params.forEachNode((row: { id: any; }, index: any) => {
         params.getRowNode(row.id).selectThisNode(true);
       });
-    
+
   }
 
   getSelectedRows() {
