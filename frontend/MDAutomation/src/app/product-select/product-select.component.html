@@ -79,8 +79,8 @@
                   <mat-select placeholder = "" formControlName="templates"
                      [(ngModel)] = "selectedTemplate" name = "templates" [disabled]="isEnabled">
                      <mat-option *ngFor = "let catalog of templates"
-                     [value] = "catalog.catalogname">
-                     {{catalog.value}}
+                     [value] = "catalog.value">
+                     {{catalog.catalogname}}
                      </mat-option>
                   </mat-select>
                 </mat-form-field>
