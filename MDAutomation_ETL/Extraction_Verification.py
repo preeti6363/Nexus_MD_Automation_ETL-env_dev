@@ -85,26 +85,19 @@ class Extraction_Verification:
         # MERGE BAT AND NON BAT
         new_arr = new_arr.merge(df_methods, left_on=['S_GCAS', 'BAP_VERSION', 'S_TM_NAME'],
                                 right_on=['NAME', 'REVISION', 'TEST_METHOD_NAME'], how='left')
-        # new_arr.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\file7.csv')
         # REMOVE VALIDATION DOCUMENTS
         new_arr = self.remove_validation_documents(new_arr)
-        # new_arr.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\file8.csv')
         # REMOVE VERSION FROM ASTM METHODS 5-26
         new_arr = self.astm_version_remover(new_arr)
-        new_arr.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\file9.csv')
         # creates vendor methods and also labels existing rows as vendor methods if needed
         new_arr = self.discern_plant_vendor_methods(new_arr)
-        # new_arr.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\file10.csv')
         # Split Frame
         # Some methods had an enovia method GCAS and in TM_Origin had compendia listed
         # wanted one enoiva method and one compendia methods
         new_arr = self.enov_comp_splitter(new_arr)
-        # new_arr.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\file11.csv')
         # ASSIGN MICRO METHODS
         # checks for micro or mct in test method id fields used for source label assignment
         new_arr = self.assign_micro_methods(new_arr)
-        # new_arr.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\file12.csv')
-
         # units table data pull
         units_dict = self.units_pull(key)
 
@@ -123,12 +116,10 @@ class Extraction_Verification:
         # creates new column that marks duplicates across the columns below
         # information is used for Parameter Consumable Instrument Assignment
         new_arr = self.mark_characterisitic_duplicates(new_arr)
-        # new_arr.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\file13.csv')
         # Search for Identification Characteristics (ABC)
         # Searching for single, Isolated and capital letter (A-Z) with filters 
         # where S_CHARACTERISTIC_SPECIFICS is empty string & S_CHARACTERISTIC = 'Identification'
         new_arr = self.assign_characteristics(new_arr)
-        # new_arr.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\file14.csv')
 
         return new_arr, units_dict
 
@@ -148,14 +139,11 @@ class Extraction_Verification:
 
             new_arr_list.append(new_arr_new)
             df_componentEquivalents_list.append(df_componentEquivalents_new)
-        # new_arr_list.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\new_arr_list.csv')
         final_new_arr = pd.concat(new_arr_list)
-        final_new_arr.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\final_new_arr.csv')
 
         final_new_arr = final_new_arr.drop_duplicates()
         final_new_arr, units_dict_new = self.data_pull(gcas_str, site_code_str, help, test, site_info, key,
                                                        final_new_arr, df_methods)
-        final_new_arr.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\file6.csv')
         final_df_CE = pd.concat(df_componentEquivalents_list)
 
         return final_new_arr, units_dict_new, final_df_CE
@@ -177,18 +165,10 @@ class Extraction_Verification:
         characteristicList = ['code dating', 'contamination', 'count', 'expiration period', 'expiration', 'sampling',
                               'storage', 'height', 'label information', 'pallet', 'sampling', 'shelf life',
                               'storage conditions', 'unit count', 'weight', 'width']
-        # input_arr.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\input_arr1.csv')
-        # test_column = self.help.caselessContains(input_arr.S_TEST_GROUP,"as received")
-        # rohFrame = input_arr[(input_arr.BAP_SAP_TYPE == 'FERT')]
-        # rohFrame = input_arr[((input_arr.BAP_SAP_TYPE == 'ROH') | ((input_arr.BAP_SAP_TYPE == 'FERT') & (self.help.caselessContains(input_arr.S_TEST_GROUP, "as received"))))]
         rohFrame = input_arr[((input_arr.BAP_SAP_TYPE == 'ROH') | ((input_arr.BAP_SAP_TYPE == 'HALB') & (
             self.help.caselessContains(input_arr.S_TEST_GROUP, "as received"))))]
         rohFrame1 = input_arr[((input_arr.BAP_SAP_TYPE == 'FERT'))]
-        # rohFrame = rohFrame[self.help.caselessContains(input_arr.S_TEST_GROUP,"as received")]
-        rohFrame.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\rohFrame.csv')
-        rohFrame1.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\rohFrame1.csv')
         rohFrame = pd.concat([rohFrame, rohFrame1])
-        rohFrame1.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\rohFrame2.csv')
         rohFrame.loc[((rohFrame['ACTION_REQUIRED'] == 'REPORT') & (
             ~(rohFrame['S_APPLICATION'].str.lower().str.contains('recontrol', regex=True)))), 'isVendorMethod'] = True
         rohFrame.loc[((rohFrame['ACTION_REQUIRED'] == 'REPORT') & (
@@ -205,7 +185,6 @@ class Extraction_Verification:
                                (input_arr.ACTIVATED != 'FALSE') & ((input_arr.AUTHORIZED_TO_USE != 'FALSE') | (
                 input_arr.AUTHORIZED_TO_PRODUCE != 'FALSE'))]
         halbFrame1 = halbFrame1.assign(isInternalMethod=True)
-        # halbFrame1.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\halbFrame1.csv')
         # HALB products with Test Group != PACKED or PACKED RELEASE, a test group not containing 'as recieved', and authorized to use = TRUE
         halbFrame2 = input_arr[(self.help.caselessContains(input_arr.BAP_SAP_TYPE, 'HALB')) &
                                (~self.help.caselessContains(input_arr.S_TEST_GROUP, 'PACKED')) &
@@ -214,18 +193,14 @@ class Extraction_Verification:
                                (input_arr.ACTIVATED != 'FALSE') & ((input_arr.AUTHORIZED_TO_USE != 'FALSE') | (
                 input_arr.AUTHORIZED_TO_PRODUCE != 'FALSE'))]
         halbFrame2 = halbFrame2.assign(isInternalMethod=True)
-        # halbFrame2.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\halbFrame2.csv')
         # Join all tables above
 
         output_arr = pd.concat([rohFrame, halbFrame1, halbFrame2])
-        output_arr.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\output_arr.csv')
         # Remove Blanks and or everything that has a false
         remove_arr = output_arr[(output_arr['isVendorMethod'] == True) | (output_arr['isInternalMethod'] == True)]
-        remove_arr.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\remove_arr.csv')
         remove_arr['isInternalMethod'] = remove_arr['isInternalMethod'].fillna(False)
         remove_arr['isVendorMethod'] = remove_arr['isVendorMethod'].fillna(False)
         new_arr = remove_arr.reset_index(drop=True)
-        new_arr.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\new_arrremove_arr.csv')
 
         #  #ROH products and HALBs containing as recieved treated as ROH Products
         # #All rows treated as ROH products that do not fall into one of the three categories above are dropeed
@@ -616,7 +591,6 @@ class Extraction_Verification:
         new_arr = new_arr.drop_duplicates()
 
         new_arr['index1'] = new_arr.index
-        new_arr.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\file9159.csv')
         return new_arr
 
     def astm_version_remover(self, new_arr):
@@ -639,7 +613,6 @@ class Extraction_Verification:
         new_arr = new_arr[((~new_arr['TEST_METHOD_ORIGIN'].str.contains('ASTM')) | (
             ~new_arr['S_OTHER_TEST_METHOD_NUMBER'].str.contains('-')))]
         new_arr = pd.concat([new_arr, astm])
-        new_arr.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\file101.csv')
         return new_arr
 
     def enov_comp_splitter(self, new_arr):
@@ -678,7 +651,6 @@ class Extraction_Verification:
         new_arr = new_arr.append([filtered_arr1, filtered_arr2], ignore_index=True)
         new_arr = new_arr.reset_index(drop=True)
         new_arr['index1'] = new_arr.index
-        new_arr.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\file99.csv')
         return new_arr
 
     def assign_micro_methods(self, new_arr):

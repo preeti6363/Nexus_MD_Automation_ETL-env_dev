@@ -9,11 +9,10 @@ ALLOWED_HOSTS = ['*']
 #print('In deve',MD_Load_Key.token_auth)
 # update local path to import ETL methods to run from UI
 
-etl_path = 'C:\\Cycle6\\Nexus_MD_Automation_ETL\\'
-fpm_path =  'C:\\Cycle6\\Nexus_MD_Automation_ETL\\nexus-fpm-Dev-0.0\\App'
-cmt_path =  'C:\\Cycle6\\Nexus_MD_Automation_ETL\\NEXUS_CMT_CHECKER\\'
-django_path =  'C:\\Cycle6\\Nexus_MD_Automation_ETL\\MD-Automation_UI\\MDAuto_UI\\MDAuto'
-sys.path = ['', etl_path, fpm_path, cmt_path, django_path] + sys.path
+etl_path = 'C:\\Users\\asisnexus.im\\Documents\\GitHub\\FDPLA\\Nexus_MD_Automation_ETL'
+fpm_path =  'C:\\Users\\asisnexus.im\\Documents\\GitHub\\FDPLA\\Nexus_MD_Automation_ETL\\nexus-fpm-Dev-0.0\\App'
+cmt_path =  'C:\\Users\\asisnexus.im\\Documents\\GitHub\\FDPLA\\Nexus_MD_Automation_ETL\\NEXUS_CMT_CHECKER\\'
+django_path =  'C:\\Users\\asisnexus.im\\Documents\\GitHub\\FDPLA\\Nexus_MD_Automation_ETL\\MD-Automation_UI\\MDAuto_UI\\MDAuto'
 sys.path = ['', etl_path, fpm_path, cmt_path, django_path] + sys.path
 
 # Database
@@ -25,10 +24,10 @@ DATABASES = {
     # }
     'default': {
         'ENGINE': 'sql_server.pyodbc',
-        'NAME': 'azw-nxautowind',
-        'USER': 'nxautomd',
+        'NAME': 'azw-nxautowin',
+        'USER': 'nxautom',
         'PASSWORD': 'Hadoop21!Srv?',
-        'HOST': 'azw-nxautomwind.np-cloud-pg.com',
+        'HOST': 'azw-nxautomwin.np-cloud-pg.com',
         'PORT': '1433',
         'OPTIONS': {
             'driver': 'ODBC Driver 17 for SQL Server',
@@ -44,12 +43,4 @@ DATABASES = {
         #     'lib_dir': "C:\\Users\\gm.s\\Documents\\GitHub\\nexus_cmt_checker\\instantclient_19_11"
         # }
         }
-    # 'default': {
-    #     'ENGINE': 'django.db.backends.mysql',
-    #     'NAME': 'vidops_inventory',
-    #     'USER': 'autouser',
-    #     'PASSWORD': 'auto1234',
-    #     'HOST': '127.0.0.1',
-    #     'PORT': '3306'
-    #     }
 }

@@ -69,7 +69,6 @@ class Prod_Load_Staging:
 
         # Trim spaces from dataframe
         prod_frame = help.cleanup_dataframe(prod_frame)
-        prod_frame.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\testfiles\prod_frame_prod_load.csv')
         return prod_frame
 
     def pv_stage(self, new_arr, df_componentEquivalents, prod_version, prod_frame, product_api_call_list,finished_product_list, help, test,
@@ -204,7 +203,6 @@ class Prod_Load_Staging:
 
         # Trim spaces from dataframe
         pv_frame = help.cleanup_dataframe(pv_frame)
-        pv_frame.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\pv_frame_test2.csv')
         # # Take highest version ID from LV system and assign if incoming products exists else productversionid=1 as default
         # create sql string required to filter in where clause data from database
         product_id_frame = pv_frame['PRODUCTID']
@@ -225,7 +223,6 @@ class Prod_Load_Staging:
         # Check duplicates
         sitecode = pv_frame['PRODUCTIONSITEADDRESSID'].drop_duplicates()
         sitecode = self.help.generate_unique_sql_string(sitecode, sep=',', are_strings=True)
-        pv_frame.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\pv_frame_3.csv')
         sql_prodVarId = '''select s_prodvariantid as E_PRODVARIANTID, 
                                 productid,  
                                 supplieraddressid AS E_SUPPLIERADDRESSID, 
@@ -270,26 +267,17 @@ class Prod_Load_Staging:
 
             update_pv_frame = pv_nosamp[
                 (pv_nosamp['E_PRODVARIANTID'] != '') & (pv_nosamp['E_SAMPLINGPLANID'] == 'No Samples')]
-            update_pv_frame.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\update_pv_frame1.csv')
             update_pv_frame['S_PRODVARIANTID'] = update_pv_frame['E_PRODVARIANTID']
-            update_pv_frame.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\update_pv_frame2.csv')
             update_pv_frame = update_pv_frame.reset_index(drop=True)
-            update_pv_frame.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\update_pv_frame3.csv')
             pv_frame = pv_nosamp[(pv_nosamp['E_PRODVARIANTID'] == '')]
-            pv_frame.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\pv_frame_final2.csv')
             pv_frame = pv_frame.reset_index(drop=True)
-            pv_frame.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\pv_frame_final3.csv')
             pv_frame = pv_frame.drop(columns=['KEY', 'E_SAMPLINGPLANID', 'E_PRODVARIANTID'])
-            pv_frame.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\pv_frame_final4.csv')
 
         conn.close()
 
         # Identify Products that already exist
-        print('prodid',prod_id_var)
-        prod_frame.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\prod_frame2.csv')
         prod_frame = prod_frame.merge(prod_id_var, how='left', left_on=['S_PRODUCTID'], right_on=['PRODUCTID'])
         prod_frame = prod_frame.fillna('')
-        prod_frame.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\prod_frame1.csv')
         return pv_frame, update_pv_frame, prod_frame
 
     def check_auto_batch_approval(self, product_api_call_list):
