@@ -56,7 +56,7 @@ export class ProductComponent implements OnInit {
     {
       console.log(this.res);
       this.res = this.productservice.getProductFrame();
-      this.AuditTrailService.storeOnLocalStorage(this.productservice.username, this.res);
+      this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-product', this.res);
   }
   // else {
   //   console.log(this.res)
@@ -83,6 +83,8 @@ export class ProductComponent implements OnInit {
     // retrieve selected rows from UI grid
     const selectedNodes = this.agGrid.api.getSelectedNodes();
     const selectedData = selectedNodes.map(node => node.data );
+    console.log('selected rows:');
+    console.log(selectedData);
     let finishedItem=0;
     let formulationItem=0;
     for(let i=0; i<selectedData.length; i++){

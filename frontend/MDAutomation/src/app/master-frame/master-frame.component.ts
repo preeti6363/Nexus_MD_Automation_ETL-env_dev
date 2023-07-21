@@ -49,7 +49,7 @@ export class MasterFrameComponent implements OnInit {
       this.productservice.logout()
       this.router.navigate(['/'])
     }
-    
+
     else if ((this.storage.get(this.productservice.username)) && ('master_frame' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===false)){
       console.log(this.storage.get(this.productservice.username))
       this.res = this.storage.get(this.productservice.username);
@@ -66,7 +66,7 @@ export class MasterFrameComponent implements OnInit {
       .subscribe(
         data => {
           this.res = data;
-          this.AuditTrailService.storeOnLocalStorage(this.productservice.username, this.res);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master-frame', this.res);
                 },
       )
   }}
@@ -80,6 +80,8 @@ export class MasterFrameComponent implements OnInit {
     // retrieve selected rows from UI grid
     const selectedNodes = this.agGrid.api.getSelectedNodes();
     const selectedData = selectedNodes.map(node => node.data );
+    console.log('selected rows:');
+    console.log(selectedData);
     // set selected product data, saving it in the service
     this.SelectedTM = selectedData;
     this.productservice.setMasterFrame(this.SelectedTM);

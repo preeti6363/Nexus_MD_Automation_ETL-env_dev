@@ -111,7 +111,7 @@ class Prod_Load_Staging:
         pv_frame['PRODVARIANTTYPE'] = help.get_prodvariant_type(new_arr,finished_product_list)
         print('pv frame type', pv_frame['PRODVARIANTTYPE'])
         pv_frame['PRODVARIANTRULEID'] = 'ManuallyAdjusted'
-        pv_frame['SAMPLINGPLANID'] = st.checkSamplingPlanId(product_api_call_list, new_arr)
+        pv_frame['SAMPLINGPLANID'] = st.checkSamplingPlanId(product_api_call_list, new_arr,finished_product_list)
         pv_frame['CURRENTSTATEID'] = 'Unqualified'
         pv_frame['PRODUCTID'] =  prod_version +  help.get_prodvariant_id(new_arr,finished_product_list)
         print('pv product id ' ,pv_frame['PRODUCTID'] )
@@ -153,7 +153,7 @@ class Prod_Load_Staging:
         pv_frame_ce['PRODVARIANTDESC'] = help.get_prodvariant_desc(new_arr,finished_product_list)
         pv_frame_ce['PRODVARIANTTYPE'] = help.get_prodvariant_type(new_arr,finished_product_list)
         pv_frame_ce['PRODVARIANTRULEID'] = 'ManuallyAdjusted'
-        pv_frame_ce['SAMPLINGPLANID'] = prod_version + st.checkSamplingPlanId(product_api_call_list, new_arr)
+        pv_frame_ce['SAMPLINGPLANID'] = prod_version + st.checkSamplingPlanId(product_api_call_list, new_arr ,finished_product_list)
         pv_frame_ce['CURRENTSTATEID'] = 'Unqualified'
         pv_frame_ce['PRODUCTID'] = prod_version + help.get_prodvariant_id(new_arr,finished_product_list)
         pv_frame_ce['USERSEQUENCE'] = 1

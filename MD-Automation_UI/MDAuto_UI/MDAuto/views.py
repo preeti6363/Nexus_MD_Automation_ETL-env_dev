@@ -405,8 +405,10 @@ def masterframeapi(request):
         result = json.loads(request.body)
         finished_product = help.get_finished_product(result)
         finished_product_list.append(finished_product)
+        print('finished_product_list',finished_product_list)
         product_list = [x['U_REFERENCEKEY'] for x in result if type(x) == dict]
         fp_product_list = help.get_product_list(result, finished_product_list)
+        print('fp_product_list',fp_product_list)
         typeApprove = help.read_pickle_dataframe('typeApprove')
         changeRequestID = help.read_pickle_dataframe('changeRequestID')
         rand = help.read_pickle_dataframe('rand')
@@ -1002,13 +1004,13 @@ def transformapi(request):
         # CREATE SAMPLING PLAN INTERMEDIATE TABLE
         # create sampling plan dataframe that attaches to new methods
 
-        sampling_plan_frame = spt.sp_transform(new_arr, tm_frame, spec_frame, product_api_call_list, help, test,
+        sampling_plan_frame = spt.sp_transform(new_arr, tm_frame, spec_frame, product_api_call_list,finished_product_list, help, test,
                                                site_info, key)
         # create sampling plan dataframe that attaches to existing methods in LV
         if len(match_frame) > 0:
             # only run this portion of the code if there are matches to process
             sampling_plan_frame_match = spt.sp_transform(match_frame, tm_frame_match, spec_frame_match,
-                                                         product_api_call_list, help, test, site_info, key)
+                                                         product_api_call_list,finished_product_list, help, test, site_info, key)
             # merge those two dataframes to create official sampling plan intermediate frame
             sampling_plan_frame_merged = spt.sp_merge(sampling_plan_frame, sampling_plan_frame_match, help)
             spec_frame = spec_frame_merged

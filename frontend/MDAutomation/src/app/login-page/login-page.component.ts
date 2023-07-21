@@ -1,6 +1,6 @@
 import { Component, OnInit, Inject } from '@angular/core';
 import { ProductService } from '../services/product.service';
-import { FormsModule, FormGroup, FormBuilder, Validators } from '@angular/forms'; 
+import { FormsModule, FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { NgModule } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Routes, RouterModule, Router } from '@angular/router';
@@ -18,7 +18,7 @@ import { LOCAL_STORAGE, StorageService } from 'ngx-webstorage-service';
   imports: [
     FormsModule,
     ReactiveFormsModule
-  ], 
+  ],
   declarations: []
   }
 )
@@ -42,9 +42,9 @@ export class LoginPageComponent implements OnInit {
    }
 
   ngOnInit() {
-    
+
   }
- 
+
   login_1() {
     // this.productservice.login({'username': this.user.username, 'password': this.user.password});
     this.productservice.login(this.user);
@@ -57,7 +57,7 @@ export class LoginPageComponent implements OnInit {
     //     console.log(key,"key")
     //     this.router.navigate(['home'])
     //   }
-      
+
     // }
     }
     // if (data) {
@@ -67,11 +67,11 @@ export class LoginPageComponent implements OnInit {
     // if (this.user)
     // console.log(this.user.password)
   // }
- 
+
   refreshToken() {
     this.productservice.refreshToken();
   }
- 
+
   logout() {
     this.productservice.logout();
   }
@@ -119,6 +119,7 @@ export class LoginPageComponent implements OnInit {
       .subscribe(
         data => {
           this.loginForm = data;
+          this.AuditTrailService.clearStorage();
           // console.log(this.loginForm)
           if (this.loginForm == null){
             this.errorDefault = 'All Data already exists in the target system';
@@ -128,7 +129,7 @@ export class LoginPageComponent implements OnInit {
             this.productservice.username = null;
             this.router.navigate(['/']);
 
-          } 
+          }
           // else if(data.statusText == 'Invalid Change required ID'){
           //   this.errorDefault = 'Invalid Change Request ID';
           //   this.loading = false;

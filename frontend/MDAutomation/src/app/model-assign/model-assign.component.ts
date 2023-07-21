@@ -54,7 +54,7 @@ export class ModelAssignComponent implements OnInit {
             // this.router.navigate(['home/prod-select']);
           }
           else {
-            this.AuditTrailService.storeOnLocalStorage(this.productservice.username, this.res);
+            this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-model-assign', this.res);
           }
                 },
                 error => {
