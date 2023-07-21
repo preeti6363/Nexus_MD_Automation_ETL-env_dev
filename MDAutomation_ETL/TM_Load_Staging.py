@@ -56,6 +56,7 @@ class TM_Load_Staging:
         workitem_table['MODBY'] = 'MD_AUTOMATION'
         workitem_table['MODTOOL'] = 'AddSDI'
         workitem_table['WORKITEMVERSIONID'] = tm_frame_w['TestMethodVersionID'].astype(int)
+        print('The version in test method' ,workitem_table['WORKITEMVERSIONID'] )
         workitem_table['U_PROCEDURESOURCE'] = tm_frame_w['Refsys']
         workitem_table['U_PROCEDURENUMBER'] = tm_frame_w['RefKey']
         #Need real values for the below
@@ -79,6 +80,7 @@ class TM_Load_Staging:
 
         workitemitem_table['WORKITEMID'] = tm_version + tm_frame_w['TestMethodID']
         workitemitem_table['WORKITEMVERSIONID'] = tm_frame_w['TestMethodVersionID'].astype(int)
+        print('The version in test method1', workitem_table['WORKITEMVERSIONID'])
         workitemitem_table['WORKITEMITEMDESC'] = tm_frame_w['ParameterListDesc'].str.slice(0,80)
         workitemitem_table['WORKITEMITEMID'] = self.help.cast_to_int(tm_frame_w['WORKITEMITEMID'])
         workitemitem_table['SDCID'] = 'ParamList'
@@ -237,6 +239,7 @@ class TM_Load_Staging:
         #instrument_frame_table['WORKITEMID']= instrument_frame['TestMethodID']
         instrument_frame_table['WORKITEMID']= (site_info.tm_version + instrument_frame['TestMethodID']).str.slice(0,40)
         instrument_frame_table['WORKITEMVERSIONID']= instrument_frame['TestMethodVersionID'].astype(int)
+        print('The version in test method2', instrument_frame_table['WORKITEMVERSIONID'])
         instrument_frame_table['INSTRUMENTCOUNT']= instrument_frame['WII_INSTRUMENTCOUNT'] # replicates from tm_Frame
         #instrument_frame_table['INSTRUMENTCOUNT']= instrument_frame['wii_instrumentcount']
         instrument_frame_table['INSTRUMENTTYPEID']= instrument_frame['WII_INSTRUMENTTYPEID'] # param_consumable_instrument
@@ -272,6 +275,7 @@ class TM_Load_Staging:
         # Values assigment
         instrument_frame_table['WORKITEMID'] = (self.site_info.tm_version + tm_frame['TestMethodID']).str.slice(0,40)
         instrument_frame_table['WORKITEMVERSIONID'] = tm_frame['TestMethodVersionID'].astype(int)
+        print('The version in test method3', instrument_frame_table['WORKITEMVERSIONID'])
         instrument_frame_table['INSTRUMENTCOUNT'] = tm_frame['Replicates'].replace('', 1).astype(int) # replace blank values with 1
         instrument_frame_table['INSTRUMENTTYPEID'] = tm_frame['Parameter_Consumable_Instrument'] # param_consumable_instrument
         instrument_frame_table['MANDATORYFLAG'] = tm_frame['Mandatory']
@@ -307,6 +311,7 @@ class TM_Load_Staging:
         # Values assigment
         reagent_frame_table['WORKITEMID']= (site_info.tm_version + reagent_frame['TestMethodID']).str.slice(0,40)
         reagent_frame_table['WORKITEMVERSIONID']= reagent_frame['TestMethodVersionID'].astype(int)
+        print('The version in test method4', reagent_frame_table['WORKITEMVERSIONID'])
         reagent_frame_table['MANDATORYFLAG']= reagent_frame['WIR_MANDATORYFLAG']
         reagent_frame_table['REAGENTTYPEID']= reagent_frame['WIR_REAGENTTYPEID'] # param_consumable_instrument
         reagent_frame_table['REAGENTTYPEITEMID']= reagent_frame['WIR_REAGENTTYPEITEMID'] # autogenerate number of reagnets per test method
@@ -337,6 +342,7 @@ class TM_Load_Staging:
         # Values assigment
         reagent_frame_table['WORKITEMID'] = (self.site_info.tm_version + tm_frame['TestMethodID']).str.slice(0,40)
         reagent_frame_table['WORKITEMVERSIONID'] = tm_frame['TestMethodVersionID'].astype(int)
+        print('The version in test method5', reagent_frame_table['WORKITEMVERSIONID'])
         reagent_frame_table['MANDATORYFLAG'] = tm_frame['Mandatory'] 
         reagent_frame_table['REAGENTTYPEID'] = tm_frame['Parameter_Consumable_Instrument']
         reagent_frame_table_tmp = help.assign_unique_id(tm_frame, 'TestMethodID', ['Parameter_Consumable_Instrument'], 'REAGENTTYPEITEMID',1)
@@ -370,6 +376,7 @@ class TM_Load_Staging:
         attribute_frame_table['KEYID1']= (site_info.tm_version + attribute_frame['TestMethodID']).str.slice(0,40)
         # assign version depending on type of attribute (paramlist vs test method)
         attribute_frame_table['KEYID2']= attribute_frame['TestMethodVersionID'].astype(int)
+        print('The version in test method', attribute_frame_table['KEYID2'])
         # write over paramlist attributes with the paramlist version
         attribute_frame_table.loc[attribute_frame['SDA_SDCID'] == 'ParamList', 'KEYID2'] = attribute_frame[attribute_frame['SDA_SDCID'] == 'ParamList']['ParamListVersionID'].astype(int)
         attribute_frame_table['ATTRIBUTEID']= attribute_frame['SDA_ATTRIBUTEID']
@@ -426,6 +433,7 @@ class TM_Load_Staging:
         # create dataframe of workitem attributes with unique transformations
         workitem_attributes['KEYID1'] = site_info.tm_version + tm_frame_tm_attributes['TestMethodID']
         workitem_attributes['KEYID2'] = tm_frame_tm_attributes['TestMethodVersionID'].astype(int)
+        print('test case id', workitem_attributes['KEYID2'])
         workitem_attributes['SDCID'] = 'WorkItem'
         workitem_attributes['KEYID3'] = '(null)'
         workitem_attributes['ATTRIBUTEID'] = tm_frame_tm_attributes['Parameter_Consumable_Instrument']

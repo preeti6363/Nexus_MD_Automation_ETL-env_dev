@@ -25,7 +25,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = '18_-%aee+%5)3)hpn$!553l9&3gd7j+2iwpjhy&*felo5pfs#n'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 ALLOWED_HOSTS = []
 
@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'MDAuto',
     'rest_framework',
     'corsheaders',
+    'MDAutomation_ETL',
 ]
 
 MIDDLEWARE = [

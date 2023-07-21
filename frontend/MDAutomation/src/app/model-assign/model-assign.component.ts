@@ -31,7 +31,7 @@ export class ModelAssignComponent implements OnInit {
       this.productservice.logout()
       this.router.navigate(['/'])
     }
-    
+
     else if ((this.storage.get(this.productservice.username)) && ('model_frame' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===false)){
       this.res = this.storage.get(this.productservice.username);
       this.productservice.postTestMethod(this.res)
@@ -39,10 +39,11 @@ export class ModelAssignComponent implements OnInit {
     else if((this.storage.get(this.productservice.username)) && ('model_frame' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===true)){
       this.res = this.AuditTrailService.AuditValues;
     }
-    else 
+    else
     {
     // Retrieve test method data from backend through product service
-    
+    console.log('data:');
+    console.log(this.productservice.res.productSampleId);
     this.body = this.productservice.getReviewFrame()
     this.productservice.postMatchAssign(this.body)
       .subscribe(
@@ -64,7 +65,7 @@ export class ModelAssignComponent implements OnInit {
                     // this.ProductDetails.reset();
                     console.log(this.errorMsg);
                   }}
-      
+
       )
                 }
   }

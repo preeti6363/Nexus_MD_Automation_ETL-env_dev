@@ -62,7 +62,7 @@ class Matching_Engine:
         # name to save match pickle as
         self.match_store_name = 'method_match_store'
 
-    def tm_match_main(self, tm_frame, strength_threshold=90, suggest_count=20):
+    def tm_match_main(self, tm_frame,product_api_call_list, strength_threshold=90, suggest_count=20):
         # DESCRIPTION: facilitates preliminary matching for test methods id's
         # INPUTS:   
         #     tm_frame - test method intermediate dataframe without models or TEKO applied
@@ -109,10 +109,15 @@ class Matching_Engine:
         sql = '''select distinct incoming_method_id as "incoming_method_id", incoming_reportable_parameter as "incoming_reportable_parameter", existing_method_id as "existing_method_id", existing_reportable_parameter as "existing_reportable_parameter", tm_gcas as "tm_gcas" 
         from a_trn_method_approved where {}
         '''.format(applysql)
-
+        print('local dev db', sql)
         # dsn_tns = cx_Oracle.makedsn(self.key.source_cred.makedsn1, self.key.source_cred.makedsn2, self.key.source_cred.makedsn3)
         # conn = cx_Oracle.connect(user=self.key.source_cred.user, password=self.key.source_cred.password, dsn=dsn_tns)
-        conn = pyodbc.connect(r'DRIVER={ODBC Driver 13 for SQL Server};Server=azw-nxautomwin;Database=azw-nxautowin;Trusted_Connection=yes;')
+        #conn = pyodbc.connect(r'DRIVER={ODBC Driver 13 for SQL Server};Server=azw-nxautomwind;Database=azw-nxautowind;Trusted_Connection=yes;')
+        driver = (r'DRIVER={ODBC Driver 13 for SQL Server};Server=%s;Database=%s;Trusted_Connection=yes;' % (
+            self.key.server, self.key.database))
+        conn = pyodbc.connect(r'%s' % driver)
+        print('values matching', self.key.server, self.key.database)
+
         df = pd.read_sql(sql, con = conn)
         conn.close()
 
@@ -200,11 +205,12 @@ class Matching_Engine:
         reqparam_df = self.help.match_best_keys(reqparam_df, 'SuggestedParameter', 'PARAMID', ['GeneratedTMID','WORKITEMID','SuggestedParameter'])
         noreq_param['PARAMID'] = noreq_param['existing_reportable_parameter']
 
+
         # Concat existing matches with new params
         tm_match_keys_df = pd.concat([reqparam_df,noreq_param], ignore_index = True)
 
         # Remove columns, Rename Columns, and sort for final output to user
-        tm_match_keys_df = self.prepare_df_for_approval(tm_match_keys_df)
+        tm_match_keys_df = self.prepare_df_for_approval(tm_match_keys_df,product_api_call_list)
 
         return tm_match_keys_df
 
@@ -404,16 +410,28 @@ class Matching_Engine:
 
         return gen_merged_df
 
-
-    def prepare_df_for_approval(self, df):
+    def template_selection_bool(self, product_api_call_list):
+        for i in product_api_call_list:
+            if i["SourceLabel"] == 'Retain':
+                return True
+            else:
+                return False
+    def prepare_df_for_approval(self, df,product_api_call_list):
         # performs the actions necessary to format the matching dataframe for approval
         # Remove unwanted fields and sorts the values
         #add source label
-        df.loc[((df['isVendorMethod'] == True) & (df['isInternalMethod'] == True) & (df['MicroMethod'] == True)), 'source_label_s_field'] = 'Micro,Vendor Data'
-        df.loc[((df['isVendorMethod'] == True) & (df['isInternalMethod'] == True) & (df['MicroMethod'] == False)), 'source_label_s_field'] = 'Analytical,Vendor Data'
-        df.loc[((df['isVendorMethod'] == False)& (df['isInternalMethod'] == True) & (df['MicroMethod'] == False)), 'source_label_s_field'] = 'Analytical'
-        df.loc[((df['isVendorMethod'] == False)& (df['isInternalMethod'] == True) & (df['MicroMethod'] == True)), 'source_label_s_field'] = 'Micro'
-        df.loc[((df['isVendorMethod'] == True) & (df['isInternalMethod'] == False)), 'source_label_s_field'] = 'Vendor Data'
+        if self.template_selection_bool(product_api_call_list) == True:
+            df.loc[((df['isVendorMethod'] == True) & (df['isInternalMethod'] == True) & (df['MicroMethod'] == True)), 'source_label_s_field'] = 'Micro,Vendor Data,Retain'
+            df.loc[((df['isVendorMethod'] == True) & (df['isInternalMethod'] == True) & (df['MicroMethod'] == False)), 'source_label_s_field'] = 'Analytical,Vendor Data,Retain'
+            df.loc[((df['isVendorMethod'] == False)& (df['isInternalMethod'] == True) & (df['MicroMethod'] == False)), 'source_label_s_field'] = 'Analytical,Retain'
+            df.loc[((df['isVendorMethod'] == False)& (df['isInternalMethod'] == True) & (df['MicroMethod'] == True)), 'source_label_s_field'] = 'Micro,Retain'
+            df.loc[((df['isVendorMethod'] == True) & (df['isInternalMethod'] == False)), 'source_label_s_field'] = 'Vendor Data,Retain'
+        else:
+            df.loc[((df['isVendorMethod'] == True) & (df['isInternalMethod'] == True) & (df['MicroMethod'] == True)), 'source_label_s_field'] = 'Micro,Vendor Data'
+            df.loc[((df['isVendorMethod'] == True) & (df['isInternalMethod'] == True) & (df['MicroMethod'] == False)), 'source_label_s_field'] = 'Analytical,Vendor Data'
+            df.loc[((df['isVendorMethod'] == False) & (df['isInternalMethod'] == True) & (df['MicroMethod'] == False)), 'source_label_s_field'] = 'Analytical'
+            df.loc[((df['isVendorMethod'] == False) & (df['isInternalMethod'] == True) & (df['MicroMethod'] == True)), 'source_label_s_field'] = 'Micro'
+            df.loc[((df['isVendorMethod'] == True) & (df['isInternalMethod'] == False)), 'source_label_s_field'] = 'Vendor Data'
 
         # Rename Fields
         df = df.rename(columns = self.rename_dict)
@@ -545,7 +563,6 @@ class Matching_Engine:
             "(w.workitemid,pi.paramid) IN ((" + wi_id_str + ")) ")
             # Query DB
             sql_df = self.ev.custom_sql_query_md_release(sql)
-
             match_app = pd.merge(match_keys, sql_df, how = 'left', left_on = ['Existing Method ID','Existing Reportable Parameter'], right_on = ['WORKITEMID','PARAMID'])        
             match_app = match_app.drop_duplicates().fillna('')
             match_issue = match_app[(match_app['WORKITEMVERSIONID'] == '')]
@@ -553,76 +570,18 @@ class Matching_Engine:
             if match_issue.empty:
                 # Saves the decisions made as part of this load to the match_store for future reference
                 #remove part columns, drop duplicates, rename columns to table
-                print('Prepare Matches to DB')
-         
+                print('match found in db')
                 df = match_app.drop(['Part GCAS','Part Description','Part Type','Approve Match','T_PRIMARYKEY'], axis = 1)
                 df = df.drop_duplicates()
                 df.rename(columns={'Incoming Method ID':'incoming_method_id', 'Incoming Reportable Parameter':'incoming_reportable_parameter', 'Existing Method ID':'existing_method_id','Method GCAS':'tm_gcas','Existing Reportable Parameter':'existing_reportable_parameter'},inplace=True)
 
-            # Change to MSSQL DB
-                #save to db
-                # os.chdir(self.key.ch_dir)
-                # os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'          
-                # #handler = self.logging.FileHandler(self.key.log_path+"approve_table.log")
-                # #self.logger.addHandler(handler)
-                
-                # dsn_tns = cx_Oracle.makedsn(self.key.source_cred.makedsn1, self.key.source_cred.makedsn2, self.key.source_cred.makedsn3)
-                # pool = cx_Oracle.SessionPool(dsn = dsn_tns, homogeneous = False, encoding = "UTF-8")
-                # conn = pool.acquire(user = self.key.source_cred.user, password = self.key.source_cred.password)
-                # oracle_db = sa.create_engine(self.key.source_cred.get_engine())
-                # connection = oracle_db.connect()
-    
-            #ADD Only save matches that are not already saved  
-                # df_match = df.copy().fillna('')
-                # df_match = df_match.astype(str)
-                # df_match.loc[df_match['tm_gcas'] == '', 'T_PRIMARYKEY1'] = df_match['incoming_method_id'] + "','" + df_match['incoming_reportable_parameter'] + "','" + df_match['existing_method_id'] + "','" + df_match['existing_reportable_parameter']
-                # df_match.loc[df_match['tm_gcas'] != '', 'T_PRIMARYKEY2'] = df_match['tm_gcas'] + "','" + df_match['incoming_reportable_parameter'] + "','" + df_match['existing_method_id'] + "','" + df_match['existing_reportable_parameter']
-                # print(df_match, 'df_match')
-                # wa_id_str1 = self.help.generate_unique_sql_string(df_match.T_PRIMARYKEY1, sep='),(', are_strings=True)
-                # wa_id_str2 = self.help.generate_unique_sql_string(df_match.T_PRIMARYKEY2, sep='),(', are_strings=True)
-                
-                # sql = '''select incoming_method_id,
-                #              incoming_reportable_parameter, 
-                #              existing_method_id, 
-                #              existing_reportable_parameter, 
-                #              tm_gcas
-                #             from trn_method_approved 
-                #             --where (incoming_method_id, incoming_reportable_parameter, existing_method_id, 
-                #             --existing_reportable_parameter) IN (({0})) 
-                #             --or (tm_gcas, incoming_reportable_parameter, existing_method_id, 
-                #             --existing_reportable_parameter) IN (({1})) '''.format(wa_id_str1,wa_id_str2)
-
-                # sql_df = pd.read_sql(sql, con = conn)
-                
-                # df_gen = df[df['tm_gcas'] == '']
-                # df_gen = df_gen.merge(sql_df[['INCOMING_METHOD_ID','INCOMING_REPORTABLE_PARAMETER','EXISTING_METHOD_ID','EXISTING_REPORTABLE_PARAMETER']]
-                #     ,left_on = ['incoming_method_id','incoming_reportable_parameter','existing_method_id','existing_reportable_parameter']
-                #     ,right_on = ['INCOMING_METHOD_ID','INCOMING_REPORTABLE_PARAMETER','EXISTING_METHOD_ID','EXISTING_REPORTABLE_PARAMETER']
-                #     ,how='left')
-
-                
-                # df_pg = df[df['tm_gcas'] != '']
-                # df_pg = df_pg.merge(sql_df[['TM_GCAS','INCOMING_REPORTABLE_PARAMETER','EXISTING_METHOD_ID','EXISTING_REPORTABLE_PARAMETER']]
-                #     ,left_on = ['tm_gcas','incoming_reportable_parameter','existing_method_id','existing_reportable_parameter']
-                #     ,right_on = ['TM_GCAS','INCOMING_REPORTABLE_PARAMETER','EXISTING_METHOD_ID','EXISTING_REPORTABLE_PARAMETER']
-                #     ,how='left')
-
                 if len(df) > 0:
                     print('Saving Matches to DB')
                     utils.store_data_append(df[['incoming_method_id','incoming_reportable_parameter', 'existing_method_id', 'existing_reportable_parameter', 'tm_gcas']], 'a_trn_method_approved', self.key)
-                    # for i in range(len(df)):
-                    #     try:
-                    #         df.iloc[i:i+1].to_sql(name = 'trn_method_approved', con=connection, if_exists = 'append')
-                    #     except:
-                    #         e = sys.exc_info()[0]
-                    #         print('ERROR:{0} / Failed to INSERT record:{1}  to table:{2}'.format(str(e), str(i),'trn_method_approved'))
-                    #         #df.iloc[i:i+1].to_csv(self.key.path + 'failed_approve_table' + str(i) + '.csv')
-                    #         #self.logger.error("Duplicate Found", exc_info  = True)
                     match_df = self.return_df_format(match_df)
                     match_app = self.return_df_format(match_app)
                 else:
                     print("All Matches already exist nothing to save")
-                    #conn.close()
                     match_df = self.return_df_format(match_df)
                     match_app = self.return_df_format(match_app)
             else:

@@ -20,6 +20,7 @@ export class ProductComponent implements OnInit {
   body: any = [];
   SelectedProd: any = [];
   public data: any = [];
+  errorMsg = '';
   constructor(private productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(LOCAL_STORAGE) private storage: StorageService) { }
   // Column properties for Ag-Grid
   columnDefs = [
@@ -68,10 +69,35 @@ export class ProductComponent implements OnInit {
     params.api.sizeColumnsToFit();
   }
 
+  isSelected() {
+    const selectedNodes = this.agGrid.api.getSelectedNodes();
+    const selectedData = selectedNodes.map(node => node.data );
+    if(selectedData.length==0){
+      return false;
+    } else {
+      return true;
+    }
+  }
+
   getSelectedRows() {
     // retrieve selected rows from UI grid
     const selectedNodes = this.agGrid.api.getSelectedNodes();
     const selectedData = selectedNodes.map(node => node.data );
+    let finishedItem=0;
+    let formulationItem=0;
+    for(let i=0; i<selectedData.length; i++){
+      if(selectedData[i].SAMPLETYPEID==='Finished'){
+        finishedItem++;
+      }
+      if(selectedData[i].PRODUCTCLASSIFICATION==='Formulation Part'){
+        formulationItem++;
+      }
+    }
+    if(finishedItem==1 && formulationItem<1){
+      this.errorMsg = 'Please select Formulation Part with Finished Product Part Type!!!';
+      return;
+    }
+
     // set selected product data, saving it in the service
     this.SelectedProd = selectedData;
     this.productservice.setProductSelect(this.SelectedProd);

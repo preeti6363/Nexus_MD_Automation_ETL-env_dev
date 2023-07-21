@@ -24,7 +24,7 @@ from MDAutomation_ETL.Extraction_Verification import Extraction_Verification
 from datetime import datetime
 from MDAutomation_ETL.TestMethod_Transformation import TestMethod_Transformation
 from MDAutomation_ETL.TM_Load_Staging import TM_Load_Staging
-from MDAutomation_ETL.TM_Load import TM_Load
+#from MDAutomation_ETL.TM_Load import TM_Load
 from MDAutomation_ETL.Spec_Load_Staging import Spec_Load_Staging
 import logging
 logger = logging.getLogger()
@@ -38,7 +38,7 @@ test = Testing(help, key)
 site_info = Site_Info()
 ev = Extraction_Verification(help, test, site_info, key)
 tmt = TestMethod_Transformation(help, test, site_info, key)
-os.chdir(key.ch_dir)
+#os.chdir(key.ch_dir)
 os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
 

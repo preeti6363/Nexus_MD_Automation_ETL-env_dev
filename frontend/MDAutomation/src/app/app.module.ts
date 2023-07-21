@@ -24,6 +24,7 @@ import { StorageServiceModule} from 'angular-webstorage-service';
 import { MasterFrameComponent } from './master-frame/master-frame.component';
 import { MasterMethodMatchComponent } from './master-method-match/master-method-match.component';
 import { MasterSmeReviewComponent } from './master-sme-review/master-sme-review.component';
+import { MatSelectModule } from '@angular/material/select';
 
 @NgModule({
   declarations: [
@@ -52,7 +53,8 @@ import { MasterSmeReviewComponent } from './master-sme-review/master-sme-review.
     FormsModule,
     AgGridModule.withComponents([]),
     BrowserAnimationsModule,
-    StorageServiceModule
+    StorageServiceModule,
+    MatSelectModule
   ],
   providers: [ProductService],
   bootstrap: [AppComponent]
