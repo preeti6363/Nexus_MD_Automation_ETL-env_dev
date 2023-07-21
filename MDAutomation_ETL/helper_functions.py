@@ -21,9 +21,6 @@ from MDAutomation_ETL.Testing import Testing
 from MDAutomation_ETL.Site_Info import Site_Info
 from MDAutomation_ETL.MD_Load_Key import MD_Load_Key
 import requests
-from shareplum import Office365
-from office365.runtime.auth.user_credential import UserCredential
-from office365.sharepoint.client_context import ClientContext
 
 site_info = Site_Info()
 key = MD_Load_Key()  # add to security and path
@@ -2487,22 +2484,6 @@ class helper_functions:
         }
         response = requests.post(url=url, json=body, headers=headers, verify=verify)
         return response
-
-    # def checkpov(self, pv):
-    #     print('Quering to check if PV is promoted')
-    #     print(pv)
-    #     sql = f"""select * from LV_SENSORY_PROD.CHANGELOG     JOIN LV_SENSORY_PROD.CHANGEREQUEST         ON CHANGELOG.CHANGEREQUESTID = CHANGEREQUEST.CHANGEREQUESTID             where LINKKEYID1 = '{pv}'"""
-    #     print(sql)
-    #     df = self.query_oracle_to_df(sql)
-    #     print('print the df', df)
-    #
-    #     df = df['CHANGEREQUESTSTATUS'].tolist()
-    #     print(df)
-    #
-    #     if df == 'Completed' or df == 'Approved':
-    #         return False
-    #     else:
-    #         return True
 
     def get_finished_product(self, result):
         for product in result:
