@@ -280,6 +280,7 @@ class helper_functions:
             name = self.origin_remover(name)  # removes origin from all words in string except for the first
         if characteristic.lower() == 'identification':
             name = name + ' ' + characteristic_specifics
+        print("name",name)
         return name
 
     def origin_remover(self, tm_name):

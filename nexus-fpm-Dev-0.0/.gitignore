@@ -10,7 +10,7 @@ oracle.py
 *.pbix
 *.xlsx
 *.xls
-
+.idea
 temp/
 test/
 logs/

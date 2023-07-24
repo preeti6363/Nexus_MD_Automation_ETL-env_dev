@@ -256,7 +256,7 @@ class TestMethod_Transformation:
             new_arr.S_OTHER_TEST_METHOD_NUMBER.isin(self.site_info.comp_origin_list))) & \
                        (new_arr['S_TM_NAME'] != '64018291')]
         comp = comp.assign(frame='comp')
-
+        print("comptest" ,comp)
         # Perform Test Method Field transformations that are unique to compendia methods
         comp_frame['TestMethodID'] = comp.apply(lambda x: help.tm_comp_naming(x[tm_origin],
                                                                               x['S_TEST_METHOD_SPECIFICS'],
@@ -266,6 +266,7 @@ class TestMethod_Transformation:
                                                                               x['S_CHARACTERISTIC_SPECIFICS'],
                                                                               True),
                                                 axis=1)
+        print("testmethiod",comp_frame['TestMethodID'])
         comp_frame['TestMethodDesc'] = comp.apply(lambda x: help.tm_comp_naming(x[tm_origin],
                                                                                 x['S_TEST_METHOD_SPECIFICS'],
                                                                                 x[other_tm_num],

@@ -14,5 +14,10 @@ MD-Automation_UI/MDAuto_UI/db.sqlite3
 *.sqlite3
 Intervention_Aides.ipynb
 */development.py
+*/dev_development.py
+
+*/mdps_development.py
+MDAutomation_ETL/.idea
+MD-Automation_UI/MDAuto_UI/manage.py
 Cycle5.ipynb
 Encrypt.ipynb
