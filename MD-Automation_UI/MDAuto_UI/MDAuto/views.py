@@ -150,6 +150,7 @@ def productapi(request):
     try:
         key = MD_Load_Key.MD_Load_Key()
         result = json.loads(request.body)
+        print("productapi", result)
         global product_api_call_list
         product_api_call_list = []
         product_api_call_list.append(result)
@@ -180,11 +181,6 @@ def productapi(request):
                             elif (i == ''):
                                 gcas_list.remove('')
         print("FPGCAS:", gcas_list)
-        sampling_plan_Id_list = []
-        if (result['SamplingPlanId'] != None):
-            for i in gcas_list:
-                sampling_plan_Id_list.append(result['SamplingPlanId'])
-                help.write_pickle_dataframe(sampling_plan_Id_list, 'sampling_plan_Id_str')
         site_code_list = []
         for i in gcas_list:
             site_code_list.append(result['SiteCode'])
@@ -375,10 +371,30 @@ def productapi(request):
         help.write_pickle_dataframe(rand, 'rand')
         # json format to post thru API
         # parsing the DataFrame in json format.
+
+        cat_check = list(cat_check)
+        cat_check = pd.DataFrame(cat_check)
+        cr_frame = list(cr_frame)
+        cr_frame = pd.DataFrame(cr_frame)
         json_records = prod_frame.reset_index().to_json(orient='records')
+        cat_check = cat_check.reset_index().to_json(orient='records')
+        cr_frame = cr_frame.reset_index().to_json(orient='records')
+        new_arr = new_arr.reset_index().to_json(orient='records')
+        prod_frame = prod_frame.reset_index().to_json(orient='records')
         data = []
+        data1 = []
+        data2 = []
+        data3 = []
+        data4 = []
+
         data = json.loads(json_records)
-        context = {'products': data}
+        data1 = json.loads(cat_check)
+        data2 = json.loads(cr_frame)
+        data3 = json.loads(new_arr)
+        data4 = json.loads(prod_frame)
+        context = {'products': data, 'cat_check': data1, 'cr_frame': data2, 'new_arr': data3,
+                   'prod_frame': data4}
+        #context = {'products': data}
         return JsonResponse(context)
     except Exception as e:
         print(traceback.format_exc())
@@ -403,12 +419,12 @@ def masterframeapi(request):
         global finished_product_list
         finished_product_list = []
         result = json.loads(request.body)
-        finished_product = help.get_finished_product(result)
+        finished_product = help.get_finished_product(result["product"])
         finished_product_list.append(finished_product)
-        print('finished_product_list',finished_product_list)
-        product_list = [x['U_REFERENCEKEY'] for x in result if type(x) == dict]
-        fp_product_list = help.get_product_list(result, finished_product_list)
-        print('fp_product_list',fp_product_list)
+        print('finished_product_list', finished_product_list)
+        product_list = [x['U_REFERENCEKEY'] for x in result["product"] if type(x) == dict]
+        fp_product_list = help.get_product_list(result["product"], finished_product_list)
+        print('fp_product_list', fp_product_list)
         typeApprove = help.read_pickle_dataframe('typeApprove')
         changeRequestID = help.read_pickle_dataframe('changeRequestID')
         rand = help.read_pickle_dataframe('rand')
@@ -1004,13 +1020,15 @@ def transformapi(request):
         # CREATE SAMPLING PLAN INTERMEDIATE TABLE
         # create sampling plan dataframe that attaches to new methods
 
-        sampling_plan_frame = spt.sp_transform(new_arr, tm_frame, spec_frame, product_api_call_list,finished_product_list, help, test,
+        sampling_plan_frame = spt.sp_transform(new_arr, tm_frame, spec_frame, product_api_call_list,
+                                               finished_product_list, help, test,
                                                site_info, key)
         # create sampling plan dataframe that attaches to existing methods in LV
         if len(match_frame) > 0:
             # only run this portion of the code if there are matches to process
             sampling_plan_frame_match = spt.sp_transform(match_frame, tm_frame_match, spec_frame_match,
-                                                         product_api_call_list,finished_product_list, help, test, site_info, key)
+                                                         product_api_call_list, finished_product_list, help, test,
+                                                         site_info, key)
             # merge those two dataframes to create official sampling plan intermediate frame
             sampling_plan_frame_merged = spt.sp_merge(sampling_plan_frame, sampling_plan_frame_match, help)
             spec_frame = spec_frame_merged

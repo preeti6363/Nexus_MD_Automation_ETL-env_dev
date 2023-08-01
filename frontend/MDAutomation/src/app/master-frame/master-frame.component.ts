@@ -61,7 +61,10 @@ export class MasterFrameComponent implements OnInit {
     else
     {
       // Retrieve test method data from backend through product service
-      this.body = this.productservice.getProductSelect()
+      this.body.masterFrame = this.productservice.getProductSelect()
+      console.log('getting data from local for product:');
+      this.body.new_arr=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-new_arr');
+      this.body.prod_frame=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-prod_frame');
       this.productservice.postMasterFrame(this.body)
       .subscribe(
         data => {

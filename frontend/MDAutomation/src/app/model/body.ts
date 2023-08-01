@@ -74,6 +74,8 @@ export class login{
 
 export class masterFrame{
     masterFrame: any = [];
+    new_arr: any = [];
+    prod_frame: any = [];
 }
 
 export class mastermatch{

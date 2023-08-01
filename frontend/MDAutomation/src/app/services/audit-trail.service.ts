@@ -72,6 +72,10 @@ export class AuditTrailService {
     this.storage.set(username, data);
     console.log(this.storage.get(username) || 'LocaL storage is empty');
   }
+  public getFromLocalStorage(username: string): string {
+      console.log(this.storage.get(username) || 'LocaL storage is empty');
+      return this.storage.get(username);
+  }
 
 setSaveFrame(body: saveFrame) {​​​​​​​​
   this.saveFrame = body;
