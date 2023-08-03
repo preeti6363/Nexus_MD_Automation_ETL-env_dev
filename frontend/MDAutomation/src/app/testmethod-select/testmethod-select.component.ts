@@ -19,6 +19,7 @@ export class TestmethodSelectComponent implements OnInit {
   res: any = [];
   body: any = [];
   SelectedTM: any = [];
+  isAlreadyLoaded: boolean= false;
   constructor(public productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(LOCAL_STORAGE) private storage: StorageService) { }
   // Column properties for Ag-Grid
   columnDefs = [
@@ -42,14 +43,14 @@ export class TestmethodSelectComponent implements OnInit {
     { field: 'MASTER_GCAS', sortable: true, filter: true,  headerName: 'ENOV Master GCAS', resizable: true, suppressSizeToFit: true},
     { field: 'MASTER_VERSION', sortable: true, filter: true,  headerName: 'ENOV Master Rev', resizable: true, suppressSizeToFit: true}
   ];
-  
+
   ngOnInit(): void {
     // Check authentication
     if (!this.productservice.token) {
       this.productservice.logout()
       this.router.navigate(['/'])
     }
-    
+
     else if ((this.storage.get(this.productservice.username)) && ('testMethods' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===false)){
       console.log(this.storage.get(this.productservice.username))
       this.res = this.storage.get(this.productservice.username);
@@ -93,6 +94,9 @@ export class TestmethodSelectComponent implements OnInit {
   }
 
   checkseln (params: any): any {
+    if(this.isAlreadyLoaded){
+      return;
+    }
     // actions that complete upon creation of the grid
     // Autosize columns to the screen size
     params.api.sizeColumnsToFit();
@@ -102,7 +106,8 @@ export class TestmethodSelectComponent implements OnInit {
       // params.forEachNode((row: { id: any; }, index: any) => {
       //   params.getRowNode(row.id).selectThisNode(true);
       // });
-    
+
+    this.isAlreadyLoaded=true;
   }
 }
 
