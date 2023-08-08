@@ -46,14 +46,20 @@ export class MasterMethodMatchComponent implements OnInit {
     else
     {
     // Retrieve test method data from backend through product service
-    this.body = this.productservice.getTMFrame();
+    this.body.test_methods = this.productservice.getTMFrame();
+    this.body.tm_frame=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_frame');
+    this.body.new_arr=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-new_arr');
+    this.body.product_load=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-product_load');
     console.log('check2')
     // console.log(this.body,"tm comp")
     this.productservice.postMasterMatch(this.body)
       .subscribe(
         data => {
           this.res = data;
-          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master-method-match', this.res);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master_match', this.res.master_match);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_match_keys', this.res.tm_match_keys);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_frame', this.res.tm_frame);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-new_arr', this.res.new_arr);
 
                 },
                 error => {

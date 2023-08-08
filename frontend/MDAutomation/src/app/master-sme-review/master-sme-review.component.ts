@@ -49,7 +49,11 @@ export class MasterSmeReviewComponent implements OnInit {
     else
     {
     // Retrieve test method data from backend through product service
-    this.body = this.productservice.getMMFrame()
+    this.body.match_store = this.productservice.getMMFrame()
+    this.body.tm_frame=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_frame');
+    this.body.tm_match_keys=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_match_keys');
+    this.body.new_arr=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-new_arr');
+
     console.log(this.body,"tm comp")
     this.productservice.postMasterReview(this.body)
       .subscribe(
@@ -61,7 +65,10 @@ export class MasterSmeReviewComponent implements OnInit {
             // this.router.navigate(['home/prod-select']);
           }
           else {
-            this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master-sme-review', this.res);
+            this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master-review', this.res.master_review);
+            this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_frame', this.res.tm_frame);
+            this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-matches', this.res.matches);
+            this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_match_keys_ui', this.res.tm_match_keys_ui);
           }
                 },
                 error => {

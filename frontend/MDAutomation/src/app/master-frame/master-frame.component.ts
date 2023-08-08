@@ -64,13 +64,18 @@ export class MasterFrameComponent implements OnInit {
       this.body.masterFrame = this.productservice.getProductSelect()
       console.log('getting data from local for product:');
       this.body.new_arr=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-new_arr');
-      this.body.prod_frame=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-prod_frame');
+      this.body.product_load=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-product_load');
       this.productservice.postMasterFrame(this.body)
       .subscribe(
         data => {
           this.res = data;
-          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master-frame', this.res);
-                },
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master-frame', this.res.master_frame);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_frame', this.res.tm_frame);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-new_arr', this.res.new_arr);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_new_arr', this.res.tm_new_arr);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-prod_frame', this.res.prod_frame);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-finished_product', this.res.finished_product);
+        },
       )
   }}
   onGridReady(params: { api: { sizeColumnsToFit: () => void; }; }) {

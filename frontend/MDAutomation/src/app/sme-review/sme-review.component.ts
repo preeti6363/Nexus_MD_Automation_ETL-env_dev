@@ -54,7 +54,8 @@ export class SmeReviewComponent implements OnInit {
       .subscribe(
         data => {
           this.res = data;
-          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-sme-review', this.res);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-sme-review', this.res.review_frame);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master_tmrev', this.res.master_tmrev);
           if (this.res['MethodMatchError']){
             this.errMsg = this.res['MethodMatchError'];
             // this.router.navigate(['home/prod-select']);

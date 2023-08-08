@@ -44,7 +44,10 @@ export class ModelAssignComponent implements OnInit {
     // Retrieve test method data from backend through product service
     console.log('data:');
     console.log(this.productservice.res.productSampleId);
-    this.body = this.productservice.getReviewFrame()
+    this.body.review_frame = this.productservice.getReviewFrame()
+    this.body.new_arr=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-new_arr');
+    this.body.master_tmrev=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-master_tmrev');
+    this.body.tm_frame=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_frame');
     this.productservice.postMatchAssign(this.body)
       .subscribe(
         data => {
@@ -54,7 +57,8 @@ export class ModelAssignComponent implements OnInit {
             // this.router.navigate(['home/prod-select']);
           }
           else {
-            this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-model-assign', this.res);
+            this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-model-assign', this.res.model_frame);
+            this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_frame_for_model_match', this.res.tm_frame_for_model_match);
           }
                 },
                 error => {

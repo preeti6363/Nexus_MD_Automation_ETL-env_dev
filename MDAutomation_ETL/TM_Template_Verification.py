@@ -270,7 +270,7 @@ class TM_Template_Verification:
         violations_frame = tm_frame.copy()
         violations_frame = self.required_fields_verify(violations_frame)
         violations_frame = self.parent_tm_field_verify_driver(tm_frame, violations_frame)
-
+        violations_frame.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\violations_frame.csv')
         pv_frame = pv_frame[pv_frame['SUPPLIERADDRESSID'] != '']
         if pv_frame.empty:
             pv_violations_frame = pv_frame.copy().fillna('')

@@ -51,7 +51,11 @@ export class MethodMatchComponent implements OnInit {
     else
     {
     // Retrieve test method data from backend through product service
-    this.body = this.productservice.getMasterMatch();
+    this.body.match_store = this.productservice.getMasterMatch();
+    this.body.tm_frame=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_frame');
+    this.body.master_match=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-master_match');
+    this.body.tm_match_keys=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_match_keys');
+    
     console.log('check2')
     // console.log(this.body,"tm comp")
     this.productservice.postMethodMatch(this.body)
@@ -66,7 +70,8 @@ export class MethodMatchComponent implements OnInit {
 
           }
           else {
-            this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-method-match', this.res);
+            this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master_store', this.res.master_store);
+            this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master_match_ui', this.res.master_match_ui);
           }
 
                 },

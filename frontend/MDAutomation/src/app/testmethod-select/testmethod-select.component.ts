@@ -63,12 +63,19 @@ export class TestmethodSelectComponent implements OnInit {
     else
     {
       // Retrieve test method data from backend through product service
-      this.body = this.productservice.getMasterFrame()
+      this.body.master_frame = this.productservice.getMasterFrame()
+      this.body.tm_frame=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_frame');
+      this.body.new_arr=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-new_arr');
+      this.body.tm_new_arr=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_new_arr');
+      this.body.prod_frame=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-prod_frame');
+      this.body.product_load=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-product_load');
+      
       this.productservice.postTestMethod(this.body)
       .subscribe(
         data => {
           this.res = data;
-          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-test-method', this.res);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-test-method', this.res.testmethods);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_frame', this.res.tm_frame);
                 },
       )
   }}

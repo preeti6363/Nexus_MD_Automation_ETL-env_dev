@@ -54,31 +54,51 @@ export class ProductService {
   }
   public postTestMethod(body: selectedTestMethods){
     const url = environment.apiUrl + 'mdauto/testmethodapi/';
-    return this.httpClient.post(url, body);
+    return this.httpClient.post(url, '{"master_frame":'+JSON.stringify(body.master_frame) 
+      +', "new_arr": '+ JSON.stringify(body.new_arr) 
+      +', "product_load":'+JSON.stringify(body.product_load)
+      +', "tm_frame": '+JSON.stringify(body.tm_frame)
+      +', "tm_new_arr": '+JSON.stringify(body.tm_new_arr)
+      +', "prod_frame": '+JSON.stringify(body.prod_frame)+'}');
+    //return this.httpClient.post(url, body);
   }
   public postMethodMatch(body: matchingFrame){
     const url = environment.apiUrl + 'mdauto/matchingapi/';
-    return this.httpClient.post(url, body);
+    return this.httpClient.post(url, '{"match_store":'+JSON.stringify(body.match_store) +', "tm_frame": '+ JSON.stringify(body.tm_frame) 
+    +', "master_match": '+ JSON.stringify(body.master_match) 
+    +', "tm_match_keys":'+JSON.stringify(body.tm_match_keys)+'}');
+    //return this.httpClient.post(url, body);
   }
   public postMatchAssign(body: modelAssignFrame){
     const url = environment.apiUrl + 'mdauto/modelassignapi/';
-    return this.httpClient.post(url, body);
+    return this.httpClient.post(url, '{"review_frame":'+JSON.stringify(body.review_frame) 
+    +', "new_arr": '+ JSON.stringify(body.new_arr) 
+    +', "master_tmrev": '+ JSON.stringify(body.master_tmrev) 
+    +', "tm_frame":'+JSON.stringify(body.tm_frame)+'}');
+    //return this.httpClient.post(url, body);
   }
   public postSMEReview(body: reviewFrame ){
     const url = environment.apiUrl + 'mdauto/reviewapi/';
-    return this.httpClient.post(url, body);
+    return this.httpClient.post(url, '{"master_review":'+JSON.stringify(body.master_review) +', "master_tmrev": '+ JSON.stringify(body.master_tmrev) 
+    +', "tm_frame":'+JSON.stringify(body.tm_frame)+'}');
+    //return this.httpClient.post(url, body);
   }
   public postMasterFrame(body: masterFrame ){
     const url = environment.apiUrl + 'mdauto/masterframeapi/';
-    return this.httpClient.post(url, '{"product":'+JSON.stringify(body.masterFrame) +', "new_arr": '+ JSON.stringify(body.new_arr) +', "prod_frame": '+JSON.stringify(body.prod_frame)+'}');
+    return this.httpClient.post(url, '{"product":'+JSON.stringify(body.masterFrame) +', "new_arr": '+ JSON.stringify(body.new_arr) +', "product_load":'+JSON.stringify(body.product_load)+'}');
+    //return this.httpClient.post(url, '{"product":'+JSON.stringify(body.masterFrame) +', "new_arr": '+ JSON.stringify(body.new_arr) +', "prod_frame": '+JSON.stringify(body.prod_frame)+'}');
   }
   public postMasterMatch(body: mastermatch ){
     const url = environment.apiUrl + 'mdauto/mastermatchingapi/';
-    return this.httpClient.post(url, body);
+    return this.httpClient.post(url, '{"testMethods":'+JSON.stringify(body.test_methods) +', "new_arr": '+ JSON.stringify(body.new_arr) +', "tm_frame":'+JSON.stringify(body.tm_frame)+', "product_load":'+JSON.stringify(body.product_load)+'}');
+    //return this.httpClient.post(url, body);
   }
   public postMasterReview(body: masterReview ){
     const url = environment.apiUrl + 'mdauto/masterReviewapi/';
-    return this.httpClient.post(url, body);
+    return this.httpClient.post(url, '{"match_store":'+JSON.stringify(body.match_store) +', "tm_frame": '+ JSON.stringify(body.tm_frame) 
+    +', "tm_match_keys": '+ JSON.stringify(body.tm_match_keys) 
+    +', "new_arr":'+JSON.stringify(body.new_arr)+'}');
+    //return this.httpClient.post(url, body);
   }
   public postLogin(body: login ){
     const url = environment.apiUrl + 'mdauto/loginapi/';
