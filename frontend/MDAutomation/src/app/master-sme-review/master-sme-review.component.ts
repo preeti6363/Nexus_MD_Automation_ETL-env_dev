@@ -65,7 +65,7 @@ export class MasterSmeReviewComponent implements OnInit {
             // this.router.navigate(['home/prod-select']);
           }
           else {
-            this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master-review', this.res.master_review);
+            this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master_review', this.res.master_review);
             this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_frame', this.res.tm_frame);
             this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-matches', this.res.matches);
             this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_match_keys_ui', this.res.tm_match_keys_ui);

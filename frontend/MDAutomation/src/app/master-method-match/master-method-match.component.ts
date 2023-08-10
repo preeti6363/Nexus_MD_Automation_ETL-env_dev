@@ -50,6 +50,7 @@ export class MasterMethodMatchComponent implements OnInit {
     this.body.tm_frame=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_frame');
     this.body.new_arr=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-new_arr');
     this.body.product_load=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-product_load');
+    this.body.product_api_call=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-product_api_call');
     console.log('check2')
     // console.log(this.body,"tm comp")
     this.productservice.postMasterMatch(this.body)

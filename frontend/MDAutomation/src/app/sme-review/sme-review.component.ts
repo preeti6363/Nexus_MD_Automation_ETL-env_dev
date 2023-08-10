@@ -48,7 +48,8 @@ export class SmeReviewComponent implements OnInit {
     else
     {
     // Retrieve test method data from backend through product service
-    this.body = this.productservice.getMasterReview()
+    this.body.tm_frame=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_frame');
+    this.body.master_review=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-master_review');
     // console.log(this.body,"tm comp")
     this.productservice.postSMEReview(this.body)
       .subscribe(

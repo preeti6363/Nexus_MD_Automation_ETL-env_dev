@@ -411,11 +411,17 @@ class Matching_Engine:
         return gen_merged_df
 
     def template_selection_bool(self, product_api_call_list):
-        for i in product_api_call_list:
-            if i["SourceLabel"] == 'Retain':
-                return True
-            else:
-                return False
+
+        if product_api_call_list["SourceLabel"] == 'Retain':
+            return True
+        else:
+            return False
+
+        # for i in product_api_call_list:
+        #     if i["SourceLabel"] == 'Retain':
+        #         return True
+        #     else:
+        #         return False
     def prepare_df_for_approval(self, df,product_api_call_list):
         # performs the actions necessary to format the matching dataframe for approval
         # Remove unwanted fields and sorts the values

@@ -79,7 +79,7 @@ export class ProductService {
   }
   public postSMEReview(body: reviewFrame ){
     const url = environment.apiUrl + 'mdauto/reviewapi/';
-    return this.httpClient.post(url, '{"master_review":'+JSON.stringify(body.master_review) +', "master_tmrev": '+ JSON.stringify(body.master_tmrev) 
+    return this.httpClient.post(url, '{"master_review":'+JSON.stringify(body.master_review) 
     +', "tm_frame":'+JSON.stringify(body.tm_frame)+'}');
     //return this.httpClient.post(url, body);
   }
@@ -90,7 +90,7 @@ export class ProductService {
   }
   public postMasterMatch(body: mastermatch ){
     const url = environment.apiUrl + 'mdauto/mastermatchingapi/';
-    return this.httpClient.post(url, '{"testMethods":'+JSON.stringify(body.test_methods) +', "new_arr": '+ JSON.stringify(body.new_arr) +', "tm_frame":'+JSON.stringify(body.tm_frame)+', "product_load":'+JSON.stringify(body.product_load)+'}');
+    return this.httpClient.post(url, '{"testMethods":'+JSON.stringify(body.test_methods) +', "new_arr": '+ JSON.stringify(body.new_arr) +', "tm_frame":'+JSON.stringify(body.tm_frame)+',"product_api_call":'+JSON.stringify(body.product_api_call)+', "product_load":'+JSON.stringify(body.product_load)+'}');
     //return this.httpClient.post(url, body);
   }
   public postMasterReview(body: masterReview ){

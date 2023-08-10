@@ -75,7 +75,6 @@ export class reviewFrame{
     //reviewFrame: any = [];
     master_review: any = [];
     tm_frame: any = [];
-    master_tmrev: any = [];
 }
 
 export class user{
@@ -108,6 +107,7 @@ export class mastermatch{
     new_arr: any = [];
     tm_frame: any = [];
     product_load: any =[];
+    product_api_call: any=[];
 }
 
 export class masterReview{
