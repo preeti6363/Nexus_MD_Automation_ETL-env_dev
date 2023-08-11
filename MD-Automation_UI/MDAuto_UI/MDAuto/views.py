@@ -1014,7 +1014,9 @@ def transformapi(request):
         #tmp_list = load_approval[:-1]
         #WI_frame = pd.DataFrame(result)
         product_api_call_list = [result["product_api_call"]]
-        finished_product_list = [result["finished_product"]]
+        finished_product_list = result["finished_product"]
+        print("product_api_call_list",product_api_call_list)
+        print("finished_product_list", finished_product_list)
         # need  product_load data from product_API
 
         #df_componentEquivalents = help.read_pickle_dataframe('df_componentEquivalents')
@@ -1031,7 +1033,7 @@ def transformapi(request):
         # gcas_str = result["product_load"][0]['gcas_str']
         # gcas_str = pd.DataFrame(gcas_str)
         site_code_str = result["product_load"][0]['site_code_str']
-        site_code_str = pd.DataFrame(site_code_str)
+        #site_code_str = pd.DataFrame(site_code_str)
         cat_check = result["product_load"][0]['cat_check']
         #cat_check = pd.DataFrame(cat_check)
         categoryid = result["product_load"][0]['categoryid']
@@ -1043,7 +1045,7 @@ def transformapi(request):
         DepartmentID = result["product_load"][0]['DepartmentID']
         #DepartmentID = pd.DataFrame(DepartmentID)
         cr_frame = result["product_load"][0]['cr_frame']
-        #cr_frame = pd.DataFrame(cr_frame)
+        cr_frame = pd.DataFrame(cr_frame)
         df_componentEquivalents = result["product_load"][0]['df_componentEquivalents']
         df_componentEquivalents = pd.DataFrame(df_componentEquivalents)
         #gcas_str = ' '.join(gcas_str)
