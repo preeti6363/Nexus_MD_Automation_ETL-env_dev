@@ -853,7 +853,11 @@ def masterReviewapi(request):
             store_data(tm_frame, 'a_tm_frame_intermediate', key)
             store_data(matches, 'a_match_frame_mm', key)
             # parsing the DataFrame in json format.
-            matches = matches.T.drop_duplicates().T
+            matches.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\matches_before.csv')
+
+            #matches = matches.T.drop_duplicates().T
+            matches = matches.loc[:,~matches.columns.duplicated()]
+            matches.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\matches_aftre.csv')
             json_records = master_tmrev.reset_index(drop=True).to_json(orient='records')
             tm_frame = tm_frame.reset_index(drop=True).to_json(orient='records')
             matches = matches.reset_index(drop=True).to_json(orient='records')
@@ -941,13 +945,16 @@ def modelassignapi(request):
         result = json.loads(request.body)
         main_tmrev = pd.DataFrame(result["review_frame"])
         # need new_arr from mastermatchingapi
-        #qs = ANewArr.objects.all()
+        # qs = ANewArr.objects.all()
+        # new_arr = read_frame(qs)
         new_arr = pd.DataFrame(result["new_arr"])
         # need master_tmrev from reviewapi
-        qs1 = AMasterReviewFrame.objects.all()
+        # qs1 = AMasterReviewFrame.objects.all()
+        # master_tmrev1 = read_frame(qs1)
         master_tmrev = pd.DataFrame(result["master_tmrev"])
         # need tm_frame from mastermatchingapi
-        #qs1 = ATmFrameIntermediate.objects.all()
+        # qs1 = ATmFrameIntermediate.objects.all()
+        # tm_frame = read_frame(qs1)
         tm_frame = pd.DataFrame(result["tm_frame"])
         tm_frame = tmt.master_tmrev_exec(tm_frame, master_tmrev, main_tmrev)
         tm_frame_for_model_match = tmt.model_match_prepper(tm_frame, new_arr)
@@ -998,13 +1005,14 @@ def transformapi(request):
         print("*** BEGIN TRANSFORMATION ***")
         # Load Result from Frontend
         result = json.loads(request.body)
-        tm_frame_model_matched_ui = pd.DataFrame(result[:-1])
+        load_approval = result["load_approval"]
+        tm_frame_model_matched_ui = pd.DataFrame(load_approval[:-1])
         if not tm_frame_model_matched_ui.empty:
             store_data(tm_frame_model_matched_ui, 'a_tm_frame_model_matched', key)
-        load_boolean = result.pop(-1)
+        load_boolean = load_approval.pop(-1)
         print('***LOAD BOOLEAN = ', load_boolean, '***')
-        tmp_list = result[:-1]
-        WI_frame = pd.DataFrame(result)
+        #tmp_list = load_approval[:-1]
+        #WI_frame = pd.DataFrame(result)
         product_api_call_list = [result["product_api_call"]]
         finished_product_list = [result["finished_product"]]
         # need  product_load data from product_API
@@ -1020,16 +1028,25 @@ def transformapi(request):
         # cr_frame = help.read_pickle_dataframe('cr_frame')
         # gcas_str = ' '.join(gcas_str)
         # site_code_str = ' '.join(site_code_str)
-        gcas_str = result["product_load"][0]['gcas_str']
+        # gcas_str = result["product_load"][0]['gcas_str']
+        # gcas_str = pd.DataFrame(gcas_str)
         site_code_str = result["product_load"][0]['site_code_str']
+        site_code_str = pd.DataFrame(site_code_str)
         cat_check = result["product_load"][0]['cat_check']
+        #cat_check = pd.DataFrame(cat_check)
         categoryid = result["product_load"][0]['categoryid']
+        #categoryid = pd.DataFrame(categoryid)
         LongDescription = result["product_load"][0]['LongDescription']
+        #LongDescription = pd.DataFrame(LongDescription)
         changeRequestID = result["product_load"][0]['changeRequestID']
+        #changeRequestID = pd.DataFrame(changeRequestID)
         DepartmentID = result["product_load"][0]['DepartmentID']
+        #DepartmentID = pd.DataFrame(DepartmentID)
         cr_frame = result["product_load"][0]['cr_frame']
+        #cr_frame = pd.DataFrame(cr_frame)
         df_componentEquivalents = result["product_load"][0]['df_componentEquivalents']
-        gcas_str = ' '.join(gcas_str)
+        df_componentEquivalents = pd.DataFrame(df_componentEquivalents)
+        #gcas_str = ' '.join(gcas_str)
         site_code_str = ' '.join(site_code_str)
         site_code = site_code_str[0] if (type(site_code_str) == 'list') else site_code_str
         # Load data from models/ mssql database
@@ -1041,8 +1058,8 @@ def transformapi(request):
         #qs1 = AProdFrame.objects.all()
         prod_frame = pd.DataFrame(result["prod_frame"])
         # need matches from masterReviewapi
-        #qs2 = AMatchFrameMm.objects.all()
-        match_frame = pd.DataFrame(result["match_frame"])
+        qs2 = AMatchFrameMm.objects.all()
+        match_frame = pd.DataFrame(result["matches"])
         # need tm_frame from masterReviewapi
         #qs2 = ATmFrameIntermediate.objects.all()
         tm_frame = pd.DataFrame(result["tm_frame"])

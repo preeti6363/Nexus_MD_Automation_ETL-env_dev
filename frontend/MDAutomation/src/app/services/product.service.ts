@@ -44,7 +44,15 @@ export class ProductService {
   }
   public postTMSelected(body: selectProduct){
     const url = environment.apiUrl + 'mdauto/transformapi/';
-    return this.httpClient.post(url, body);
+    return this.httpClient.post(url, '{"finished_product":'+JSON.stringify(body.finished_product) 
+      +', "new_arr": '+ JSON.stringify(body.new_arr) 
+      +', "product_load":'+JSON.stringify(body.product_load)
+      +', "load_approval":'+JSON.stringify(body.load_approval)
+      +', "matches":'+JSON.stringify(body.matches)
+      +', "tm_frame": '+JSON.stringify(body.tm_frame)
+      +', "product_api_call": '+JSON.stringify(body.product_api_call)
+      +', "prod_frame": '+JSON.stringify(body.prod_frame)+'}');
+    //return this.httpClient.post(url, body);
   }
   public postProd(body: prodDetails){
     const url = environment.apiUrl + 'mdauto/productapi/';

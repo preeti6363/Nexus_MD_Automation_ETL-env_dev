@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Routes, RouterModule, Router } from '@angular/router';
 import { ProductService } from '../services/product.service';
+import { AuditTrailService } from '../services/audit-trail.service';
 
 @Component({
   selector: 'app-data-load',
@@ -15,7 +16,8 @@ export class DataLoadComponent implements OnInit {
   loadSuccess: any = false;
   MsgToDisplay = '';
   errorMsg = '';
-  constructor(private productservice: ProductService, private router: Router) { }
+  body: any = [];
+  constructor(private productservice: ProductService, private router: Router,private AuditTrailService: AuditTrailService) { }
 
   ngOnInit(): void {
     if (!this.productservice.token) {
@@ -36,8 +38,16 @@ export class DataLoadComponent implements OnInit {
       // this.loadApproval = true;
       // include load request as part of this response
       this.SelectedProd.push(this.loadApproval);
+      this.body.load_approval = this.SelectedProd
+      this.body.tm_frame=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_frame');
+      this.body.new_arr=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-new_arr');
+      this.body.product_load=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-product_load');
+      this.body.product_api_call=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-product_api_call');
+      this.body.prod_frame=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-prod_frame');
+      this.body.matches=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-matches');
+      this.body.finished_product=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-finished_product');
       // submit api request to finish transformation and begin load
-      this.productservice.postTMSelected(this.SelectedProd).subscribe((data) => {
+      this.productservice.postTMSelected(this.body).subscribe((data) => {
         this.res = data;
         this.loadSuccess = true;
         if ((this.loadApproval) && !(this.res['Error_Unit_Suppler']) && !(this.res['Error_Supplier']) && !(this.res['Error_Unit'])) {

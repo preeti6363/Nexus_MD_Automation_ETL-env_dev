@@ -39,6 +39,7 @@ export class selectProduct{
     prod_frame: any = [];
     matches: any = [];
     tm_frame: any = [];
+    load_approval: any = [];
 }
 
 export class rawiProduct{

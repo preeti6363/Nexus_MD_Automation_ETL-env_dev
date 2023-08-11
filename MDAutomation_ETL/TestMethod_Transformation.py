@@ -265,7 +265,7 @@ class TestMethod_Transformation:
                                                                               x['S_CHARACTERISTIC_SPECIFICS'],
                                                                               True),
                                                 axis=1)
-        print("testmethiod",comp_frame['TestMethodID'])
+        print("testmethiod", comp_frame['TestMethodID'])
         comp_frame['TestMethodDesc'] = comp.apply(lambda x: help.tm_comp_naming(x[tm_origin],
                                                                                 x['S_TEST_METHOD_SPECIFICS'],
                                                                                 x[other_tm_num],
@@ -2660,7 +2660,7 @@ class TestMethod_Transformation:
     def master_remove_exec(self, master_frame, tm_frame, tm_new_arr):
         if master_frame.empty:
             tm_frame = tm_frame[tm_frame['MASTER_GCAS'] == '']
-            #tm_frame = tm_frame[tm_frame['MASTER_GCAS'].ne('') & tm_frame['MASTER_GCAS'].ne('Checking...')]
+            # tm_frame = tm_frame[tm_frame['MASTER_GCAS'].ne('') & tm_frame['MASTER_GCAS'].ne('Checking...')]
             return tm_frame
         else:
             # read master options back in - hypothetical as this will be done in the UI
@@ -2712,7 +2712,7 @@ class TestMethod_Transformation:
 
             tm_frame = tm_frame.fillna('')
             tm_frame = tm_frame[tm_frame['MASTER_GCAS'] == '']
-            #tm_frame = tm_frame[tm_frame['MASTER_GCAS'].ne('') & tm_frame['MASTER_GCAS'].ne('Checking...')]
+            # tm_frame = tm_frame[tm_frame['MASTER_GCAS'].ne('') & tm_frame['MASTER_GCAS'].ne('Checking...')]
 
             frames = [tm_frame, tm_frame_a]
             tm_frame = pd.concat(frames)
@@ -2747,7 +2747,6 @@ class TestMethod_Transformation:
     # Choices from the master and main page are appended to tm_frame
     def master_tmrev_exec(self, tm_frame, master_tmrev, main_tmrev):
         tm_frame = tm_frame.fillna('')
-
         # set tm_a to merge with master frame to reassign join keys
         tm_frame_a = tm_frame[(tm_frame['MASTER_GCAS'] != '') & (tm_frame['match_bool'] != 'T')]
 
@@ -2770,7 +2769,11 @@ class TestMethod_Transformation:
         tm_frame_b = tm_frame_b.drop(
             ['source_label_s_field', 'TestMethodDesc', 'RefKey', 'Refsys', 'Parameter_Consumable_Instrument',
              'TestMethodID', 'PART_TYPE', 'PART_DESC'], axis=1)
-
+        if (master_tmrev.empty):
+            columns = ['MASTER_GCAS', 'MASTER_VERSION', 'TestMethodID', 'Parameter_Consumable_Instrument',
+                      'source_label_s_field', 'TestMethodDesc', 'RefKey'
+                , 'Refsys', 'GeneratedTMID', 'SuggestedParameter']
+            master_tmrev = pd.DataFrame(columns=columns)
         master_merge = master_tmrev.merge(tm_frame_a,
                                           on=['MASTER_GCAS', 'MASTER_VERSION', 'GeneratedTMID', 'SuggestedParameter']
                                           , how='inner')
@@ -2779,8 +2782,7 @@ class TestMethod_Transformation:
         if (main_tmrev.empty):
             main_tmrev = pd.DataFrame(columns=master_merge.columns)
 
-        main_merge = main_tmrev.merge(tm_frame_b,
-                                      on=['JoinKey', 'GeneratedTMID', 'SuggestedParameter']
+        main_merge = main_tmrev.merge(tm_frame_b, on=['JoinKey', 'GeneratedTMID', 'SuggestedParameter']
                                       , how='inner')
         main_merge = main_merge.fillna('').drop_duplicates().reset_index(drop=True)
 
