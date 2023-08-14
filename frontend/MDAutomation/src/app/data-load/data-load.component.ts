@@ -39,11 +39,11 @@ export class DataLoadComponent implements OnInit {
       // include load request as part of this response
       this.SelectedProd.push(this.loadApproval);
       this.body.load_approval = this.SelectedProd
-      this.body.tm_frame=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_frame');
-      this.body.new_arr=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-new_arr');
+      this.body.tm_frame_masterReview=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_frame_masterReview');
+      this.body.new_arr_mastermatching=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-new_arr_mastermatching');
       this.body.product_load=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-product_load');
       this.body.product_api_call=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-product_api_call');
-      this.body.prod_frame=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-prod_frame');
+      this.body.prod_frame_masterframe=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-prod_frame_masterframe');
       this.body.matches=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-matches');
       this.body.finished_product=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-finished_product');
       // submit api request to finish transformation and begin load

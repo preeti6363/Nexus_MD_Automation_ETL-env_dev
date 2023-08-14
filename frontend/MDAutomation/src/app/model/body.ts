@@ -35,10 +35,10 @@ export class selectProduct{
     product_load: any = [];
     product_api_call: any = [];
     finished_product: any = [];
-    new_arr: any = [];
-    prod_frame: any = [];
+    new_arr_mastermatching: any = [];
+    prod_frame_masterframe: any = [];
     matches: any = [];
-    tm_frame: any = [];
+    tm_frame_masterReview: any = [];
     load_approval: any = [];
 }
 
@@ -49,11 +49,11 @@ export class rawiProduct{
 export class selectedTestMethods{
     testMethods: any = [];
     master_frame: any = [];
-    new_arr: any = [];
+    new_arr_masterframe: any = [];
     product_load: any = [];
     tm_frame: any = [];
     tm_new_arr: any = [];
-    prod_frame: any = [];
+    prod_frame_masterframe: any = [];
 }
 
 export class rawiSelectProduct{
@@ -67,15 +67,15 @@ export class selectedMM{
 export class modelAssignFrame{
     //modelAssignFrame: any = [];
     review_frame: any = [];
-    new_arr: any = [];
+    new_arr_mastermatching: any = [];
     master_tmrev: any = [];
-    tm_frame: any = [];
+    tm_frame_masterReview: any = [];
 }
 
 export class reviewFrame{
     //reviewFrame: any = [];
     master_review: any = [];
-    tm_frame: any = [];
+    tm_frame_masterReview: any = [];
 }
 
 export class user{
@@ -105,8 +105,8 @@ export class masterFrame{
 export class mastermatch{
     //mastermatch: any = [];
     test_methods: any = [];
-    new_arr: any = [];
-    tm_frame: any = [];
+    new_arr_masterframe: any = [];
+    tm_frame_testmethod: any = [];
     product_load: any =[];
     product_api_call: any=[];
 }
@@ -114,9 +114,9 @@ export class mastermatch{
 export class masterReview{
     //masterReview: any = [];
     match_store : any = [];
-    tm_frame: any = [];
+    tm_frame_mastermatching: any = [];
     tm_match_keys: any = [];
-    new_arr: any = [];
+    new_arr_mastermatching: any = [];
 }
 
 export class saveFrame{

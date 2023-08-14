@@ -71,9 +71,11 @@ export class MasterFrameComponent implements OnInit {
           this.res = data;
           this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master-frame', this.res.master_frame);
           this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_frame', this.res.tm_frame);
-          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-new_arr', this.res.new_arr);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-new_arr_masterframe', this.res.new_arr_masterframe);
+          //this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-new_arr', this.res.new_arr);
           this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_new_arr', this.res.tm_new_arr);
-          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-prod_frame', this.res.prod_frame);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-prod_frame_masterframe', this.res.prod_frame_masterframe);
+          //this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-prod_frame', this.res.prod_frame);
           this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-finished_product', this.res.finished_product);
         },
       )

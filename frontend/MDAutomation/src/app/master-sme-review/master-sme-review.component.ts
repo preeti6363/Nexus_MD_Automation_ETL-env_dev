@@ -50,9 +50,9 @@ export class MasterSmeReviewComponent implements OnInit {
     {
     // Retrieve test method data from backend through product service
     this.body.match_store = this.productservice.getMMFrame()
-    this.body.tm_frame=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_frame');
+    this.body.tm_frame_mastermatching=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_frame_mastermatching');
     this.body.tm_match_keys=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_match_keys');
-    this.body.new_arr=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-new_arr');
+    this.body.new_arr_mastermatching=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-new_arr_mastermatching');
 
     console.log(this.body,"tm comp")
     this.productservice.postMasterReview(this.body)
@@ -66,7 +66,7 @@ export class MasterSmeReviewComponent implements OnInit {
           }
           else {
             this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master_review', this.res.master_review);
-            this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_frame', this.res.tm_frame);
+            this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_frame_masterReview', this.res.tm_frame_masterReview);
             this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-matches', this.res.matches);
             this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_match_keys_ui', this.res.tm_match_keys_ui);
           }

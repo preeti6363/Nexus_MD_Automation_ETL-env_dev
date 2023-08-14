@@ -47,8 +47,8 @@ export class MasterMethodMatchComponent implements OnInit {
     {
     // Retrieve test method data from backend through product service
     this.body.test_methods = this.productservice.getTMFrame();
-    this.body.tm_frame=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_frame');
-    this.body.new_arr=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-new_arr');
+    this.body.tm_frame_testmethod=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_frame_testmethod');
+    this.body.new_arr_masterframe=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-new_arr_masterframe');
     this.body.product_load=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-product_load');
     this.body.product_api_call=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-product_api_call');
     console.log('check2')
@@ -59,8 +59,8 @@ export class MasterMethodMatchComponent implements OnInit {
           this.res = data;
           this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master_match', this.res.master_match);
           this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_match_keys', this.res.tm_match_keys);
-          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_frame', this.res.tm_frame);
-          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-new_arr', this.res.new_arr);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_frame_mastermatching', this.res.tm_frame_mastermatching);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-new_arr_mastermatching', this.res.new_arr_mastermatching);
 
                 },
                 error => {

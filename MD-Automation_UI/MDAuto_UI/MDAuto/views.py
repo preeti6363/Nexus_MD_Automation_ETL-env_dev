@@ -519,7 +519,7 @@ def masterframeapi(request):
         data3 = json.loads(tm_new_arr)
         data4 = json.loads(prod_frame)
         context = {'master_frame': data
-            ,'tm_frame': data1 ,'new_arr': data2 ,'tm_new_arr': data3 ,'prod_frame': data4 ,'finished_product':finished_product_list}
+            ,'tm_frame': data1 ,'new_arr_masterframe': data2 ,'tm_new_arr': data3 ,'prod_frame_masterframe': data4 ,'finished_product':finished_product_list}
         return JsonResponse(context)
     except Exception as e:
         print(traceback.format_exc())
@@ -564,8 +564,8 @@ def testmethodapi(request):
         # qs3 = ATmNewArr.objects.all()
         # qs4 = ATmFrame.objects.all()
         #prod_frame = read_frame(qs)
-        prod_frame = pd.DataFrame(result["prod_frame"])
-        new_arr = pd.DataFrame(result["new_arr"])
+        prod_frame = pd.DataFrame(result["prod_frame_masterframe"])
+        new_arr = pd.DataFrame(result["new_arr_masterframe"])
         tm_frame = pd.DataFrame(result["tm_frame"])
         tm_new_arr = pd.DataFrame(result["tm_new_arr"])
         #new_arr = read_frame(qs1)
@@ -602,7 +602,7 @@ def testmethodapi(request):
         data = json.loads(json_records)
         data1 = json.loads(tm_frame)
         context = {'testMethods': data,
-                   'tm_frame':data1}
+                   'tm_frame_testmethod':data1}
         return JsonResponse(context)
     except Exception as e:
         print(traceback.format_exc())
@@ -630,8 +630,8 @@ def mastermatchingapi(request):
         changeRequestID = result["product_load"][0]['changeRequestID']
         rand = result["product_load"][0]['rand']
         #need tm_frame from testmethodapi
-        tm_frame = pd.DataFrame(result["tm_frame"])
-        new_arr = pd.DataFrame(result["new_arr"])
+        tm_frame = pd.DataFrame(result["tm_frame_testmethod"])
+        new_arr = pd.DataFrame(result["new_arr_masterframe"])
         product_api_call_list = result["product_api_call"]
         DI = tm_frame['dataload_id'].iloc[0]
         tm_list = [x['TestMethodID'] for x in test_method_result if type(x) == dict]
@@ -691,7 +691,7 @@ def mastermatchingapi(request):
         data2= json.loads(tm_frame)
         data3 = json.loads(new_arr)
         context = {'master_match': data,
-                   'tm_match_keys': data1,'tm_frame': data2,'new_arr': data3}
+                   'tm_match_keys': data1,'tm_frame_mastermatching': data2,'new_arr_mastermatching': data3}
         return JsonResponse(context)
     except Exception as e:
         print(traceback.format_exc())
@@ -786,13 +786,13 @@ def masterReviewapi(request):
         tm_match_keys_ui['approve_match'] = 'Y'
         # need tm_frame from mastermatchingapi
         #qs = ATmFrame.objects.all()
-        tm_frame = pd.DataFrame(result["tm_frame"])
+        tm_frame = pd.DataFrame(result["tm_frame_mastermatching"])
         # need tm_match_keys from matchingapi
         #qs2 = AMethodMatchStore.objects.all()
         tm_match_keys = pd.DataFrame(result["tm_match_keys"])
         # need new_arr from masterframeapi
         #qs3 = ANewArr.objects.all()
-        new_arr = pd.DataFrame(result["new_arr"])
+        new_arr = pd.DataFrame(result["new_arr_mastermatching"])
         tm_match_keys = tm_match_keys.loc[~(tm_match_keys['approve_match'] == 'Y')]
         tm_match_keys = pd.concat([tm_match_keys, tm_match_keys_ui], ignore_index=True)
         tm_match_keys_ui.rename(
@@ -872,7 +872,7 @@ def masterReviewapi(request):
             data2 = json.loads(matches)
             data3 = json.loads(tm_match_keys_ui)
             context = {'master_review': data,
-                       'tm_frame': data1,'matches': data2,'tm_match_keys_ui': data3,}
+                       'tm_frame_masterReview': data1,'matches': data2,'tm_match_keys_ui': data3,}
             return JsonResponse(context)
     except Exception as e:
         print(traceback.format_exc())
@@ -904,7 +904,7 @@ def reviewapi(request):
             store_data(master_tmrev, 'a_master_review_frame', key)
         #need tm_frame from masterReviewapi
         #qs = ATmFrameIntermediate.objects.all()
-        tm_frame = pd.DataFrame(result["tm_frame"])
+        tm_frame = pd.DataFrame(result["tm_frame_masterReview"])
         # qs1 = ATmFrameReview.objects.all()
         # main_tmrev = read_frame(qs1)
         DI = tm_frame['dataload_id'].iloc[0]
@@ -947,7 +947,7 @@ def modelassignapi(request):
         # need new_arr from mastermatchingapi
         # qs = ANewArr.objects.all()
         # new_arr = read_frame(qs)
-        new_arr = pd.DataFrame(result["new_arr"])
+        new_arr = pd.DataFrame(result["new_arr_mastermatching"])
         # need master_tmrev from reviewapi
         # qs1 = AMasterReviewFrame.objects.all()
         # master_tmrev1 = read_frame(qs1)
@@ -955,7 +955,7 @@ def modelassignapi(request):
         # need tm_frame from mastermatchingapi
         # qs1 = ATmFrameIntermediate.objects.all()
         # tm_frame = read_frame(qs1)
-        tm_frame = pd.DataFrame(result["tm_frame"])
+        tm_frame = pd.DataFrame(result["tm_frame_masterReview"])
         tm_frame = tmt.master_tmrev_exec(tm_frame, master_tmrev, main_tmrev)
         tm_frame_for_model_match = tmt.model_match_prepper(tm_frame, new_arr)
         # perform model matching
@@ -1055,16 +1055,16 @@ def transformapi(request):
         units_dict = units_pull()
         # need new_arr from mastermatchingapi
         #qs = ANewArr.objects.all()
-        new_arr = pd.DataFrame(result["new_arr"])
+        new_arr = pd.DataFrame(result["new_arr_mastermatching"])
         # need prod_frame from masterframeapi
         #qs1 = AProdFrame.objects.all()
-        prod_frame = pd.DataFrame(result["prod_frame"])
+        prod_frame = pd.DataFrame(result["prod_frame_masterframe"])
         # need matches from masterReviewapi
         qs2 = AMatchFrameMm.objects.all()
         match_frame = pd.DataFrame(result["matches"])
         # need tm_frame from masterReviewapi
         #qs2 = ATmFrameIntermediate.objects.all()
-        tm_frame = pd.DataFrame(result["tm_frame"])
+        tm_frame = pd.DataFrame(result["tm_frame_masterReview"])
 
         #qs3 = ATmFrameModelMatched.objects.all()
         # choice needs matches added to it

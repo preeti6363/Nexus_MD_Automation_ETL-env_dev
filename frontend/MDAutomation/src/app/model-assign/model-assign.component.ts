@@ -45,9 +45,9 @@ export class ModelAssignComponent implements OnInit {
     console.log('data:');
     console.log(this.productservice.res.productSampleId);
     this.body.review_frame = this.productservice.getReviewFrame()
-    this.body.new_arr=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-new_arr');
+    this.body.new_arr_mastermatching=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-new_arr_mastermatching');
     this.body.master_tmrev=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-master_tmrev');
-    this.body.tm_frame=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_frame');
+    this.body.tm_frame_masterReview=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_frame_masterReview');
     this.productservice.postMatchAssign(this.body)
       .subscribe(
         data => {
