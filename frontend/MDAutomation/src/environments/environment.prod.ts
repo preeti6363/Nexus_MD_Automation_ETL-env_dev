@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiUrl: 'http://azw-nxautomwind.np-cloud-pg.com:8082/',
+  apiUrl: 'http://azw-nxautomwinq.np-cloud-pg.com:8082/',
 };

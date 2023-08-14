@@ -57,8 +57,8 @@ export class ProductComponent implements OnInit {
       console.log(this.res);
       this.res = this.productservice.getProductFrame();
       this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-new_arr', this.res.new_arr);
-      this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-cat_check', this.res.cat_check);
-      this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-cr_frame', this.res.cr_frame);
+      //this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-cat_check', this.res.cat_check);
+      //this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-cr_frame', this.res.cr_frame);
       this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-product_load', this.res.product_load);
       this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-product_api_call', this.res.product_api_call);
     }
