@@ -5,7 +5,7 @@ import { environment } from 'src/environments/environment';
 import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
 import { catchError } from 'rxjs/operators';
 import { Observable, throwError } from 'rxjs';
-import { LOCAL_STORAGE, StorageService } from 'ngx-webstorage-service';
+import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 import { ProductService } from './product.service';
 
 @Injectable({
@@ -20,7 +20,7 @@ export class AuditTrailService {
   // key that is used to access the data in local storageconst
   // STORAGE_KEY = this.productservice;
 
-  constructor(private httpClient: HttpClient, @Inject(LOCAL_STORAGE) private storage: StorageService, private productservice: ProductService) {
+  constructor(private httpClient: HttpClient, @Inject(SESSION_STORAGE) private storage: StorageService, private productservice: ProductService) {
     this.httpOptions = {
       headers: new HttpHeaders({'Content-Type': 'application/json'})
     };
@@ -56,9 +56,16 @@ export class AuditTrailService {
       'Something bad happened; please try again later.');
   }
   public clearStorage() : void{
-    console.log('clearing storage');
+    console.log('clearing storage without');
     this.storage.clear();
   }
+
+  public clearStorageKey(username: string): void{
+    console.log('clearing storage:');
+    console.log(username)
+    this.storage.remove(username);
+  }
+
   public storeOnLocalStorage(username: string, data: string): void {
 
     // get array of tasks from local storage
