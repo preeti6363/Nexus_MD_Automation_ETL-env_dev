@@ -56,13 +56,10 @@ export class AuditTrailService {
       'Something bad happened; please try again later.');
   }
   public clearStorage() : void{
-    console.log('clearing storage without');
     this.storage.clear();
   }
 
   public clearStorageKey(username: string): void{
-    console.log('clearing storage:');
-    console.log(username)
     this.storage.remove(username);
   }
 

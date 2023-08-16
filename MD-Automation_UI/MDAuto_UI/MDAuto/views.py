@@ -357,6 +357,7 @@ def productapi(request):
                  'cr_frame':cr_frame,
                  'a_dataload' : dataload
                  }
+
         product_load = product_load.append(product_dict, ignore_index=True)
         
         store_data(dataload, 'a_dataload', key)
@@ -393,6 +394,7 @@ def productapi(request):
 #     value = request.session[key]
 #     return value
 
+
 @csrf_exempt
 def masterframeapi(request):
     # DESCRIPTION: performs all steps after user intervention is completed to create
@@ -417,11 +419,11 @@ def masterframeapi(request):
         rand = result["product_load"][0]['rand']
 
         units_dict = units_pull()
-        prod_frame =pd.DataFrame(result["product"]).reset_index(drop=True)
+        prod_frame = pd.DataFrame(result["product"]).reset_index(drop=True)
         new_arr = pd.DataFrame(result["new_arr"]).reset_index(drop=True)
         DI = prod_frame['dataload_id'].iloc[0]
         new_arr = new_arr[new_arr['S_GCAS'].isin(product_list)]
-        #new_arr = new_arr[new_arr["BAP_SAP_TYPE"] != 'FERT']
+        # new_arr = new_arr[new_arr["BAP_SAP_TYPE"] != 'FERT']
         prod_frame = prod_frame[prod_frame['U_REFERENCEKEY'].isin(fp_product_list)]
         # added to mitigate failure to load master frame the first time Part masters are shown to user
         if (AMasterFrame.objects == True):
@@ -461,7 +463,7 @@ def masterframeapi(request):
             master_frame['dataload_id'] = DI
         store_data(tm_frame, 'a_tm_frame', key)
         store_data(new_arr, 'a_new_arr', key)
-        store_data(master_frame, 'a_master_frame', key) # already posted to next API
+        store_data(master_frame, 'a_master_frame', key)  # already posted to next API
         store_data(tm_new_arr, 'a_tm_new_arr', key)
         store_data(prod_frame, 'a_prod_frame', key)
         # parsing the DataFrame in json format.
@@ -481,7 +483,8 @@ def masterframeapi(request):
         data3 = json.loads(tm_new_arr)
         data4 = json.loads(prod_frame)
         context = {'master_frame': data
-            ,'tm_frame': data1 ,'new_arr_masterframe': data2 ,'tm_new_arr': data3 ,'prod_frame_masterframe': data4 ,'finished_product':finished_product_list}
+            , 'tm_frame': data1, 'new_arr_masterframe': data2, 'tm_new_arr': data3, 'prod_frame_masterframe': data4,
+                   'finished_product': finished_product_list}
         return JsonResponse(context)
     except Exception as e:
         print(traceback.format_exc())
@@ -542,7 +545,7 @@ def testmethodapi(request):
         data = json.loads(json_records)
         data1 = json.loads(tm_frame)
         context = {'testMethods': data,
-                   'tm_frame_testmethod':data1}
+                   'tm_frame_testmethod': data1}
         return JsonResponse(context)
     except Exception as e:
         print(traceback.format_exc())
@@ -621,10 +624,10 @@ def mastermatchingapi(request):
         new_arr = new_arr.reset_index(drop=True).to_json(orient='records')
         data = json.loads(json_records)
         data1 = json.loads(tm_match_keys)
-        data2= json.loads(tm_frame)
+        data2 = json.loads(tm_frame)
         data3 = json.loads(new_arr)
         context = {'master_match': data,
-                   'tm_match_keys': data1,'tm_frame_mastermatching': data2,'new_arr_mastermatching': data3}
+                   'tm_match_keys': data1, 'tm_frame_mastermatching': data2, 'new_arr_mastermatching': data3}
         return JsonResponse(context)
     except Exception as e:
         print(traceback.format_exc())
@@ -686,7 +689,7 @@ def matchingapi(request):
         data = json.loads(json_records)
         data1 = json.loads(master_match_ui)
         context = {'match_store': data,
-                   'master_match_ui':data1}
+                   'master_match_ui': data1}
         return JsonResponse(context)
     except Exception as e:
         print(traceback.format_exc())
@@ -767,7 +770,7 @@ def masterReviewapi(request):
             store_data(tm_frame, 'a_tm_frame_intermediate', key)
             store_data(matches, 'a_match_frame_mm', key)
             # parsing the DataFrame in json format.
-            matches = matches.loc[:,~matches.columns.duplicated()]
+            matches = matches.loc[:, ~matches.columns.duplicated()]
             json_records = master_tmrev.reset_index(drop=True).to_json(orient='records')
             tm_frame = tm_frame.reset_index(drop=True).to_json(orient='records')
             matches = matches.reset_index(drop=True).to_json(orient='records')
@@ -777,7 +780,7 @@ def masterReviewapi(request):
             data2 = json.loads(matches)
             data3 = json.loads(tm_match_keys_ui)
             context = {'master_review': data,
-                       'tm_frame_masterReview': data1,'matches': data2,'tm_match_keys_ui': data3,}
+                       'tm_frame_masterReview': data1, 'matches': data2, 'tm_match_keys_ui': data3, }
             return JsonResponse(context)
     except Exception as e:
         print(traceback.format_exc())
@@ -816,7 +819,7 @@ def reviewapi(request):
         master_tmrev = master_tmrev.reset_index(drop=True).to_json(orient='records')
         data = json.loads(json_records)
         data1 = json.loads(master_tmrev)
-        context = {'review_frame': data , 'master_tmrev':data1}
+        context = {'review_frame': data, 'master_tmrev': data1}
         return JsonResponse(context)
     except Exception as e:
         print(traceback.format_exc())
@@ -866,7 +869,7 @@ def modelassignapi(request):
         data = json.loads(json_records)
         data1 = json.loads(tm_frame_for_model_match)
         context = {'model_frame': data,
-                   'tm_frame_for_model_match':data1}
+                   'tm_frame_for_model_match': data1}
         return JsonResponse(context)
     except Exception as e:
         print(traceback.format_exc())
