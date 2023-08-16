@@ -59,6 +59,11 @@ export class AuditTrailService {
     console.log('clearing storage');
     this.storage.clear();
   }
+
+public clearStorage(username :string) : void{
+  console.log('clearing storage:'+ username);
+  this.storage.remove(username);
+}
   public storeOnLocalStorage(username: string, data: string): void {
 
     // get array of tasks from local storage
@@ -69,6 +74,7 @@ export class AuditTrailService {
     //     data= data
     // );
     // insert updated array to local storage
+    console.log
     this.storage.set(username, data);
     console.log(this.storage.get(username) || 'LocaL storage is empty');
   }
