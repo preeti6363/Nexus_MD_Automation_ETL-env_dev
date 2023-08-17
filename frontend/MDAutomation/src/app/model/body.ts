@@ -98,7 +98,7 @@ export class login{
 
 export class masterFrame{
     masterFrame: any = [];
-    new_arr: any = [];
+    //new_arr: any = [];
     product_load: any = [];
 }
 

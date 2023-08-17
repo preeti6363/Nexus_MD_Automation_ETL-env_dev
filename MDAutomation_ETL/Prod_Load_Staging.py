@@ -137,7 +137,7 @@ class Prod_Load_Staging:
         pv_frame['U_UNITSID'] = 'Each'
         pv_frame['U_AUTORELEASEFLAG'] = self.check_auto_batch_approval(product_api_call_list)
         pv_frame['U_TYPEOFWORK'] = self.select_type_of_work(product_api_call_list)
-        pv_frame['SPECID'] =  new_arr.apply(lambda x: help.spec_id_mods(x['S_APPLICATION'], x['S_TEST_GROUP'], x['S_GCAS'], x['FP_SITECODE']), axis = 1)
+        pv_frame['SPECID'] = self.specID_check(product_api_call_list, new_arr, help)
         pv_frame['SAVESPECVERSIONASCURRENT'] = 'Y'
         pv_frame['SPECVERSIONID'] = 'C'
         pv_frame['APPLYFLAG'] = 'N'
@@ -180,7 +180,7 @@ class Prod_Load_Staging:
         pv_frame_ce['U_UNITSID'] = 'Each'
         pv_frame_ce['U_AUTORELEASEFLAG'] = self.check_auto_batch_approval(product_api_call_list)
         pv_frame_ce['U_TYPEOFWORK'] = self.select_type_of_work(product_api_call_list)
-        pv_frame_ce['SPECID'] = new_arr.apply(lambda x: help.spec_id_mods(x['S_APPLICATION'], x['S_TEST_GROUP'], x['S_GCAS'], x['FP_SITECODE']), axis=1)
+        pv_frame_ce['SPECID'] = self.specID_check(product_api_call_list, new_arr, help)
         pv_frame_ce['SAVESPECVERSIONASCURRENT'] = 'Y'
         pv_frame_ce['SPECVERSIONID'] = 'C'
         pv_frame_ce['APPLYFLAG'] = 'N'
@@ -290,3 +290,11 @@ class Prod_Load_Staging:
     def select_type_of_work(self, product_api_call_list):
         for i in product_api_call_list:
             return i['typeOfWorks']
+
+    def specID_check(self,product_api_call_list ,new_arr ,help):
+        for i in product_api_call_list:
+            if i["SamplingPlanId"] == "":
+                return ""
+            else:
+                return  new_arr.apply(lambda x: help.spec_id_mods(x['S_APPLICATION'], x['S_TEST_GROUP'], x['S_GCAS'], x['FP_SITECODE']),
+                      axis=1)

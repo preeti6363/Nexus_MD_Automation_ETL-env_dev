@@ -352,26 +352,23 @@ def productapi(request):
                  'gcas_str': gcas_list,
                  'site_code_str': site_code_list,
                  'rand': rand,
-                 'df_componentEquivalents':df_componentEquivalents,
                  'cat_check':cat_check,
                  'cr_frame':cr_frame,
+                 'username': username,
                  'a_dataload' : dataload
                  }
 
         product_load = product_load.append(product_dict, ignore_index=True)
-        
+        df_componentEquivalentsName = f"""{username}.df_componentEquivalents"""
+        help.write_pickle_dataframe(df_componentEquivalents, df_componentEquivalentsName)
+        help.write_pickle_dataframe(new_arr, f"""{username}.new_arr""")
         store_data(dataload, 'a_dataload', key)
         # parsing the DataFrame in json format.
-        #setsession(request ,"df_componentEquivalents",df_componentEquivalents)
         json_records = prod_frame.reset_index(drop=True).to_json(orient='records')
-        new_arr = new_arr.reset_index(drop=True).to_json(orient='records')
         product_load_json = product_load.reset_index(drop=True).to_json(orient='records')
-        #df_componentEquivalents = df_componentEquivalents.reset_index(drop=True).to_json(orient='records')
         data = json.loads(json_records)
-        data1 = json.loads(new_arr)
-        #data2 = json.loads(df_componentEquivalents)
         product_load = json.loads(product_load_json)
-        context = {'products': data, 'new_arr': data1,'product_load':product_load ,'product_api_call':result}
+        context = {'products': data,'product_load':product_load ,'product_api_call':result}
         return JsonResponse(context)
     except Exception as e:
         print(traceback.format_exc())
@@ -380,20 +377,6 @@ def productapi(request):
         response.status_code = 400
         print('response_data:', response_data)
     return response
-
-# @csrf_exempt
-# def setsession(request ,key ,value):
-#     #request.session['sname'] = key
-#
-#     request.session[key] = value
-#     #print('data for df' , request.session[key])
-#     #return HttpResponse("session is set")
-#
-# @csrf_exempt
-# def getsession(request,key):
-#     value = request.session[key]
-#     return value
-
 
 @csrf_exempt
 def masterframeapi(request):
@@ -410,6 +393,7 @@ def masterframeapi(request):
         result = json.loads(request.body)
         # df_equ = getsession(request ,df_componentEquivalents)
         # print(df_equ)
+        new_arr = help.read_pickle_dataframe(f"""{result["product_load"][0]['username']}.new_arr""")
         finished_product = help.get_finished_product(result["product"])
         finished_product_list.append(finished_product)
         product_list = [x['U_REFERENCEKEY'] for x in result["product"] if type(x) == dict]
@@ -420,15 +404,15 @@ def masterframeapi(request):
 
         units_dict = units_pull()
         prod_frame = pd.DataFrame(result["product"]).reset_index(drop=True)
-        new_arr = pd.DataFrame(result["new_arr"]).reset_index(drop=True)
+        #new_arr = pd.DataFrame(result["new_arr"]).reset_index(drop=True)
         DI = prod_frame['dataload_id'].iloc[0]
         new_arr = new_arr[new_arr['S_GCAS'].isin(product_list)]
-        # new_arr = new_arr[new_arr["BAP_SAP_TYPE"] != 'FERT']
+        new_arr = new_arr[new_arr["BAP_SAP_TYPE"] != 'FERT']
         prod_frame = prod_frame[prod_frame['U_REFERENCEKEY'].isin(fp_product_list)]
         # added to mitigate failure to load master frame the first time Part masters are shown to user
-        if (AMasterFrame.objects == True):
-            qs2 = AMasterFrame.objects.all()
-            master_frame_old = read_frame(qs2)
+        # if (AMasterFrame.objects == True):
+        #     qs2 = AMasterFrame.objects.all()
+        #     master_frame_old = read_frame(qs2)
         tm_frame = tmt.tm_transform(new_arr, help, test, site_info, key, units_dict)
         master_frame, tm_new_arr = tmt.master_remove_stage(tm_frame, new_arr)
         if (typeApprove):
@@ -472,11 +456,6 @@ def masterframeapi(request):
         new_arr = new_arr.reset_index(drop=True).to_json(orient='records')
         tm_new_arr = tm_new_arr.reset_index(drop=True).to_json(orient='records')
         prod_frame = prod_frame.reset_index(drop=True).to_json(orient='records')
-        data = []
-        data1 = []
-        data2 = []
-        data3 = []
-        data4 = []
         data = json.loads(json_records)
         data1 = json.loads(tm_frame)
         data2 = json.loads(new_arr)
@@ -909,8 +888,9 @@ def transformapi(request):
         DepartmentID = result["product_load"][0]['DepartmentID']
         cr_frame = result["product_load"][0]['cr_frame']
         cr_frame = pd.DataFrame(cr_frame)
-        df_componentEquivalents = result["product_load"][0]['df_componentEquivalents']
-        df_componentEquivalents = pd.DataFrame(df_componentEquivalents)
+        df_componentEquivalentsName = f"""{result["product_api_call"]["username"]}.df_componentEquivalents"""
+        df_componentEquivalents = help.read_pickle_dataframe(df_componentEquivalentsName)
+
         site_code_str = ' '.join(site_code_str)
         site_code = site_code_str[0] if (type(site_code_str) == 'list') else site_code_str
         # Load data from models/ mssql database

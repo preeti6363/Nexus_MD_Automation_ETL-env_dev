@@ -63,13 +63,13 @@ export class MasterFrameComponent implements OnInit {
       // Retrieve test method data from backend through product service
       this.body.masterFrame = this.productservice.getProductSelect()
       console.log('getting data from local for product:');
-      this.body.new_arr=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-new_arr');
+      //this.body.new_arr=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-new_arr');
       this.body.product_load=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-product_load');
       this.productservice.postMasterFrame(this.body)
       .subscribe(
         data => {
           this.res = data;
-          this.AuditTrailService.clearStorageKey(this.productservice.username+'-new_arr');
+          //this.AuditTrailService.clearStorageKey(this.productservice.username+'-new_arr');
           this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master_frame', this.res.master_frame);
           this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_frame', this.res.tm_frame);
           this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-new_arr_masterframe', this.res.new_arr_masterframe);

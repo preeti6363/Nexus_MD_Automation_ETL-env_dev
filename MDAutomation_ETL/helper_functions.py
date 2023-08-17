@@ -1,3 +1,4 @@
+import cx_Oracle
 import numpy as np
 import pandas as pd
 import pickle
@@ -2451,17 +2452,14 @@ class helper_functions:
         for key, value in attributes.items():
             if key != 'self' and value:
                 where += " AND " + str(key) + " = '" + str(value) + "'"
-
+        dsn_tns = cx_Oracle.makedsn(self.key.def_cred.makedsn1, self.key.def_cred.makedsn2, self.key.def_cred.makedsn3)
+        pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
+        conn = pool.acquire(user=self.key.def_cred.user, password=self.key.def_cred.password)
         sql = "SELECT * FROM LV_SENSORY_PROD.CHANGELOG " + where
-        df = self.query_oracle_to_df(sql)
-
-        return df
-
-    def query_oracle_to_df(self, sql):
-        # os.chdir(key.ch_dir)
-        # df = pd.read_sql_query(sql, con=key.conn_mdps())
-        df = pd.read_sql_query(sql, con=key.conn)
+        print('sql for changelog', sql)
+        df = pd.read_sql_query(sql, con=conn)
         df = df.rename(columns=str.lower)
+        conn.close()
         return df
 
     def checkin_changelog(self, changelogid, headers, verify):
