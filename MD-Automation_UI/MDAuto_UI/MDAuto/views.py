@@ -1,28 +1,12 @@
-from os import read, stat_result
-from pickle import TRUE
-from re import T, match
-from time import process_time_ns
-from typing import Sequence
-from django import utils
-from django.db.models.query import QuerySet
 from django.shortcuts import render, redirect
-from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, HttpResponseRedirect, HttpResponseNotAllowed
 from django.contrib.auth.models import User
-from numpy.core.defchararray import count
-from numpy.core.fromnumeric import prod
-from requests.models import Response
-from sqlalchemy import engine
-from sqlalchemy.log import echo_property
 from rest_framework import viewsets, permissions, status
-from rest_framework.response import Response
 from . import serializers
 import pandas as pd
 
 pd.options.mode.chained_assignment = None  # default='warn'
-import json
 from django.http import JsonResponse
-from pandas import DataFrame
 from MDAutomation_ETL import (Config_FPM, Extraction_Verification, helper_functions, Prod_Load_Staging, MD_Load_Key,
                               Specification_Transformation, Spec_Load_Staging, SamplingPlan_Transformation,
                               SP_Load_Staging, UI_Transformation, Category_Load_Staging)
@@ -31,7 +15,6 @@ from MDAutomation_ETL import (Site_Info, Testing, TestMethod_Transformation, TM_
                               TM_Template_Verification, TM_Template_Transformation, API_Load)
 from NEXUS_CMT_CHECKER.CMT_Checker_Main import cmt_checker_main
 from django.views.decorators.csrf import csrf_exempt
-from django.views import View
 import json, sys
 import logging
 import traceback
@@ -42,12 +25,10 @@ from .models import (ADataload, AMasterFrame, AReviewFrame, ATmNewArr, MDAutoPos
                      TrnUnits, ATmFrameForModelMatch, AMatchFrameMm, AMasterFrame, ATmNewArr, AMasterMatchStore,
                      ATmFrameIntermediate,
                      AMasterReviewFrame, ACounter, ATmFrameReview, ATmFrameModelMatched)
-import sqlalchemy as sa
 from .utils import store_data, store_data_append
 from django_pandas.io import read_frame
 from datetime import datetime
-from numpy import random
-from rest_framework.views import exception_handler
+
 
 # Instantiate Base Classes
 key = MD_Load_Key.MD_Load_Key()
@@ -1229,12 +1210,18 @@ def dataloadapi(request):
         print("*** BEGIN DataLoad Audit Table Fetch ***")
         qs = ADataload.objects.all()
         dl_frame = read_frame(qs)
+        print('getting data')
         new_json = dl_frame.to_json(orient='records')
+        print('getting data1')
         request.session['dl_frame'] = new_json
+        print('getting data2')
         # parsing the DataFrame in json format.
         json_records = dl_frame.reset_index(drop=True).to_json(orient='records')
+        print('getting data3')
         data = []
         data = json.loads(json_records)
+        print(data)
+        print('getting data4')
         context = {'dataload': data}
         return JsonResponse(context)
     except Exception as e:

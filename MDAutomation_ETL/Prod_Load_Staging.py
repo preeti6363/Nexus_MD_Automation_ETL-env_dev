@@ -107,14 +107,11 @@ class Prod_Load_Staging:
         # Create Product Variants without a supplier and manufacturer - this is a fix for the SAP Integration may be removed at a future date
         #pv_frame['PRODVARIANTDESC'] = new_arr['S_GCAS'] + ' Common ' + new_arr['FP_SITECODE']
         pv_frame['PRODVARIANTDESC'] = help.get_prodvariant_desc(new_arr,finished_product_list)
-        print('pv rame desc',pv_frame['PRODVARIANTDESC'])
         pv_frame['PRODVARIANTTYPE'] = help.get_prodvariant_type(new_arr,finished_product_list)
-        print('pv frame type', pv_frame['PRODVARIANTTYPE'])
         pv_frame['PRODVARIANTRULEID'] = 'ManuallyAdjusted'
         pv_frame['SAMPLINGPLANID'] = st.checkSamplingPlanId(product_api_call_list, new_arr,finished_product_list)
         pv_frame['CURRENTSTATEID'] = 'Unqualified'
         pv_frame['PRODUCTID'] =  prod_version +  help.get_prodvariant_id(new_arr,finished_product_list)
-        print('pv product id ' ,pv_frame['PRODUCTID'] )
         pv_frame['USERSEQUENCE'] = 1
         pv_frame['AUDITSEQUENCE'] = 1
         pv_frame['CREATEDT'] = today.strftime("%d-%b-%Y")
@@ -231,18 +228,14 @@ class Prod_Load_Staging:
                                 from s_prodvariant
                                 where productid in ({0}) and productionsiteaddressid = {1} 
                                 and activeflag = 'Y' '''.format(product_id_sql_string, sitecode)
-        print('sql_prodVarId' , sql_prodVarId)
         prodvar_exist = pd.read_sql(sql_prodVarId, con=conn)
         prodvar_exist = prodvar_exist.fillna('')
 
         if prodvar_exist.empty:
-
-            print('pv exits')
             pv_frame = pv_frame.copy().fillna('')
             update_pv_frame = pv_frame[pv_frame['SAMPLINGPLANID'] == 'No Samples']
             # No existing product variants
         else:
-            print('pv  not exits')
             prodvar_exist['KEY'] = prodvar_exist['PRODUCTID'] + prodvar_exist['E_SUPPLIERADDRESSID']
             pv_frame['KEY'] = pv_frame['PRODUCTID'] + pv_frame['SUPPLIERADDRESSID']
 

@@ -2443,7 +2443,6 @@ class helper_functions:
 
     def get_change_log(self, changelogid=False, changerequestid=False, linksdcid=False, linkkeyid1=False,
                        linkkeyid2=False):
-        print('Quering Change Log Records...')
         # Gets all the attributes and assigns them to a dictionary.
         attributes = locals()
 

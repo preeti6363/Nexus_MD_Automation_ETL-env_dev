@@ -69,7 +69,6 @@ export class MasterFrameComponent implements OnInit {
       .subscribe(
         data => {
           this.res = data;
-          //this.AuditTrailService.clearStorageKey(this.productservice.username+'-new_arr');
           this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master_frame', this.res.master_frame);
           this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_frame', this.res.tm_frame);
           this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-new_arr_masterframe', this.res.new_arr_masterframe);
