@@ -2,7 +2,7 @@ import { Component, OnInit, Inject } from '@angular/core';
 import { FormControl, FormGroup, FormBuilder, Validators, FormArray } from '@angular/forms';
 import { ProductService } from '../services/product.service';
 import { Routes, RouterModule, Router } from '@angular/router';
-import { LOCAL_STORAGE, StorageService } from 'ngx-webstorage-service';
+import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 import { Body, SiteCode } from '../model/body';
 import { catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
@@ -68,7 +68,7 @@ export class ProductSelectComponent implements OnInit {
     { catalogname: '', value:'Select'},
     { catalogname: 'Retain', value:'Retain'}
   ];
-  constructor(private router: Router, private productservice: ProductService, private formBuilder: FormBuilder, @Inject(LOCAL_STORAGE) private storage: StorageService) {
+  constructor(private router: Router, private productservice: ProductService, private formBuilder: FormBuilder, @Inject(SESSION_STORAGE) private storage: StorageService) {
     this.ProductDetails = this.formBuilder.group({
       SiteCode: [{value: '', disabled: false}, Validators.required],
       GCAS: [{value: '', disabled: false}, Validators.required],

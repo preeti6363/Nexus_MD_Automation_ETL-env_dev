@@ -2,7 +2,7 @@ import { Component, OnInit, ViewChild, Inject } from '@angular/core';
 import { ProductService } from '../services/product.service';
 import { AgGridAngular } from 'ag-grid-angular';
 import { Router } from '@angular/router';
-import { LOCAL_STORAGE, StorageService } from 'ngx-webstorage-service';
+import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 import { AuditTrailService } from '../services/audit-trail.service';
 
 @Component({
@@ -19,7 +19,7 @@ export class ModelAssignComponent implements OnInit {
   errorMsg: any = '';
   errMsg: any = '';
 
-  constructor(private productservice: ProductService, private router: Router, @Inject(LOCAL_STORAGE) private storage: StorageService, private AuditTrailService: AuditTrailService) { }
+  constructor(private productservice: ProductService, private router: Router, @Inject(SESSION_STORAGE) private storage: StorageService, private AuditTrailService: AuditTrailService) { }
   columnDefs = [
     { field: 'WORKITEMID', editable: true , sortable: true, filter: true,  headerName: 'Model ID', resizable: true, suppressSizeToFit: false, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true, checkboxSelection: true},
     { field: 'TestMethodID', sortable: true, filter: true,  headerName: 'Test Method ID', resizable: true, suppressSizeToFit: false}
@@ -57,6 +57,7 @@ export class ModelAssignComponent implements OnInit {
             // this.router.navigate(['home/prod-select']);
           }
           else {
+            this.AuditTrailService.storeOnLocalStorage(this.productservice.username,this.res);
             this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-model-assign', this.res.model_frame);
             this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_frame_for_model_match', this.res.tm_frame_for_model_match);
           }

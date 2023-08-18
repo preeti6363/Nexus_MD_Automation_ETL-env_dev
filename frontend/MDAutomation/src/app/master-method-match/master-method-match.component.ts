@@ -2,7 +2,7 @@ import { Component, OnInit, ViewChild, Inject } from '@angular/core';
 import { ProductService } from '../services/product.service';
 import { AgGridAngular } from 'ag-grid-angular';
 import { Router } from '@angular/router';
-import { LOCAL_STORAGE, StorageService } from 'ngx-webstorage-service';
+import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 import { AuditTrailService } from '../services/audit-trail.service';
 
 @Component({
@@ -18,7 +18,7 @@ export class MasterMethodMatchComponent implements OnInit {
   SelectedTM: any = [];
   errMsg: any = [];
 
-  constructor(private productservice: ProductService, private router: Router, @Inject(LOCAL_STORAGE) private storage: StorageService, private AuditTrailService: AuditTrailService) { }
+  constructor(private productservice: ProductService, private router: Router, @Inject(SESSION_STORAGE) private storage: StorageService, private AuditTrailService: AuditTrailService) { }
   columnDefs = [
     // { field: '', headerName: '', cellRenderer: this.checkseln.bind(this), checkboxSelection: true, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true},
     { field: 'MASTER_GCAS', sortable: true, filter: true,  headerName: 'Master GCAS', resizable: true, suppressSizeToFit: true, checkboxSelection: true, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true},
@@ -57,6 +57,7 @@ export class MasterMethodMatchComponent implements OnInit {
       .subscribe(
         data => {
           this.res = data;
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username,this.res);
           this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master_match', this.res.master_match);
           this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_match_keys', this.res.tm_match_keys);
           this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_frame_mastermatching', this.res.tm_frame_mastermatching);

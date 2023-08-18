@@ -6,7 +6,7 @@ import { FormControl, FormGroup } from '@angular/forms';
 import { AgGridAngular } from 'ag-grid-angular';
 import { Routes, RouterModule, Router } from '@angular/router';
 import { AuditTrailService } from '../services/audit-trail.service';
-import { LOCAL_STORAGE, StorageService } from 'ngx-webstorage-service';
+import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 
 @Component({
   selector: 'app-testmethod-select',
@@ -20,7 +20,7 @@ export class TestmethodSelectComponent implements OnInit {
   body: any = [];
   SelectedTM: any = [];
   isAlreadyLoaded: boolean= false;
-  constructor(public productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(LOCAL_STORAGE) private storage: StorageService) { }
+  constructor(public productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService) { }
   // Column properties for Ag-Grid
   columnDefs = [
     { field: '', cellRenderer: this.checkseln.bind(this), checkboxSelection: true, headerName: '', headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true},
@@ -69,11 +69,12 @@ export class TestmethodSelectComponent implements OnInit {
       this.body.tm_new_arr=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_new_arr');
       this.body.prod_frame_masterframe=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-prod_frame_masterframe');
       this.body.product_load=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-product_load');
-      
+
       this.productservice.postTestMethod(this.body)
       .subscribe(
         data => {
           this.res = data;
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username,this.res);
           this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-test-method', this.res.testmethods);
           this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_frame_testmethod', this.res.tm_frame_testmethod);
                 },

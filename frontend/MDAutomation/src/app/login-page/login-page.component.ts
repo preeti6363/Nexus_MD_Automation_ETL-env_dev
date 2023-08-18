@@ -6,7 +6,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { Routes, RouterModule, Router } from '@angular/router';
 import {throwError} from 'rxjs';
 import { AuditTrailService } from '../services/audit-trail.service';
-import { LOCAL_STORAGE, StorageService } from 'ngx-webstorage-service';
+import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 
 @Component({
   selector: 'app-login-page',
@@ -34,7 +34,7 @@ export class LoginPageComponent implements OnInit {
   public posts: any;
   public new_post: any;
 
-  constructor(public productservice: ProductService, private router: Router, private formBuilder: FormBuilder, private AuditTrailService: AuditTrailService, @Inject(LOCAL_STORAGE) private storage: StorageService) {
+  constructor(public productservice: ProductService, private router: Router, private formBuilder: FormBuilder, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService) {
     this.login = this.formBuilder.group({
       username: [{value: '', disabled: false}, Validators.required],
       password: [{value: '', disabled: false}, Validators.required]

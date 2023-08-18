@@ -2,7 +2,7 @@ import { Component, OnInit, ViewChild, Inject } from '@angular/core';
 import { ProductService } from '../services/product.service';
 import { AgGridAngular } from 'ag-grid-angular';
 import { Router } from '@angular/router';
-import { LOCAL_STORAGE, StorageService } from 'ngx-webstorage-service';
+import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 import { AuditTrailService } from '../services/audit-trail.service';
 
 @Component({
@@ -20,7 +20,7 @@ export class MethodMatchComponent implements OnInit {
   errorDefault: any = [];
   isGridAPIReady: any = true;
 
-  constructor(private productservice: ProductService, private router: Router, @Inject(LOCAL_STORAGE) private storage: StorageService, private AuditTrailService: AuditTrailService) { }
+  constructor(private productservice: ProductService, private router: Router, @Inject(SESSION_STORAGE) private storage: StorageService, private AuditTrailService: AuditTrailService) { }
   columnDefs = [
     { field: 'approve_match', sortable: true, filter: true, headerName: '', resizable: true, suppressSizeToFit: true, cellRenderer: this.checkseln.bind(this), checkboxSelection: true, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true},
     { field: 'source_label_s_field',sortable: true, filter: true,  headerName: 'Source Label(s)', resizable: true, suppressSizeToFit: true, editable: true, headerCheckboxSelection: false, headerCheckboxSelectionFilteredOnly: false},
@@ -55,7 +55,7 @@ export class MethodMatchComponent implements OnInit {
     this.body.tm_frame=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_frame');
     this.body.master_match=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-master_match');
     this.body.tm_match_keys=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_match_keys');
-    
+
     console.log('check2')
     // console.log(this.body,"tm comp")
     this.productservice.postMethodMatch(this.body)
@@ -70,6 +70,7 @@ export class MethodMatchComponent implements OnInit {
 
           }
           else {
+            this.AuditTrailService.storeOnLocalStorage(this.productservice.username,this.res);
             this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master_store', this.res.master_store);
             this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master_match_ui', this.res.master_match_ui);
           }

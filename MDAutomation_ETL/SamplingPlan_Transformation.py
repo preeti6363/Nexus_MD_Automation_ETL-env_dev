@@ -23,11 +23,6 @@ class SamplingPlan_Transformation:
                     return new_arr['S_GCAS'].astype(str) + '_Common_' + new_arr['FP_SITECODE'].astype(str)
                 else:
                     return i["SamplingPlanId"]
-        # for i in product_api_call_list:
-        #     if i["SamplingPlanId"] == "" :
-        #         return new_arr['S_GCAS'].astype(str) + '_Common_' + new_arr['FP_SITECODE'].astype(str)
-        #     else:
-        #         return i["SamplingPlanId"]
 
     def checkSamplingPlanDesc(self, product_api_call_list, new_arr):
         for i in product_api_call_list:
