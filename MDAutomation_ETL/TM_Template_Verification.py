@@ -82,7 +82,8 @@ class TM_Template_Verification:
         # ignore those rows that are empty
         df = df[df[column_name] != '']
         # return dataframe of fields that don't have a parent in the system
-        new_violators = df[~df[column_name].isin(id_series[field_name])]
+        new_violators = df[~df[column_name].apply(str.lower).isin(id_series[field_name].apply(str.lower))]
+        #new_violators = df[~df[column_name].isin(id_series[field_name])]
         # label the violations with the violation found
         new_violators['ViolationID'] = 'Parent key does not exist in ' + table_name + ' table.\n ' + column_name + ' should match an existing item in the ' + field_name + ' field'
         # append the new violations to the violations frame
@@ -312,9 +313,12 @@ class TM_Template_Verification:
         # Name            Date         Reason                                Github Commit
         # Siraz    04/20/2021    Created  Check Destination DB for Load Errors prior to executing load
         # specify tables, fields and columns to be checked for parent key errors
-        table_name_list = ['UNITS', 'REFTYPE', 'INSTRUMENTTYPE']
-        field_name_list = ['UNITSID', 'REFTYPEID', 'INSTRUMENTTYPEID']
-        column_name_list = ['Units', 'RefType', 'IntegratedInstrumentType']
+        # table_name_list = ['UNITS', 'REFTYPE', 'INSTRUMENTTYPE']
+        # field_name_list = ['UNITSID', 'REFTYPEID', 'INSTRUMENTTYPEID']
+        # column_name_list = ['Units', 'RefType', 'IntegratedInstrumentType']
+        table_name_list = ['INSTRUMENTTYPE','REFTYPE','UNITS']
+        field_name_list = ['INSTRUMENTTYPEID','REFTYPEID','UNITSID']
+        column_name_list = ['IntegratedInstrumentType','RefType','Units']
         df_list = [df, df, df]
         # add the parent key violations to the violations dataframe
         for i, table_string in enumerate(table_name_list):
