@@ -119,7 +119,6 @@ def loginapi(request):
         response.status_code = 400
     return response
 
-
 @csrf_exempt
 def productapi(request):
     # DESCRIPTION: to view product web page in UI
@@ -862,7 +861,11 @@ def transformapi(request):
         prod_frame = pd.DataFrame(result["prod_frame_masterframe"])
         match_frame = pd.DataFrame(result["matches"])
         tm_frame = pd.DataFrame(result["tm_frame_masterReview"])
-
+        tm_frame = pd.merge(match_frame[['GeneratedTMID', 'SuggestedParameter', 'JoinKey']],
+                            tm_frame,
+                            how='inner', on=['JoinKey', 'GeneratedTMID', 'SuggestedParameter'])
+        tm_frame = tm_frame.fillna('')
+        help.excel(tm_frame, 'tm_frame_after_matching')
         # choice needs matches added to it
         if not tm_frame_model_matched_ui.empty:
             tm_frame_model_matched = tmt.choice_model_ex(tm_frame_model_matched_ui, new_arr)
