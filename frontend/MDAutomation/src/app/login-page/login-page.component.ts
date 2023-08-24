@@ -142,6 +142,7 @@ export class LoginPageComponent implements OnInit {
           this.productservice.username = this.loginForm['user']
           this.productservice.setProductFrame(this.loginForm);
           this.router.navigate(['/home']);
+          //this.router.navigate(['https://fedauthtst.pg.com/idp/startSSO.ping?PartnerSpId=FPDLA']);
         }},
         error => {
         if (error.error instanceof ErrorEvent) {

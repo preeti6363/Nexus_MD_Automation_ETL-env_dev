@@ -1,6 +1,6 @@
 from django.conf.urls import url
 from django.urls import path, include
-from .views import (productapi,transformapi, testmethodapi, matchingapi, modelassignapi,
+from .views import (productapi,transformapi, homepage,testmethodapi,matchingapi, modelassignapi,
 reviewapi, cmtCheckerApi, loginapi, dataloadapi, masterframeapi, mastermatchingapi, masterReviewapi,
 savedataapi)
 from django.contrib.auth.views import LoginView,LogoutView,UserModel
@@ -36,8 +36,9 @@ urlpatterns = [
     path('reviewapi/', reviewapi, name = "reviewapi"),
     path('cmtcheckerapi/', cmtCheckerApi, name = "cmtCheckerApi"),
     path('loginapi/', loginapi, name = "loginapi"),
+    path('homepage/', homepage, name = "homepage"),
     path('dataloadapi/', dataloadapi, name = "dataloadapi"),
     path('savedataapi/', savedataapi, name = "savedataapi"),
     path(r'api/', include(router.urls)),
-    path(r'', views.index, name ='index')
+    path(r'', views.index, name ='index'),
     ]

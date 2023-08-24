@@ -126,11 +126,13 @@ def loginapi(request):
     try:
         result = json.loads(request.body)
         print(result)
+        print("tried")
         username = ev.check_login(result['username'])
-        if (username != 'Invalid'):
-            if (username.lower() == result['username'].lower() and key.login_password == result['password']):
-                context = {'user': username}
-                return JsonResponse(context)
+        return redirect("https://fedauthtst.pg.com/idp/startSSO.ping?PartnerSpId=FPDLA")
+        # if (username != 'Invalid'):
+        #     if (username.lower() == result['username'].lower() and key.login_password == result['password']):
+        #         context = {'user': username}
+        #         return JsonResponse(context)
     except Exception as e:
         print(traceback.format_exc())
         response_data = {'error': str(e)}
@@ -138,6 +140,11 @@ def loginapi(request):
         response.status_code = 400
     return response
 
+@csrf_exempt
+def homepage(request):
+    print(request.data)
+    context = {'user': "username"}
+    return JsonResponse(context)
 
 @csrf_exempt
 def productapi(request):

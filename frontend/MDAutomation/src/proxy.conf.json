@@ -1,0 +1,6 @@
+{
+   "/api":{
+      "target":"https://fedauthtst.pg.com/",
+      "secure":"false // true or false depending on your needs."
+   }
+}
