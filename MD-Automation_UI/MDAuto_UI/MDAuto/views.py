@@ -109,6 +109,7 @@ def loginapi(request):
         print(result)
         print("tried")
         username = ev.check_login(result['username'])
+        #return redirect("http://127.0.0.1:8080")
         return redirect("https://fedauthtst.pg.com/idp/startSSO.ping?PartnerSpId=FPDLA")
         # if (username != 'Invalid'):
         #     if (username.lower() == result['username'].lower() and key.login_password == result['password']):
@@ -123,7 +124,7 @@ def loginapi(request):
 
 @csrf_exempt
 def homepage(request):
-    print(request.data)
+    print("requestbody" ,request.body)
     context = {'user': "username"}
     return JsonResponse(context)
 
