@@ -23,11 +23,6 @@ class SamplingPlan_Transformation:
                     return new_arr['S_GCAS'].astype(str) + '_Common_' + new_arr['FP_SITECODE'].astype(str)
                 else:
                     return i["SamplingPlanId"]
-        # for i in product_api_call_list:
-        #     if i["SamplingPlanId"] == "" :
-        #         return new_arr['S_GCAS'].astype(str) + '_Common_' + new_arr['FP_SITECODE'].astype(str)
-        #     else:
-        #         return i["SamplingPlanId"]
 
     def checkSamplingPlanDesc(self, product_api_call_list, new_arr):
         for i in product_api_call_list:
@@ -72,16 +67,9 @@ class SamplingPlan_Transformation:
         sampling_plan_frame_tm['isVendorMethod'] = new_arr['isVendorMethod']
         sampling_plan_frame_tm['isMicroMethod'] = new_arr['isMicroMethod']
         sampling_plan_frame_tm['SamplingPlanID'] = self.checkSamplingPlanId(product_api_call_list, new_arr ,finished_product_list)
-        print("sampling_plan_frame_tm['SamplingPlanID']",sampling_plan_frame_tm['SamplingPlanID'])
         sampling_plan_frame_tm['SamplingPlanDescription'] = sampling_plan_frame_tm['SamplingPlanID']
         sampling_plan_frame_tm['SamplingPlanDescription'] = sampling_plan_frame_tm['SamplingPlanDescription'].astype(str)
-        print("des type" ,sampling_plan_frame_tm['SamplingPlanDescription'])
         sampling_plan_frame_tm['SamplingPlanDescription'] = sampling_plan_frame_tm['SamplingPlanDescription'].replace("_", " ")
-        print("SamplingPlanDescription after", sampling_plan_frame_tm['SamplingPlanDescription'])
-        #sampling_plan_frame_tm['SamplingPlanDescription'] = self.checkSamplingPlanDesc(product_api_call_list, new_arr)
-        # new_arr['S_GCAS'].astype(str) + ' Common ' + new_arr[
-        # 'FP_SITECODE'].astype(str)
-        # sampling_plan_frame_tm['Template'] = self.sp_template_selection(product_api_call_list)
         sampling_plan_frame_tm['Template'] = 'ReceptReq'
         sampling_plan_frame_tm['SampleCountRule'] = 1
         sampling_plan_frame_tm['TM_Sequence'] = new_arr['S_NO']
@@ -134,17 +122,11 @@ class SamplingPlan_Transformation:
         # Drop all null rows?
         sampling_plan_frame_tm = sampling_plan_frame_tm.dropna(how='all')
         sampling_plan_frame_tm = sampling_plan_frame_tm.reset_index(drop=True)
-        sampling_plan_frame_tm.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\sampling_plan_frame_tm.csv')
 
         # SPEC ROWS
         # Sampling_plan_frame_spec is a dataframe of those sampling plan rows that link to specifications
         sampling_plan_frame_spec['SamplingPlanID'] = self.checkSamplingPlanId(product_api_call_list, new_arr ,finished_product_list)
-        print("sampling_plan_frame_spec", sampling_plan_frame_spec['SamplingPlanID'])
-        # sampling_plan_frame_spec['SamplingPlanDescription'] = new_arr['S_GCAS'].astype(str) + ' Common ' + new_arr[
-        #     'FP_SITECODE'].astype(str)
         sampling_plan_frame_spec['SamplingPlanDescription'] = sampling_plan_frame_spec['SamplingPlanID'].astype(str).replace("_", " ")
-        #sampling_plan_frame_spec['SamplingPlanDescription'] = self.checkSamplingPlanDesc(product_api_call_list, new_arr)
-        print('samplin plan description', sampling_plan_frame_spec['SamplingPlanDescription'])
         # sampling_plan_frame_spec['Template'] = 'ReceptReq'
         sampling_plan_frame_spec['SampleCountRule'] = 1
         # sampling_plan_frame_spec['TM_Sequence'] = 0
@@ -203,8 +185,6 @@ class SamplingPlan_Transformation:
         sampling_plan_frame_spec = sampling_plan_frame_spec.drop(columns=['SpecID'])
         sampling_plan_frame_spec = sampling_plan_frame_spec.dropna(how='all')
         sampling_plan_frame_spec = sampling_plan_frame_spec.reset_index(drop=True)
-
-        sampling_plan_frame_spec.to_csv(r'C:\MD_ETL\backupfolder_do not delete\0605\sampling_plan_frame_spec.csv')
 
         # Append together spec and test method sampling plan rows into one singular dataframe
         sampling_plan_frame1 = sampling_plan_frame.append([sampling_plan_frame_spec], ignore_index=True)

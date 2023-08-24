@@ -2,7 +2,7 @@ import { Component, OnInit, Injectable, Inject, APP_ID } from '@angular/core';
 import { ProductService } from '../services/product.service';
 import { Router } from '@angular/router';
 import { AuditTrailService } from '../services/audit-trail.service';
-import { LOCAL_STORAGE, StorageService } from 'ngx-webstorage-service';
+import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 import { AgGridAngular } from 'ag-grid-angular';
 
 @Component({
@@ -15,7 +15,7 @@ export class WelcomeDetailComponent implements OnInit {
   private gridApi: any;
   username: any = '';
 
-  constructor(public productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(LOCAL_STORAGE) private storage: StorageService) { }
+  constructor(public productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService) { }
 
   ngOnInit(): void {
      const UserStr = this.storage.get(this.productservice.username);
@@ -24,7 +24,7 @@ export class WelcomeDetailComponent implements OnInit {
       this.productservice.logout();
       this.router.navigate(['/']);
     }
-    
+
   }
   gridOptions = {
     rowData: [],
@@ -36,13 +36,13 @@ export class WelcomeDetailComponent implements OnInit {
     this.gridApi = params.api;
   }
   routingWebPage() {
-    
+    console.log(this.storage.get(this.productservice.username))
     if((this.storage.get(this.productservice.username)) && ('products' in this.storage.get(this.productservice.username))) {
       this.res = this.storage.get(this.productservice.username);
       this.AuditTrailService.AuditFilter = false;
       this.router.navigate(['/home/prod-select/prod']);
     }
-    
+
     else if ((this.storage.get(this.productservice.username)) && ('master_frame' in this.storage.get(this.productservice.username))) {
       this.res = this.storage.get(this.productservice.username);
       this.AuditTrailService.AuditFilter = false;
@@ -76,7 +76,7 @@ export class WelcomeDetailComponent implements OnInit {
     else if ((this.storage.get(this.productservice.username)) && ('model_frame' in this.storage.get(this.productservice.username))) {
       this.res = this.storage.get(this.productservice.username);
       this.AuditTrailService.AuditFilter = false;
-      this.router.navigate(['home/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review/sme-review/model-assign']);
+      this.router.navigate(['home/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review/sme-review/model-assign/data-load']);
     }
     else {
       this.AuditTrailService.AuditFilter = false;

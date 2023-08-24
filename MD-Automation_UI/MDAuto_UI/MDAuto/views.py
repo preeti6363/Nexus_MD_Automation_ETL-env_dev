@@ -1,28 +1,12 @@
-from os import read, stat_result
-from pickle import TRUE
-from re import T, match
-from time import process_time_ns
-from typing import Sequence
-from django import utils
-from django.db.models.query import QuerySet
 from django.shortcuts import render, redirect
-from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, HttpResponseRedirect, HttpResponseNotAllowed
 from django.contrib.auth.models import User
-from numpy.core.defchararray import count
-from numpy.core.fromnumeric import prod
-from requests.models import Response
-from sqlalchemy import engine
-from sqlalchemy.log import echo_property
 from rest_framework import viewsets, permissions, status
-from rest_framework.response import Response
 from . import serializers
 import pandas as pd
 
 pd.options.mode.chained_assignment = None  # default='warn'
-import json
 from django.http import JsonResponse
-from pandas import DataFrame
 from MDAutomation_ETL import (Config_FPM, Extraction_Verification, helper_functions, Prod_Load_Staging, MD_Load_Key,
                               Specification_Transformation, Spec_Load_Staging, SamplingPlan_Transformation,
                               SP_Load_Staging, UI_Transformation, Category_Load_Staging)
@@ -31,7 +15,6 @@ from MDAutomation_ETL import (Site_Info, Testing, TestMethod_Transformation, TM_
                               TM_Template_Verification, TM_Template_Transformation, API_Load)
 from NEXUS_CMT_CHECKER.CMT_Checker_Main import cmt_checker_main
 from django.views.decorators.csrf import csrf_exempt
-from django.views import View
 import json, sys
 import logging
 import traceback
@@ -42,12 +25,10 @@ from .models import (ADataload, AMasterFrame, AReviewFrame, ATmNewArr, MDAutoPos
                      TrnUnits, ATmFrameForModelMatch, AMatchFrameMm, AMasterFrame, ATmNewArr, AMasterMatchStore,
                      ATmFrameIntermediate,
                      AMasterReviewFrame, ACounter, ATmFrameReview, ATmFrameModelMatched)
-import sqlalchemy as sa
 from .utils import store_data, store_data_append
 from django_pandas.io import read_frame
 from datetime import datetime
-from numpy import random
-from rest_framework.views import exception_handler
+
 
 # Instantiate Base Classes
 key = MD_Load_Key.MD_Load_Key()
@@ -452,11 +433,6 @@ def masterframeapi(request):
             tm_frame['dataload_id'] = DI
             tm_new_arr['dataload_id'] = DI
             master_frame['dataload_id'] = DI
-        store_data(tm_frame, 'a_tm_frame', key)
-        store_data(new_arr, 'a_new_arr', key)
-        store_data(master_frame, 'a_master_frame', key)  # already posted to next API
-        store_data(tm_new_arr, 'a_tm_new_arr', key)
-        store_data(prod_frame, 'a_prod_frame', key)
         # parsing the DataFrame in json format.
         json_records = master_frame.reset_index(drop=True).to_json(orient='records')
         tm_frame = tm_frame.reset_index(drop=True).to_json(orient='records')
@@ -524,7 +500,6 @@ def testmethodapi(request):
         tm_frame_merged = pd.merge(tm_frame, new_arr, left_on=['JoinIndex', 'JoinKey'], right_on=['index1', 'S_GCAS'],
                                    how='left')
         help.excel(tm_frame, 'tm_frame_test1.0')
-        store_data(tm_frame, 'a_tm_frame', key)
         # parsing the DataFrame in json format.
         json_records = tm_frame_merged.reset_index(drop=True).to_json(orient='records')
         tm_frame = tm_frame.reset_index(drop=True).to_json(orient='records')
@@ -598,10 +573,6 @@ def mastermatchingapi(request):
                                      'Approve Match': 'approve_match', 'Existing Method ID': 'existing_method_id',
                                      'Existing Reportable Parameter': 'existing_reportable_parameter',
                                      'Method GCAS': 'method_gcas'}, inplace=True)
-        store_data(master_match, 'a_master_match_store', key)
-        store_data(tm_match_keys, 'a_method_match_store', key)
-        store_data(tm_frame, 'a_tm_frame', key)
-        store_data(new_arr, 'a_new_arr', key)
         # Dataframe in Json format
         # parsing the DataFrame in json format.
         json_records = master_match.reset_index(drop=True).to_json(orient='records')
@@ -644,7 +615,6 @@ def matchingapi(request):
                 columns=['source_label_s_field', 'incoming_method_id', 'incoming_reportable_parameter', 'approve_match',
                          'existing_method_id', 'existing_reportable_parameter', 'method_gcas', 'MASTER_GCAS',
                          'MASTER_VERSION'])
-        store_data(master_match_ui, 'a_master_match_store', key)
         tm_match_keys = pd.DataFrame(result["tm_match_keys"])
         # rename columns as per transformation in backend
         tm_match_keys.rename(
@@ -667,8 +637,6 @@ def matchingapi(request):
                      'Existing Method ID': 'existing_method_id',
                      'Existing Reportable Parameter': 'existing_reportable_parameter', 'Method GCAS': 'method_gcas'},
             inplace=True)
-        # Save dataframe to db
-        store_data(tm_match_keys, 'a_method_match_store', key)
         # parsing the DataFrame in json format.
         json_records = tm_match_keys.reset_index(drop=True).to_json(orient='records')
         master_match_ui = master_match_ui.reset_index(drop=True).to_json(orient='records')
@@ -705,7 +673,6 @@ def masterReviewapi(request):
                      'existing_method_id': 'Existing Method ID',
                      'existing_reportable_parameter': 'Existing Reportable Parameter', 'method_gcas': 'Method GCAS'},
             inplace=True)
-        store_data(tm_match_keys_ui, 'a_method_match_store_ui', key)
         tm_match_keys.rename(
             columns={'part_gcas': 'Part GCAS', 'part_type': 'Part Type', 'part_description': 'Part Description',
                      'incoming_method_id': 'Incoming Method ID',
@@ -752,9 +719,6 @@ def masterReviewapi(request):
             # Master tm_frame review
             master_tmrev = tmt.master_tmrev_stage(tm_frame)
             help.excel(master_tmrev, 'master_tmrev-test13.0')
-            store_data(master_tmrev, 'a_master_review_frame', key)
-            store_data(tm_frame, 'a_tm_frame_intermediate', key)
-            store_data(matches, 'a_match_frame_mm', key)
             # parsing the DataFrame in json format.
             matches = matches.loc[:, ~matches.columns.duplicated()]
             json_records = master_tmrev.reset_index(drop=True).to_json(orient='records')
@@ -799,7 +763,6 @@ def reviewapi(request):
         DI = tm_frame['dataload_id'].iloc[0]
         # Remove columns and duplicates to create the output for tmrev main page
         main_tmrev = tmt.main_tmrev_stage(tm_frame)
-        store_data(main_tmrev, 'a_tm_frame_review', key)
         # parsing the DataFrame in json format.
         json_records = main_tmrev.reset_index(drop=True).to_json(orient='records')
         master_tmrev = master_tmrev.reset_index(drop=True).to_json(orient='records')
@@ -837,7 +800,6 @@ def modelassignapi(request):
         # perform model matching
         tm_frame_model_matched = tmt.model_matching_main(tm_frame_for_model_match, ev, help, wi_list='', ui=False)
         help.excel(tm_frame_model_matched, 'tm_frame_model_matched-check1')
-        store_data(tm_frame_for_model_match, 'a_tm_frame_for_model_match', key)
 
         tm_frame_model_matched = tm_frame_model_matched.drop(['WORKITEMDESCARRAY'], axis=1)
 

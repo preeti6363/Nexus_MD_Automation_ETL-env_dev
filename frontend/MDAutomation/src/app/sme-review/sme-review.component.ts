@@ -3,7 +3,7 @@ import { ProductService } from '../services/product.service';
 import { AgGridAngular } from 'ag-grid-angular';
 import { Router } from '@angular/router';
 import { AuditTrailService } from '../services/audit-trail.service';
-import { LOCAL_STORAGE, StorageService } from 'ngx-webstorage-service';
+import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 
 @Component({
   selector: 'app-sme-review',
@@ -18,7 +18,7 @@ export class SmeReviewComponent implements OnInit {
   SelectedRev: any = [];
   errMsg: any = '';
 
-  constructor(private productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(LOCAL_STORAGE) private storage: StorageService) { }
+  constructor(private productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService) { }
   columnDefs = [
     { field: '', headerName: '', checkboxSelection: true, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true},
     { field: 'JoinKey', sortable: true, filter: true,  headerName: 'Part GCAS', resizable: true, suppressSizeToFit: false},
@@ -55,6 +55,7 @@ export class SmeReviewComponent implements OnInit {
       .subscribe(
         data => {
           this.res = data;
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username,this.res);
           this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-sme-review', this.res.review_frame);
           this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master_tmrev', this.res.master_tmrev);
           if (this.res['MethodMatchError']){

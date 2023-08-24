@@ -6,7 +6,7 @@ import { FormControl, FormGroup } from '@angular/forms';
 import { AgGridAngular } from 'ag-grid-angular';
 import { Routes, RouterModule, Router } from '@angular/router';
 import { AuditTrailService } from '../services/audit-trail.service';
-import { LOCAL_STORAGE, StorageService } from 'ngx-webstorage-service';
+import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 
 
 @Component({
@@ -21,7 +21,7 @@ export class MasterFrameComponent implements OnInit {
   body: any = [];
   SelectedTM: any = [];
 
-  constructor(public productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(LOCAL_STORAGE) private storage: StorageService) { }
+  constructor(public productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService) { }
    // Column properties for Ag-Grid
    columnDefs = [
     { field: 'MASTER_GCAS', sortable: true, filter: true, checkboxSelection: true, headerName: 'ENOV Master GCAS', suppressSizeToFit: true, resizable: true, sort: 'asc', headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true},
@@ -69,7 +69,7 @@ export class MasterFrameComponent implements OnInit {
       .subscribe(
         data => {
           this.res = data;
-          //this.AuditTrailService.clearStorageKey(this.productservice.username+'-new_arr');
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username,this.res);
           this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master_frame', this.res.master_frame);
           this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_frame', this.res.tm_frame);
           this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-new_arr_masterframe', this.res.new_arr_masterframe);

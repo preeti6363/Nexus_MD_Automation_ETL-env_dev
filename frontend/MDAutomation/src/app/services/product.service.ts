@@ -94,7 +94,6 @@ export class ProductService {
   public postMasterFrame(body: masterFrame ){
     const url = environment.apiUrl + 'mdauto/masterframeapi/';
     return this.httpClient.post(url, '{"product":'+JSON.stringify(body.masterFrame) +', "product_load":'+JSON.stringify(body.product_load)+'}');
-    //return this.httpClient.post(url, '{"product":'+JSON.stringify(body.masterFrame) +', "new_arr": '+ JSON.stringify(body.new_arr) +', "product_load":'+JSON.stringify(body.product_load)+'}');
   }
   public postMasterMatch(body: mastermatch ){
     const url = environment.apiUrl + 'mdauto/mastermatchingapi/';

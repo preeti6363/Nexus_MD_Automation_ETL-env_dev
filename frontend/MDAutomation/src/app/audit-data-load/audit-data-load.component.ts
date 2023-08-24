@@ -3,7 +3,7 @@ import { ProductService } from '../services/product.service';
 import { AuditTrailService } from '../services/audit-trail.service';
 import { AgGridAngular } from 'ag-grid-angular';
 import { Router } from '@angular/router';
-import { LOCAL_STORAGE, StorageService } from 'ngx-webstorage-service';
+import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 import { elementEventFullName } from '@angular/compiler/src/view_compiler/view_compiler';
 
 @Component({
@@ -21,8 +21,8 @@ export class AuditDataLoadComponent implements OnInit {
   SelectedAudit: any = [];
   output: any = [];
   msgOutput: any = '';
-  
-  constructor(private AuditTrailService: AuditTrailService, private router: Router, private productservice: ProductService, @Inject(LOCAL_STORAGE) private storage: StorageService) { }
+
+  constructor(private AuditTrailService: AuditTrailService, private router: Router, private productservice: ProductService, @Inject(SESSION_STORAGE) private storage: StorageService) { }
   columnDefs = [
     // { field: '', headerName: 'UrlLink', resizable: true, suppressSizeToFit: false, cellRenderer = this.fetchNextpage()},
     { field: 'dataload_id', cellRenderer: this.createHyperLink.bind(this), sortable: true, filter: true,  headerName: 'DataLoad ID', resizable: true, suppressSizeToFit: false, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true, checkboxSelection: true},
@@ -41,10 +41,10 @@ export class AuditDataLoadComponent implements OnInit {
       this.productservice.logout()
       this.router.navigate(['/'])
     }
-    else 
+    else
     {
     // Retrieve data load from backend through Audit trail service
-    
+
     // console.log(this.AuditTrailService.getDataLoad())
     this.AuditTrailService.AuditFilter = true
     this.AuditTrailService.getDataLoad()
@@ -54,7 +54,7 @@ export class AuditDataLoadComponent implements OnInit {
           this.res = data;
                 },)
               }
-    
+
   }
 
   createHyperLink(params: any): any {
@@ -98,7 +98,7 @@ export class AuditDataLoadComponent implements OnInit {
         this.result = this.res.review_frame.filter((x: { dataload_id: any; }) => x.dataload_id=== params.value);
         let indArr: {[key: string]: any} = { 'review_frame':this.result}
         this.AuditTrailService.AuditValues = indArr;
-        
+
         this.router.navigate(['home/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review/sme-review']);
       }
       else if ((this.storage.get(this.productservice.username)) && ('master_review' in this.storage.get(this.productservice.username))) {
@@ -107,7 +107,7 @@ export class AuditDataLoadComponent implements OnInit {
         this.result = this.res.master_review.filter((x: { dataload_id_y: any; }) => x.dataload_id_y=== params.value);
         let indArr: {[key: string]: any} = { 'master_review':this.result}
         this.AuditTrailService.AuditValues = indArr;
-        
+
         this.router.navigate(['home/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review']);
       }
       else if ((this.storage.get(this.productservice.username)) && ('master_frame' in this.storage.get(this.productservice.username))) {
@@ -116,7 +116,7 @@ export class AuditDataLoadComponent implements OnInit {
         this.result = this.res.master_frame.filter((x: { dataload_id_y: any; }) => x.dataload_id_y=== params.value);
         let indArr: {[key: string]: any} = { 'master_frame':this.result}
         this.AuditTrailService.AuditValues = indArr;
-        
+
         this.router.navigate(['home/prod-select/prod/master-frame']);
       }
       else if ((this.storage.get(this.productservice.username)) && ('master_match' in this.storage.get(this.productservice.username))) {
@@ -125,7 +125,7 @@ export class AuditDataLoadComponent implements OnInit {
         this.result = this.res.master_match.filter((x: { dataload_id_y: any; }) => x.dataload_id_y=== params.value);
         let indArr: {[key: string]: any} = { 'master_match':this.result}
         this.AuditTrailService.AuditValues = indArr;
-        
+
         this.router.navigate(['home/prod-select/prod/master-frame/test-method/master-method-match']);
       }
       else {
@@ -141,7 +141,7 @@ export class AuditDataLoadComponent implements OnInit {
 
   fetchNextpage(){
       // let keyData = params.data.key;
-      // let newLink = 
+      // let newLink =
       // `<a href= https://ag-grid.com/${keyData}-getting-started
       // target="_blank">${keyData}</a>`;
       let newLink = '<a href = https://nx-n.pg.com:8443/labvantage></a>'

@@ -3,7 +3,7 @@ import { ProductService } from '../services/product.service';
 import { AgGridAngular } from 'ag-grid-angular';
 import { Router } from '@angular/router';
 import { AuditTrailService } from '../services/audit-trail.service';
-import { LOCAL_STORAGE, StorageService } from 'ngx-webstorage-service';
+import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 
 @Component({
   selector: 'app-master-sme-review',
@@ -18,7 +18,7 @@ export class MasterSmeReviewComponent implements OnInit {
   SelectedRev: any = [];
   errMsg: any = '';
 
-  constructor(private productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(LOCAL_STORAGE) private storage: StorageService) { }
+  constructor(private productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService) { }
   columnDefs = [
     { field: 'MASTER_GCAS', sortable: true, filter: true,  headerName: 'Master GCAS', resizable: true, suppressSizeToFit: false, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true, checkboxSelection: true},
     { field: 'MASTER_VERSION', sortable: true, filter: true,  headerName: 'Master Rev', resizable: true, suppressSizeToFit: false},
@@ -65,6 +65,7 @@ export class MasterSmeReviewComponent implements OnInit {
             // this.router.navigate(['home/prod-select']);
           }
           else {
+            this.AuditTrailService.storeOnLocalStorage(this.productservice.username,this.res);
             this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master_review', this.res.master_review);
             this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_frame_masterReview', this.res.tm_frame_masterReview);
             this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-matches', this.res.matches);

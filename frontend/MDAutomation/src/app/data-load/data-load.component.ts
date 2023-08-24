@@ -49,6 +49,7 @@ export class DataLoadComponent implements OnInit {
       // submit api request to finish transformation and begin load
       this.productservice.postTMSelected(this.body).subscribe((data) => {
         this.res = data;
+        this.AuditTrailService.storeOnLocalStorage(this.productservice.username,this.res);
         this.loadSuccess = true;
         if ((this.loadApproval) && !(this.res['Error_Unit_Suppler']) && !(this.res['Error_Supplier']) && !(this.res['Error_Unit'])) {
           this.MsgToDisplay = 'Load Successful';
