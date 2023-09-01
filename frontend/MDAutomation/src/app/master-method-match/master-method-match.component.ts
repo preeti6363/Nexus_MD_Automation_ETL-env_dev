@@ -37,7 +37,6 @@ export class MasterMethodMatchComponent implements OnInit {
       this.router.navigate(['/'])
     }
     else if((this.storage.get(this.productservice.username)) && ('master_match' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===false)){
-      // console.log('check1')
       this.res = this.storage.get(this.productservice.username);
     }
     else if((this.storage.get(this.productservice.username)) && ('master_match' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===true)){
@@ -51,8 +50,6 @@ export class MasterMethodMatchComponent implements OnInit {
     this.body.new_arr_masterframe=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-new_arr_masterframe');
     this.body.product_load=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-product_load');
     this.body.product_api_call=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-product_api_call');
-    console.log('check2')
-    // console.log(this.body,"tm comp")
     this.productservice.postMasterMatch(this.body)
       .subscribe(
         data => {
@@ -96,7 +93,6 @@ export class MasterMethodMatchComponent implements OnInit {
   }
   getSelectedRows() {
     // retrieve selected rows from UI grid
-    console.log('click working')
     const selectedNodes = this.agGrid.api.getSelectedNodes();
     const selectedData = selectedNodes.map(node => node.data );
     // set selected product data, saving it in the service

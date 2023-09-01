@@ -14,12 +14,21 @@ export class WelcomeDetailComponent implements OnInit {
   res : any = [];
   private gridApi: any;
   username: any = '';
-
+  loginForm: any = [];
   constructor(public productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService) { }
 
   ngOnInit(): void {
+     console.log("wellcome details")
+     this.loginForm=this.AuditTrailService.getFromLocalStorage('userid');
+     if (this.loginForm){
+      this.productservice.username=this.loginForm['user']
+     }
+     console.log(this.productservice.username)
+     this.productservice.token = this.productservice.username
      const UserStr = this.storage.get(this.productservice.username);
      this.username = this.productservice.username;
+     console.log(this.productservice.token)
+     console.log(this.productservice.username)
     if (!this.productservice.token) {
       this.productservice.logout();
       this.router.navigate(['/']);

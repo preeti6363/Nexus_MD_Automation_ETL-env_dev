@@ -39,7 +39,6 @@ export class MasterSmeReviewComponent implements OnInit {
       this.router.navigate(['/'])
     }
     else if ((this.storage.get(this.productservice.username)) && ('master_review' in this.storage.get(this.productservice.username))  && (this.AuditTrailService.AuditFilter===false)){
-      console.log(this.storage.get(this.productservice.username))
       this.res = this.storage.get(this.productservice.username);
       // this.productservice.postTestMethod(this.res)
     }
@@ -54,7 +53,6 @@ export class MasterSmeReviewComponent implements OnInit {
     this.body.tm_match_keys=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_match_keys');
     this.body.new_arr_mastermatching=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-new_arr_mastermatching');
 
-    console.log(this.body,"tm comp")
     this.productservice.postMasterReview(this.body)
       .subscribe(
         data => {
@@ -89,11 +87,9 @@ export class MasterSmeReviewComponent implements OnInit {
     // retrieve selected rows from UI grid
     const selectedNodes = this.agGrid.api.getSelectedNodes();
     const selectedData = selectedNodes.map(node => node.data );
-    console.log(selectedNodes)
     // const selectedData = selectedNodes;
     // set selected product data, saving it in the service
     this.SelectedRev = selectedData;
-    console.log(this.SelectedRev)
     this.productservice.setMasterReview(this.SelectedRev);
     // Navigate to new page
     this.router.navigate(['home/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review/sme-review']);

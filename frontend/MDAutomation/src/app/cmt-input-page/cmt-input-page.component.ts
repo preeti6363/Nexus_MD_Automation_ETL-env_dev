@@ -42,14 +42,13 @@ export class CmtInputPageComponent implements OnInit {
       .subscribe(
         data => {
           this.summary = data;
-          console.log(this.summary)
           if (this.summary == null){
             this.errorDefault = 'Invalid Change Request';
             this.loading = false;
             this.CmtDetails.enable();
             // this.CmtDetails.reset();
             this.router.navigate(['home/cmtInput']);
-          } 
+          }
           else if (this.summary == 'notFound'){
             this.errorDefault = this.summary['notFound'];
             this.loading = false;
@@ -67,15 +66,11 @@ export class CmtInputPageComponent implements OnInit {
           this.errorMsg = `Error: ${error.error.message}`;
           this.loading = false;
           this.CmtDetails.enable();
-          // this.CmtDetails.reset();
-          console.log(this.errorMsg);
         } else {
             this.errorMsg = `Error: ${error.message}`;
             this.errorDefault = 'Please check the Nexus SharePoint for output. Contact the support team if no output present.';
             this.loading = false;
             this.CmtDetails.enable();
-            // this.CmtDetails.reset();
-            console.log(this.errorMsg);
       }});
   }
     returnWelcome() {

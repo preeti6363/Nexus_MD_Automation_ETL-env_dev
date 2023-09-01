@@ -9,6 +9,7 @@ import { mastermatch, masterReview } from '../model/body';
 import { environment } from 'src/environments/environment';
 import { Token } from '@angular/compiler/src/ml_parser/lexer';
 import { Router } from '@angular/router';
+import { AuditTrailService } from '../services/audit-trail.service';
 
 @Injectable({
   providedIn: 'root'
@@ -37,7 +38,7 @@ export class ProductService {
   public username: any;
   // error messages received from the login attempt
   public errors: any = [];
-  constructor(private httpClient: HttpClient) {
+  constructor(private httpClient: HttpClient ,private AuditTrailService: AuditTrailService) {
     this.httpOptions = {
       headers: new HttpHeaders({'Content-Type': 'application/json'})
     };
@@ -56,7 +57,6 @@ export class ProductService {
   }
   public postProd(body: prodDetails){
     const url = environment.apiUrl + 'mdauto/productapi/';
-    console.log(this.res);
     return this.httpClient.post(url, body);
     // return this.httpClient.post(url, body, { observe: 'response', responseType: "json" });
   }
@@ -116,14 +116,9 @@ export class ProductService {
   // Uses http.post() to get an auth token from djangorestframework-jwt endpoint
   public login(user: any) {
     const url = environment.apiUrl + 'api-token-auth/';
-    // console.log(user)
     this.httpClient.post(url, JSON.stringify(user), this.httpOptions).subscribe(
       data => {
         this.token = data;
-        // console.log(this.token['token']= 'token')
-        // console.log(this.updateData(this.token));
-        // this.updateData(this.token);
-        // this.updateData(data['token']);
       },
       err => {
         this.errors = err['error'];
@@ -137,7 +132,6 @@ export class ProductService {
     this.httpClient.post(url, JSON.stringify({token: this.token}), this.httpOptions).subscribe(
       (data) => {
         this.token = data;
-        console.log(this.updateData(this.token));
         this.updateData(this.token);
         // this.updateData(data['token']);
       },
@@ -151,16 +145,15 @@ export class ProductService {
     this.token = null;
     this.token_expires = null;
     this.username = null;
+    this.AuditTrailService.clearStorage();
   }
 
   private updateData(token: any) {
     this.token = token;
     this.errors = [];
-    console.log(this.token)
 
     // decode the token to read the username and expiration timestamp
     const token_parts = this.token.split(/\./);
-    // console.log(this.token_parts)
     const token_decoded = JSON.parse(window.atob(this.token[1]));
     this.token_expires = new Date(token_decoded.exp * 1000);
     this.username = token_decoded.username;

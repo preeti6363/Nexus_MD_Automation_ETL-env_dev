@@ -42,7 +42,6 @@ export class MethodMatchComponent implements OnInit {
       this.router.navigate(['/'])
     }
     else if((this.storage.get(this.productservice.username)) && ('match_store' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===false)){
-      console.log('check1')
       this.res = this.storage.get(this.productservice.username);
     }
     else if((this.storage.get(this.productservice.username)) && ('match_store' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===true)){
@@ -56,8 +55,6 @@ export class MethodMatchComponent implements OnInit {
     this.body.master_match=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-master_match');
     this.body.tm_match_keys=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_match_keys');
 
-    console.log('check2')
-    // console.log(this.body,"tm comp")
     this.productservice.postMethodMatch(this.body)
       .subscribe(
         data => {
@@ -79,8 +76,6 @@ export class MethodMatchComponent implements OnInit {
                 error => {
 
                   this.errMsg = error;
-
-                  console.log(error,'antyhing');
                 }        )
               }
 

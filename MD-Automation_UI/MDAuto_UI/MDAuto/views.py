@@ -1,10 +1,14 @@
+from django.conf.global_settings import LOGIN_REDIRECT_URL
 from django.shortcuts import render, redirect
 from django.http import HttpResponse, HttpResponseRedirect, HttpResponseNotAllowed
 from django.contrib.auth.models import User
 from rest_framework import viewsets, permissions, status
 from . import serializers
 import pandas as pd
-
+import base64
+from urllib.parse import urlencode, quote_plus
+from lxml import etree
+from urllib.parse import unquote
 pd.options.mode.chained_assignment = None  # default='warn'
 from django.http import JsonResponse
 from MDAutomation_ETL import (Config_FPM, Extraction_Verification, helper_functions, Prod_Load_Staging, MD_Load_Key,
@@ -28,7 +32,6 @@ from .models import (ADataload, AMasterFrame, AReviewFrame, ATmNewArr, MDAutoPos
 from .utils import store_data, store_data_append
 from django_pandas.io import read_frame
 from datetime import datetime
-
 
 # Instantiate Base Classes
 key = MD_Load_Key.MD_Load_Key()
@@ -105,28 +108,81 @@ class MDAutoPostViewSet(viewsets.ModelViewSet):
 @csrf_exempt
 def loginapi(request):
     try:
+        # help = helper_functions.helper_functions()
+        # key = MD_Load_Key.MD_Load_Key()
+        # site_info = Site_Info.Site_Info()
+        # test = Testing.Testing(help, key)
+
         result = json.loads(request.body)
-        print(result)
-        print("tried")
         username = ev.check_login(result['username'])
-        #return redirect("http://127.0.0.1:8080")
-        return redirect("https://fedauthtst.pg.com/idp/startSSO.ping?PartnerSpId=FPDLA")
-        # if (username != 'Invalid'):
-        #     if (username.lower() == result['username'].lower() and key.login_password == result['password']):
-        #         context = {'user': username}
-        #         return JsonResponse(context)
+        print(username)
+        if (username != 'Invalid'):
+            if (username.lower() == result['username'].lower()):
+                context = {'user': username}
+                return JsonResponse(context)
     except Exception as e:
         print(traceback.format_exc())
         response_data = {'error': str(e)}
         response = HttpResponse(json.dumps(response_data), content_type="application/json")
         response.status_code = 400
+        print('response_data:', response_data)
     return response
-
 @csrf_exempt
 def homepage(request):
-    print("requestbody" ,request.body)
-    context = {'user': "username"}
-    return JsonResponse(context)
+    #data= request.body
+    data = request.body.decode('UTF-8')
+    data = unquote(data)
+    data =  data.replace("SAMLResponse=" ,"")
+
+    data = base64.b64decode(data).decode(('UTF-8'))
+    #help.write_pickle_dataframe(data, f"""{username}.saml_token""")
+    saml_xml = f'''{data}'''
+    userid = '123'
+
+    # Parse the XML
+    root = etree.fromstring(saml_xml)
+
+    # Define a dictionary to store attributes
+    attributes = {}
+
+    # Iterate through Attribute elements in the Assertion
+    for attribute_element in root.xpath('//saml:Attribute',
+                                        namespaces={'saml': 'urn:oasis:names:tc:SAML:2.0:assertion'}):
+        attribute_name = attribute_element.get('Name')
+        attribute_value = \
+        attribute_element.xpath('saml:AttributeValue', namespaces={'saml': 'urn:oasis:names:tc:SAML:2.0:assertion'})[
+            0].text
+
+        # Store the attribute in the dictionary
+        attributes[attribute_name] = attribute_value
+
+    # Print the extracted attributes
+    print(type(attributes))
+    print(attributes['shortname'])
+    username =attributes['shortname']
+    #payload = {'username': 'administrator', 'password': 'xyz'}
+    result = urlencode(username, quote_via=quote_plus)
+    print(result)
+    #context = {'user': userid}
+    #return JsonResponse(context)
+
+    #return redirect("http://azw-nxautomwind.np-cloud-pg.com:4200/home")
+    help.write_pickle_dataframe(data, f"""{username}.saml_token""")
+
+    return redirect(f"""http://azw-nxautomwind.np-cloud-pg.com:4200/home?userid={result}""")
+
+
+def setsession(request):
+    request.session['sname'] = 'irfan'
+    request.session['semail'] = 'irfan.sssit@gmail.com'
+    return HttpResponse("session is set")
+
+
+
+# def getsession(request):
+#     studentname = request.session['sname']
+#     studentemail = request.session['semail']
+#     return HttpResponse(studentname+" "+studentemail);
 
 @csrf_exempt
 def productapi(request):
@@ -334,18 +390,18 @@ def productapi(request):
                 store_data_append(counter_frame, 'a_counter', key)
         product_load = pd.DataFrame()
         product_dict = {'typeApprove': result['typeApprove'],
-                 'changeRequestID': changeRequestID,
-                 'LongDescription': LongDescription,
-                 'DepartmentID': DepartmentID,
-                 'categoryid': categoryid,
-                 'gcas_str': gcas_list,
-                 'site_code_str': site_code_list,
-                 'rand': rand,
-                 'cat_check':cat_check,
-                 'cr_frame':cr_frame,
-                 'username': username,
-                 'a_dataload' : dataload
-                 }
+                        'changeRequestID': changeRequestID,
+                        'LongDescription': LongDescription,
+                        'DepartmentID': DepartmentID,
+                        'categoryid': categoryid,
+                        'gcas_str': gcas_list,
+                        'site_code_str': site_code_list,
+                        'rand': rand,
+                        'cat_check': cat_check,
+                        'cr_frame': cr_frame,
+                        'username': username,
+                        'a_dataload': dataload
+                        }
 
         product_load = product_load.append(product_dict, ignore_index=True)
         df_componentEquivalentsName = f"""{username}.df_componentEquivalents"""
@@ -357,7 +413,7 @@ def productapi(request):
         product_load_json = product_load.reset_index(drop=True).to_json(orient='records')
         data = json.loads(json_records)
         product_load = json.loads(product_load_json)
-        context = {'products': data,'product_load':product_load ,'product_api_call':result}
+        context = {'products': data, 'product_load': product_load, 'product_api_call': result}
         return JsonResponse(context)
     except Exception as e:
         print(traceback.format_exc())
@@ -366,6 +422,7 @@ def productapi(request):
         response.status_code = 400
         print('response_data:', response_data)
     return response
+
 
 @csrf_exempt
 def masterframeapi(request):
@@ -393,7 +450,7 @@ def masterframeapi(request):
 
         units_dict = units_pull()
         prod_frame = pd.DataFrame(result["product"]).reset_index(drop=True)
-        #new_arr = pd.DataFrame(result["new_arr"]).reset_index(drop=True)
+        # new_arr = pd.DataFrame(result["new_arr"]).reset_index(drop=True)
         DI = prod_frame['dataload_id'].iloc[0]
         new_arr = new_arr[new_arr['S_GCAS'].isin(product_list)]
         new_arr = new_arr[new_arr["BAP_SAP_TYPE"] != 'FERT']

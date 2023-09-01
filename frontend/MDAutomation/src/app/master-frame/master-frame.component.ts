@@ -62,7 +62,6 @@ export class MasterFrameComponent implements OnInit {
     {
       // Retrieve test method data from backend through product service
       this.body.masterFrame = this.productservice.getProductSelect()
-      console.log('getting data from local for product:');
       //this.body.new_arr=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-new_arr');
       this.body.product_load=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-product_load');
       this.productservice.postMasterFrame(this.body)
@@ -89,8 +88,6 @@ export class MasterFrameComponent implements OnInit {
     // retrieve selected rows from UI grid
     const selectedNodes = this.agGrid.api.getSelectedNodes();
     const selectedData = selectedNodes.map(node => node.data );
-    console.log('selected rows:');
-    console.log(selectedData);
     // set selected product data, saving it in the service
     this.SelectedTM = selectedData;
     this.productservice.setMasterFrame(this.SelectedTM);
