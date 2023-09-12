@@ -45,12 +45,10 @@ export class AuditDataLoadComponent implements OnInit {
     {
     // Retrieve data load from backend through Audit trail service
 
-    // console.log(this.AuditTrailService.getDataLoad())
     this.AuditTrailService.AuditFilter = true
     this.AuditTrailService.getDataLoad()
       .subscribe(
         data => {
-          // console.log(data)
           this.res = data;
                 },)
               }
@@ -93,7 +91,6 @@ export class AuditDataLoadComponent implements OnInit {
         this.router.navigate(['home/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review/sme-review/model-assign']);
       }
       else if ((this.storage.get(this.productservice.username)) && ('review_frame' in this.storage.get(this.productservice.username))) {
-        // console.log(this.storage.get(this.productservice.username));
         this.res = this.storage.get(this.productservice.username);
         this.result = this.res.review_frame.filter((x: { dataload_id: any; }) => x.dataload_id=== params.value);
         let indArr: {[key: string]: any} = { 'review_frame':this.result}
@@ -102,7 +99,6 @@ export class AuditDataLoadComponent implements OnInit {
         this.router.navigate(['home/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review/sme-review']);
       }
       else if ((this.storage.get(this.productservice.username)) && ('master_review' in this.storage.get(this.productservice.username))) {
-        // console.log(this.storage.get(this.productservice.username));
         this.res = this.storage.get(this.productservice.username);
         this.result = this.res.master_review.filter((x: { dataload_id_y: any; }) => x.dataload_id_y=== params.value);
         let indArr: {[key: string]: any} = { 'master_review':this.result}
@@ -111,7 +107,6 @@ export class AuditDataLoadComponent implements OnInit {
         this.router.navigate(['home/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review']);
       }
       else if ((this.storage.get(this.productservice.username)) && ('master_frame' in this.storage.get(this.productservice.username))) {
-        // console.log(this.storage.get(this.productservice.username));
         this.res = this.storage.get(this.productservice.username);
         this.result = this.res.master_frame.filter((x: { dataload_id_y: any; }) => x.dataload_id_y=== params.value);
         let indArr: {[key: string]: any} = { 'master_frame':this.result}
@@ -120,7 +115,6 @@ export class AuditDataLoadComponent implements OnInit {
         this.router.navigate(['home/prod-select/prod/master-frame']);
       }
       else if ((this.storage.get(this.productservice.username)) && ('master_match' in this.storage.get(this.productservice.username))) {
-        // console.log(this.storage.get(this.productservice.username));
         this.res = this.storage.get(this.productservice.username);
         this.result = this.res.master_match.filter((x: { dataload_id_y: any; }) => x.dataload_id_y=== params.value);
         let indArr: {[key: string]: any} = { 'master_match':this.result}
@@ -157,9 +151,7 @@ export class AuditDataLoadComponent implements OnInit {
      // retrieve selected rows from UI grid
     const selectedNodes = this.agGrid.api.getSelectedNodes();
     const selectedData = selectedNodes.map(node => node.data );
-    console.log(selectedData)
     this.SelectedAudit = selectedData
-    console.log(this.SelectedAudit)
   //   // set selected data, saving it in the service
     this.AuditTrailService.postSaveData(this.SelectedAudit)
     .subscribe(

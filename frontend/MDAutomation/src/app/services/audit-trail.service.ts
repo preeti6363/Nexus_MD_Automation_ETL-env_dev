@@ -27,16 +27,13 @@ export class AuditTrailService {
    }
    public getDataLoad(){
     const url = environment.apiUrl + 'mdauto/dataloadapi/';
-    // console.log(body)
     return this.httpClient.get(url)
     .pipe(
       catchError(this.handleError)
     );
   }
   public postSaveData(body: saveFrame ){
-    console.log(body)
     const url = environment.apiUrl + 'mdauto/savedataapi/';
-    console.log(url)
 
     return this.httpClient.post(url, body);
   }
@@ -74,10 +71,8 @@ export class AuditTrailService {
     // );
     // insert updated array to local storage
     this.storage.set(username, data);
-    console.log(this.storage.get(username) || 'LocaL storage is empty');
   }
   public getFromLocalStorage(username: string): string {
-      console.log(this.storage.get(username) || 'LocaL storage is empty');
       return this.storage.get(username);
   }
 

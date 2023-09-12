@@ -28,11 +28,9 @@ export class DataLoadComponent implements OnInit {
 
   beginTransformLoad() {
       console.log('begin Transform Load');
-      console.log(this.productservice.res);
       // disable "begin" button
       this.loading = true;
       this.MsgToDisplay = '';
-      // console.log(this.productservice.getMAFrame())
       // recall the selected product data
       this.SelectedProd = this.productservice.getMAFrame();
       // this.loadApproval = true;

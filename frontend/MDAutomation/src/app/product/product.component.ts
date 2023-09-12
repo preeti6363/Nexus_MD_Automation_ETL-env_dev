@@ -38,14 +38,8 @@ export class ProductComponent implements OnInit {
       this.productservice.logout()
       this.router.navigate(['/'])
     }
-    // else if(!this.storage.get(this.ProductService.username)){
-    //   console.log(this.ProductService.username)
-    //   console.log(this.storage.get(this.ProductService.username))
-    //   this.res = this.storage.get(this.ProductService.username)
-    // }
+
     else if ((this.storage.get(this.productservice.username)) && ('products' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===false)){
-      console.log('loading from local storage')
-      console.log(this.storage.get(this.productservice.username))
       this.res = this.storage.get(this.productservice.username);
 
     }
@@ -54,7 +48,6 @@ export class ProductComponent implements OnInit {
     }
     else
     {
-      console.log(this.res);
       this.res = this.productservice.getProductFrame();
       this.AuditTrailService.storeOnLocalStorage(this.productservice.username,this.res);
       this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-product_load', this.res.product_load);
@@ -82,8 +75,6 @@ export class ProductComponent implements OnInit {
     // retrieve selected rows from UI grid
     const selectedNodes = this.agGrid.api.getSelectedNodes();
     const selectedData = selectedNodes.map(node => node.data );
-    console.log('selected rows:');
-    console.log(selectedData);
     let finishedItem=0;
     let formulationItem=0;
     for(let i=0; i<selectedData.length; i++){
@@ -102,15 +93,6 @@ export class ProductComponent implements OnInit {
     // set selected product data, saving it in the service
     this.SelectedProd = selectedData;
     this.productservice.setProductSelect(this.SelectedProd);
-    // this.ProductService.postTestMethod(this.SelectedProd)
-    //   .subscribe(
-    //     data => {
-    //       this.body = data;
-    //       console.log(this.body)
-    //       this.ProductService.setProductSelect(this.body)
-    //     }
-    //   )
-    // Navigate to new page
     this.router.navigate(['home/prod-select/prod/master-frame']);
   }
   returnWelcome() {

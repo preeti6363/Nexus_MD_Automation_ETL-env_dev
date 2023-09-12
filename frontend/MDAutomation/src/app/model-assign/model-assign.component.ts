@@ -42,8 +42,6 @@ export class ModelAssignComponent implements OnInit {
     else
     {
     // Retrieve test method data from backend through product service
-    console.log('data:');
-    console.log(this.productservice.res.productSampleId);
     this.body.review_frame = this.productservice.getReviewFrame()
     this.body.new_arr_mastermatching=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-new_arr_mastermatching');
     this.body.master_tmrev=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-master_tmrev');
@@ -65,10 +63,6 @@ export class ModelAssignComponent implements OnInit {
                 error => {
                   if (error.error instanceof ErrorEvent) {
                     this.errorMsg = `Error: ${error.error.message}`;
-                    // this.loading = false;
-                    // this.ProductDetails.enable();
-                    // this.ProductDetails.reset();
-                    console.log(this.errorMsg);
                   }}
 
       )
@@ -85,12 +79,9 @@ export class ModelAssignComponent implements OnInit {
     // retrieve selected rows from UI grid
     const selectedNodes = this.agGrid.api.getSelectedNodes();
     const selectedData = selectedNodes.map(node => node.data );
-    console.log(selectedNodes)
     // const selectedData = selectedNodes;
     // set selected product data, saving it in the service
     this.SelectedTM = selectedData;
-    // console.log(this.SelectedTM)
-    console.log(selectedData)
     this.productservice.setMAFrame(this.SelectedTM);
     // Navigate to new page
     this.router.navigate(['home/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review/sme-review/model-assign/data-load']);

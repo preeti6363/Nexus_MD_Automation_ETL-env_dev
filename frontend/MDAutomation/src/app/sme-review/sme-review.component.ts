@@ -38,9 +38,7 @@ export class SmeReviewComponent implements OnInit {
       this.router.navigate(['/'])
     }
     else if ((this.storage.get(this.productservice.username)) && ('review_frame' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===false)){
-      // console.log(this.storage.get(this.productservice.username))
       this.res = this.storage.get(this.productservice.username);
-      // this.productservice.postTestMethod(this.res)
     }
     else if((this.storage.get(this.productservice.username)) && ('review_frame' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===true)){
       this.res = this.AuditTrailService.AuditValues;
@@ -50,7 +48,6 @@ export class SmeReviewComponent implements OnInit {
     // Retrieve test method data from backend through product service
     this.body.tm_frame_masterReview=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_frame_masterReview');
     this.body.master_review=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-master_review');
-    // console.log(this.body,"tm comp")
     this.productservice.postSMEReview(this.body)
       .subscribe(
         data => {
@@ -93,7 +90,6 @@ export class SmeReviewComponent implements OnInit {
     // retrieve selected rows from UI grid
     const selectedNodes = this.agGrid.api.getSelectedNodes();
     const selectedData = selectedNodes.map(node => node.data );
-    console.log(selectedNodes)
     // const selectedData = selectedNodes;
     // set selected product data, saving it in the service
     this.SelectedRev = selectedData;

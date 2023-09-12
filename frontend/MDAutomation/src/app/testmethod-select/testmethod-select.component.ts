@@ -53,7 +53,6 @@ export class TestmethodSelectComponent implements OnInit {
     }
 
     else if ((this.storage.get(this.productservice.username)) && ('testMethods' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===false)){
-      console.log(this.storage.get(this.productservice.username))
       this.res = this.storage.get(this.productservice.username);
       // this.productservice.postTestMethod(this.res)
     }
@@ -91,8 +90,6 @@ export class TestmethodSelectComponent implements OnInit {
     // retrieve selected rows from UI grid
     const selectedNodes = this.agGrid.api.getSelectedNodes();
     const selectedData = selectedNodes.map(node => node.data );
-    console.log('selected rows:');
-    console.log(selectedData);
     // set selected product data, saving it in the service
     this.SelectedTM = selectedData;
     this.productservice.setTMFrame(this.SelectedTM);

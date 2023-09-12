@@ -7,6 +7,7 @@ import { Routes, RouterModule, Router } from '@angular/router';
 import {throwError} from 'rxjs';
 import { AuditTrailService } from '../services/audit-trail.service';
 import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
+import {DOCUMENT} from '@angular/common';
 
 @Component({
   selector: 'app-login-page',
@@ -34,15 +35,14 @@ export class LoginPageComponent implements OnInit {
   public posts: any;
   public new_post: any;
 
-  constructor(public productservice: ProductService, private router: Router, private formBuilder: FormBuilder, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService) {
+  constructor(public productservice: ProductService, private router: Router, private formBuilder: FormBuilder, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService ,@Inject(DOCUMENT) private document: Document) {
     this.login = this.formBuilder.group({
       username: [{value: '', disabled: false}, Validators.required],
-      password: [{value: '', disabled: false}, Validators.required]
+      //password: [{value: '', disabled: false}, Validators.required]
     })
    }
 
   ngOnInit() {
-
   }
 
   login_1() {
@@ -60,13 +60,7 @@ export class LoginPageComponent implements OnInit {
 
     // }
     }
-    // if (data) {
-    //   this.router.navigate(['home'])
-    // }
-    // console.log(this.user)
-    // if (this.user)
-    // console.log(this.user.password)
-  // }
+
 
   refreshToken() {
     this.productservice.refreshToken();
@@ -115,6 +109,8 @@ export class LoginPageComponent implements OnInit {
     // console.log(this.res)
     this.login.disable();
     this.loading = true;
+    //this.document.location.href = "https://fedauthtst.pg.com/idp/startSSO.ping?PartnerSpId=FPDLA";
+
     this.productservice.postLogin(this.res)
       .subscribe(
         data => {
@@ -141,7 +137,11 @@ export class LoginPageComponent implements OnInit {
           this.loading = false;
           this.productservice.username = this.loginForm['user']
           this.productservice.setProductFrame(this.loginForm);
-          this.router.navigate(['/home']);
+          console.log("url top test")
+          this.AuditTrailService.storeOnLocalStorage("userid", this.loginForm);
+          this.document.location.href = "https://fedauthtst.pg.com/idp/startSSO.ping?PartnerSpId=FPDLA";
+          //this.router.navigate(['/home']);
+          //this.router.navigate(['https://fedauthtst.pg.com/idp/startSSO.ping?PartnerSpId=FPDLA']);
         }},
         error => {
         if (error.error instanceof ErrorEvent) {
