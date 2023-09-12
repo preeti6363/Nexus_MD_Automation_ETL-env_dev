@@ -109,14 +109,8 @@ class MDAutoPostViewSet(viewsets.ModelViewSet):
 @csrf_exempt
 def loginapi(request):
     try:
-        # help = helper_functions.helper_functions()
-        # key = MD_Load_Key.MD_Load_Key()
-        # site_info = Site_Info.Site_Info()
-        # test = Testing.Testing(help, key)
-
         result = json.loads(request.body)
         username = ev.check_login(result['username'])
-        print(username)
         if (username != 'Invalid'):
             if (username.lower() == result['username'].lower()):
                 context = {'user': username}
@@ -128,24 +122,19 @@ def loginapi(request):
         response.status_code = 400
         print('response_data:', response_data)
     return response
+
 @csrf_exempt
 def homepage(request):
-    #data= request.body
     data = request.body.decode('UTF-8')
     data = unquote(data)
     data =  data.replace("SAMLResponse=" ,"")
 
     saml_data = base64.b64decode(data).decode(('UTF-8'))
-    #help.write_pickle_dataframe(data, f"""{username}.saml_token""")
     saml_xml = f'''{saml_data}'''
-    userid = '123'
-
     # Parse the XML
     root = etree.fromstring(saml_xml)
-
     # Define a dictionary to store attributes
     attributes = {}
-
     # Iterate through Attribute elements in the Assertion
     for attribute_element in root.xpath('//saml:Attribute',
                                         namespaces={'saml': 'urn:oasis:names:tc:SAML:2.0:assertion'}):
@@ -161,14 +150,8 @@ def homepage(request):
     print(type(attributes))
     print(attributes['shortname'])
     shortname =attributes['shortname']
-    #payload = {'username': 'administrator', 'password': 'xyz'}
-    #result = urlencode(attributes, quote_via=quote_plus)
     result = urllib.parse.quote(shortname)
-    print(result)
-    #context = {'user': userid}
-    #return JsonResponse(context)
-
-    #return redirect("http://azw-nxautomwind.np-cloud-pg.com:4200/home")
+    print("shortname" ,result)
     help.write_pickle_dataframe(data, f"""{shortname}.saml_token""")
 
     return redirect(f"""http://azw-nxautomwind.np-cloud-pg.com:4200/home?shortname={result}""")
@@ -177,12 +160,11 @@ def homepage(request):
 def getsamlresponseapi(request):
     result = json.loads(request.body)
     shortname = result['shortname']
-    print("shortname",shortname)
+    print("shortname for saml response",shortname)
     saml_response = help.read_pickle_dataframe(f"""{shortname}.saml_token""")
     print("shortnameread_pickle_dataframe",saml_response)
     context = {'saml_response': saml_response}
     return JsonResponse(context)
-    #return JsonResponse(saml_response)
 
 @csrf_exempt
 def productapi(request):
