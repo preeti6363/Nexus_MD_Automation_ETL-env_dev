@@ -65,22 +65,20 @@
                 </div>
           </td>
         </tr>
-<!--        <tr>-->
+        <tr>
 <!--          <td align="center">-->
 <!--            <div class="form-group">-->
 <!--              <label for="password" class="center-block"><strong>Password</strong></label>-->
 <!--            </div>-->
 <!--          </td>-->
-<!--          <td align="center">-->
+          <td align="center">
 <!--            <p><input type="password" formControlName="password" placeholder="Password"></p>-->
 <!--            <div *ngIf="login.controls['password'].invalid && login.controls['password'].touched " class="alert alert-danger">-->
 <!--              <div *ngIf="login.controls['password'].errors.required">Password is required</div>-->
 <!--            </div>-->
-<!--            <div class="display-msg">-->
-<!--              {{errorDefault}}-->
-<!--            </div>-->
-<!--          </td>-->
-<!--        </tr>-->
+
+          </td>
+        </tr>
         <tr>
           <td colspan="2" align="center">
             <div>
@@ -88,8 +86,12 @@
               <button type="submit" class="button button1" [disabled]="loading"
               [ngClass]="(login.controls['username'].invalid)? 'button button1 disabled' : 'button button1'"
               [disabled]="login.controls['username'].invalid" >Submit</button>
+
 <!--              [ngClass]="(login.controls['username'].invalid || login.controls['password'].invalid)? 'button button1 disabled' : 'button button1'"-->
 <!--              [disabled]="login.controls['username'].invalid || login.controls['password'].invalid" >Submit</button>-->
+            </div>
+             <div class="display-msg">
+              {{errorDefault}}
             </div>
           </td>
         </tr>

@@ -43,7 +43,6 @@ export class LoginPageComponent implements OnInit {
    }
 
   ngOnInit() {
-
   }
 
   login_1() {
@@ -110,6 +109,8 @@ export class LoginPageComponent implements OnInit {
     // console.log(this.res)
     this.login.disable();
     this.loading = true;
+    //this.document.location.href = "https://fedauthtst.pg.com/idp/startSSO.ping?PartnerSpId=FPDLA";
+
     this.productservice.postLogin(this.res)
       .subscribe(
         data => {

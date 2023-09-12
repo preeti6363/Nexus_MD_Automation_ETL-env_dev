@@ -7,6 +7,7 @@ from . import serializers
 import pandas as pd
 import base64
 from urllib.parse import urlencode, quote_plus
+import urllib.parse
 from lxml import etree
 from urllib.parse import unquote
 pd.options.mode.chained_assignment = None  # default='warn'
@@ -134,9 +135,9 @@ def homepage(request):
     data = unquote(data)
     data =  data.replace("SAMLResponse=" ,"")
 
-    data = base64.b64decode(data).decode(('UTF-8'))
+    saml_data = base64.b64decode(data).decode(('UTF-8'))
     #help.write_pickle_dataframe(data, f"""{username}.saml_token""")
-    saml_xml = f'''{data}'''
+    saml_xml = f'''{saml_data}'''
     userid = '123'
 
     # Parse the XML
@@ -159,30 +160,29 @@ def homepage(request):
     # Print the extracted attributes
     print(type(attributes))
     print(attributes['shortname'])
-    username =attributes['shortname']
+    shortname =attributes['shortname']
     #payload = {'username': 'administrator', 'password': 'xyz'}
-    result = urlencode(username, quote_via=quote_plus)
+    #result = urlencode(attributes, quote_via=quote_plus)
+    result = urllib.parse.quote(shortname)
     print(result)
     #context = {'user': userid}
     #return JsonResponse(context)
 
     #return redirect("http://azw-nxautomwind.np-cloud-pg.com:4200/home")
-    help.write_pickle_dataframe(data, f"""{username}.saml_token""")
+    help.write_pickle_dataframe(data, f"""{shortname}.saml_token""")
 
-    return redirect(f"""http://azw-nxautomwind.np-cloud-pg.com:4200/home?userid={result}""")
+    return redirect(f"""http://azw-nxautomwind.np-cloud-pg.com:4200/home?shortname={result}""")
 
-
-def setsession(request):
-    request.session['sname'] = 'irfan'
-    request.session['semail'] = 'irfan.sssit@gmail.com'
-    return HttpResponse("session is set")
-
-
-
-# def getsession(request):
-#     studentname = request.session['sname']
-#     studentemail = request.session['semail']
-#     return HttpResponse(studentname+" "+studentemail);
+@csrf_exempt
+def getsamlresponseapi(request):
+    result = json.loads(request.body)
+    shortname = result['shortname']
+    print("shortname",shortname)
+    saml_response = help.read_pickle_dataframe(f"""{shortname}.saml_token""")
+    print("shortnameread_pickle_dataframe",saml_response)
+    context = {'saml_response': saml_response}
+    return JsonResponse(context)
+    #return JsonResponse(saml_response)
 
 @csrf_exempt
 def productapi(request):

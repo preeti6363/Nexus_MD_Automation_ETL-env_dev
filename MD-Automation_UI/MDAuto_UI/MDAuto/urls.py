@@ -1,7 +1,7 @@
 from django.conf.urls import url
 from django.urls import path, include
 from .views import (productapi,transformapi, homepage,testmethodapi,matchingapi, modelassignapi,
-reviewapi, cmtCheckerApi, loginapi, dataloadapi, masterframeapi, mastermatchingapi, masterReviewapi,
+reviewapi, cmtCheckerApi, loginapi, dataloadapi,getsamlresponseapi, masterframeapi, mastermatchingapi, masterReviewapi,
 savedataapi)
 from django.contrib.auth.views import LoginView,LogoutView,UserModel
 from django.views.generic import TemplateView
@@ -39,6 +39,7 @@ urlpatterns = [
     path('homepage/', homepage, name = "homepage"),
     path('dataloadapi/', dataloadapi, name = "dataloadapi"),
     path('savedataapi/', savedataapi, name = "savedataapi"),
+    path('getsamlresponseapi/', getsamlresponseapi, name = "getsamlresponseapi"),
     path(r'api/', include(router.urls)),
     path(r'', views.index, name ='index'),
     ]

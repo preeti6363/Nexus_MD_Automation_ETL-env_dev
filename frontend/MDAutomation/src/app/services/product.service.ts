@@ -107,6 +107,10 @@ export class ProductService {
     +', "new_arr_mastermatching":'+JSON.stringify(body.new_arr_mastermatching)+'}');
     //return this.httpClient.post(url, body);
   }
+  public getsamlresponseapi(body: login){
+    const url = environment.apiUrl + 'mdauto/getsamlresponseapi/';
+    return this.httpClient.post(url, body);
+  }
   public postLogin(body: login ){
     const url = environment.apiUrl + 'mdauto/loginapi/';
     // this.username = body.username
