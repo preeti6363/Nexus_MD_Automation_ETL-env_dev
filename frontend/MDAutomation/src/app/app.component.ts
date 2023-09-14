@@ -3,6 +3,7 @@ import {FormGroup, FormControl } from '@angular/forms';
 import { ProductService } from './services/product.service';
 import { Router } from '@angular/router';
 import {DOCUMENT} from '@angular/common';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-root',
@@ -21,7 +22,7 @@ export class AppComponent {
   }
   logout() {
     this.productservice.logout();
-    this.document.location.href = "https://fedauthtst.pg.com/idp/startSLO.ping?TargetResource=https://fedauthtst.pg.com/ext/logout";
+    this.document.location.href = environment.logoutUrl;
     //this.router.navigate(['/'])
   }
   returnWelcome() {

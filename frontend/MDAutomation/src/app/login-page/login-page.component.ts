@@ -8,6 +8,7 @@ import {throwError} from 'rxjs';
 import { AuditTrailService } from '../services/audit-trail.service';
 import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 import {DOCUMENT} from '@angular/common';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-login-page',
@@ -109,7 +110,6 @@ export class LoginPageComponent implements OnInit {
     // console.log(this.res)
     this.login.disable();
     this.loading = true;
-    //this.document.location.href = "https://fedauthtst.pg.com/idp/startSSO.ping?PartnerSpId=FPDLA";
 
     this.productservice.postLogin(this.res)
       .subscribe(
@@ -139,7 +139,7 @@ export class LoginPageComponent implements OnInit {
           this.productservice.setProductFrame(this.loginForm);
           console.log("url top test")
           this.AuditTrailService.storeOnLocalStorage("userid", this.loginForm);
-          this.document.location.href = "https://fedauthtst.pg.com/idp/startSSO.ping?PartnerSpId=FPDLA";
+          this.document.location.href = environment.redirectUrl;
           //this.router.navigate(['/home']);
           //this.router.navigate(['https://fedauthtst.pg.com/idp/startSSO.ping?PartnerSpId=FPDLA']);
         }},
