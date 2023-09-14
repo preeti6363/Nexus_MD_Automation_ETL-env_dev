@@ -150,8 +150,8 @@ def homepage(request):
 
     # Print the extracted attributes
     print(attributes)
-    print(attributes['Shortname'])
-    shortname =attributes['Shortname']
+    print(attributes['shortname'])
+    shortname =attributes['shortname']
     result = urllib.parse.quote(shortname)
     help.write_pickle_dataframe(data, f"""{shortname}.saml_token""")
 
