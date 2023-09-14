@@ -126,8 +126,10 @@ def loginapi(request):
 @csrf_exempt
 def homepage(request):
     data = request.body.decode('UTF-8')
+    #print(data)
     data = unquote(data)
-    data =  data.replace("SAMLResponse=" ,"")
+    data = data.replace("SAMLResponse=" ,"")
+    #print(data)
 
     saml_data = base64.b64decode(data).decode(('UTF-8'))
     saml_xml = f'''{saml_data}'''
@@ -147,14 +149,13 @@ def homepage(request):
         attributes[attribute_name] = attribute_value
 
     # Print the extracted attributes
-    print(type(attributes))
-    print(attributes['shortname'])
-    shortname =attributes['shortname']
+    print(attributes)
+    print(attributes['Shortname'])
+    shortname =attributes['Shortname']
     result = urllib.parse.quote(shortname)
-    print("shortname" ,result)
     help.write_pickle_dataframe(data, f"""{shortname}.saml_token""")
 
-    return redirect(f"""http://azw-nxautomwind.np-cloud-pg.com:4200/home?shortname={result}""")
+    return redirect(f"""http://azw-nxautomwinq.np-cloud-pg.com:4200/home?shortname={result}""")
 
 @csrf_exempt
 def getsamlresponseapi(request):
@@ -162,7 +163,6 @@ def getsamlresponseapi(request):
     shortname = result['shortname']
     print("shortname for saml response",shortname)
     saml_response = help.read_pickle_dataframe(f"""{shortname}.saml_token""")
-    print("shortnameread_pickle_dataframe",saml_response)
     context = {'saml_response': saml_response}
     return JsonResponse(context)
 
