@@ -92,6 +92,7 @@ class Prod_Load_Staging:
         # SQL QUERY
         dsn_tns = cx_Oracle.makedsn(key.dest_cred.makedsn1, key.dest_cred.makedsn2, key.dest_cred.makedsn3)
         pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
+        print(self.key.dest_cred.user,self.key.dest_cred.password)
         conn = pool.acquire(user=self.key.dest_cred.user, password=self.key.dest_cred.password)
         # track only method
 
@@ -102,7 +103,7 @@ class Prod_Load_Staging:
         pv_id = pv_id.str.lstrip('23-')
         pv_id = pv_id.str.lstrip('22-')
         pv_id = pv_id.str.lstrip('21-')
-        pv_id = pv_id.str.lstrip('20-')
+        #pv_id = pv_id.str.lstrip('20-')
 
         # Create Product Variants without a supplier and manufacturer - this is a fix for the SAP Integration may be removed at a future date
         #pv_frame['PRODVARIANTDESC'] = new_arr['S_GCAS'] + ' Common ' + new_arr['FP_SITECODE']
@@ -200,6 +201,7 @@ class Prod_Load_Staging:
 
         # Trim spaces from dataframe
         pv_frame = help.cleanup_dataframe(pv_frame)
+
         # # Take highest version ID from LV system and assign if incoming products exists else productversionid=1 as default
         # create sql string required to filter in where clause data from database
         product_id_frame = pv_frame['PRODUCTID']

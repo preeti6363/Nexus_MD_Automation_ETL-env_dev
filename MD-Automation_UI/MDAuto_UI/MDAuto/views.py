@@ -126,10 +126,8 @@ def loginapi(request):
 @csrf_exempt
 def homepage(request):
     data = request.body.decode('UTF-8')
-    #print(data)
     data = unquote(data)
     data = data.replace("SAMLResponse=" ,"")
-    #print(data)
 
     saml_data = base64.b64decode(data).decode(('UTF-8'))
     saml_xml = f'''{saml_data}'''

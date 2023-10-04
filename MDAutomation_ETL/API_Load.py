@@ -10,7 +10,7 @@ import requests
 today = date.today()
 CURRENT_PATH = os.path.dirname(os.path.realpath(__file__))
 
-prodvariantid_list = []
+
 prodvariantid_list_cl = []
 
 
@@ -631,8 +631,8 @@ class API_Load:
             ['S_PRODVARIANTID', 'SAMPLINGPLANID', 'SPECID', 'U_TYPEOFWORK', 'U_AUTORELEASEFLAG']]
         update_prodvariant_list = df_tmp_pv_update.values.tolist()
 
-        global prodvariantid_list
         global prodvariantid_list_cl
+        prodvariantid_list = []
         handler = logging.FileHandler(key.log_path + 'ProdVariant_main.log')
         logger.addHandler(handler)
         try:
@@ -646,12 +646,14 @@ class API_Load:
             print('ProdVariant AddSDI of length: ', len(nested_dict_addsdi))
 
             for i in range(len(nested_dict_addsdi)):
+                print("addsdinested_dict_addsdi[i]",nested_dict_addsdi[i])
                 try:
                     prodvariant_addSDI_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'AddSDI',
                                                             json=nested_dict_addsdi[i],
                                                             headers={'Authorization': key.Token_id},
                                                             verify=self.verify)
                     productvariantid = prodvariant_addSDI_post.json()['output']['newkeyid1']
+                    print("productvariantid",productvariantid)
                     prodvariantid_list.append(productvariantid)
                     # Get change log id for newly created Product Variant.
                     prodvariant_changelog_df = self.help.get_change_log(linkkeyid1=productvariantid, linkkeyid2=False)
@@ -674,6 +676,7 @@ class API_Load:
             pv_edit_api_frame = pd.DataFrame(nested_dict_editsdi)
             help.excel(pv_edit_api_frame, 'pv_edit_api_frame')
             for i in range(len(nested_dict_editsdi)):
+                print("nested_dict_editsdi[i]", nested_dict_editsdi[i])
                 try:
                     prodvariant_editSDI_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'EditSDI',
                                                              json=nested_dict_editsdi[i],
@@ -690,9 +693,11 @@ class API_Load:
             logger.addHandler(handler)
             # adding edited product variant IDsfor category tagging
             for i in update_pv_frame.index:
+                print("updatepv check",update_pv_frame['S_PRODVARIANTID'][i])
                 prodvariantid_list.append(update_pv_frame['S_PRODVARIANTID'][i])
                 prodvariantid_list_cl.append(
                     [update_pv_frame['S_PRODVARIANTID'][i], update_pv_frame['SAMPLINGPLANID'][i]])
+            print("prodvariantid_list_cl", prodvariantid_list_cl)
             # creates required dictionary to post through API
             nested_dict_addcategoryitem = help.prodvariant_addCategoryItem_api_call(categoryid, prodvariantid_list,
                                                                                     key_prodvariant_addcategoryitem)
@@ -726,6 +731,9 @@ class API_Load:
             logger.addHandler(handler)
 
             prodvariant_addspec_list = prodvariant_list + update_prodvariant_list
+            print("prodvariantid_list", prodvariantid_list)
+            print("prodvariant_addspec_list", prodvariant_addspec_list)
+            print("key_productvariant_addsdispec", key_productvariant_addsdispec)
             nested_dict_addsdispec = help.prodvariant_addSDISpec_api_call(prodvariantid_list, prodvariant_addspec_list,
                                                                           key_productvariant_addsdispec)
             pv_api_frame = pd.DataFrame(nested_dict_addsdispec)

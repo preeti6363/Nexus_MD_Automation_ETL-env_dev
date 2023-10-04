@@ -1663,25 +1663,28 @@ class helper_functions:
         for i in prodvariant_list:
             return i[2]
 
-    def prodvariant_addSDISpec_api_call(self, prodvariantid_list, prodvariant_list, key_productvariant_addsdispec):
+    def prodvariant_addSDISpec_api_call(self, prodvariantid_list, prodvariant_addspec_list, key_productvariant_addsdispec):
         '''
         AddSDISpec  API call to create additional spec in product variant
         '''
+        print("prodvariantid_list",prodvariantid_list)
+        print("prodvariant_addspec_list",prodvariant_addspec_list)
+        print("key_productvariant_addsdispec",key_productvariant_addsdispec)
         list_val = []
-
-        for i in prodvariantid_list:
+        for (i, j) in itertools.zip_longest(prodvariantid_list, prodvariant_addspec_list):
             list_val.append('LV_ProdVariant')
             list_val.append(i)
-            list_val.append(self.getscid(prodvariant_list))
+            list_val.append(j[2])
             list_val.append('Y')
             list_val.append('C')
             list_val.append('N')
         num = len(key_productvariant_addsdispec)
         nested_val_addsdispec = self.create_nested_lst(list_val, num)
+        print("check 1 ", nested_val_addsdispec)
         nested_dict_addsdispec = []
         for i in range(len(nested_val_addsdispec)):
             nested_dict_addsdispec.append(dict(zip(key_productvariant_addsdispec, nested_val_addsdispec[i])))
-
+        print('nested_dict_addsdispec',nested_dict_addsdispec)
         return nested_dict_addsdispec
 
     def prodvariant_editSDISpec_api_call(self, prodvariantid_list, prodvariant_list, key_productvariant_addsdispec):
