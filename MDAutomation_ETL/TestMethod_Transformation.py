@@ -1291,7 +1291,7 @@ class TestMethod_Transformation:
         join workitemitem wi on w.workitemid = wi.workitemid and w.workitemversionid = wi.workitemversionid
         join paramlist p on p.paramlistid = wi.keyid1 and p.variantid = wi.keyid3
         join paramlistitem pi on pi.paramlistid = p.paramlistid and p.variantid = pi.variantid
-        where w.versionstatus not in ('E','A') and p.versionstatus not in ('E','A') and w.activeflag = 'Y' and p.activeflag = 'Y' and w.workitemid LIKE 'MODM%' and w.workitemid not like '%MODM_GENERAL%' and p.variantid like '%Reportable%'  
+        where w.versionstatus not in ('E','A') and p.versionstatus not in ('E','A') and w.activeflag = 'Y' and p.activeflag = 'Y' and w.workitemid LIKE 'MODM%' and w.workitemid not like '%MODM_GENERAL%' and p.variantid like 'Reportable%'  
     
         '''
         model_methods = pd.read_sql(sql, con=conn)
@@ -1966,11 +1966,11 @@ class TestMethod_Transformation:
                 -- procedurenumber doesn't start with 'LW'
                 WHERE (w.u_procedurenumber NOT LIKE 'LW%' OR w.u_procedurenumber IS NULL)
                 -- is active and not expired
-                AND w.versionstatus != ('E') AND w.activeflag = 'Y' and pi.reportflag = 'Y' and pi.variantid like '%Reportable%' 
+                AND w.versionstatus != ('E') AND w.activeflag = 'Y' and pi.reportflag = 'Y' and pi.variantid like 'Reportable%' 
                 -- no model methods or methods with TO, Track Only or GAIM
                 AND w.workitemid NOT LIKE 'MODM%' AND w.workitemid NOT LIKE '% TO' AND w.workitemid NOT LIKE '%Track Only%' AND w.workitemid NOT LIKE '%GAIM%'       
                 '''.format(
-                "and w.workitemid IN (" + wi_id_str + ") AND UPPER(pi.variantid) LIKE '%REPORTABLE%' and pi.reportflag = 'Y' ")
+                "and w.workitemid IN (" + wi_id_str + ") AND UPPER(pi.variantid) LIKE 'REPORTABLE%' and pi.reportflag = 'Y' ")
 
             # Query DB
             sql_df = self.ev.custom_sql_query_md_release(sql)
@@ -2413,11 +2413,11 @@ class TestMethod_Transformation:
             -- procedurenumber doesn't start with 'LW'
             WHERE (w.u_procedurenumber NOT LIKE 'LW%' OR w.u_procedurenumber IS NULL)
             -- is active and not expired
-            AND w.versionstatus != ('E') AND w.activeflag = 'Y' and pi.reportflag = 'Y' and pi.variantid like '%Reportable%' 
+            AND w.versionstatus != ('E') AND w.activeflag = 'Y' and pi.reportflag = 'Y' and pi.variantid like 'Reportable%' 
             -- no model methods or methods with TO, Track Only or GAIM
             AND w.workitemid NOT LIKE 'MODM%' AND w.workitemid NOT LIKE '% TO' AND w.workitemid NOT LIKE '%Track Only%' AND w.workitemid NOT LIKE '%GAIM%'       
             '''.format(
-            "and w.workitemid IN (" + wi_id_str + ") AND UPPER(pi.variantid) LIKE '%REPORTABLE%' and pi.reportflag = 'Y' ")
+            "and w.workitemid IN (" + wi_id_str + ") AND UPPER(pi.variantid) LIKE 'REPORTABLE%' and pi.reportflag = 'Y' ")
 
         # Query DB
         sql_df = ev.custom_sql_query_md_release(sql)

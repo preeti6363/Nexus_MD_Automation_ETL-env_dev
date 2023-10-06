@@ -31,7 +31,6 @@ key = MD_Load_Key()  # add to security and path
 test = Testing(help, key)
 ev = Extraction_Verification(help, test, site_info, key)
 
-
 class helper_functions:
     def __init__(self):
         self.site_info = site_info
@@ -42,10 +41,12 @@ class helper_functions:
         test_group = test_group.upper()
         application = application.upper()
         # if application.contains("RECONTROL", flags=re.IGNORECASE, regex=True) == True | test_group.contains("BULK RECONTROL", flags=re.IGNORECASE, regex=True) == True:
-        if "RECONTROL" in application or "BULK RECONTROL" in test_group or 'aged product' in test_group.lower():
+        if "RECONTROL REUSE" in application or "BULK RECONTROL" in test_group or 'aged product' in test_group.lower():
             return (product_gcas + "_Common_AP_" + sitecode)  # change to AP?
         elif "PACKED" in test_group:
             return (product_gcas + "_Common_PACK_" + sitecode)
+        elif "BULK RELEASE" in test_group:
+            return (product_gcas + "_Common_BR_" + sitecode)
         # elif test_group.contains("STABILITY", flags=re.IGNORECASE, regex=True) == True:
         elif 'IN PROCESS' in test_group:  # PB_EDIT 5-18
             return (product_gcas + '_Common_IP_' + sitecode)
@@ -919,8 +920,11 @@ class helper_functions:
         param_idx = [i for i, regex in enumerate(single_match_frame['S_CHARACTERISTIC_REGEX']) if
                      re.match(regex, single_match_frame.iloc[i]['PARAMID_buffer'], re.IGNORECASE)]
         param_match = single_match_frame.iloc[list(param_idx)]
+        print(param_match)
+        print("parametes" ,param_match['VARIANTID'])
         # only want where model method variant is reportable (could solve datatype misalignment issues)
         param_match = param_match[param_match['VARIANTID'] == 'Reportable']
+        print("actual pramaetr retured",param_match )
         return param_match
 
     def remove_non_parameters(self, param_match):
@@ -1667,9 +1671,6 @@ class helper_functions:
         '''
         AddSDISpec  API call to create additional spec in product variant
         '''
-        print("prodvariantid_list",prodvariantid_list)
-        print("prodvariant_addspec_list",prodvariant_addspec_list)
-        print("key_productvariant_addsdispec",key_productvariant_addsdispec)
         list_val = []
         for (i, j) in itertools.zip_longest(prodvariantid_list, prodvariant_addspec_list):
             list_val.append('LV_ProdVariant')
@@ -1680,11 +1681,9 @@ class helper_functions:
             list_val.append('N')
         num = len(key_productvariant_addsdispec)
         nested_val_addsdispec = self.create_nested_lst(list_val, num)
-        print("check 1 ", nested_val_addsdispec)
         nested_dict_addsdispec = []
         for i in range(len(nested_val_addsdispec)):
             nested_dict_addsdispec.append(dict(zip(key_productvariant_addsdispec, nested_val_addsdispec[i])))
-        print('nested_dict_addsdispec',nested_dict_addsdispec)
         return nested_dict_addsdispec
 
     def prodvariant_editSDISpec_api_call(self, prodvariantid_list, prodvariant_list, key_productvariant_addsdispec):

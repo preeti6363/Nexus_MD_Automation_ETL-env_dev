@@ -153,7 +153,7 @@ def homepage(request):
     result = urllib.parse.quote(shortname)
     help.write_pickle_dataframe(data, f"""{shortname}.saml_token""")
 
-    return redirect(f"""http://azw-nxautomwinq.np-cloud-pg.com:4200/home?shortname={result}""")
+    return redirect(f"""http://azw-nxautomwind.np-cloud-pg.com:4200/home?shortname={result}""")
 
 @csrf_exempt
 def getsamlresponseapi(request):

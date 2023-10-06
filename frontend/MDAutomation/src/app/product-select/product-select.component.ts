@@ -22,7 +22,7 @@ export class ProductSelectComponent implements OnInit {
   typeApproval: any = false;
   loading = false;
   isEnabled = false;
-  _isDisabled = false;
+  isDisabled = false;
   autoBatchApproval: any = false;
   curTstMethodVersion: any = false;
   selected:any;
@@ -85,6 +85,31 @@ export class ProductSelectComponent implements OnInit {
       templates: this.templates
     });
   }
+  disableButton() {
+  console.log(this.ProductDetails.controls['CRCreate'].value);
+  console.log(this.ProductDetails.controls['CRExist'].value);
+    if(this.ProductDetails.controls['CRCreate'].value) {
+      console.log('CRExist disable');
+      this.ProductDetails.controls['CRExist'].disable();
+      this.isDisabled = true;
+      this.ProductDetails.controls['CRExist'].reset()
+    } else {
+      console.log('CRExist enable');
+      this.ProductDetails.controls['CRExist'].enable();
+      this.isDisabled = false;
+    }
+
+    if(this.ProductDetails.controls['CRExist'].value) {
+      console.log('CRCreate disable');
+      this.ProductDetails.controls['CRCreate'].disable();
+      this.isDisabled = true;
+      this.ProductDetails.controls['CRCreate'].reset()
+    } else {
+      console.log('CRCreate enable');
+      this.ProductDetails.controls['CRCreate'].enable();
+      this.isDisabled = false;
+    }
+  }
   FpGCAS (): FormArray {
     return this.ProductDetails.get("FpGCAS") as FormArray
   }
@@ -115,35 +140,25 @@ export class ProductSelectComponent implements OnInit {
     // variable passed into view variable (load_boolean)
     this.typeApproval = !this.typeApproval;
   }
-  isDisabled(value: boolean) {
-    this._isDisabled = value;
-    if(value) {
-      this.ProductDetails.controls['CRCreate'].disable();
-    } else {
-      this.ProductDetails.controls['CRCreate'].enable();
-    }
+  toggle(){
+    this.ProductDetails.controls['CRExist'].enable();
+    this.ProductDetails.controls['CRCreate'].enable();
   }
-  dis() {
-    if (this.ProductDetails.value['CRCreate']!=''){
+  clearVal(){
+    if(this.ProductDetails.controls['CRExist'].value){
+      console.log('disable create');
+      this.ProductDetails.controls['CRCreate'].disable();
+    }
+    if(this.ProductDetails.controls['CRCreate'].value){
+      console.log('disable exist');
       this.ProductDetails.controls['CRExist'].disable();
-    }
-    else {
-      this.ProductDetails.controls['CRExist'].enable();
-    }
-  }
-
-  dis1() {
-    if (this.ProductDetails.value['CRExist']!=''){
-      this.ProductDetails.controls['CRCreate'].disable();
-    }
-    else {
-      this.ProductDetails.controls['CRCreate'].enable();
     }
   }
   onSubmit() {
     this.errorDefault = '';
     this.ProductDetails.controls['typeApprove'].setValue(this.typeApproval);
     this.ProductDetails.controls['username'].setValue(this.productservice.username);
+    this.toggle();
     this.res = this.ProductDetails.value;
     this.ProductDetails.disable();
     this.loading = true;
@@ -152,6 +167,7 @@ export class ProductSelectComponent implements OnInit {
       .subscribe(
         data => {
           this.products = data;
+          this.disableButton();
           if (this.products == null){
             this.errorDefault = 'All Data already exists in the target system';
             this.loading = false;

@@ -731,15 +731,14 @@ class API_Load:
             logger.addHandler(handler)
 
             prodvariant_addspec_list = prodvariant_list + update_prodvariant_list
-            print("prodvariantid_list", prodvariantid_list)
-            print("prodvariant_addspec_list", prodvariant_addspec_list)
-            print("key_productvariant_addsdispec", key_productvariant_addsdispec)
+
             nested_dict_addsdispec = help.prodvariant_addSDISpec_api_call(prodvariantid_list, prodvariant_addspec_list,
                                                                           key_productvariant_addsdispec)
             pv_api_frame = pd.DataFrame(nested_dict_addsdispec)
             help.excel(pv_api_frame, 'pv_api_frame')
             print('ProdVariant AddSDI Spec of length: ', len(nested_dict_addsdispec))
             for i in range(len(nested_dict_addsdispec)):
+                print('nested_dict_addsdispec' ,nested_dict_addsdispec[i])
                 try:
                     prodvariant_addSDISpec_post = requests.post(
                         key.dest_cred.url + '/' + 'actions' + '/' + 'AddSDISpec',

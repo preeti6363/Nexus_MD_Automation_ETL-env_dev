@@ -256,7 +256,7 @@ class Matching_Engine:
             AND maxvers.maxvers = pi.paramlistversionid
             WHERE 
             -- is active and not expired
-            w.versionstatus not in ('E','A') AND w.activeflag = 'Y' AND UPPER(pi.variantid) LIKE '%REPORTABLE%'
+            w.versionstatus not in ('E','A') AND w.activeflag = 'Y' AND UPPER(pi.variantid) LIKE 'REPORTABLE%'
             {1}
 
             UNION
@@ -264,11 +264,11 @@ class Matching_Engine:
             SELECT DISTINCT {0}
             FROM workitem w 
             JOIN (SELECT workitemid, MAX (workitemversionid) maxvers FROM workitem GROUP BY workitemid) maxvers ON maxvers.maxvers = w.workitemversionid AND maxvers.workitemid = w.workitemid
-            JOIN workitemitem wi ON  w.workitemid = wi.workitemid AND wi.workitemversionid = w.workitemversionid and wi.keyid2 not in ('C') and wi.keyid3 like '%Reportable%' 
+            JOIN workitemitem wi ON  w.workitemid = wi.workitemid AND wi.workitemversionid = w.workitemversionid and wi.keyid2 not in ('C') and wi.keyid3 like 'Reportable%' 
             LEFT JOIN paramlistitem pi ON wi.keyid1 = pi.paramlistid AND wi.keyid3 = pi.variantid and wi.keyid2 = pi.paramlistversionid
             WHERE 
             -- is active and not expired
-            w.versionstatus not in ('E','A') AND w.activeflag = 'Y' and pi.reportflag = 'Y' AND UPPER(pi.variantid) LIKE '%REPORTABLE%'
+            w.versionstatus not in ('E','A') AND w.activeflag = 'Y' and pi.reportflag = 'Y' AND UPPER(pi.variantid) LIKE 'REPORTABLE%'
             -- custom where clause 
              {1} '''.format(select_fields, custom_where)
         return sql
@@ -341,7 +341,7 @@ class Matching_Engine:
             -- is active and not expired
             w.versionstatus not in ('E','A')
             -- no model methods or methods with TO, Track Only or GAIM
-            AND w.workitemid NOT LIKE '% TO' AND w.workitemid NOT LIKE '%Track Only%' AND w.workitemid NOT LIKE '%GAIM%' AND w.activeflag = 'Y'  and wi.keyid3 like '%Reportable%'
+            AND w.workitemid NOT LIKE '% TO' AND w.workitemid NOT LIKE '%Track Only%' AND w.workitemid NOT LIKE '%GAIM%' AND w.activeflag = 'Y'  and wi.keyid3 like 'Reportable%'
             -- custom where clause
             {0}
 
@@ -350,7 +350,7 @@ class Matching_Engine:
             SELECT DISTINCT w.workitemid 
             FROM workitem w 
             JOIN (SELECT workitemid, MAX (workitemversionid) maxvers FROM workitem GROUP BY workitemid) maxvers ON maxvers.maxvers = w.workitemversionid AND maxvers.workitemid = w.workitemid
-            JOIN workitemitem wi ON  w.workitemid = wi.workitemid AND wi.workitemversionid = w.workitemversionid and wi.keyid2 not in ('C') and wi.keyid3 like '%Reportable%' 
+            JOIN workitemitem wi ON  w.workitemid = wi.workitemid AND wi.workitemversionid = w.workitemversionid and wi.keyid2 not in ('C') and wi.keyid3 like 'Reportable%' 
             LEFT JOIN paramlistitem pi ON wi.keyid1 = pi.paramlistid AND wi.keyid3 = pi.variantid and wi.keyid2 = pi.paramlistversionid
             WHERE 
             -- is active and not expired
@@ -567,6 +567,7 @@ class Matching_Engine:
             pi.transformrule''',
             "(w.workitemid,pi.paramid) IN ((" + wi_id_str + ")) ")
             # Query DB
+            print(sql)
             sql_df = self.ev.custom_sql_query_md_release(sql)
             match_app = pd.merge(match_keys, sql_df, how = 'left', left_on = ['Existing Method ID','Existing Reportable Parameter'], right_on = ['WORKITEMID','PARAMID'])        
             match_app = match_app.drop_duplicates().fillna('')
