@@ -6,7 +6,7 @@ import { FormControl, FormGroup } from '@angular/forms';
 import { AgGridAngular } from 'ag-grid-angular';
 import { Routes, RouterModule, Router } from '@angular/router';
 import { AuditTrailService } from '../services/audit-trail.service';
-import { LOCAL_STORAGE, StorageService } from 'ngx-webstorage-service';
+import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 
 @Component({
   selector: 'app-testmethod-select',
@@ -20,10 +20,11 @@ export class TestmethodSelectComponent implements OnInit {
   body: any = [];
   SelectedTM: any = [];
   isAlreadyLoaded: boolean= false;
-  constructor(public productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(LOCAL_STORAGE) private storage: StorageService) { }
+  constructor(public productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService) { }
   // Column properties for Ag-Grid
   columnDefs = [
     { field: '', cellRenderer: this.checkseln.bind(this), checkboxSelection: true, headerName: '', headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true},
+    //{ field: 'S_GCAS', sortable: true, filter: true, checkboxSelection: true, headerName: 'ENOV Master GCAS', suppressSizeToFit: true, resizable: true, sort: 'asc', headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true},
     { field: 'S_GCAS', sortable: true, filter: true, headerName: 'ENOV Part GCAS', resizable: true, suppressSizeToFit: true},
     { field: 'BAP_TYPE', sortable: true, filter: true,  headerName: 'ENOV Prod Type', resizable: true, suppressSizeToFit: true},
     { field: 'BAP_SAP_DESCRIPTION', sortable: true, filter: true,  headerName: 'ENOV Prod Description', resizable: true, suppressSizeToFit: true},
@@ -52,7 +53,6 @@ export class TestmethodSelectComponent implements OnInit {
     }
 
     else if ((this.storage.get(this.productservice.username)) && ('testMethods' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===false)){
-      console.log(this.storage.get(this.productservice.username))
       this.res = this.storage.get(this.productservice.username);
       // this.productservice.postTestMethod(this.res)
     }
@@ -62,12 +62,20 @@ export class TestmethodSelectComponent implements OnInit {
     else
     {
       // Retrieve test method data from backend through product service
-      this.body = this.productservice.getMasterFrame()
+      this.body.master_frame = this.productservice.getMasterFrame()
+      this.body.tm_frame=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_frame');
+      this.body.new_arr_masterframe=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-new_arr_masterframe');
+      this.body.tm_new_arr=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_new_arr');
+      this.body.prod_frame_masterframe=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-prod_frame_masterframe');
+      this.body.product_load=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-product_load');
+
       this.productservice.postTestMethod(this.body)
       .subscribe(
         data => {
           this.res = data;
-          this.AuditTrailService.storeOnLocalStorage(this.productservice.username, this.res);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username,this.res);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-test-method', this.res.testmethods);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_frame_testmethod', this.res.tm_frame_testmethod);
                 },
       )
   }}

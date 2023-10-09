@@ -6,7 +6,7 @@ import { FormControl, FormGroup } from '@angular/forms';
 import { AgGridAngular } from 'ag-grid-angular';
 import { Routes, RouterModule, Router } from '@angular/router';
 import { AuditTrailService } from '../services/audit-trail.service';
-import { LOCAL_STORAGE, StorageService } from 'ngx-webstorage-service';
+import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 
 
 @Component({
@@ -21,7 +21,7 @@ export class MasterFrameComponent implements OnInit {
   body: any = [];
   SelectedTM: any = [];
 
-  constructor(public productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(LOCAL_STORAGE) private storage: StorageService) { }
+  constructor(public productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService) { }
    // Column properties for Ag-Grid
    columnDefs = [
     { field: 'MASTER_GCAS', sortable: true, filter: true, checkboxSelection: true, headerName: 'ENOV Master GCAS', suppressSizeToFit: true, resizable: true, sort: 'asc', headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true},
@@ -49,7 +49,7 @@ export class MasterFrameComponent implements OnInit {
       this.productservice.logout()
       this.router.navigate(['/'])
     }
-    
+
     else if ((this.storage.get(this.productservice.username)) && ('master_frame' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===false)){
       console.log(this.storage.get(this.productservice.username))
       this.res = this.storage.get(this.productservice.username);
@@ -61,13 +61,21 @@ export class MasterFrameComponent implements OnInit {
     else
     {
       // Retrieve test method data from backend through product service
-      this.body = this.productservice.getProductSelect()
+      this.body.masterFrame = this.productservice.getProductSelect()
+      //this.body.new_arr=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-new_arr');
+      this.body.product_load=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-product_load');
       this.productservice.postMasterFrame(this.body)
       .subscribe(
         data => {
           this.res = data;
-          this.AuditTrailService.storeOnLocalStorage(this.productservice.username, this.res);
-                },
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username,this.res);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master_frame', this.res.master_frame);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_frame', this.res.tm_frame);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-new_arr_masterframe', this.res.new_arr_masterframe);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_new_arr', this.res.tm_new_arr);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-prod_frame_masterframe', this.res.prod_frame_masterframe);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-finished_product', this.res.finished_product);
+        },
       )
   }}
   onGridReady(params: { api: { sizeColumnsToFit: () => void; }; }) {

@@ -73,15 +73,6 @@ class Extraction_Verification:
         # os.chdir(key.ch_dir)
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
-        # # Queries nx_migrate database to create source dataframe
-        # no_bat_df2, df_methods, df_componentEquivalents = self.construct_initial_query(gcas_str, site_code_str, help)
-        # if (no_bat_df2.__contains__('not found') ):
-        #     print(no_bat_df2,  'no_bat_df2')
-        #     return no_bat_df2, '', ''
-
-        # split rows with multiple GCAS and splitting characters into multiple rows
-        # new_arr = self.enovia_row_splitting(no_bat_df2)
-
         # MERGE BAT AND NON BAT
         new_arr = new_arr.merge(df_methods, left_on=['S_GCAS', 'BAP_VERSION', 'S_TM_NAME'],
                                 right_on=['NAME', 'REVISION', 'TEST_METHOD_NAME'], how='left')
@@ -127,9 +118,7 @@ class Extraction_Verification:
         new_arr_list = []
         df_componentEquivalents_list = []
         # iterates over 3 lists and till all are exhausted
-        print('getting multiple')
         for (a, b) in itertools.zip_longest(gcas_str, site_code_str):
-            print(a, b)
             # new_arr_new, units_dict_new, df_componentEquivalents_new = self.data_pull(a, b, help, test, site_info, key)
             new_arr_new, df_methods, df_componentEquivalents_new = self.construct_initial_query(a, b, help)
             if (new_arr_new.__contains__('not found')):
@@ -805,17 +794,6 @@ class Extraction_Verification:
                         'Stability interval(S)', 'Stability test interval(s)', 'Temperature', 'Shipping information',
                         'Frequency']
         df_specs = df_specs[(~df_specs['CHARACTERISTICS'].isin(process_char))]
-
-        # Option to split data output by TYPE
-        # df_parts = df_parts[(df_parts["TYPE"].str.contains('Packag'))]
-        # df_parts = df_parts[(df_parts["TYPE"].str.contains('Raw Material'))]
-        # df_parts = df_parts[(df_parts["TYPE"].str.contains('Formul'))]
-
-        # Apply idxmax() and use .loc() on dataframe to filter the rows with max values:
-        # version = df_methods['TEST_METHOD_REVISION'].astype(str).replace('', '', regex=True)
-        # print ("VERSION")
-        # print (version)
-        # df_methods.loc[df_methods.groupby(["NAME", "REVISION", "TYPE", "TEST_METHOD_NAME"])["TEST_METHOD_REVISION"].idxmax()]
 
         # MERGE DATA FRAMES
         no_bat_df2 = pd.merge(df_parts, df_plants, how='inner', on=['NAME', 'REVISION', 'TYPE'])

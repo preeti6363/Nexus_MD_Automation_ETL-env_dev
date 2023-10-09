@@ -19,7 +19,6 @@ export class CmtCheckerService {
   }
     public posCmt(body: ChangeRequest){
       const url = environment.apiUrl + 'mdauto/cmtcheckerapi/';
-      console.log(body)
       return this.httpClient.post(url, body);
     }
 

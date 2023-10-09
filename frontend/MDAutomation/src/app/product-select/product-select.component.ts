@@ -2,7 +2,7 @@ import { Component, OnInit, Inject } from '@angular/core';
 import { FormControl, FormGroup, FormBuilder, Validators, FormArray } from '@angular/forms';
 import { ProductService } from '../services/product.service';
 import { Routes, RouterModule, Router } from '@angular/router';
-import { LOCAL_STORAGE, StorageService } from 'ngx-webstorage-service';
+import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 import { Body, SiteCode } from '../model/body';
 import { catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
@@ -68,7 +68,7 @@ export class ProductSelectComponent implements OnInit {
     { catalogname: '', value:'Select'},
     { catalogname: 'Retain', value:'Retain'}
   ];
-  constructor(private router: Router, private productservice: ProductService, private formBuilder: FormBuilder, @Inject(LOCAL_STORAGE) private storage: StorageService) {
+  constructor(private router: Router, private productservice: ProductService, private formBuilder: FormBuilder, @Inject(SESSION_STORAGE) private storage: StorageService) {
     this.ProductDetails = this.formBuilder.group({
       SiteCode: [{value: '', disabled: false}, Validators.required],
       GCAS: [{value: '', disabled: false}, Validators.required],
@@ -117,7 +117,6 @@ export class ProductSelectComponent implements OnInit {
   }
   isDisabled(value: boolean) {
     this._isDisabled = value;
-    console.log(value)
     if(value) {
       this.ProductDetails.controls['CRCreate'].disable();
     } else {
@@ -131,7 +130,6 @@ export class ProductSelectComponent implements OnInit {
     else {
       this.ProductDetails.controls['CRExist'].enable();
     }
-    //  console.log(this.ProductDetails.value['CRCreate'])
   }
 
   dis1() {
@@ -141,7 +139,6 @@ export class ProductSelectComponent implements OnInit {
     else {
       this.ProductDetails.controls['CRCreate'].enable();
     }
-    //  console.log(this.ProductDetails.value['CRCreate'])
   }
   onSubmit() {
     this.errorDefault = '';
@@ -155,7 +152,6 @@ export class ProductSelectComponent implements OnInit {
       .subscribe(
         data => {
           this.products = data;
-          console.log(this.products)
           if (this.products == null){
             this.errorDefault = 'All Data already exists in the target system';
             this.loading = false;
@@ -173,7 +169,6 @@ export class ProductSelectComponent implements OnInit {
 
           }
           else if(this.products['crError']){
-            console.log(data)
             this.errorDefault = this.products['crError'];
             this.loading = false;
             this.ProductDetails.enable();
@@ -181,7 +176,6 @@ export class ProductSelectComponent implements OnInit {
             this.router.navigate(['/home/prod-select']);
           }
           else if(this.products['crError_1']){
-            console.log(data)
             this.errorDefault = this.products['crError_1'];
             this.loading = false;
             this.ProductDetails.enable();
@@ -225,7 +219,6 @@ export class ProductSelectComponent implements OnInit {
   }
 
   enable() {
-    console.log('enable');
     this.isEnabled=true;
   }
 }

@@ -1,3 +1,4 @@
+import cx_Oracle
 import numpy as np
 import pandas as pd
 import pickle
@@ -5,7 +6,6 @@ import re
 import sys
 import io
 import os
-import cx_Oracle
 from datetime import datetime
 # from .Site_Info import Site_Info
 # from .MD_Load_Key import MD_Load_Key
@@ -281,6 +281,7 @@ class helper_functions:
             name = self.origin_remover(name)  # removes origin from all words in string except for the first
         if characteristic.lower() == 'identification':
             name = name + ' ' + characteristic_specifics
+        print("name",name)
         return name
 
     def origin_remover(self, tm_name):
@@ -1662,25 +1663,28 @@ class helper_functions:
         for i in prodvariant_list:
             return i[2]
 
-    def prodvariant_addSDISpec_api_call(self, prodvariantid_list, prodvariant_list, key_productvariant_addsdispec):
+    def prodvariant_addSDISpec_api_call(self, prodvariantid_list, prodvariant_addspec_list, key_productvariant_addsdispec):
         '''
         AddSDISpec  API call to create additional spec in product variant
         '''
+        print("prodvariantid_list",prodvariantid_list)
+        print("prodvariant_addspec_list",prodvariant_addspec_list)
+        print("key_productvariant_addsdispec",key_productvariant_addsdispec)
         list_val = []
-
-        for i in prodvariantid_list:
+        for (i, j) in itertools.zip_longest(prodvariantid_list, prodvariant_addspec_list):
             list_val.append('LV_ProdVariant')
             list_val.append(i)
-            list_val.append(self.getscid(prodvariant_list))
+            list_val.append(j[2])
             list_val.append('Y')
             list_val.append('C')
             list_val.append('N')
         num = len(key_productvariant_addsdispec)
         nested_val_addsdispec = self.create_nested_lst(list_val, num)
+        print("check 1 ", nested_val_addsdispec)
         nested_dict_addsdispec = []
         for i in range(len(nested_val_addsdispec)):
             nested_dict_addsdispec.append(dict(zip(key_productvariant_addsdispec, nested_val_addsdispec[i])))
-
+        print('nested_dict_addsdispec',nested_dict_addsdispec)
         return nested_dict_addsdispec
 
     def prodvariant_editSDISpec_api_call(self, prodvariantid_list, prodvariant_list, key_productvariant_addsdispec):
@@ -2442,7 +2446,6 @@ class helper_functions:
 
     def get_change_log(self, changelogid=False, changerequestid=False, linksdcid=False, linkkeyid1=False,
                        linkkeyid2=False):
-        print('Quering Change Log Records...')
         # Gets all the attributes and assigns them to a dictionary.
         attributes = locals()
 
@@ -2453,23 +2456,13 @@ class helper_functions:
                 where += " AND " + str(key) + " = '" + str(value) + "'"
         dsn_tns = cx_Oracle.makedsn(self.key.def_cred.makedsn1, self.key.def_cred.makedsn2, self.key.def_cred.makedsn3)
         pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
-        # pool.close(force=True)
         conn = pool.acquire(user=self.key.def_cred.user, password=self.key.def_cred.password)
         sql = "SELECT * FROM LV_SENSORY_PROD.CHANGELOG " + where
-        print('sql for changelog',sql)
+        print('sql for changelog', sql)
         df = pd.read_sql_query(sql, con=conn)
         df = df.rename(columns=str.lower)
         conn.close()
         return df
-        #df = self.query_oracle_to_df(sql)
-
-    # def query_oracle_to_df(self, sql):
-    #     # os.chdir(key.ch_dir)
-    #     # df = pd.read_sql_query(sql, con=key.conn_mdps())
-    #     print("check token",key.Token_id )
-    #     df = pd.read_sql_query(sql, con=key.conn)
-    #     df = df.rename(columns=str.lower)
-    #     return df
 
     def checkin_changelog(self, changelogid, headers, verify):
         url = key.dest_cred.url + '/actions'

@@ -1,12 +1,14 @@
 import { Component, OnInit, Inject } from '@angular/core';
 import { ProductService } from '../services/product.service';
-import { FormsModule, FormGroup, FormBuilder, Validators } from '@angular/forms'; 
+import { FormsModule, FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { NgModule } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Routes, RouterModule, Router } from '@angular/router';
 import {throwError} from 'rxjs';
 import { AuditTrailService } from '../services/audit-trail.service';
-import { LOCAL_STORAGE, StorageService } from 'ngx-webstorage-service';
+import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
+import {DOCUMENT} from '@angular/common';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-login-page',
@@ -18,7 +20,7 @@ import { LOCAL_STORAGE, StorageService } from 'ngx-webstorage-service';
   imports: [
     FormsModule,
     ReactiveFormsModule
-  ], 
+  ],
   declarations: []
   }
 )
@@ -34,17 +36,16 @@ export class LoginPageComponent implements OnInit {
   public posts: any;
   public new_post: any;
 
-  constructor(public productservice: ProductService, private router: Router, private formBuilder: FormBuilder, private AuditTrailService: AuditTrailService, @Inject(LOCAL_STORAGE) private storage: StorageService) {
+  constructor(public productservice: ProductService, private router: Router, private formBuilder: FormBuilder, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService ,@Inject(DOCUMENT) private document: Document) {
     this.login = this.formBuilder.group({
       username: [{value: '', disabled: false}, Validators.required],
-      password: [{value: '', disabled: false}, Validators.required]
+      //password: [{value: '', disabled: false}, Validators.required]
     })
    }
 
   ngOnInit() {
-    
   }
- 
+
   login_1() {
     // this.productservice.login({'username': this.user.username, 'password': this.user.password});
     this.productservice.login(this.user);
@@ -57,21 +58,15 @@ export class LoginPageComponent implements OnInit {
     //     console.log(key,"key")
     //     this.router.navigate(['home'])
     //   }
-      
+
     // }
     }
-    // if (data) {
-    //   this.router.navigate(['home'])
-    // }
-    // console.log(this.user)
-    // if (this.user)
-    // console.log(this.user.password)
-  // }
- 
+
+
   refreshToken() {
     this.productservice.refreshToken();
   }
- 
+
   logout() {
     this.productservice.logout();
   }
@@ -115,10 +110,12 @@ export class LoginPageComponent implements OnInit {
     // console.log(this.res)
     this.login.disable();
     this.loading = true;
+
     this.productservice.postLogin(this.res)
       .subscribe(
         data => {
           this.loginForm = data;
+          this.AuditTrailService.clearStorage();
           // console.log(this.loginForm)
           if (this.loginForm == null){
             this.errorDefault = 'All Data already exists in the target system';
@@ -128,7 +125,7 @@ export class LoginPageComponent implements OnInit {
             this.productservice.username = null;
             this.router.navigate(['/']);
 
-          } 
+          }
           // else if(data.statusText == 'Invalid Change required ID'){
           //   this.errorDefault = 'Invalid Change Request ID';
           //   this.loading = false;
@@ -140,7 +137,11 @@ export class LoginPageComponent implements OnInit {
           this.loading = false;
           this.productservice.username = this.loginForm['user']
           this.productservice.setProductFrame(this.loginForm);
-          this.router.navigate(['/home']);
+          console.log("url top test")
+          this.AuditTrailService.storeOnLocalStorage("userid", this.loginForm);
+          this.document.location.href = environment.redirectUrl;
+          //this.router.navigate(['/home']);
+          //this.router.navigate(['https://fedauthtst.pg.com/idp/startSSO.ping?PartnerSpId=FPDLA']);
         }},
         error => {
         if (error.error instanceof ErrorEvent) {

@@ -15,7 +15,11 @@ export class prodDetails{
     prodDetails: any = []
 }
 export class matchingFrame{
-    matchingFrame: any = [];
+    //matchingFrame: any = [];
+    match_store : any = [];
+    tm_frame: any = [];
+    master_match: any = [];
+    tm_match_keys: any = [];
 }
 
 export class tmFrame{
@@ -27,7 +31,15 @@ export class productFrame{
 }
 
 export class selectProduct{
-    product: any = [];
+    //product: any = [];
+    product_load: any = [];
+    product_api_call: any = [];
+    finished_product: any = [];
+    new_arr_mastermatching: any = [];
+    prod_frame_masterframe: any = [];
+    matches: any = [];
+    tm_frame_masterReview: any = [];
+    load_approval: any = [];
 }
 
 export class rawiProduct{
@@ -36,6 +48,12 @@ export class rawiProduct{
 
 export class selectedTestMethods{
     testMethods: any = [];
+    master_frame: any = [];
+    new_arr_masterframe: any = [];
+    product_load: any = [];
+    tm_frame: any = [];
+    tm_new_arr: any = [];
+    prod_frame_masterframe: any = [];
 }
 
 export class rawiSelectProduct{
@@ -47,11 +65,17 @@ export class selectedMM{
 }
 
 export class modelAssignFrame{
-    modelAssignFrame: any = [];
+    //modelAssignFrame: any = [];
+    review_frame: any = [];
+    new_arr_mastermatching: any = [];
+    master_tmrev: any = [];
+    tm_frame_masterReview: any = [];
 }
 
 export class reviewFrame{
-    reviewFrame: any = [];
+    //reviewFrame: any = [];
+    master_review: any = [];
+    tm_frame_masterReview: any = [];
 }
 
 export class user{
@@ -74,14 +98,25 @@ export class login{
 
 export class masterFrame{
     masterFrame: any = [];
+    //new_arr: any = [];
+    product_load: any = [];
 }
 
 export class mastermatch{
-    mastermatch: any = [];
+    //mastermatch: any = [];
+    test_methods: any = [];
+    new_arr_masterframe: any = [];
+    tm_frame_testmethod: any = [];
+    product_load: any =[];
+    product_api_call: any=[];
 }
 
 export class masterReview{
-    masterReview: any = [];
+    //masterReview: any = [];
+    match_store : any = [];
+    tm_frame_mastermatching: any = [];
+    tm_match_keys: any = [];
+    new_arr_mastermatching: any = [];
 }
 
 export class saveFrame{

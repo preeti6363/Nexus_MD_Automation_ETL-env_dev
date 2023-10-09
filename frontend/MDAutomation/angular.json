@@ -60,6 +60,22 @@
                   "maximumError": "2mb"
                 }
               ]
+            },
+            "dev": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.dev.ts"
+                }
+              ]
+            },
+            "qa": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.qa.ts"
+                }
+              ]
             }
           }
         },
@@ -72,6 +88,12 @@
           "configurations": {
             "production": {
               "browserTarget": "MDAutomation:build:production"
+            },
+            "qa": {
+              "browserTarget": "MDAutomation:build:qa"
+            },
+            "dev": {
+              "browserTarget": "MDAutomation:build:dev"
             }
           }
         },

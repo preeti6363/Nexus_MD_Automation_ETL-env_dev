@@ -5,7 +5,7 @@ import { environment } from 'src/environments/environment';
 import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
 import { catchError } from 'rxjs/operators';
 import { Observable, throwError } from 'rxjs';
-import { LOCAL_STORAGE, StorageService } from 'ngx-webstorage-service';
+import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 import { ProductService } from './product.service';
 
 @Injectable({
@@ -17,27 +17,24 @@ export class AuditTrailService {
   AuditFilter: any = false;
   AuditValues: any = '';
   saveFrame: any = [];
-  // key that is used to access the data in local storageconst 
+  // key that is used to access the data in local storageconst
   // STORAGE_KEY = this.productservice;
 
-  constructor(private httpClient: HttpClient, @Inject(LOCAL_STORAGE) private storage: StorageService, private productservice: ProductService) {
+  constructor(private httpClient: HttpClient, @Inject(SESSION_STORAGE) private storage: StorageService, private productservice: ProductService) {
     this.httpOptions = {
       headers: new HttpHeaders({'Content-Type': 'application/json'})
     };
    }
    public getDataLoad(){
     const url = environment.apiUrl + 'mdauto/dataloadapi/';
-    // console.log(body)
     return this.httpClient.get(url)
     .pipe(
       catchError(this.handleError)
     );
   }
   public postSaveData(body: saveFrame ){
-    console.log(body)
     const url = environment.apiUrl + 'mdauto/savedataapi/';
-    console.log(url)
-    
+
     return this.httpClient.post(url, body);
   }
 
@@ -55,9 +52,16 @@ export class AuditTrailService {
     return throwError(
       'Something bad happened; please try again later.');
   }
+  public clearStorage() : void{
+    this.storage.clear();
+  }
+
+  public clearStorageKey(username: string): void{
+    this.storage.remove(username);
+  }
 
   public storeOnLocalStorage(username: string, data: string): void {
-          
+
     // get array of tasks from local storage
     // this.currentStgList = this.storage.get(username) || [];
     // // push new task to array
@@ -67,8 +71,11 @@ export class AuditTrailService {
     // );
     // insert updated array to local storage
     this.storage.set(username, data);
-    console.log(this.storage.get(username) || 'LocaL storage is empty');
-}
+  }
+  public getFromLocalStorage(username: string): string {
+      return this.storage.get(username);
+  }
+
 setSaveFrame(body: saveFrame) {​​​​​​​​
   this.saveFrame = body;
 }

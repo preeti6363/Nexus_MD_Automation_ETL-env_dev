@@ -1,28 +1,17 @@
-from os import read, stat_result
-from pickle import TRUE
-from re import T, match
-from time import process_time_ns
-from typing import Sequence
-from django import utils
-from django.db.models.query import QuerySet
+from django.conf.global_settings import LOGIN_REDIRECT_URL
 from django.shortcuts import render, redirect
-from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, HttpResponseRedirect, HttpResponseNotAllowed
 from django.contrib.auth.models import User
-from numpy.core.defchararray import count
-from numpy.core.fromnumeric import prod
-from requests.models import Response
-from sqlalchemy import engine
-from sqlalchemy.log import echo_property
 from rest_framework import viewsets, permissions, status
-from rest_framework.response import Response
 from . import serializers
 import pandas as pd
-
+import base64
+from urllib.parse import urlencode, quote_plus
+import urllib.parse
+from lxml import etree
+from urllib.parse import unquote
 pd.options.mode.chained_assignment = None  # default='warn'
-import json
 from django.http import JsonResponse
-from pandas import DataFrame
 from MDAutomation_ETL import (Config_FPM, Extraction_Verification, helper_functions, Prod_Load_Staging, MD_Load_Key,
                               Specification_Transformation, Spec_Load_Staging, SamplingPlan_Transformation,
                               SP_Load_Staging, UI_Transformation, Category_Load_Staging)
@@ -31,7 +20,6 @@ from MDAutomation_ETL import (Site_Info, Testing, TestMethod_Transformation, TM_
                               TM_Template_Verification, TM_Template_Transformation, API_Load)
 from NEXUS_CMT_CHECKER.CMT_Checker_Main import cmt_checker_main
 from django.views.decorators.csrf import csrf_exempt
-from django.views import View
 import json, sys
 import logging
 import traceback
@@ -42,12 +30,9 @@ from .models import (ADataload, AMasterFrame, AReviewFrame, ATmNewArr, MDAutoPos
                      TrnUnits, ATmFrameForModelMatch, AMatchFrameMm, AMasterFrame, ATmNewArr, AMasterMatchStore,
                      ATmFrameIntermediate,
                      AMasterReviewFrame, ACounter, ATmFrameReview, ATmFrameModelMatched)
-import sqlalchemy as sa
 from .utils import store_data, store_data_append
 from django_pandas.io import read_frame
 from datetime import datetime
-from numpy import random
-from rest_framework.views import exception_handler
 
 # Instantiate Base Classes
 key = MD_Load_Key.MD_Load_Key()
@@ -125,10 +110,9 @@ class MDAutoPostViewSet(viewsets.ModelViewSet):
 def loginapi(request):
     try:
         result = json.loads(request.body)
-        print(result)
         username = ev.check_login(result['username'])
         if (username != 'Invalid'):
-            if (username.lower() == result['username'].lower() and key.login_password == result['password']):
+            if (username.lower() == result['username'].lower()):
                 context = {'user': username}
                 return JsonResponse(context)
     except Exception as e:
@@ -136,8 +120,47 @@ def loginapi(request):
         response_data = {'error': str(e)}
         response = HttpResponse(json.dumps(response_data), content_type="application/json")
         response.status_code = 400
+        print('response_data:', response_data)
     return response
 
+@csrf_exempt
+def homepage(request):
+    data = request.body.decode('UTF-8')
+    data = unquote(data)
+    data = data.replace("SAMLResponse=" ,"")
+
+    saml_data = base64.b64decode(data).decode(('UTF-8'))
+    saml_xml = f'''{saml_data}'''
+    # Parse the XML
+    root = etree.fromstring(saml_xml)
+    # Define a dictionary to store attributes
+    attributes = {}
+    # Iterate through Attribute elements in the Assertion
+    for attribute_element in root.xpath('//saml:Attribute',
+                                        namespaces={'saml': 'urn:oasis:names:tc:SAML:2.0:assertion'}):
+        attribute_name = attribute_element.get('Name')
+        attribute_value = \
+        attribute_element.xpath('saml:AttributeValue', namespaces={'saml': 'urn:oasis:names:tc:SAML:2.0:assertion'})[
+            0].text
+
+        # Store the attribute in the dictionary
+        attributes[attribute_name] = attribute_value
+
+    # Print the extracted attributes
+    print(attributes)
+    shortname =attributes['shortname']
+    result = urllib.parse.quote(shortname)
+    help.write_pickle_dataframe(data, f"""{shortname}.saml_token""")
+    print(key.redirect_url)
+    return redirect(f"""{key.redirect_url}/home?shortname={result}""")
+
+@csrf_exempt
+def getsamlresponseapi(request):
+    result = json.loads(request.body)
+    shortname = result['shortname']
+    saml_response = help.read_pickle_dataframe(f"""{shortname}.saml_token""")
+    context = {'saml_response': saml_response}
+    return JsonResponse(context)
 
 @csrf_exempt
 def productapi(request):
@@ -150,12 +173,8 @@ def productapi(request):
     try:
         key = MD_Load_Key.MD_Load_Key()
         result = json.loads(request.body)
-        global product_api_call_list
-        product_api_call_list = []
-        product_api_call_list.append(result)
+        print("user selection", result)
         typeApprove = result['typeApprove']
-        username = result['username']
-        help.write_pickle_dataframe(typeApprove, 'typeApprove')
         username = result['username']
 
         CRNew = result['CRCreate']
@@ -164,8 +183,6 @@ def productapi(request):
             CRNew = None
         if ((CRExist == None) | (CRExist == '')):
             CRExist = None
-        print("Exist CR: ", CRExist)
-        print("New CR: ", CRNew)
         gcas_list = []
         if (result['GCAS'] != None):
             for i in result['GCAS'].split(','):
@@ -179,51 +196,30 @@ def productapi(request):
                                 gcas_list.remove(None)
                             elif (i == ''):
                                 gcas_list.remove('')
-        print("FPGCAS:", gcas_list)
-        sampling_plan_Id_list = []
-        if (result['SamplingPlanId'] != None):
-            for i in gcas_list:
-                sampling_plan_Id_list.append(result['SamplingPlanId'])
-                help.write_pickle_dataframe(sampling_plan_Id_list, 'sampling_plan_Id_str')
         site_code_list = []
         for i in gcas_list:
             site_code_list.append(result['SiteCode'])
-        print("Site Code: ", site_code_list)
         categoryid = CRExist
         cr_desc = CRExist
         cat_check, cr_frame = ev.check_existing_Category(key, categoryid, cr_desc)
-        help.write_pickle_dataframe(cr_frame, "cr_frame")
         if (CRExist != None) & (CRNew == None):
             if not cr_frame.empty:
                 changeRequestID = cr_frame['CHANGEREQUESTID'].values[0]
-                help.write_pickle_dataframe(changeRequestID, "changeRequestID")
                 LongDescription = cr_frame['LONGDESCRIPTION'].values[0]
-                help.write_pickle_dataframe(LongDescription, "LongDescription")
                 DepartmentID = cr_frame['SECURITYDEPARTMENT'].values[0]
-                help.write_pickle_dataframe(DepartmentID, "DepartmentID")
 
             elif cr_frame.empty:
                 return JsonResponse({'crError': 'Invalid Change request ID'})
         elif (CRNew != None) & (CRExist == None):
-            # CRNew = ''
             categoryid = CRNew[0:40]
             cr_desc = CRNew
             changeRequestID = CRNew
-            help.write_pickle_dataframe(changeRequestID, "changeRequestID")
-            print("changeRequestID :", changeRequestID)
-            print("longDescription :", cr_desc)
             LongDescription = cr_desc
-            help.write_pickle_dataframe(LongDescription, "LongDescription")
-            print("Department :", site_code_list[0])
             DepartmentID = site_code_list[0]
-            help.write_pickle_dataframe(DepartmentID, "DepartmentID")
         elif (CRNew == None) & (CRExist == None):
             return JsonResponse({'crError': 'Please enter Valid Change request ID'})
         elif (CRNew != None) & (CRExist != None):
             return JsonResponse({'crError_1': 'Please choose one Change request ID for Validation'})
-        # Store Change request choosen option and CR number
-        help.write_pickle_dataframe(cat_check, "cat_check")
-        help.write_pickle_dataframe(categoryid, "categoryid")
         # PULL SOURCE DATA FROM FPM through API call
         new_arr, units_dict, df_componentEquivalents = ev.data_pull_multiple_fp(gcas_list, site_code_list, help, test,
                                                                                 site_info, key)
@@ -366,19 +362,32 @@ def productapi(request):
             else:
                 counter_frame = pd.DataFrame.from_dict(data)
                 store_data_append(counter_frame, 'a_counter', key)
-        store_data(new_arr, 'a_new_arr', key)
-        store_data(prod_frame, 'a_prod_frame', key)
+        product_load = pd.DataFrame()
+        product_dict = {'typeApprove': result['typeApprove'],
+                        'changeRequestID': changeRequestID,
+                        'LongDescription': LongDescription,
+                        'DepartmentID': DepartmentID,
+                        'categoryid': categoryid,
+                        'gcas_str': gcas_list,
+                        'site_code_str': site_code_list,
+                        'rand': rand,
+                        'cat_check': cat_check,
+                        'cr_frame': cr_frame,
+                        'username': username,
+                        'a_dataload': dataload
+                        }
 
-        help.write_pickle_dataframe(df_componentEquivalents, 'df_componentEquivalents')
-        help.write_pickle_dataframe(gcas_list, 'gcas_str')
-        help.write_pickle_dataframe(site_code_list, 'site_code_str')
-        help.write_pickle_dataframe(rand, 'rand')
-        # json format to post thru API
+        product_load = product_load.append(product_dict, ignore_index=True)
+        df_componentEquivalentsName = f"""{username}.df_componentEquivalents"""
+        help.write_pickle_dataframe(df_componentEquivalents, df_componentEquivalentsName)
+        help.write_pickle_dataframe(new_arr, f"""{username}.new_arr""")
+        store_data(dataload, 'a_dataload', key)
         # parsing the DataFrame in json format.
-        json_records = prod_frame.reset_index().to_json(orient='records')
-        data = []
+        json_records = prod_frame.reset_index(drop=True).to_json(orient='records')
+        product_load_json = product_load.reset_index(drop=True).to_json(orient='records')
         data = json.loads(json_records)
-        context = {'products': data}
+        product_load = json.loads(product_load_json)
+        context = {'products': data, 'product_load': product_load, 'product_api_call': result}
         return JsonResponse(context)
     except Exception as e:
         print(traceback.format_exc())
@@ -400,28 +409,30 @@ def masterframeapi(request):
     # ---------------------------------------------------------------------------
     try:
         print('*** BEGIN Master Frame Transformation ***')
-        global finished_product_list
         finished_product_list = []
         result = json.loads(request.body)
-        finished_product = help.get_finished_product(result)
+        # df_equ = getsession(request ,df_componentEquivalents)
+        # print(df_equ)
+        new_arr = help.read_pickle_dataframe(f"""{result["product_load"][0]['username']}.new_arr""")
+        finished_product = help.get_finished_product(result["product"])
         finished_product_list.append(finished_product)
-        product_list = [x['U_REFERENCEKEY'] for x in result if type(x) == dict]
-        fp_product_list = help.get_product_list(result, finished_product_list)
-        typeApprove = help.read_pickle_dataframe('typeApprove')
-        changeRequestID = help.read_pickle_dataframe('changeRequestID')
-        rand = help.read_pickle_dataframe('rand')
+        product_list = [x['U_REFERENCEKEY'] for x in result["product"] if type(x) == dict]
+        fp_product_list = help.get_product_list(result["product"], finished_product_list)
+        typeApprove = result["product_load"][0]['typeApprove']
+        changeRequestID = result["product_load"][0]['changeRequestID']
+        rand = result["product_load"][0]['rand']
+
         units_dict = units_pull()
-        qs = AProdFrame.objects.all()
-        qs1 = ANewArr.objects.all()
-        prod_frame = read_frame(qs)
+        prod_frame = pd.DataFrame(result["product"]).reset_index(drop=True)
+        # new_arr = pd.DataFrame(result["new_arr"]).reset_index(drop=True)
         DI = prod_frame['dataload_id'].iloc[0]
-        new_arr = read_frame(qs1)
         new_arr = new_arr[new_arr['S_GCAS'].isin(product_list)]
+        new_arr = new_arr[new_arr["BAP_SAP_TYPE"] != 'FERT']
         prod_frame = prod_frame[prod_frame['U_REFERENCEKEY'].isin(fp_product_list)]
         # added to mitigate failure to load master frame the first time Part masters are shown to user
-        if (AMasterFrame.objects == True):
-            qs2 = AMasterFrame.objects.all()
-            master_frame_old = read_frame(qs2)
+        # if (AMasterFrame.objects == True):
+        #     qs2 = AMasterFrame.objects.all()
+        #     master_frame_old = read_frame(qs2)
         tm_frame = tmt.tm_transform(new_arr, help, test, site_info, key, units_dict)
         master_frame, tm_new_arr = tmt.master_remove_stage(tm_frame, new_arr)
         if (typeApprove):
@@ -454,16 +465,20 @@ def masterframeapi(request):
             tm_frame['dataload_id'] = DI
             tm_new_arr['dataload_id'] = DI
             master_frame['dataload_id'] = DI
-        store_data(tm_frame, 'a_tm_frame', key)
-        store_data(new_arr, 'a_new_arr', key)
-        store_data(master_frame, 'a_master_frame', key)
-        store_data(tm_new_arr, 'a_tm_new_arr', key)
-        store_data(prod_frame, 'a_prod_frame', key)
         # parsing the DataFrame in json format.
-        json_records = master_frame.reset_index().to_json(orient='records')
-        data = []
+        json_records = master_frame.reset_index(drop=True).to_json(orient='records')
+        tm_frame = tm_frame.reset_index(drop=True).to_json(orient='records')
+        new_arr = new_arr.reset_index(drop=True).to_json(orient='records')
+        tm_new_arr = tm_new_arr.reset_index(drop=True).to_json(orient='records')
+        prod_frame = prod_frame.reset_index(drop=True).to_json(orient='records')
         data = json.loads(json_records)
-        context = {'master_frame': data}
+        data1 = json.loads(tm_frame)
+        data2 = json.loads(new_arr)
+        data3 = json.loads(tm_new_arr)
+        data4 = json.loads(prod_frame)
+        context = {'master_frame': data
+            , 'tm_frame': data1, 'new_arr_masterframe': data2, 'tm_new_arr': data3, 'prod_frame_masterframe': data4,
+                   'finished_product': finished_product_list}
         return JsonResponse(context)
     except Exception as e:
         print(traceback.format_exc())
@@ -487,22 +502,15 @@ def testmethodapi(request):
         print("*** BEGIN TM Selection ***")
         # Load Result from Frontend
         result = json.loads(request.body)
-        master_frame = pd.DataFrame(result)
+        master_frame = pd.DataFrame(result["master_frame"])
         master_frame['approve_match'] = 'Y'
-        # Split type approval
-        typeApprove = help.read_pickle_dataframe('typeApprove')
-        changeRequestID = help.read_pickle_dataframe('changeRequestID')
-        rand = help.read_pickle_dataframe('rand')
-        qs = AProdFrame.objects.all()
-        qs1 = ANewArr.objects.all()
-
-        qs3 = ATmNewArr.objects.all()
-        qs4 = ATmFrame.objects.all()
-        prod_frame = read_frame(qs)
-        new_arr = read_frame(qs1)
-
-        tm_new_arr = read_frame(qs3)
-        tm_frame = read_frame(qs4)
+        typeApprove = result["product_load"][0]['typeApprove']
+        changeRequestID = result["product_load"][0]['changeRequestID']
+        rand = result["product_load"][0]['rand']
+        prod_frame = pd.DataFrame(result["prod_frame_masterframe"])
+        new_arr = pd.DataFrame(result["new_arr_masterframe"])
+        tm_frame = pd.DataFrame(result["tm_frame"])
+        tm_new_arr = pd.DataFrame(result["tm_new_arr"])
         help.excel(master_frame, 'master_frametesting12')
         help.excel(tm_new_arr, 'tm_new_arrtesting12')
 
@@ -524,12 +532,13 @@ def testmethodapi(request):
         tm_frame_merged = pd.merge(tm_frame, new_arr, left_on=['JoinIndex', 'JoinKey'], right_on=['index1', 'S_GCAS'],
                                    how='left')
         help.excel(tm_frame, 'tm_frame_test1.0')
-        store_data(tm_frame, 'a_tm_frame', key)
         # parsing the DataFrame in json format.
-        json_records = tm_frame_merged.reset_index().to_json(orient='records')
-        data = []
+        json_records = tm_frame_merged.reset_index(drop=True).to_json(orient='records')
+        tm_frame = tm_frame.reset_index(drop=True).to_json(orient='records')
         data = json.loads(json_records)
-        context = {'testMethods': data}
+        data1 = json.loads(tm_frame)
+        context = {'testMethods': data,
+                   'tm_frame_testmethod': data1}
         return JsonResponse(context)
     except Exception as e:
         print(traceback.format_exc())
@@ -550,24 +559,18 @@ def mastermatchingapi(request):
     # ---------------------------------------------------------------------------
     try:
         print("*** BEGIN Master Matching ***")
-        # Post API result
         result = json.loads(request.body)
-        tm_frame = pd.DataFrame(result)
-        # Split type approval
-        typeApprove = help.read_pickle_dataframe('typeApprove')
-        changeRequestID = help.read_pickle_dataframe('changeRequestID')
-        rand = help.read_pickle_dataframe('rand')
-        qs = ATmFrame.objects.all()
-        tm_frame = read_frame(qs)
-        qs1 = ANewArr.objects.all()
-        new_arr = read_frame(qs1)
-        # qs2 = AMasterMatchStore.objects.all()
-        # master_match_old = read_frame(qs2)
+        test_method_result = result["testMethods"]
+        typeApprove = result["product_load"][0]['typeApprove']
+        changeRequestID = result["product_load"][0]['changeRequestID']
+        rand = result["product_load"][0]['rand']
+        tm_frame = pd.DataFrame(result["tm_frame_testmethod"])
+        new_arr = pd.DataFrame(result["new_arr_masterframe"])
+        product_api_call_list = result["product_api_call"]
         DI = tm_frame['dataload_id'].iloc[0]
-        tm_list = [x['TestMethodID'] for x in result if type(x) == dict]
-        joinindex_list = [x['JoinIndex'] for x in result if type(x) == dict]
-        joinkey_list = [x['JoinKey'] for x in result if type(x) == dict]
-        dataload_id_list = [x['dataload_id'] for x in tm_frame if type(x) == dict]
+        tm_list = [x['TestMethodID'] for x in test_method_result if type(x) == dict]
+        joinindex_list = [x['JoinIndex'] for x in test_method_result if type(x) == dict]
+        joinkey_list = [x['JoinKey'] for x in test_method_result if type(x) == dict]
 
         tm_frame = tm_frame.loc[
             (tm_frame['TestMethodID'].isin(tm_list)) & (tm_frame['JoinIndex'].isin(joinindex_list)) & (
@@ -602,16 +605,18 @@ def mastermatchingapi(request):
                                      'Approve Match': 'approve_match', 'Existing Method ID': 'existing_method_id',
                                      'Existing Reportable Parameter': 'existing_reportable_parameter',
                                      'Method GCAS': 'method_gcas'}, inplace=True)
-        store_data(master_match, 'a_master_match_store', key)
-        store_data(tm_match_keys, 'a_method_match_store', key)
-        store_data(tm_frame, 'a_tm_frame', key)
-        store_data(new_arr, 'a_new_arr', key)
         # Dataframe in Json format
         # parsing the DataFrame in json format.
-        json_records = master_match.reset_index().to_json(orient='records')
-        data = []
+        json_records = master_match.reset_index(drop=True).to_json(orient='records')
+        tm_match_keys = tm_match_keys.reset_index(drop=True).to_json(orient='records')
+        tm_frame = tm_frame.reset_index(drop=True).to_json(orient='records')
+        new_arr = new_arr.reset_index(drop=True).to_json(orient='records')
         data = json.loads(json_records)
-        context = {'master_match': data}
+        data1 = json.loads(tm_match_keys)
+        data2 = json.loads(tm_frame)
+        data3 = json.loads(new_arr)
+        context = {'master_match': data,
+                   'tm_match_keys': data1, 'tm_frame_mastermatching': data2, 'new_arr_mastermatching': data3}
         return JsonResponse(context)
     except Exception as e:
         print(traceback.format_exc())
@@ -633,7 +638,7 @@ def matchingapi(request):
     try:
         print("***  Begins Method matching ***")
         result = json.loads(request.body)
-        master_match_ui = pd.DataFrame(result)
+        master_match_ui = pd.DataFrame(result["master_match"])
         master_match_ui['approve_match'] = 'Y'
 
         # if no master matches are provided in UI, instantiate DF with necessary columns for subsequent transformations
@@ -642,19 +647,7 @@ def matchingapi(request):
                 columns=['source_label_s_field', 'incoming_method_id', 'incoming_reportable_parameter', 'approve_match',
                          'existing_method_id', 'existing_reportable_parameter', 'method_gcas', 'MASTER_GCAS',
                          'MASTER_VERSION'])
-
-        # Split type approval
-        typeApprove = help.read_pickle_dataframe('typeApprove')
-        changeRequestID = help.read_pickle_dataframe('changeRequestID')
-        qs = ATmFrame.objects.all()
-        tm_frame = read_frame(qs)
-        qs2 = AMasterMatchStore.objects.all()
-        master_match = read_frame(qs2)
-        master_match = master_match.loc[~(master_match['approve_match'] == 'Y')]
-        master_match = pd.concat([master_match, master_match_ui], ignore_index=True)
-        store_data(master_match_ui, 'a_master_match_store', key)
-        qs4 = AMethodMatchStore.objects.all()
-        tm_match_keys = read_frame(qs4)
+        tm_match_keys = pd.DataFrame(result["tm_match_keys"])
         # rename columns as per transformation in backend
         tm_match_keys.rename(
             columns={'part_gcas': 'Part GCAS', 'part_type': 'Part Type', 'part_description': 'Part Description',
@@ -676,13 +669,13 @@ def matchingapi(request):
                      'Existing Method ID': 'existing_method_id',
                      'Existing Reportable Parameter': 'existing_reportable_parameter', 'Method GCAS': 'method_gcas'},
             inplace=True)
-        # Save dataframe to db
-        store_data(tm_match_keys, 'a_method_match_store', key)
         # parsing the DataFrame in json format.
-        json_records = tm_match_keys.reset_index().to_json(orient='records')
-        data = []
+        json_records = tm_match_keys.reset_index(drop=True).to_json(orient='records')
+        master_match_ui = master_match_ui.reset_index(drop=True).to_json(orient='records')
         data = json.loads(json_records)
-        context = {'match_store': data}
+        data1 = json.loads(master_match_ui)
+        context = {'match_store': data,
+                   'master_match_ui': data1}
         return JsonResponse(context)
     except Exception as e:
         print(traceback.format_exc())
@@ -698,14 +691,11 @@ def masterReviewapi(request):
     try:
         print("*** BEGIN Master SME REVIEW ***")
         result = json.loads(request.body)
-        tm_match_keys_ui = pd.DataFrame(result)
+        tm_match_keys_ui = pd.DataFrame(result["match_store"])
         tm_match_keys_ui['approve_match'] = 'Y'
-        qs = ATmFrame.objects.all()
-        tm_frame = read_frame(qs)
-        qs2 = AMethodMatchStore.objects.all()
-        tm_match_keys = read_frame(qs2)
-        qs3 = ANewArr.objects.all()
-        new_arr = read_frame(qs3)
+        tm_frame = pd.DataFrame(result["tm_frame_mastermatching"])
+        tm_match_keys = pd.DataFrame(result["tm_match_keys"])
+        new_arr = pd.DataFrame(result["new_arr_mastermatching"])
         tm_match_keys = tm_match_keys.loc[~(tm_match_keys['approve_match'] == 'Y')]
         tm_match_keys = pd.concat([tm_match_keys, tm_match_keys_ui], ignore_index=True)
         tm_match_keys_ui.rename(
@@ -715,7 +705,6 @@ def masterReviewapi(request):
                      'existing_method_id': 'Existing Method ID',
                      'existing_reportable_parameter': 'Existing Reportable Parameter', 'method_gcas': 'Method GCAS'},
             inplace=True)
-        store_data(tm_match_keys_ui, 'a_method_match_store_ui', key)
         tm_match_keys.rename(
             columns={'part_gcas': 'Part GCAS', 'part_type': 'Part Type', 'part_description': 'Part Description',
                      'incoming_method_id': 'Incoming Method ID',
@@ -762,14 +751,18 @@ def masterReviewapi(request):
             # Master tm_frame review
             master_tmrev = tmt.master_tmrev_stage(tm_frame)
             help.excel(master_tmrev, 'master_tmrev-test13.0')
-            store_data(master_tmrev, 'a_master_review_frame', key)
-            store_data(tm_frame, 'a_tm_frame_intermediate', key)
-            store_data(matches, 'a_match_frame_mm', key)
             # parsing the DataFrame in json format.
-            json_records = master_tmrev.reset_index().to_json(orient='records')
-            data = []
+            matches = matches.loc[:, ~matches.columns.duplicated()]
+            json_records = master_tmrev.reset_index(drop=True).to_json(orient='records')
+            tm_frame = tm_frame.reset_index(drop=True).to_json(orient='records')
+            matches = matches.reset_index(drop=True).to_json(orient='records')
+            tm_match_keys_ui = tm_match_keys_ui.reset_index(drop=True).to_json(orient='records')
             data = json.loads(json_records)
-            context = {'master_review': data}
+            data1 = json.loads(tm_frame)
+            data2 = json.loads(matches)
+            data3 = json.loads(tm_match_keys_ui)
+            context = {'master_review': data,
+                       'tm_frame_masterReview': data1, 'matches': data2, 'tm_match_keys_ui': data3, }
             return JsonResponse(context)
     except Exception as e:
         print(traceback.format_exc())
@@ -790,29 +783,24 @@ def reviewapi(request):
     # ---------------------------------------------------------------------------
     try:
         print("*** BEGIN SME MAIN REVIEW ***")
-        # Split type approval
-        typeApprove = help.read_pickle_dataframe('typeApprove')
-        changeRequestID = help.read_pickle_dataframe('changeRequestID')
-        rand = help.read_pickle_dataframe('rand')
+
         # Load Result from Frontend
         result = json.loads(request.body)
-        master_tmrev = pd.DataFrame(result)
+        master_tmrev = pd.DataFrame(result["master_review"])
         master_tmrev['approve_match'] = 'Y'
         if not master_tmrev.empty:
+            print("Master frame is empty")
             store_data(master_tmrev, 'a_master_review_frame', key)
-        qs = ATmFrameIntermediate.objects.all()
-        tm_frame = read_frame(qs)
-        qs1 = ATmFrameReview.objects.all()
-        main_tmrev = read_frame(qs1)
+        tm_frame = pd.DataFrame(result["tm_frame_masterReview"])
         DI = tm_frame['dataload_id'].iloc[0]
         # Remove columns and duplicates to create the output for tmrev main page
         main_tmrev = tmt.main_tmrev_stage(tm_frame)
-        store_data(main_tmrev, 'a_tm_frame_review', key)
         # parsing the DataFrame in json format.
-        json_records = main_tmrev.reset_index().to_json(orient='records')
-        data = []
+        json_records = main_tmrev.reset_index(drop=True).to_json(orient='records')
+        master_tmrev = master_tmrev.reset_index(drop=True).to_json(orient='records')
         data = json.loads(json_records)
-        context = {'review_frame': data}
+        data1 = json.loads(master_tmrev)
+        context = {'review_frame': data, 'master_tmrev': data1}
         return JsonResponse(context)
     except Exception as e:
         print(traceback.format_exc())
@@ -833,23 +821,17 @@ def modelassignapi(request):
     # ---------------------------------------------------------------------------
     try:
         print("*** BEGIN MODEL ASSIGN ***")
-        # Split type approval
-        typeApprove = help.read_pickle_dataframe('typeApprove')
         # Load Result from Frontend
         result = json.loads(request.body)
-        main_tmrev = pd.DataFrame(result)
-        qs = ANewArr.objects.all()
-        new_arr = read_frame(qs)
-        qs1 = AMasterReviewFrame.objects.all()
-        master_tmrev = read_frame(qs1)
-        qs1 = ATmFrameIntermediate.objects.all()
-        tm_frame = read_frame(qs1)
+        main_tmrev = pd.DataFrame(result["review_frame"])
+        new_arr = pd.DataFrame(result["new_arr_mastermatching"])
+        master_tmrev = pd.DataFrame(result["master_tmrev"])
+        tm_frame = pd.DataFrame(result["tm_frame_masterReview"])
         tm_frame = tmt.master_tmrev_exec(tm_frame, master_tmrev, main_tmrev)
         tm_frame_for_model_match = tmt.model_match_prepper(tm_frame, new_arr)
         # perform model matching
         tm_frame_model_matched = tmt.model_matching_main(tm_frame_for_model_match, ev, help, wi_list='', ui=False)
         help.excel(tm_frame_model_matched, 'tm_frame_model_matched-check1')
-        store_data(tm_frame_for_model_match, 'a_tm_frame_for_model_match', key)
 
         tm_frame_model_matched = tm_frame_model_matched.drop(['WORKITEMDESCARRAY'], axis=1)
 
@@ -863,9 +845,11 @@ def modelassignapi(request):
         if not tm_frame_new.empty:
             store_data(tm_frame_new, 'a_tm_frame_model_matched', key)
         json_records = tm_frame_new.to_json(orient='records')
-        data = []
+        tm_frame_for_model_match = tm_frame_for_model_match.to_json(orient='records')
         data = json.loads(json_records)
-        context = {'model_frame': data}
+        data1 = json.loads(tm_frame_for_model_match)
+        context = {'model_frame': data,
+                   'tm_frame_for_model_match': data1}
         return JsonResponse(context)
     except Exception as e:
         print(traceback.format_exc())
@@ -889,37 +873,39 @@ def transformapi(request):
         print("*** BEGIN TRANSFORMATION ***")
         # Load Result from Frontend
         result = json.loads(request.body)
-        tm_frame_model_matched_ui = pd.DataFrame(result[:-1])
+        load_approval = result["load_approval"]
+        tm_frame_model_matched_ui = pd.DataFrame(load_approval[:-1])
         if not tm_frame_model_matched_ui.empty:
             store_data(tm_frame_model_matched_ui, 'a_tm_frame_model_matched', key)
-        load_boolean = result.pop(-1)
+        load_boolean = load_approval.pop(-1)
         print('***LOAD BOOLEAN = ', load_boolean, '***')
-        tmp_list = result[:-1]
-        WI_frame = pd.DataFrame(result)
+        product_api_call_list = [result["product_api_call"]]
+        finished_product_list = result["finished_product"]
+        site_code_str = result["product_load"][0]['site_code_str']
+        cat_check = result["product_load"][0]['cat_check']
+        categoryid = result["product_load"][0]['categoryid']
+        LongDescription = result["product_load"][0]['LongDescription']
+        changeRequestID = result["product_load"][0]['changeRequestID']
+        DepartmentID = result["product_load"][0]['DepartmentID']
+        cr_frame = result["product_load"][0]['cr_frame']
+        cr_frame = pd.DataFrame(cr_frame)
+        df_componentEquivalentsName = f"""{result["product_api_call"]["username"]}.df_componentEquivalents"""
+        df_componentEquivalents = help.read_pickle_dataframe(df_componentEquivalentsName)
 
-        df_componentEquivalents = help.read_pickle_dataframe('df_componentEquivalents')
-        gcas_str = help.read_pickle_dataframe('gcas_str')
-        site_code_str = help.read_pickle_dataframe('site_code_str')
-        cat_check = help.read_pickle_dataframe('cat_check')
-        categoryid = help.read_pickle_dataframe('categoryid')
-        LongDescription = help.read_pickle_dataframe('LongDescription')
-        changeRequestID = help.read_pickle_dataframe('changeRequestID')
-        DepartmentID = help.read_pickle_dataframe('DepartmentID')
-        cr_frame = help.read_pickle_dataframe('cr_frame')
-        gcas_str = ' '.join(gcas_str)
         site_code_str = ' '.join(site_code_str)
         site_code = site_code_str[0] if (type(site_code_str) == 'list') else site_code_str
         # Load data from models/ mssql database
         units_dict = units_pull()
-        qs = ANewArr.objects.all()
-        new_arr = read_frame(qs)
-        qs1 = AProdFrame.objects.all()
-        prod_frame = read_frame(qs1)
-        qs2 = AMatchFrameMm.objects.all()
-        match_frame = read_frame(qs2)
-        qs2 = ATmFrameIntermediate.objects.all()
-        tm_frame = read_frame(qs2)
-        qs3 = ATmFrameModelMatched.objects.all()
+        # need new_arr from mastermatchingapi
+        new_arr = pd.DataFrame(result["new_arr_mastermatching"])
+        prod_frame = pd.DataFrame(result["prod_frame_masterframe"])
+        match_frame = pd.DataFrame(result["matches"])
+        tm_frame = pd.DataFrame(result["tm_frame_masterReview"])
+        tm_frame = pd.merge(match_frame[['GeneratedTMID', 'SuggestedParameter', 'JoinKey']],
+                            tm_frame,
+                            how='inner', on=['JoinKey', 'GeneratedTMID', 'SuggestedParameter'])
+        tm_frame = tm_frame.fillna('')
+        help.excel(tm_frame, 'tm_frame_after_matching')
         # choice needs matches added to it
         if not tm_frame_model_matched_ui.empty:
             tm_frame_model_matched = tmt.choice_model_ex(tm_frame_model_matched_ui, new_arr)
@@ -1002,13 +988,15 @@ def transformapi(request):
         # CREATE SAMPLING PLAN INTERMEDIATE TABLE
         # create sampling plan dataframe that attaches to new methods
 
-        sampling_plan_frame = spt.sp_transform(new_arr, tm_frame, spec_frame, product_api_call_list, help, test,
+        sampling_plan_frame = spt.sp_transform(new_arr, tm_frame, spec_frame, product_api_call_list,
+                                               finished_product_list, help, test,
                                                site_info, key)
         # create sampling plan dataframe that attaches to existing methods in LV
         if len(match_frame) > 0:
             # only run this portion of the code if there are matches to process
             sampling_plan_frame_match = spt.sp_transform(match_frame, tm_frame_match, spec_frame_match,
-                                                         product_api_call_list, help, test, site_info, key)
+                                                         product_api_call_list, finished_product_list, help, test,
+                                                         site_info, key)
             # merge those two dataframes to create official sampling plan intermediate frame
             sampling_plan_frame_merged = spt.sp_merge(sampling_plan_frame, sampling_plan_frame_match, help)
             spec_frame = spec_frame_merged
@@ -1176,7 +1164,7 @@ def transformapi(request):
             print('*** End Load ***')
 
         # parsing the DataFrame in json format.
-        json_records = prod_frame.reset_index().to_json(orient='records')
+        json_records = prod_frame.reset_index(drop=True).to_json(orient='records')
         data = []
         data = json.loads(json_records)
         context = {'products': data}
@@ -1213,7 +1201,7 @@ def cmtCheckerApi(request):
             summary_frame = cmt.cmt_checker_main(ChangeRequest, dq_chk)
 
             # convert summary frame of checks back to json for output
-            json_records = summary_frame.reset_index().to_json(orient='records')
+            json_records = summary_frame.reset_index(drop=True).to_json(orient='records')
 
             # wrap json results in variable 'data', and outputs as 'context' in JsonResponse
             data = []
@@ -1249,7 +1237,7 @@ def dataloadapi(request):
         new_json = dl_frame.to_json(orient='records')
         request.session['dl_frame'] = new_json
         # parsing the DataFrame in json format.
-        json_records = dl_frame.reset_index().to_json(orient='records')
+        json_records = dl_frame.reset_index(drop=True).to_json(orient='records')
         data = []
         data = json.loads(json_records)
         context = {'dataload': data}

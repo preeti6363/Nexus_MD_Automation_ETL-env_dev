@@ -109,7 +109,6 @@ class Matching_Engine:
         sql = '''select distinct incoming_method_id as "incoming_method_id", incoming_reportable_parameter as "incoming_reportable_parameter", existing_method_id as "existing_method_id", existing_reportable_parameter as "existing_reportable_parameter", tm_gcas as "tm_gcas" 
         from a_trn_method_approved where {}
         '''.format(applysql)
-        print('local dev db', sql)
         # dsn_tns = cx_Oracle.makedsn(self.key.source_cred.makedsn1, self.key.source_cred.makedsn2, self.key.source_cred.makedsn3)
         # conn = cx_Oracle.connect(user=self.key.source_cred.user, password=self.key.source_cred.password, dsn=dsn_tns)
         #conn = pyodbc.connect(r'DRIVER={ODBC Driver 13 for SQL Server};Server=azw-nxautomwind;Database=azw-nxautowind;Trusted_Connection=yes;')
@@ -411,11 +410,17 @@ class Matching_Engine:
         return gen_merged_df
 
     def template_selection_bool(self, product_api_call_list):
-        for i in product_api_call_list:
-            if i["SourceLabel"] == 'Retain':
-                return True
-            else:
-                return False
+
+        if product_api_call_list["SourceLabel"] == 'Retain':
+            return True
+        else:
+            return False
+
+        # for i in product_api_call_list:
+        #     if i["SourceLabel"] == 'Retain':
+        #         return True
+        #     else:
+        #         return False
     def prepare_df_for_approval(self, df,product_api_call_list):
         # performs the actions necessary to format the matching dataframe for approval
         # Remove unwanted fields and sorts the values
