@@ -1,6 +1,6 @@
 {
     "/api": {
-        "target": "https://fedauthtst.pg.com",
+        "target": "https://fedauth.pg.com",
         "secure": false,
         "changeOrigin": true
     }

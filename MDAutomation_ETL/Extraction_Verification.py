@@ -118,9 +118,7 @@ class Extraction_Verification:
         new_arr_list = []
         df_componentEquivalents_list = []
         # iterates over 3 lists and till all are exhausted
-        print('getting multiple')
         for (a, b) in itertools.zip_longest(gcas_str, site_code_str):
-            print(a, b)
             # new_arr_new, units_dict_new, df_componentEquivalents_new = self.data_pull(a, b, help, test, site_info, key)
             new_arr_new, df_methods, df_componentEquivalents_new = self.construct_initial_query(a, b, help)
             if (new_arr_new.__contains__('not found')):
