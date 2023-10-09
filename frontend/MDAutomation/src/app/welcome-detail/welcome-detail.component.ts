@@ -56,7 +56,8 @@ export class WelcomeDetailComponent implements OnInit {
   }
   routingWebPage() {
     console.log(this.storage.get(this.productservice.username))
-    if((this.storage.get(this.productservice.username)) && ('products' in this.storage.get(this.productservice.username))) {
+    if((this.storage.get(this.productservice.username)) && ('products' in this.storage.get(this.productservice.username))
+    && (!this.storage.get(this.productservice.username+'-data_load'))) {
       this.res = this.storage.get(this.productservice.username);
       this.AuditTrailService.AuditFilter = false;
       this.router.navigate(['/home/prod-select/prod']);
@@ -92,10 +93,15 @@ export class WelcomeDetailComponent implements OnInit {
       this.AuditTrailService.AuditFilter = false;
       this.router.navigate(['home/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review/sme-review']);
     }
-    else if ((this.storage.get(this.productservice.username)) && ('model_frame' in this.storage.get(this.productservice.username))) {
+    else if ((this.storage.get(this.productservice.username)) && ('true' == this.storage.get(this.productservice.username+'-data_load'))) {
       this.res = this.storage.get(this.productservice.username);
       this.AuditTrailService.AuditFilter = false;
       this.router.navigate(['home/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review/sme-review/model-assign/data-load']);
+    }
+    else if ((this.storage.get(this.productservice.username)) && ('model_frame' in this.storage.get(this.productservice.username))) {
+      this.res = this.storage.get(this.productservice.username);
+      this.AuditTrailService.AuditFilter = false;
+      this.router.navigate(['home/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review/sme-review/model-assign']);
     }
     else {
       this.AuditTrailService.AuditFilter = false;
