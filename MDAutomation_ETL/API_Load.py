@@ -184,8 +184,8 @@ class API_Load:
         df_workitem_tmp = workitem_table.drop_duplicates(['WORKITEMID', 'WORKITEMVERSIONID'])[
             ['WORKITEMID', 'WORKITEMVERSIONID']]
         unique_testMethodID = df_workitem_tmp.values.tolist()
-        df_prod_tmp = prod_frame.drop_duplicates(['S_PRODUCTID', 'S_PRODUCTVERSIONID'])[
-            ['S_PRODUCTID', 'S_PRODUCTVERSIONID']]
+        df_prod_tmp = prod_frame.drop_duplicates(['S_PRODUCTID', 'PRODUCTVERSIONID'])[
+            ['S_PRODUCTID', 'PRODUCTVERSIONID']]
         unique_productID = df_prod_tmp.values.tolist()
         df_sp_tmp = samplingplan_table.drop_duplicates(['S_SAMPLINGPLANID', 'S_SAMPLINGPLANVERSIONID'])[
             ['S_SAMPLINGPLANID', 'S_SAMPLINGPLANVERSIONID']]
@@ -647,6 +647,7 @@ class API_Load:
 
             for i in range(len(nested_dict_addsdi)):
                 print("addsdinested_dict_addsdi[i]",nested_dict_addsdi[i])
+
                 try:
                     prodvariant_addSDI_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'AddSDI',
                                                             json=nested_dict_addsdi[i],
@@ -735,7 +736,7 @@ class API_Load:
             nested_dict_addsdispec = help.prodvariant_addSDISpec_api_call(prodvariantid_list, prodvariant_addspec_list,
                                                                           key_productvariant_addsdispec)
             pv_api_frame = pd.DataFrame(nested_dict_addsdispec)
-            help.excel(pv_api_frame, 'pv_api_frame')
+            help.excel(pv_api_frame, 'pv_api_spec_frame')
             print('ProdVariant AddSDI Spec of length: ', len(nested_dict_addsdispec))
             for i in range(len(nested_dict_addsdispec)):
                 print('nested_dict_addsdispec' ,nested_dict_addsdispec[i])
@@ -1610,7 +1611,7 @@ class API_Load:
         # ---------------------------------------------------------------------------
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
-        key_prod_addsdi = ['sdcid', 's_productid', 's_productversionid', 'productdesc', 'sampletypeid', 'templateflag',
+        key_prod_addsdi = ['sdcid', 's_productid', 'productversionid', 'productdesc', 'sampletypeid', 'templateflag',
                            'productmodeflag', 'productclassification', 'u_referencesystem', 'u_referencekey',
                            'u_revisionnumber', 'u_categoryplatform', 'u_enoviaprodstage', 'u_sapprodtype',
                            'u_enoviaprodcategory', 'u_enoviaprodsegment', 'u_longdesc', 'u_enoviaprodstatus',
@@ -1618,8 +1619,8 @@ class API_Load:
 
         # Remove Products that already exist from being loaded
         prod_frame = prod_frame[prod_frame['PRODUCTVERSIONID'] == '']
-        df_tmp_p = prod_frame.drop_duplicates(['S_PRODUCTID', 'S_PRODUCTVERSIONID'])[
-            ['S_PRODUCTID', 'S_PRODUCTVERSIONID', 'PRODUCTDESC', 'SAMPLETYPEID', 'TEMPLATEFLAG', 'PRODUCTMODEFLAG',
+        df_tmp_p = prod_frame.drop_duplicates(['S_PRODUCTID', 'PRODUCTVERSIONID'])[
+            ['S_PRODUCTID', 'PRODUCTVERSIONID', 'PRODUCTDESC', 'SAMPLETYPEID', 'TEMPLATEFLAG', 'PRODUCTMODEFLAG',
              'PRODUCTCLASSIFICATION', 'U_REFERENCESYSTEM', 'U_REFERENCEKEY', 'U_REVISIONNUMBER', 'U_CATEGORYPLATFORM',
              'U_ENOVIAPRODSTAGE', 'U_SAPPRODTYPE', 'U_ENOVIAPRODCATEGORY', 'U_ENOVIAPRODSEGMENT', 'U_LONGDESC',
              'U_ENOVIAPRODSTATUS', 'U_CP3TARGETUSE']]
