@@ -542,6 +542,7 @@ class API_Load:
                 }}]}
 
             for i in range(len(dict_spItem_addsdi)):
+                print('dict_spItem_addsdi', dict_spItem_addsdi)
                 try:
                     dict_addsdiDetail['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdiDetail['actionblock'][0]['action']['property'] = dict_spItem_addsdi[i]
@@ -574,6 +575,7 @@ class API_Load:
                 }}]}
 
             for i in range(len(dict_spDetailItem_addsdi)):
+                print('dict_spDetailItem_addsdi', dict_spDetailItem_addsdi)
                 try:
                     dict_addsdiDetail['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdiDetail['actionblock'][0]['action']['property'] = dict_spDetailItem_addsdi[i]
