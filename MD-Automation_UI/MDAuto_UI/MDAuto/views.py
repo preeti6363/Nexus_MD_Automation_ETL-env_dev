@@ -149,8 +149,10 @@ def homepage(request):
     # Print the extracted attributes
     print(attributes)
     shortname =attributes['shortname']
+    tnumber = attributes['T-number']
     result = urllib.parse.quote(shortname)
-    help.write_pickle_dataframe(data, f"""{shortname}.saml_token""")
+    print('saving saml token with t-number key')
+    help.write_pickle_dataframe(data, f"""{shortname}_{tnumber}.saml_token""")
     print(key.redirect_url)
     return redirect(f"""{key.redirect_url}/home?shortname={result}""")
 
@@ -158,7 +160,11 @@ def homepage(request):
 def getsamlresponseapi(request):
     result = json.loads(request.body)
     shortname = result['shortname']
-    saml_response = help.read_pickle_dataframe(f"""{shortname}.saml_token""")
+    tnumber = result['userid']
+    print('fetching saml token with t-number key',result)
+    print('read pickle', shortname,'_',tnumber)
+    saml_response = help.read_pickle_dataframe(f"""{shortname}_{tnumber}.saml_token""")
+
     context = {'saml_response': saml_response}
     return JsonResponse(context)
 

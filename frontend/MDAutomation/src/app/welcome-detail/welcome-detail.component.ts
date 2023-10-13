@@ -18,10 +18,10 @@ export class WelcomeDetailComponent implements OnInit {
   constructor(public productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService,private route: ActivatedRoute) { }
 
   ngOnInit(): void {
-     console.log("wellcome details")
-     this.username=this.route.snapshot.queryParamMap.get('shortname');
-     this.body="{ \"shortname\": \""+this.username+"\"}";
-     this.AuditTrailService.storeOnLocalStorage('userid',this.username);
+     console.log("wellcome details ---"+this.storage.get('userid'))
+     this.username=this.storage.get('userid');
+     this.body="{ \"shortname\": \""+this.route.snapshot.queryParamMap.get('shortname')+"\", \"userid\": \""+this.storage.get('userid')+"\"}";
+     //this.AuditTrailService.storeOnLocalStorage('userid',this.username);
      if(!this.productservice.username){
        //get saml token from backend api
        this.productservice.getsamlresponseapi(this.body)
@@ -39,6 +39,7 @@ export class WelcomeDetailComponent implements OnInit {
             this.router.navigate(['/']);
           });
       }
+
      /*this.loginForm=this.AuditTrailService.getFromLocalStorage('userid');
      if (this.loginForm){
       this.productservice.username=this.loginForm['user']
@@ -52,6 +53,7 @@ export class WelcomeDetailComponent implements OnInit {
     // actions that complete upon creation of the grid
     // Autosize columns to the screen size
     // params.api.sizeColumnsToFit();
+    console.log('inside onGridReady');
     this.gridApi = params.api;
   }
   routingWebPage() {
