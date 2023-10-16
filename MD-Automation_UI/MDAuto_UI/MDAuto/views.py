@@ -148,19 +148,23 @@ def homepage(request):
 
     # Print the extracted attributes
     print(attributes)
-    print(attributes['shortname'])
     shortname =attributes['shortname']
+    tnumber = attributes['T-number']
     result = urllib.parse.quote(shortname)
-    help.write_pickle_dataframe(data, f"""{shortname}.saml_token""")
-
-    return redirect(f"""http://azw-nxautomwind.np-cloud-pg.com:4200/home?shortname={result}""")
+    print('saving saml token with t-number key')
+    help.write_pickle_dataframe(data, f"""{shortname}_{tnumber}.saml_token""")
+    print(key.redirect_url)
+    return redirect(f"""{key.redirect_url}/home?shortname={result}""")
 
 @csrf_exempt
 def getsamlresponseapi(request):
     result = json.loads(request.body)
     shortname = result['shortname']
-    print("shortname for saml response",shortname)
-    saml_response = help.read_pickle_dataframe(f"""{shortname}.saml_token""")
+    tnumber = result['userid']
+    print('fetching saml token with t-number key',result)
+    print('read pickle', shortname,'_',tnumber)
+    saml_response = help.read_pickle_dataframe(f"""{shortname}_{tnumber}.saml_token""")
+
     context = {'saml_response': saml_response}
     return JsonResponse(context)
 
@@ -175,7 +179,7 @@ def productapi(request):
     try:
         key = MD_Load_Key.MD_Load_Key()
         result = json.loads(request.body)
-        print("productapi", result)
+        print("user selection", result)
         typeApprove = result['typeApprove']
         username = result['username']
 
@@ -185,8 +189,6 @@ def productapi(request):
             CRNew = None
         if ((CRExist == None) | (CRExist == '')):
             CRExist = None
-        print("Exist CR: ", CRExist)
-        print("New CR: ", CRNew)
         gcas_list = []
         if (result['GCAS'] != None):
             for i in result['GCAS'].split(','):
@@ -200,11 +202,9 @@ def productapi(request):
                                 gcas_list.remove(None)
                             elif (i == ''):
                                 gcas_list.remove('')
-        print("FPGCAS:", gcas_list)
         site_code_list = []
         for i in gcas_list:
             site_code_list.append(result['SiteCode'])
-        print("Site Code: ", site_code_list)
         categoryid = CRExist
         cr_desc = CRExist
         cat_check, cr_frame = ev.check_existing_Category(key, categoryid, cr_desc)

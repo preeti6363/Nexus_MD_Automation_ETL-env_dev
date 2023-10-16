@@ -24,6 +24,7 @@ export class DataLoadComponent implements OnInit {
       this.productservice.logout()
       this.router.navigate(['/'])
     }
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-data_load','true');
   }
 
   beginTransformLoad() {
