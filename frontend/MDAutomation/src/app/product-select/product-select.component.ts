@@ -7,6 +7,7 @@ import { Body, SiteCode } from '../model/body';
 import { catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { ThrowStmt } from '@angular/compiler';
+import { AuditTrailService } from '../services/audit-trail.service';
 
 @Component({
   selector: 'app-product-select',
@@ -68,7 +69,7 @@ export class ProductSelectComponent implements OnInit {
     { catalogname: '', value:'Select'},
     { catalogname: 'Retain', value:'Retain'}
   ];
-  constructor(private router: Router, private productservice: ProductService, private formBuilder: FormBuilder, @Inject(SESSION_STORAGE) private storage: StorageService) {
+  constructor(private router: Router, private productservice: ProductService, private formBuilder: FormBuilder, @Inject(SESSION_STORAGE) private storage: StorageService ,private AuditTrailService: AuditTrailService) {
     this.ProductDetails = this.formBuilder.group({
       SiteCode: [{value: '', disabled: false}, Validators.required],
       GCAS: [{value: '', disabled: false}, Validators.required],
@@ -155,6 +156,7 @@ export class ProductSelectComponent implements OnInit {
     }
   }
   onSubmit() {
+    this.AuditTrailService.clearStorageKey(this.productservice.username+'-data_load');
     this.errorDefault = '';
     this.ProductDetails.controls['typeApprove'].setValue(this.typeApproval);
     this.ProductDetails.controls['username'].setValue(this.productservice.username);

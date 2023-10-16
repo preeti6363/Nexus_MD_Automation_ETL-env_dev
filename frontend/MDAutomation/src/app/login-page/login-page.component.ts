@@ -138,7 +138,7 @@ export class LoginPageComponent implements OnInit {
           this.productservice.username = this.loginForm['user']
           this.productservice.setProductFrame(this.loginForm);
           console.log("url top test")
-          this.AuditTrailService.storeOnLocalStorage("userid", this.loginForm);
+          this.AuditTrailService.storeOnLocalStorage("userid", this.loginForm['user']);
           this.document.location.href = environment.redirectUrl;
           //this.router.navigate(['/home']);
           //this.router.navigate(['https://fedauthtst.pg.com/idp/startSSO.ping?PartnerSpId=FPDLA']);
