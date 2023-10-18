@@ -799,9 +799,12 @@ class Extraction_Verification:
         no_bat_df2 = pd.merge(df_parts, df_plants, how='inner', on=['NAME', 'REVISION', 'TYPE'])
         help.excel(no_bat_df2, 'v_no_bat_df2_NoSpecs')
 
+        help.upload_file_to_azure_blob_with_sas(no_bat_df2 ,"v_no_bat_df2_NoSpecs")
+
         no_bat_df2 = pd.merge(no_bat_df2, df_specs, how='inner', left_on=['NAME', 'REVISION', 'TYPE'],
                               right_on=['NAME', 'REVISION', 'TYPE'])
         help.excel(no_bat_df2, 'v_no_bat_df2_Specs')
+        help.upload_file_to_azure_blob_with_sas(no_bat_df2, "v_no_bat_df2_Specs")
         df_componentEquivalents = pd.merge(df_parts, df_componentEquivalents, how='left',
                                            left_on=['NAME', 'REVISION', 'TYPE'],
                                            right_on=['PART_NAME', 'PART_REVISION', 'PART_TYPE'])

@@ -16,12 +16,16 @@ from fuzzywuzzy import fuzz
 import uuid
 from pathlib import Path
 import requests
+from io import BytesIO
 import itertools
 from MDAutomation_ETL.Extraction_Verification import Extraction_Verification
 from MDAutomation_ETL.Testing import Testing
 from MDAutomation_ETL.Site_Info import Site_Info
 from MDAutomation_ETL.MD_Load_Key import MD_Load_Key
 import requests
+from azure.storage.blob import BlobServiceClient, BlobClient, generate_blob_sas, BlobSasPermissions
+from azure.identity import DefaultAzureCredential
+from azure.storage.blob import BlobServiceClient, BlobClient, ContentSettings
 
 site_info = Site_Info()
 key = MD_Load_Key()  # add to security and path
@@ -30,6 +34,7 @@ key = MD_Load_Key()  # add to security and path
 # key = MD_Load_Key.MD_Load_Key()
 test = Testing(help, key)
 ev = Extraction_Verification(help, test, site_info, key)
+
 
 class helper_functions:
     def __init__(self):
@@ -194,14 +199,16 @@ class helper_functions:
 
     def create_review_file(self, pv_frame, prod_frame, tm_frame, new_arr, spec_frame_new_arr,
                            sampling_plan_frame_new_arr):
+        file_name = 'Review Data before Load ' + datetime.now().strftime(" %m_%d %H_%M_%S") + '.xlsx'
         with pd.ExcelWriter(
-                key.path + 'Review Data before Load ' + datetime.now().strftime(" %m_%d %H_%M_%S") + '.xlsx') as writer:
+                key.path + file_name) as writer:
             pv_frame.drop(columns='S_PRODVARIANTID').to_excel(writer, sheet_name='Product Variant')
             prod_frame.to_excel(writer, sheet_name='Product')
             pd.merge(tm_frame, new_arr, left_on=['JoinIndex', 'JoinKey'], right_on=['index1', 'S_GCAS'],
                      how='left').to_excel(writer, sheet_name='Test Method')
             spec_frame_new_arr.to_excel(writer, sheet_name='Specification')
             sampling_plan_frame_new_arr.to_excel(writer, sheet_name='Sampling Plan')
+        self.upload_review_file_to_azure_blob_with_sas(key.path,file_name)
 
     # Write CSV files to PG SharePoint drive and also add path in md_load_key file.
     def excel_PGDir(self, table, tag):
@@ -282,7 +289,7 @@ class helper_functions:
             name = self.origin_remover(name)  # removes origin from all words in string except for the first
         if characteristic.lower() == 'identification':
             name = name + ' ' + characteristic_specifics
-        print("name",name)
+        print("name", name)
         return name
 
     def origin_remover(self, tm_name):
@@ -921,10 +928,10 @@ class helper_functions:
                      re.match(regex, single_match_frame.iloc[i]['PARAMID_buffer'], re.IGNORECASE)]
         param_match = single_match_frame.iloc[list(param_idx)]
         print(param_match)
-        print("parametes" ,param_match['VARIANTID'])
+        print("parametes", param_match['VARIANTID'])
         # only want where model method variant is reportable (could solve datatype misalignment issues)
         param_match = param_match[param_match['VARIANTID'] == 'Reportable']
-        print("actual pramaetr retured",param_match )
+        print("actual pramaetr retured", param_match)
         return param_match
 
     def remove_non_parameters(self, param_match):
@@ -1667,7 +1674,8 @@ class helper_functions:
         for i in prodvariant_list:
             return i[2]
 
-    def prodvariant_addSDISpec_api_call(self, prodvariantid_list, prodvariant_addspec_list, key_productvariant_addsdispec):
+    def prodvariant_addSDISpec_api_call(self, prodvariantid_list, prodvariant_addspec_list,
+                                        key_productvariant_addsdispec):
         '''
         AddSDISpec  API call to create additional spec in product variant
         '''
@@ -2538,3 +2546,39 @@ class helper_functions:
                 template_list.append(source_template)
         df = pd.DataFrame(template_list)
         return df
+
+    # Call the function to upload the file to Azure Blob Storage using SAS token
+    def upload_file_to_azure_blob_with_sas(self, azure_blob_data, tag):
+        try:
+            file_name = tag + datetime.now().strftime(" %m_%d %H_%M_%S") + '.csv'
+            azure_blob_data.to_csv(file_name)
+            account_url = f"https://{key.azure_storage_account}.blob.core.windows.net"
+            blob_service_client = BlobServiceClient(account_url)
+            blob_url_with_sas = f"{account_url}/{key.azure_container_name}/{file_name}?{key.sas_token}"
+            # Get a BlobClient using the blob URL with SAS token
+            blob_client = BlobClient.from_blob_url(blob_url_with_sas)
+            # Upload the file to Azure Blob Storage
+            with open(file_name, mode='rb') as data:
+                blob_client.upload_blob(data, overwrite=True)
+            return True  # Successful upload
+        except Exception as e:
+            # Handle any exceptions that might occur during the upload
+            print(f"An error occurred: {str(e)}")
+            return False  # Upload failed
+
+    def upload_review_file_to_azure_blob_with_sas(self, file_path , file_name):
+        try:
+            account_url = f"https://{key.azure_storage_account}.blob.core.windows.net"
+            blob_url_with_sas = f"{account_url}/{key.azure_container_name}/{file_name}?{key.sas_token}"
+            # Get a BlobClient using the blob URL with SAS token
+            blob_client = BlobClient.from_blob_url(blob_url_with_sas)
+            # Upload the file to Azure Blob Storage
+            with open(file_path+file_name, "rb") as data:
+                blob_client.upload_blob(data, overwrite=True)
+            return True  # Successful upload
+
+        except Exception as e:
+            # Handle any exceptions that might occur during the upload
+            print(f"An error occurred: {str(e)}")
+            return False  # Upload failed
+
