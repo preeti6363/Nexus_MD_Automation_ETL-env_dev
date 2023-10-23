@@ -6,6 +6,7 @@
   <button class="button button1" (click)="getSelectedRows()">Next ></button>
 </div>
 <ag-grid-angular
+  style="width: 70%"
   (gridReady)="onGridReady($event)"
   #agGrid
   style="width: 100%; height: 1000px;"
