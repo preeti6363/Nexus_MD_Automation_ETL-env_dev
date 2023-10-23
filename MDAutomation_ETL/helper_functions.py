@@ -2551,15 +2551,14 @@ class helper_functions:
     def upload_file_to_azure_blob_with_sas(self, azure_blob_data, tag):
         try:
             file_name = tag + datetime.now().strftime(" %m_%d %H_%M_%S") + '.csv'
-            azure_blob_data.to_csv(file_name)
+            file_data = azure_blob_data.to_csv(None, sep=",")
             account_url = f"https://{key.azure_storage_account}.blob.core.windows.net"
-            blob_service_client = BlobServiceClient(account_url)
+            #blob_service_client = BlobServiceClient(account_url)
             blob_url_with_sas = f"{account_url}/{key.azure_container_name}/{file_name}?{key.sas_token}"
             # Get a BlobClient using the blob URL with SAS token
             blob_client = BlobClient.from_blob_url(blob_url_with_sas)
             # Upload the file to Azure Blob Storage
-            with open(file_name, mode='rb') as data:
-                blob_client.upload_blob(data, overwrite=True)
+            blob_client.upload_blob(file_data)
             return True  # Successful upload
         except Exception as e:
             # Handle any exceptions that might occur during the upload

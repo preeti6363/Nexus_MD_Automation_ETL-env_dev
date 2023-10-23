@@ -110,7 +110,9 @@ class MDAutoPostViewSet(viewsets.ModelViewSet):
 def loginapi(request):
     try:
         result = json.loads(request.body)
+        print("in test")
         username = ev.check_login(result['username'])
+        print("test passed")
         if (username != 'Invalid'):
             if (username.lower() == result['username'].lower()):
                 context = {'user': username}
@@ -153,6 +155,8 @@ def homepage(request):
     result = urllib.parse.quote(shortname)
     print('saving saml token with t-number key')
     help.write_pickle_dataframe(data, f"""{shortname}_{tnumber}.saml_token""")
+    help.write_pickle_dataframe(data, f"""{shortname}_{shortname}.saml_token""")
+    #help.write_pickle_dataframe(data, f"""{tnumber}_{tnumber}.saml_token""")
     print(key.redirect_url)
     return redirect(f"""{key.redirect_url}/home?shortname={result}""")
 
