@@ -158,9 +158,9 @@ class Extraction_Verification:
             self.help.caselessContains(input_arr.S_TEST_GROUP, "as received"))))]
         rohFrame1 = input_arr[((input_arr.BAP_SAP_TYPE == 'FERT'))]
         rohFrame = pd.concat([rohFrame, rohFrame1])
-        rohFrame.loc[((rohFrame['ACTION_REQUIRED'] == 'REPORT') & (
+        rohFrame.loc[((rohFrame['ACTION_REQUIRED'] == 'REPORT') | (rohFrame['ACTION_REQUIRED'] == 'CONTROL') & (
             ~(rohFrame['S_APPLICATION'].str.lower().str.contains('recontrol', regex=True)))), 'isVendorMethod'] = True
-        rohFrame.loc[((rohFrame['ACTION_REQUIRED'] == 'REPORT') & (
+        rohFrame.loc[((rohFrame['ACTION_REQUIRED'] == 'REPORT') | (rohFrame['ACTION_REQUIRED'] == 'CONTROL') & (
             (rohFrame['S_APPLICATION'].str.lower().str.contains('recontrol', regex=True)))), 'isInternalMethod'] = True
         rohFrame.loc[((rohFrame['PLANT_TESTING_LEVEL'] == 'F') | (
                 rohFrame.PLANT_TESTING_LEVEL == 'FR')), 'isInternalMethod'] = True

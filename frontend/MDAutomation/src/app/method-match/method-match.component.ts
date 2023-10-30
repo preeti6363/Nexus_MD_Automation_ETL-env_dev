@@ -33,7 +33,7 @@ export class MethodMatchComponent implements OnInit {
     { field: 'existing_reportable_parameter', sortable: true, filter: true,  headerName: 'NEXUS Reportable Parameter', resizable: true, suppressSizeToFit: true, editable: true},
     { field: 'method_gcas', sortable: true, filter: true,  headerName: 'Method GCAS', resizable: true, suppressSizeToFit: true},
     { field: 'MASTER_GCAS', sortable: true, filter: true,  headerName: 'Master GCAS', resizable: true, suppressSizeToFit: true},
-    { field: 'MASTER_VERSION', sortable: true, filter: true,  headerName: 'Master Rev', resizable: true, suppressSizeToFit: true}
+    { field: 'MASTER_VERSION', sortable: true, filter: true,  headerName: 'Master Rev', resizable: true, suppressSizeToFit: true, maxWidth: 160}
       ];
 
   ngOnInit(): void {
