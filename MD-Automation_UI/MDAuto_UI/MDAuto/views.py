@@ -419,13 +419,15 @@ def masterframeapi(request):
     # ---------------------------------------------------------------------------
     try:
         print('*** BEGIN Master Frame Transformation ***')
-        finished_product_list = []
+        #finished_product_list = []
         result = json.loads(request.body)
         # df_equ = getsession(request ,df_componentEquivalents)
         # print(df_equ)
         new_arr = help.read_pickle_dataframe(f"""{result["product_load"][0]['username']}.new_arr""")
-        finished_product = help.get_finished_product(result["product"])
-        finished_product_list.append(finished_product)
+        finished_product_list = help.get_finished_product(result["product"])
+        # print("finished_product" ,finished_product)
+        # finished_product_list.append(finished_product)
+        print("finished_product_list" ,finished_product_list)
         product_list = [x['U_REFERENCEKEY'] for x in result["product"] if type(x) == dict]
         fp_product_list = help.get_product_list(result["product"], finished_product_list)
         typeApprove = result["product_load"][0]['typeApprove']

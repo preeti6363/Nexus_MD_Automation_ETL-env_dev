@@ -208,7 +208,7 @@ class helper_functions:
                      how='left').to_excel(writer, sheet_name='Test Method')
             spec_frame_new_arr.to_excel(writer, sheet_name='Specification')
             sampling_plan_frame_new_arr.to_excel(writer, sheet_name='Sampling Plan')
-        self.upload_review_file_to_azure_blob_with_sas(key.path,file_name)
+        # self.upload_review_file_to_azure_blob_with_sas(key.path,file_name)
 
     # Write CSV files to PG SharePoint drive and also add path in md_load_key file.
     def excel_PGDir(self, table, tag):
@@ -2494,14 +2494,15 @@ class helper_functions:
         return response
 
     def get_finished_product(self, result):
+        finished_data = []
         for product in result:
             if product['PRODUCTCLASSIFICATION'] == 'Finished Product Part':
                 data = {
                     "PRODVARIANTTYPE": product['SAMPLETYPEID'],
                     "S_PRODUCTID": product['S_PRODUCTID']
                 }
-                return data
-
+                finished_data.append(data)
+        return finished_data
     def get_prodvariant_desc(self, new_arr, finished_product_list):
         if finished_product_list != [None]:
             for fp in finished_product_list:
@@ -2553,7 +2554,7 @@ class helper_functions:
             file_name = tag + datetime.now().strftime(" %m_%d %H_%M_%S") + '.csv'
             file_data = azure_blob_data.to_csv(None, sep=",")
             account_url = f"https://{key.azure_storage_account}.blob.core.windows.net"
-            #blob_service_client = BlobServiceClient(account_url)
+            # blob_service_client = BlobServiceClient(account_url)
             blob_url_with_sas = f"{account_url}/{key.azure_container_name}/{file_name}?{key.sas_token}"
             # Get a BlobClient using the blob URL with SAS token
             blob_client = BlobClient.from_blob_url(blob_url_with_sas)
@@ -2565,14 +2566,14 @@ class helper_functions:
             print(f"An error occurred: {str(e)}")
             return False  # Upload failed
 
-    def upload_review_file_to_azure_blob_with_sas(self, file_path , file_name):
+    def upload_review_file_to_azure_blob_with_sas(self, file_path, file_name):
         try:
             account_url = f"https://{key.azure_storage_account}.blob.core.windows.net"
             blob_url_with_sas = f"{account_url}/{key.azure_container_name}/{file_name}?{key.sas_token}"
             # Get a BlobClient using the blob URL with SAS token
             blob_client = BlobClient.from_blob_url(blob_url_with_sas)
             # Upload the file to Azure Blob Storage
-            with open(file_path+file_name, "rb") as data:
+            with open(file_path + file_name, "rb") as data:
                 blob_client.upload_blob(data, overwrite=True)
             return True  # Successful upload
 
@@ -2580,4 +2581,3 @@ class helper_functions:
             # Handle any exceptions that might occur during the upload
             print(f"An error occurred: {str(e)}")
             return False  # Upload failed
-
