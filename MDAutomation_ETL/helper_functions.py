@@ -2503,24 +2503,35 @@ class helper_functions:
                 }
                 finished_data.append(data)
         return finished_data
+
     def get_prodvariant_desc(self, new_arr, finished_product_list):
+        data = []
         if finished_product_list != [None]:
             for fp in finished_product_list:
-                return fp['S_PRODUCTID'] + ' Common ' + new_arr['FP_SITECODE']
+                data.append(fp['S_PRODUCTID'] + ' Common ' + new_arr['FP_SITECODE'])
+            return data
         else:
             return new_arr['S_GCAS'] + ' Common ' + new_arr['FP_SITECODE']
 
     def get_prodvariant_id(self, new_arr, finished_product_list):
+        print("finished product list", finished_product_list)
         if finished_product_list != [None]:
-            for fp in finished_product_list:
-                return fp['S_PRODUCTID']
+            return [x['S_PRODUCTID'] for x in finished_product_list if type(x) == dict]
         else:
             return new_arr['S_GCAS']
 
+    def get_product_id(self, product_data):
+        product_list = product_data.tolist()
+        list = []
+        for l in product_list:
+            sep = '_'
+            l = str(l)
+            n = l.split(sep, 1)[0]
+            list.append(n)
+        return list
     def get_prodvariant_type(self, new_arr, finished_product_list):
         if finished_product_list != [None]:
-            for fp in finished_product_list:
-                return fp['PRODVARIANTTYPE']
+            return [x['PRODVARIANTTYPE'] for x in finished_product_list if type(x) == dict]
         else:
             return new_arr.apply(lambda x: self.rawmats(x['BAP_SAP_TYPE']), axis=1)
 
