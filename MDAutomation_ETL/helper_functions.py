@@ -2494,6 +2494,7 @@ class helper_functions:
         return response
 
     def get_finished_product(self, result):
+        print(result)
         finished_data = []
         for product in result:
             if product['PRODUCTCLASSIFICATION'] == 'Finished Product Part':
@@ -2502,11 +2503,33 @@ class helper_functions:
                     "S_PRODUCTID": product['S_PRODUCTID']
                 }
                 finished_data.append(data)
+            # else:
+            #     data = {
+            #         "PRODVARIANTTYPE": product['SAMPLETYPEID'],
+            #         "S_PRODUCTID": product['S_PRODUCTID']
+            #     }
+            #     finished_data.append(data)
         return finished_data
-
+    # def get_finished_product(self, result):
+    #     print(result)
+    #     finished_data = []
+    #     for product in result:
+    #         if product['PRODUCTCLASSIFICATION'] == 'Finished Product Part':
+    #             data = {
+    #                 "PRODVARIANTTYPE": product['SAMPLETYPEID'],
+    #                 "S_PRODUCTID": product['S_PRODUCTID']
+    #             }
+    #             finished_data.append(data)
+    #         else:
+    #             data = {
+    #                 "PRODVARIANTTYPE": product['SAMPLETYPEID'],
+    #                 "S_PRODUCTID": product['S_PRODUCTID']
+    #             }
+    #             finished_data.append(data)
+    #     return finished_data
     def get_prodvariant_desc(self, new_arr, finished_product_list):
         data = []
-        if finished_product_list != [None]:
+        if finished_product_list != []:
             for fp in finished_product_list:
                 data.append(fp['S_PRODUCTID'] + ' Common ' + new_arr['FP_SITECODE'])
             return data
@@ -2515,28 +2538,37 @@ class helper_functions:
 
     def get_prodvariant_id(self, new_arr, finished_product_list):
         print("finished product list", finished_product_list)
-        if finished_product_list != [None]:
+        if finished_product_list != []:
             return [x['S_PRODUCTID'] for x in finished_product_list if type(x) == dict]
         else:
             return new_arr['S_GCAS']
 
-    def get_product_id(self, product_data):
+    def get_product_id(self, new_arr,product_data ,finished_product_list,product_api_call_list):
         product_list = product_data.tolist()
         list = []
-        for l in product_list:
-            sep = '_'
-            l = str(l)
-            n = l.split(sep, 1)[0]
-            list.append(n)
-        return list
+        for sm in product_api_call_list:
+            print("printsm", sm['SamplingPlanId'])
+            if finished_product_list != [] and sm['SamplingPlanId']:
+                print("check")
+                return [x['S_PRODUCTID'] for x in finished_product_list if type(x) == dict]
+            elif finished_product_list != [] and not sm['SamplingPlanId']:
+                print("in")
+                for l in product_list:
+                    sep = '_'
+                    l = str(l)
+                    n = l.split(sep, 1)[0]
+                    list.append(n)
+                return list
+            else:
+                return new_arr['S_GCAS']
     def get_prodvariant_type(self, new_arr, finished_product_list):
-        if finished_product_list != [None]:
+        if finished_product_list != []:
             return [x['PRODVARIANTTYPE'] for x in finished_product_list if type(x) == dict]
         else:
             return new_arr.apply(lambda x: self.rawmats(x['BAP_SAP_TYPE']), axis=1)
 
     def get_product_list(self, result, finished_product_list):
-        if finished_product_list != [None]:
+        if finished_product_list != []:
             return [x['S_PRODUCTID'] for x in finished_product_list if type(x) == dict]
 
         else:

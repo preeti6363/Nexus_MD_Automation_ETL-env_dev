@@ -76,7 +76,7 @@ class Prod_Load_Staging:
 
         # product variant
         pv_frame = pd.DataFrame(
-            columns=['S_PRODVARIANTID', 'PRODVARIANTDESC', 'PRODVARIANTTYPE', 'PRODVARIANTRULEID'
+            columns=['S_PRODVARIANTID', 'PRODVARIANTDESC', 'PRODVARIANTTYPE', 'PRODVARIANTRULEID',
                      'SAMPLINGPLANVERSIONID', 'CURRENTSTATEID', 'PRODUCTID', 'MANUFACTURERADDRESSID',
                      'MANUFACTURERADDRESSTYPE', 'SUPPLIERADDRESSID', 'SUPPLIERADDRESSTYPE', 'USERSEQUENCE', 'NOTES',
                      'AUDITSEQUENCE', 'CREATEDT', 'CREATEBY', 'CREATETOOL', 'MODDT', 'MODBY', 'MODTOOL',
@@ -155,15 +155,9 @@ class Prod_Load_Staging:
         pv_frame = pd.merge(pv_sp, pv_frame, on='key').drop("key", 1)
         help.excel(pv_frame, 'pv_frame_0')
         pv_frame['PRODVARIANTDESC'] = pv_frame['SAMPLINGPLANID']
-        pv_frame['PRODUCTID'] = help.get_product_id(pv_frame['SAMPLINGPLANID'])
+        pv_frame['PRODUCTID'] = help.get_product_id(new_arr,pv_frame['SAMPLINGPLANID'] ,finished_product_list,product_api_call_list)
 
         help.excel(pv_frame, 'pv_frame_new')
-        # sampling_plan_frame_tm['SamplingPlanDescription'] = sampling_plan_frame_tm['SamplingPlanID']
-        # sampling_plan_frame_tm['SamplingPlanDescription'] = sampling_plan_frame_tm['SamplingPlanDescription'].astype(
-        #     str)
-        # sampling_plan_frame_tm['SamplingPlanDescription'] = sampling_plan_frame_tm['SamplingPlanDescription'].replace(
-        #     "_", " ")
-        #help.excel(sampling_plan_frame_tm, 'sampling_plan_frame_tm_new_1')
         # Create Product Variants without a supplier and manufacturer
         pv_frame_ce = pd.DataFrame(
             columns=['S_PRODVARIANTID', 'PRODVARIANTDESC', 'PRODVARIANTTYPE', 'PRODVARIANTRULEID',
@@ -178,7 +172,6 @@ class Prod_Load_Staging:
         #pv_frame_ce['SAMPLINGPLANID'] = ['80715483_Common_4106', '80715483_Common_4106','80715483_Common_pack_4106']
         #pv_frame_ce['SAMPLINGPLANID'] = st.checkSamplingPlanId(product_api_call_list, new_arr ,finished_product_list)
         pv_frame_ce['CURRENTSTATEID'] = 'Unqualified'
-        #pv_frame_ce['PRODUCTID'] = help.get_prodvariant_id(new_arr,finished_product_list)
         pv_frame_ce['USERSEQUENCE'] = 1
         pv_frame_ce['AUDITSEQUENCE'] = 1
         pv_frame_ce['CREATEDT'] = today.strftime("%d-%b-%Y")
@@ -220,7 +213,7 @@ class Prod_Load_Staging:
         help.excel(pv_frame_ce, 'pv_frame_ce_0')
         pv_frame_ce = pd.merge(pv_ce_sp, pv_frame_ce, on='key').drop("key", 1)
         pv_frame_ce['PRODVARIANTDESC'] = pv_frame_ce['SAMPLINGPLANID']
-        pv_frame_ce['PRODUCTID'] = help.get_product_id(pv_frame_ce['SAMPLINGPLANID'])
+        pv_frame_ce['PRODUCTID'] = help.get_product_id(new_arr,pv_frame_ce['SAMPLINGPLANID'] ,finished_product_list,product_api_call_list)
         help.excel(pv_frame_ce, 'pv_frame_ce_new')
         frames = [pv_frame, pv_frame_ce]
         pv_frame = pd.concat(frames)

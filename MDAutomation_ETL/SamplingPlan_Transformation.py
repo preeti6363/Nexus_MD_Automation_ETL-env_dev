@@ -17,12 +17,12 @@ class SamplingPlan_Transformation:
         for item in product_api_call_list:
             sm.append(item['SamplingPlanId'])
         pl = []
-        if finished_product_list != [None]:
+        if finished_product_list != []:
             for item in finished_product_list:
                 pl.append(item['S_PRODUCTID'])
         data = []
 
-        if finished_product_list != [None]:
+        if finished_product_list != []:
             print("test 1")
             for i, j in zip(product_api_call_list, finished_product_list):
                 print("test 2")

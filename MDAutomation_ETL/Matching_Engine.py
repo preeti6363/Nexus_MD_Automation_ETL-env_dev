@@ -567,7 +567,6 @@ class Matching_Engine:
             pi.transformrule''',
             "(w.workitemid,pi.paramid) IN ((" + wi_id_str + ")) ")
             # Query DB
-            print(sql)
             sql_df = self.ev.custom_sql_query_md_release(sql)
             match_app = pd.merge(match_keys, sql_df, how = 'left', left_on = ['Existing Method ID','Existing Reportable Parameter'], right_on = ['WORKITEMID','PARAMID'])        
             match_app = match_app.drop_duplicates().fillna('')

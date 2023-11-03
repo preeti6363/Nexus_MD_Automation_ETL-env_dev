@@ -430,17 +430,21 @@ def masterframeapi(request):
         print("finished_product_list" ,finished_product_list)
         product_list = [x['U_REFERENCEKEY'] for x in result["product"] if type(x) == dict]
         fp_product_list = help.get_product_list(result["product"], finished_product_list)
+        print("fp list of product",fp_product_list)
         typeApprove = result["product_load"][0]['typeApprove']
         changeRequestID = result["product_load"][0]['changeRequestID']
         rand = result["product_load"][0]['rand']
 
         units_dict = units_pull()
         prod_frame = pd.DataFrame(result["product"]).reset_index(drop=True)
+        print("prod_frame : ",prod_frame )
         # new_arr = pd.DataFrame(result["new_arr"]).reset_index(drop=True)
         DI = prod_frame['dataload_id'].iloc[0]
         new_arr = new_arr[new_arr['S_GCAS'].isin(product_list)]
         new_arr = new_arr[new_arr["BAP_SAP_TYPE"] != 'FERT']
+        print("prod_frame 3: ", prod_frame)
         prod_frame = prod_frame[prod_frame['U_REFERENCEKEY'].isin(fp_product_list)]
+        print("prod_frame 2: ", prod_frame)
         # added to mitigate failure to load master frame the first time Part masters are shown to user
         # if (AMasterFrame.objects == True):
         #     qs2 = AMasterFrame.objects.all()
@@ -488,6 +492,7 @@ def masterframeapi(request):
         data2 = json.loads(new_arr)
         data3 = json.loads(tm_new_arr)
         data4 = json.loads(prod_frame)
+        print("data4 : ", data4)
         context = {'master_frame': data
             , 'tm_frame': data1, 'new_arr_masterframe': data2, 'tm_new_arr': data3, 'prod_frame_masterframe': data4,
                    'finished_product': finished_product_list}
