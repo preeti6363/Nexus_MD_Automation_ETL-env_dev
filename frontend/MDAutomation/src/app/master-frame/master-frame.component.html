@@ -6,7 +6,9 @@
     <button class="button button2" (click)="returnWelcome()"> Back</button>
     <button class="button button1" (click)="getSelectedRows()">Next ></button>
   </div>
+
   <ag-grid-angular
+    width="400%"
     (gridReady)="onGridReady($event)"
     #agGrid
     style="width: 100%; height: 1000px;"
@@ -16,5 +18,6 @@
     rowSelection="multiple"
     pagination="True"
     paginationAutoPageSize="True"
-    suppressRowClickSelection="True">
+    suppressRowClickSelection="True"
+    suppressColumnVirtualisation="True">
   </ag-grid-angular>

@@ -23,14 +23,14 @@ export class MethodMatchComponent implements OnInit {
   constructor(private productservice: ProductService, private router: Router, @Inject(SESSION_STORAGE) private storage: StorageService, private AuditTrailService: AuditTrailService) { }
   columnDefs = [
     { field: 'approve_match', sortable: true, filter: true, headerName: '', resizable: true, suppressSizeToFit: true, cellRenderer: this.checkseln.bind(this), checkboxSelection: true, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true},
-    { field: 'source_label_s_field',sortable: true, filter: true,  headerName: 'Source Label(s)', resizable: true, suppressSizeToFit: true, editable: true, headerCheckboxSelection: false, headerCheckboxSelectionFilteredOnly: false},
+    { field: 'source_label_s_field',sortable: true, filter: true,  headerName: 'Source Label(s)', resizable: true, suppressSizeToFit: true, editable: true, headerCheckboxSelection: false, headerCheckboxSelectionFilteredOnly: false, maxWidth: 145},
     { field: 'part_gcas', sortable: true, filter: true, headerName: 'Part GCAS', suppressSizeToFit: true, resizable: true, },
     { field: 'part_type', sortable: true, filter: true,  headerName: 'Part Type', resizable: true, suppressSizeToFit: true},
     { field: 'part_description', sortable: true, filter: true,  headerName: 'Part Description', resizable: true, suppressSizeToFit: true},
-    { field: 'incoming_method_id', sortable: true, filter: true,  headerName: 'ENOV Method ID', resizable: true, suppressSizeToFit: true},
-    { field: 'incoming_reportable_parameter', sortable: true, filter: true,  headerName: 'ENOV Reportable Parameter', resizable: true, suppressSizeToFit: true},
-    { field: 'existing_method_id', sortable: true, filter: true,  headerName: 'NEXUS Method ID', resizable: true, suppressSizeToFit: true, editable: true},
-    { field: 'existing_reportable_parameter', sortable: true, filter: true,  headerName: 'NEXUS Reportable Parameter', resizable: true, suppressSizeToFit: true, editable: true},
+    { field: 'incoming_method_id', sortable: true, filter: true,  headerName: 'ENOV Method ID', resizable: true, suppressSizeToFit: true, minWidth: 380},
+    { field: 'incoming_reportable_parameter', sortable: true, filter: true,  headerName: 'ENOV Reportable Parameter', resizable: true, suppressSizeToFit: true, minWidth: 200},
+    { field: 'existing_method_id', sortable: true, filter: true,  headerName: 'NEXUS Method ID', resizable: true, suppressSizeToFit: true, editable: true, minWidth: 300},
+    { field: 'existing_reportable_parameter', sortable: true, filter: true,  headerName: 'NEXUS Reportable Parameter', resizable: true, suppressSizeToFit: true, editable: true, maxWidth: 250},
     { field: 'method_gcas', sortable: true, filter: true,  headerName: 'Method GCAS', resizable: true, suppressSizeToFit: true},
     { field: 'MASTER_GCAS', sortable: true, filter: true,  headerName: 'Master GCAS', resizable: true, suppressSizeToFit: true},
     { field: 'MASTER_VERSION', sortable: true, filter: true,  headerName: 'Master Rev', resizable: true, suppressSizeToFit: true, maxWidth: 160}

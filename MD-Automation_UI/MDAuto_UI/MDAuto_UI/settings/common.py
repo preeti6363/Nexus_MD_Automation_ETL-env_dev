@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'MDAuto',
     'rest_framework',
+    'sslserver',
     'corsheaders',
     'MDAutomation_ETL',
 ]
@@ -58,6 +59,7 @@ MIDDLEWARE = [
 SESSION_ENGINE = 'django.contrib.sessions.backends.file'
 
 ROOT_URLCONF = 'MDAuto_UI.urls'
+
 
 TEMPLATES = [
     {
@@ -133,6 +135,11 @@ CACHES = {
 #CORS_ORIGIN_ALLOW_ALL = True
 #CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOW_ALL_ORIGINS = True
+SECURE_SSL_REDIRECT = True
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
+ACCOUNT_DEFAULT_HTTP_PROTOCOL = "https"
+#SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 # CORS_ALLOWED_ORIGINS = [
 #     'https://fedauthtst.pg.com'
 # ] # If this is used, then not need to use `CORS_ALLOW_ALL_ORIGINS = True`

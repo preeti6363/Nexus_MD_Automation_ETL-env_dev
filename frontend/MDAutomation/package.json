@@ -11,6 +11,8 @@
   },
   "private": true,
   "dependencies": {
+    "ag-grid-community": "30.2.0",
+    "ag-grid-angular": "30.2.0",
     "@angular/animations": "~11.0.8",
     "@angular/cdk": "^11.0.4",
     "@angular/common": "~11.0.8",
@@ -21,8 +23,6 @@
     "@angular/platform-browser": "~11.0.8",
     "@angular/platform-browser-dynamic": "~11.0.8",
     "@angular/router": "~11.0.8",
-    "ag-grid-angular": "^25.0.0",
-    "ag-grid-community": "^25.0.0",
     "angular-webstorage-service": "^1.0.2",
     "ngx-webstorage-service": "^4.1.0",
     "rxjs": "~6.6.3",
