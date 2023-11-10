@@ -64,10 +64,8 @@ class SamplingPlan_Transformation:
             print("sp plan",sp)
             print("sp vlaue" , sp_name)
             if sp['SamplingPlanId'] == "":
-                print("gaya")
                 return sp_name
             else:
-                print("gaya else")
                 return ''
 
     def checkSamplingPlanDesc(self, product_api_call_list, new_arr):

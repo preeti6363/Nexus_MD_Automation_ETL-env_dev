@@ -154,7 +154,8 @@ class Prod_Load_Staging:
         help.excel(pv_frame, 'pv_frame_00')
         pv_frame = pd.merge(pv_sp, pv_frame, on='key').drop("key", 1)
         help.excel(pv_frame, 'pv_frame_0')
-        pv_frame['PRODVARIANTDESC'] = pv_frame['SAMPLINGPLANID']
+        pv_frame['PRODVARIANTDESC'] = help.get_prodvariant_desc(new_arr,finished_product_list)
+        #pv_frame['PRODVARIANTDESC'] = pv_frame['SAMPLINGPLANID']
         pv_frame['PRODUCTID'] = help.get_product_id(new_arr,pv_frame['SAMPLINGPLANID'] ,finished_product_list,product_api_call_list)
 
         help.excel(pv_frame, 'pv_frame_new')
@@ -212,7 +213,10 @@ class Prod_Load_Staging:
         pv_ce_sp['key'] = 1
         help.excel(pv_frame_ce, 'pv_frame_ce_0')
         pv_frame_ce = pd.merge(pv_ce_sp, pv_frame_ce, on='key').drop("key", 1)
-        pv_frame_ce['PRODVARIANTDESC'] = pv_frame_ce['SAMPLINGPLANID']
+        #pv_frame_ce['PRODVARIANTDESC'] = pv_frame_ce['SAMPLINGPLANID']
+        pv_frame_ce['PRODVARIANTDESC'] = help.get_prodvariant_desc(new_arr,finished_product_list)
+        print("PRODVARIANTDESC" ,pv_frame_ce['PRODVARIANTDESC'])
+        help.excel(pv_frame_ce, 'pv_frame_ce_new_before')
         pv_frame_ce['PRODUCTID'] = help.get_product_id(new_arr,pv_frame_ce['SAMPLINGPLANID'] ,finished_product_list,product_api_call_list)
         help.excel(pv_frame_ce, 'pv_frame_ce_new')
         frames = [pv_frame, pv_frame_ce]

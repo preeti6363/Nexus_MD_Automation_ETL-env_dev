@@ -2528,13 +2528,14 @@ class helper_functions:
     #             finished_data.append(data)
     #     return finished_data
     def get_prodvariant_desc(self, new_arr, finished_product_list):
-        data = []
+        desc = []
         if finished_product_list != []:
             for fp in finished_product_list:
-                data.append(fp['S_PRODUCTID'] + ' Common ' + new_arr['FP_SITECODE'])
-            return data
+                desc.append(fp['S_PRODUCTID'] + ' Common ' + new_arr['FP_SITECODE'])
         else:
-            return new_arr['S_GCAS'] + ' Common ' + new_arr['FP_SITECODE']
+            desc.append(new_arr['S_GCAS'] + ' Common ' + new_arr['FP_SITECODE'])
+        print("desc", desc)
+        return pd.DataFrame(desc).reset_index(drop=True)
 
     def get_prodvariant_id(self, new_arr, finished_product_list):
         print("finished product list", finished_product_list)
@@ -2624,3 +2625,10 @@ class helper_functions:
             # Handle any exceptions that might occur during the upload
             print(f"An error occurred: {str(e)}")
             return False  # Upload failed
+
+    # def get_sp_spec(self,product_api_call_list , sp_name):
+    #     for sp in product_api_call_list:
+    #         if sp['SamplingPlanId']:
+    #             return ''
+    #         else:
+    #             return sp_name
