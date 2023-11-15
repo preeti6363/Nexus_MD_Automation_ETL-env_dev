@@ -2491,6 +2491,7 @@ class helper_functions:
             ]
         }
         response = requests.post(url=url, json=body, headers=headers, verify=verify)
+        print("changelog json" ,response)
         return response
 
     def get_finished_product(self, result):
