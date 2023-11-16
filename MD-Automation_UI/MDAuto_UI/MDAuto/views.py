@@ -110,13 +110,27 @@ class MDAutoPostViewSet(viewsets.ModelViewSet):
 def loginapi(request):
     try:
         result = json.loads(request.body)
-        print("in test")
         username = ev.check_login(result['username'])
-        print("test passed")
         if (username != 'Invalid'):
             if (username.lower() == result['username'].lower()):
                 context = {'user': username}
                 return JsonResponse(context)
+    except Exception as e:
+        print(traceback.format_exc())
+        response_data = {'error': str(e)}
+        response = HttpResponse(json.dumps(response_data), content_type="application/json")
+        response.status_code = 400
+        print('response_data:', response_data)
+    return response
+
+@csrf_exempt
+def retaintemplate(request):
+    try:
+        retain_template = ev.get_retain_samples()
+        json_records = retain_template.reset_index(drop=True).to_json(orient='records')
+        data = json.loads(json_records)
+        context = {'sample_template': data}
+        return context
     except Exception as e:
         print(traceback.format_exc())
         response_data = {'error': str(e)}
@@ -150,25 +164,16 @@ def homepage(request):
 
     # Print the extracted attributes
     print(attributes)
-    shortname =attributes['shortname']
-    tnumber = attributes['T-number']
-    result = urllib.parse.quote(shortname)
-    print('saving saml token with t-number key')
-    help.write_pickle_dataframe(data, f"""{shortname}_{tnumber}.saml_token""")
-    help.write_pickle_dataframe(data, f"""{shortname}_{shortname}.saml_token""")
+    result = urllib.parse.quote(attributes['shortname'])
+    help.write_pickle_dataframe(data, f"""{attributes['shortname']}_{attributes['T-number']}.saml_token""")
+    help.write_pickle_dataframe(data, f"""{attributes['shortname']}_{attributes['shortname']}.saml_token""")
     #help.write_pickle_dataframe(data, f"""{tnumber}_{tnumber}.saml_token""")
-    print(key.redirect_url)
     return redirect(f"""{key.redirect_url}/home?shortname={result}""")
 
 @csrf_exempt
 def getsamlresponseapi(request):
     result = json.loads(request.body)
-    shortname = result['shortname']
-    tnumber = result['userid']
-    print('fetching saml token with t-number key',result)
-    print('read pickle', shortname,'_',tnumber)
-    saml_response = help.read_pickle_dataframe(f"""{shortname}_{tnumber}.saml_token""")
-
+    saml_response = help.read_pickle_dataframe(f"""{result['shortname']}_{result['userid']}.saml_token""")
     context = {'saml_response': saml_response}
     return JsonResponse(context)
 
@@ -206,9 +211,12 @@ def productapi(request):
                                 gcas_list.remove(None)
                             elif (i == ''):
                                 gcas_list.remove('')
+
+        site_code = result['SiteCode']
         site_code_list = []
         for i in gcas_list:
             site_code_list.append(result['SiteCode'])
+        print("cite string",site_code_list )
         categoryid = CRExist
         cr_desc = CRExist
         cat_check, cr_frame = ev.check_existing_Category(key, categoryid, cr_desc)
@@ -379,7 +387,7 @@ def productapi(request):
                         'DepartmentID': DepartmentID,
                         'categoryid': categoryid,
                         'gcas_str': gcas_list,
-                        'site_code_str': site_code_list,
+                        'site_code_str': site_code,
                         'rand': rand,
                         'cat_check': cat_check,
                         'cr_frame': cr_frame,
@@ -427,24 +435,24 @@ def masterframeapi(request):
         finished_product_list = help.get_finished_product(result["product"])
         # print("finished_product" ,finished_product)
         # finished_product_list.append(finished_product)
-        print("finished_product_list" ,finished_product_list)
+        #print("finished_product_list" ,finished_product_list)
         product_list = [x['U_REFERENCEKEY'] for x in result["product"] if type(x) == dict]
         fp_product_list = help.get_product_list(result["product"], finished_product_list)
-        print("fp list of product",fp_product_list)
+        #print("fp list of product",fp_product_list)
         typeApprove = result["product_load"][0]['typeApprove']
         changeRequestID = result["product_load"][0]['changeRequestID']
         rand = result["product_load"][0]['rand']
 
         units_dict = units_pull()
         prod_frame = pd.DataFrame(result["product"]).reset_index(drop=True)
-        print("prod_frame : ",prod_frame )
+        #print("prod_frame : ",prod_frame )
         # new_arr = pd.DataFrame(result["new_arr"]).reset_index(drop=True)
         DI = prod_frame['dataload_id'].iloc[0]
         new_arr = new_arr[new_arr['S_GCAS'].isin(product_list)]
         new_arr = new_arr[new_arr["BAP_SAP_TYPE"] != 'FERT']
-        print("prod_frame 3: ", prod_frame)
+        #print("prod_frame 3: ", prod_frame)
         prod_frame = prod_frame[prod_frame['U_REFERENCEKEY'].isin(fp_product_list)]
-        print("prod_frame 2: ", prod_frame)
+        #print("prod_frame 2: ", prod_frame)
         # added to mitigate failure to load master frame the first time Part masters are shown to user
         # if (AMasterFrame.objects == True):
         #     qs2 = AMasterFrame.objects.all()
@@ -898,7 +906,7 @@ def transformapi(request):
         print('***LOAD BOOLEAN = ', load_boolean, '***')
         product_api_call_list = [result["product_api_call"]]
         finished_product_list = result["finished_product"]
-        site_code_str = result["product_load"][0]['site_code_str']
+        site_code = result["product_load"][0]['site_code_str']
         cat_check = result["product_load"][0]['cat_check']
         categoryid = result["product_load"][0]['categoryid']
         LongDescription = result["product_load"][0]['LongDescription']
@@ -909,8 +917,10 @@ def transformapi(request):
         df_componentEquivalentsName = f"""{result["product_api_call"]["username"]}.df_componentEquivalents"""
         df_componentEquivalents = help.read_pickle_dataframe(df_componentEquivalentsName)
 
-        site_code_str = ' '.join(site_code_str)
-        site_code = site_code_str[0] if (type(site_code_str) == 'list') else site_code_str
+        # site_code_str = ' '.join(site_code_str)
+        # print("site_code st" ,site_code_str)
+        # site_code = site_code_str[0] if (type(site_code_str) == 'list') else site_code_str
+        # print("site : " , site_code)
         # Load data from models/ mssql database
         units_dict = units_pull()
         # need new_arr from mastermatchingapi

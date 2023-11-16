@@ -207,7 +207,7 @@ class API_Load:
         try:
             handler = logging.FileHandler(key.log_path + 'pv_update_changeLog.log')
             logger.addHandler(handler)
-
+            print("site_code_str",site_code_str)
             dict_pv_update_changeLog = help.changeLog_AddCheckOutSDI_main(prodvariantid_list_cl,
                                                                           key_changeLog_checkOutSDI,
                                                                           'LV_ProdVariant', site_code_str, assign_tag,
@@ -216,12 +216,14 @@ class API_Load:
             cmt_pv_update_frame = pd.DataFrame(dict_pv_update_changeLog)
             help.excel(cmt_pv_update_frame, 'cmt_pv_update_frame')
             for i in range(len(dict_pv_update_changeLog)):
+                print("CMT product variant" ,dict_pv_update_changeLog)
                 try:
                     pv_update_changeLog_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',
                                                              json=dict_pv_update_changeLog[i],
                                                              headers={'Authorization': key.Token_id},
                                                              verify=self.verify)
                     pv_update_result = pv_update_changeLog_post.json()
+                    print("cmt product V json :" ,pv_update_result)
                 except:
                     e = sys.exc_info()[0]
                     print('Product variant Change Log error', pv_update_changeLog_post)
@@ -239,12 +241,14 @@ class API_Load:
             help.excel(cmt_prod_frame, 'cmt_prod_frame')
             print('Product ChangeLog of Length: ', len(dict_product_changeLog))
             for i in range(len(dict_product_changeLog)):
+                print("product cmt" ,dict_product_changeLog)
                 try:
                     product_changeLog_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',
                                                            json=dict_product_changeLog[i],
                                                            headers={'Authorization': key.Token_id},
                                                            verify=self.verify)
                     prod_res = product_changeLog_post.json()
+                    print("product cmt json response" ,prod_res )
                 except:
                     e = sys.exc_info()[0]
                     print('Product Change Log error', product_changeLog_post)
@@ -661,6 +665,7 @@ class API_Load:
                     # Get change log id for newly created Product Variant.
                     prodvariant_changelog_df = self.help.get_change_log(linkkeyid1=productvariantid, linkkeyid2=False)
                     prodvariant_changelogid = prodvariant_changelog_df.iloc[0]['changelogid']
+                    print("change log id",prodvariant_changelogid )
                     # Add info to Product Variant Change Log
                     # Check in Change Log for the Product Variant
                     self.help.checkin_changelog(prodvariant_changelogid, {'Authorization': key.Token_id}, self.verify)
