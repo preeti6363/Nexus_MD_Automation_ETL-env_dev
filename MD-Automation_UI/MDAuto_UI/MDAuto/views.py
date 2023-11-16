@@ -110,13 +110,27 @@ class MDAutoPostViewSet(viewsets.ModelViewSet):
 def loginapi(request):
     try:
         result = json.loads(request.body)
-        print("in test")
         username = ev.check_login(result['username'])
-        print("test passed")
         if (username != 'Invalid'):
             if (username.lower() == result['username'].lower()):
                 context = {'user': username}
                 return JsonResponse(context)
+    except Exception as e:
+        print(traceback.format_exc())
+        response_data = {'error': str(e)}
+        response = HttpResponse(json.dumps(response_data), content_type="application/json")
+        response.status_code = 400
+        print('response_data:', response_data)
+    return response
+
+@csrf_exempt
+def retaintemplate(request):
+    try:
+        retain_template = ev.get_retain_samples()
+        json_records = retain_template.reset_index(drop=True).to_json(orient='records')
+        data = json.loads(json_records)
+        context = {'sample_template': data}
+        return context
     except Exception as e:
         print(traceback.format_exc())
         response_data = {'error': str(e)}
@@ -150,25 +164,16 @@ def homepage(request):
 
     # Print the extracted attributes
     print(attributes)
-    shortname =attributes['shortname']
-    tnumber = attributes['T-number']
-    result = urllib.parse.quote(shortname)
-    print('saving saml token with t-number key')
-    help.write_pickle_dataframe(data, f"""{shortname}_{tnumber}.saml_token""")
-    help.write_pickle_dataframe(data, f"""{shortname}_{shortname}.saml_token""")
+    result = urllib.parse.quote(attributes['shortname'])
+    help.write_pickle_dataframe(data, f"""{attributes['shortname']}_{attributes['T-number']}.saml_token""")
+    help.write_pickle_dataframe(data, f"""{attributes['shortname']}_{attributes['shortname']}.saml_token""")
     #help.write_pickle_dataframe(data, f"""{tnumber}_{tnumber}.saml_token""")
-    print(key.redirect_url)
     return redirect(f"""{key.redirect_url}/home?shortname={result}""")
 
 @csrf_exempt
 def getsamlresponseapi(request):
     result = json.loads(request.body)
-    shortname = result['shortname']
-    tnumber = result['userid']
-    print('fetching saml token with t-number key',result)
-    print('read pickle', shortname,'_',tnumber)
-    saml_response = help.read_pickle_dataframe(f"""{shortname}_{tnumber}.saml_token""")
-
+    saml_response = help.read_pickle_dataframe(f"""{result['shortname']}_{result['userid']}.saml_token""")
     context = {'saml_response': saml_response}
     return JsonResponse(context)
 
