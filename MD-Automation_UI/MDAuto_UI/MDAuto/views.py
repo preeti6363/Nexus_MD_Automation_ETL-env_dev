@@ -126,11 +126,16 @@ def loginapi(request):
 @csrf_exempt
 def retaintemplate(request):
     try:
+        print('getting retain values')
         retain_template = ev.get_retain_samples()
+        print('getting retain values 1')
         json_records = retain_template.reset_index(drop=True).to_json(orient='records')
+        print('getting retain values 2')
         data = json.loads(json_records)
+        print('getting retain values 3')
         context = {'sample_template': data}
-        return context
+        print('getting retain values 4')
+        return JsonResponse(context)
     except Exception as e:
         print(traceback.format_exc())
         response_data = {'error': str(e)}
@@ -1017,17 +1022,23 @@ def transformapi(request):
 
         sampling_plan_frame = spt.sp_transform(new_arr, tm_frame, spec_frame, product_api_call_list,
                                                finished_product_list, help, test,
-                                               site_info, key)
+                                               site_info)
+        help.excel(new_arr, 'sampling_plan_new_arr_data_inview')
+        help.excel(match_frame, 'match_new_arr_data_inview')
+        help.excel(sampling_plan_frame, 'sampling_plan_frame_before_if')
         # create sampling plan dataframe that attaches to existing methods in LV
+        print("length of match frame" , len(match_frame))
         if len(match_frame) > 0:
+            print("in condition")
             # only run this portion of the code if there are matches to process
-            sampling_plan_frame_match = spt.sp_transform(match_frame, tm_frame_match, spec_frame_match,
+            sampling_plan_frame_match = spt.sp_transform(match_frame,tm_frame_match, spec_frame_match,
                                                          product_api_call_list, finished_product_list, help, test,
-                                                         site_info, key)
+                                                         site_info)
             # merge those two dataframes to create official sampling plan intermediate frame
             sampling_plan_frame_merged = spt.sp_merge(sampling_plan_frame, sampling_plan_frame_match, help)
             spec_frame = spec_frame_merged
             sampling_plan_frame = sampling_plan_frame_merged
+            help.excel(sampling_plan_frame, 'sampling_plan_frame_after_if')
 
         # REMOVE EXISTING RECORDS
         # remove existing LV test methods from the test method dataframe

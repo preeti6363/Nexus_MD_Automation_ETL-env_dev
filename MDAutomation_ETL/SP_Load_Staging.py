@@ -66,6 +66,7 @@ class SP_Load_Staging:
 
 
         processstage_table['LABEL'] = sampling_plan_frame['SP_ProcessStage']
+        print("process stage" ,processstage_table['LABEL'] )
         processstage_table['S_SAMPLINGPLANID'] = sampling_plan_version + sampling_plan_frame['SamplingPlanID']
         processstage_table['S_SAMPLINGPLANVERSIONID'] = 1
         processstage_table['REPEATCOUNT'] = 1
@@ -132,7 +133,7 @@ class SP_Load_Staging:
         spdetail_table['CREATETOOL'] = 'AddSDIDetail'
         #Temporary Columns
         spdetail_table['LABEL'] = sampling_plan_frame['SP_ProcessStage'] # TODO  some of these are null
-
+        print("process stage for spdetail" , spdetail_table['LABEL'])
         #SP DETAIL SCRIPT
         spdetail_table = pd.merge(spdetail_table, processstage_table[['S_SAMPLINGPLANID', 'LABEL', 'S_PROCESSSTAGEID']], left_on = ['S_SAMPLINGPLANID', 'LABEL'], right_on = ['S_SAMPLINGPLANID', 'LABEL'], how = 'left')
         spdetail_table = spdetail_table.rename(columns = {'S_PROCESSSTAGEID':'PROCESSSTAGEID'})

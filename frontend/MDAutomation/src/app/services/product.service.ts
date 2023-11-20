@@ -111,6 +111,10 @@ export class ProductService {
     const url = environment.apiUrl + 'mdauto/getsamlresponseapi/';
     return this.httpClient.post(url, body);
   }
+  public getretainresponseapi(){
+    const url = environment.apiUrl + 'mdauto/retaintemplate/';
+    return this.httpClient.get(url);
+  }
   public postLogin(body: login ){
     const url = environment.apiUrl + 'mdauto/loginapi/';
     // this.username = body.username

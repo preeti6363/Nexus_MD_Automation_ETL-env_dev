@@ -136,6 +136,20 @@ export class ProductSelectComponent implements OnInit {
     this.selectedSourceLabel = this.SourceLabel[0].catalogname;
     this.selectedTemplate = this.SourceLabel[0].catalogname;
     this.selected = this.typeOfWorks[0].catalogname;
+
+    this.productservice.getretainresponseapi()
+        .subscribe(
+          data => {
+            this.res = data;
+            console.log('retain fetch success '+data);
+              if (this.res['sample_template']){
+                console.log('sample_template');
+
+                // this.router.navigate(['home/prod-select']);
+              } else {
+                console.log('!sample_template');
+              }
+            });
   }
   toggleLoad(event: { target: { checked: any; }; }) {
     // variable passed into view variable (load_boolean)

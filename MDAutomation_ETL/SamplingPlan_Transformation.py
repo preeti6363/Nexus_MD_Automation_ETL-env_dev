@@ -11,6 +11,7 @@ class SamplingPlan_Transformation:
         self.test = test
         self.site_info = site_info
         self.key = key
+        self.match_frame =None
 
     def checkSamplingPlanId(self, product_api_call_list, new_arr, finished_product_list):
         sm = []
@@ -23,31 +24,30 @@ class SamplingPlan_Transformation:
         data = []
 
         if finished_product_list != []:
-            print("test 1")
+            #print("test 1")
             for i, j in zip(product_api_call_list, finished_product_list):
-                print("test 2")
+                #print("test 2")
                 if i["SamplingPlanId"] == "" and j["PRODVARIANTTYPE"] == "Finished":
-                    print("test 3")
+                    #print("test 3")
                     for (k, l) in itertools.zip_longest(pl, sm):
-                        print("test 4")
+                        #print("test 4")
                         d = k + '_Common_' + new_arr['FP_SITECODE'].astype(str)
-                        print("final value", d.values.tolist())
-                        print("print the SP1", k + '_Common_' + new_arr['FP_SITECODE'].astype(str))
+                        #print("final value", d.values.tolist())
+                        #print("print the SP1", k + '_Common_' + new_arr['FP_SITECODE'].astype(str))
                         data.append(d)
 
                 else:
-                    print("print the sp 2", i["SamplingPlanId"])
+                    #print("print the sp 2", i["SamplingPlanId"])
                     data.append(i["SamplingPlanId"])
 
         else:
             for i in product_api_call_list:
-                print("that")
+                #print("that")
                 if i["SamplingPlanId"] == "":
-                    print("print the sp 3",
-                          new_arr['S_GCAS'].astype(str) + '_Common_' + new_arr['FP_SITECODE'].astype(str))
+                    #print("print the sp 3",new_arr['S_GCAS'].astype(str) + '_Common_' + new_arr['FP_SITECODE'].astype(str))
                     data.append(new_arr['S_GCAS'].astype(str) + '_Common_' + new_arr['FP_SITECODE'].astype(str))
                 else:
-                    print("print the sp 4", i["SamplingPlanId"])
+                    #print("print the sp 4", i["SamplingPlanId"])
                     data.append(i["SamplingPlanId"])
 
         data = pd.DataFrame(data)
@@ -58,11 +58,11 @@ class SamplingPlan_Transformation:
         data = data.split(",")
         return data
 
-    def get_sp_spec(self,product_api_call_list , sp_name):
-        print("sp vlaue before", sp_name)
+    def get_sp_spec(self, product_api_call_list, sp_name):
+        #print("sp vlaue before", sp_name)
         for sp in product_api_call_list:
-            print("sp plan",sp)
-            print("sp vlaue" , sp_name)
+            print("sp plan", sp)
+            #print("sp vlaue", sp_name)
             if sp['SamplingPlanId'] == "":
                 return sp_name
             else:
@@ -75,8 +75,9 @@ class SamplingPlan_Transformation:
             else:
                 return i["SamplingPlanId"]
 
-    def sp_transform(self, new_arr, tm_frame, spec_frame, product_api_call_list, finished_product_list, help, test,
-                     site_info, key):
+    def sp_transform(self,new_arr, tm_frame, spec_frame, product_api_call_list, finished_product_list,
+                     help, test,
+                     site_info):
         # ---------------------------------------------------------------------------
         # DESCRIPTION: creates new sampling plans from enovia, spec, and test method data
         # INPUTS:
@@ -103,13 +104,38 @@ class SamplingPlan_Transformation:
                      'SampleCountRule', 'Template', 'SP_Notes', 'MatchCheck', 'SiteCode', 'removeIfDuplicate',
                      'JoinIndex', 'JoinKey'])
         sampling_plan_frame_spec = pd.DataFrame(
-            columns=['SamplingPlanID','SamplingPlanDescription', 'SP_ProcessStage', 'SP_Level', 'SP_SourceLabel',
+            columns=['SamplingPlanID', 'SamplingPlanDescription', 'SP_ProcessStage', 'SP_Level', 'SP_SourceLabel',
                      'SP_Linked_Item_ID', 'SP_Linked_Item_Version', 'Match', 'TM_Spec', 'TM_Sequence',
                      'SampleCountRule', 'Template', 'SP_Notes', 'MatchCheck', 'SiteCode', 'removeIfDuplicate',
                      'JoinIndex', 'JoinKey'])
+        help.excel(new_arr, 'sampling_plan_new_arr_data')
+
+
+        if 'JoinKey' in new_arr:
+            print("check point 1")
+            new_arr = new_arr.set_index(["JoinKey", "PART_TYPE", "PART_DESC", "source_label_s_field", "GeneratedTMID", "SuggestedParameter","WORKITEMID", "PARAMID", "MASTER_VERSION", "MASTER_GCAS", "temp_key", "T_PRIMARYKEY","U_PROCEDURENUMBER", "WORKITEMDESC", "WORKITEMVERSIONID", "PARAMLISTID", "VARIANTID", "PARAMLISTVERSIONID","PARAMTYPE", "DATATYPES", "ENTRYREFTYPEID", "DISPLAYFORMAT", "TRANSFORMRULE", "match_bool", "JoinIndex","TestMethodID", "S_GCAS", "OLD_TM_NAME", "BAP_VERSION", "BAP_TYPE", "BAP_STATUS", "BAP_DESCRIPTION","BAP_SAP_DESCRIPTION", "BAP_SAP_TYPE", "PRODUCT_CATEGORY_PLATFORM", "SEGMENT", "BRAND", "PLANT","PLANT_CODE", "AUTHORIZED_TO_PRODUCE", "AUTHORIZED_TO_USE", "AUTHORIZED", "ACTIVATED", "S_NO","S_CHARACTERISTIC", "S_CHARACTERISTIC_SPECIFICS", "S_TM_NAME", "TEST_METHOD_LOGIC", "TEST_METHOD_ORIGIN","S_OTHER_TEST_METHOD_NUMBER", "S_TEST_METHOD_SPECIFICS", "TEST_METHOD_REF_DOC_NAME", "S_SAMPLING","SUBGROUP", "PLANT_TESTING_LEVEL", "PLANT_TESTING_RETESTING", "RETESTING_UNIT_OF_MEASURE","LOWER_SPECIFICATION_LIMIT", "LOWER_RRL", "LOWER_TARGET", "S_TARGET", "UPPER_TARGET", "UPPER_RRL","UPPER_SPECIFICATION_LIMIT", "UNIT_OF_MEASURE", "REPORT_TO_NEAREST", "REPORT_TYPE", "RELEASE_CRITERIA","ACTION_REQUIRED", "CRITICALITY_FACTOR", "S_BASIS", "S_APPLICATION", "REFERENCE_SPECIFICATION_TYPE","REFERENCE_NAME", "REFERENCE_REVISION", "REFERENCE_TYPE", "FP_SITECODE", "orig_other_tm_num","orig_tm_origin", "orig_tm_name", "S_METHOD_VERSION", "index1", "NAME", "REVISION", "TYPE","TEST_METHOD_NAME", "TEST_METHOD_REVISION", "BAT_DESCRIPTION", "BAT_SAP_DESCRIPTION", "TEST_METHOD_TYPE","TEST_METHOD_SAP_TYPE", "TEST_METHOD_STATUS", "METHOD_MERGED", "isVendorMethod", "isInternalMethod","isMicroMethod", "isCharacterDuplicate", "isCharacterStillDuplicate", "dataload_id"]).apply(lambda x: x.str.split(',').explode()).reset_index()
+        else:
+            print("check point 2")
+            new_arr = new_arr.set_index(
+                ['S_GCAS', 'OLD_TM_NAME', 'BAP_VERSION', 'BAP_TYPE', 'BAP_STATUS', 'BAP_DESCRIPTION',
+                 'BAP_SAP_DESCRIPTION', 'BAP_SAP_TYPE', 'PRODUCT_CATEGORY_PLATFORM', 'SEGMENT', 'BRAND', 'PLANT',
+                 'PLANT_CODE', 'AUTHORIZED_TO_PRODUCE', 'AUTHORIZED_TO_USE', 'AUTHORIZED', 'ACTIVATED', 'S_NO',
+                 'S_CHARACTERISTIC', 'S_CHARACTERISTIC_SPECIFICS', 'S_TM_NAME', 'TEST_METHOD_LOGIC',
+                 'TEST_METHOD_ORIGIN', 'S_OTHER_TEST_METHOD_NUMBER', 'S_TEST_METHOD_SPECIFICS',
+                 'TEST_METHOD_REF_DOC_NAME', 'S_SAMPLING', 'SUBGROUP', 'PLANT_TESTING_LEVEL', 'PLANT_TESTING_RETESTING',
+                 'RETESTING_UNIT_OF_MEASURE', 'LOWER_SPECIFICATION_LIMIT', 'LOWER_RRL', 'LOWER_TARGET', 'S_TARGET',
+                 'UPPER_TARGET', 'UPPER_RRL', 'UPPER_SPECIFICATION_LIMIT', 'UNIT_OF_MEASURE', 'REPORT_TO_NEAREST',
+                 'REPORT_TYPE', 'RELEASE_CRITERIA', 'ACTION_REQUIRED', 'CRITICALITY_FACTOR', 'S_BASIS', 'S_APPLICATION',
+                 'REFERENCE_SPECIFICATION_TYPE', 'REFERENCE_NAME', 'REFERENCE_REVISION', 'REFERENCE_TYPE',
+                 'FP_SITECODE', 'orig_other_tm_num', 'orig_tm_origin', 'orig_tm_name', 'S_METHOD_VERSION', 'index1',
+                 'NAME', 'REVISION', 'TYPE', 'TEST_METHOD_NAME', 'TEST_METHOD_REVISION', 'BAT_DESCRIPTION',
+                 'BAT_SAP_DESCRIPTION', 'TEST_METHOD_TYPE', 'TEST_METHOD_SAP_TYPE', 'TEST_METHOD_STATUS',
+                 'METHOD_MERGED', 'isVendorMethod', 'isInternalMethod', 'isMicroMethod', 'isCharacterDuplicate',
+                 'isCharacterStillDuplicate', 'dataload_id']).apply(lambda x: x.str.split(',').explode()).reset_index()
 
         # TEST METHOD ROWS
         help.excel(sampling_plan_frame_tm, 'sampling_plan_frame_tm_0')
+        help.excel(new_arr, 'sampling_plan_new_arr_data1')
         sampling_plan_frame_tm['isVendorMethod'] = new_arr['isVendorMethod']
         sampling_plan_frame_tm['isMicroMethod'] = new_arr['isMicroMethod']
         # sampling_plan_frame_tm['SamplingPlanID'] = self.checkSamplingPlanId(product_api_call_list, new_arr ,finished_product_list)
@@ -121,7 +147,7 @@ class SamplingPlan_Transformation:
         sampling_plan_frame_tm['Template'] = 'ReceptReq'
         sampling_plan_frame_tm['SampleCountRule'] = 1
         sampling_plan_frame_tm['TM_Sequence'] = new_arr['S_NO']
-        print("sampling_plan_frame_tm_number", sampling_plan_frame_tm['TM_Sequence'])
+        #print("sampling_plan_frame_tm_number", sampling_plan_frame_tm['TM_Sequence'])
         sampling_plan_frame_tm['TM_Spec'] = 'WorkItem'
         sampling_plan_frame_tm['JoinIndex'] = new_arr['index1']
         sampling_plan_frame_tm['JoinKey'] = new_arr['S_GCAS']
@@ -143,7 +169,7 @@ class SamplingPlan_Transformation:
         help.excel(sampling_plan_frame_tm, 'sampling_plan_frame_tm_1')
         sampling_plan_frame_SamplingPlanID = self.checkSamplingPlanId(product_api_call_list, new_arr,
                                                                       finished_product_list)
-        print("sample name", sampling_plan_frame_SamplingPlanID)
+        #print("sample name", sampling_plan_frame_SamplingPlanID)
         # sampling_plan_frame_tm['SamplingPlanID'] = pd.DataFrame(['80715483_Common_4106', '81755410_Common_4106'])
         # sm_tm = pd.DataFrame({'SamplingPlanID': sampling_plan_frame_SamplingPlanID})
         sm_tm = pd.DataFrame(sampling_plan_frame_SamplingPlanID, columns=['SamplingPlanID'])
@@ -179,7 +205,7 @@ class SamplingPlan_Transformation:
         sampling_plan_frame_tm['SP_Linked_Item_ID'] = sampling_plan_frame_tm['TestMethodID']
         # Version will be 1 unless coming from a matched method
         sampling_plan_frame_tm['SP_Linked_Item_Version'] = sampling_plan_frame_tm['TestMethodVersionID']
-        print("sampling_plan_frame_tm value", sampling_plan_frame_tm['SP_Linked_Item_Version'])
+        #print("sampling_plan_frame_tm value", sampling_plan_frame_tm['SP_Linked_Item_Version'])
         help.excel(sampling_plan_frame_tm, 'sampling_plan_frame_tm_3')
         # Assign a 'full' testing counterpart to each test method that undergoes 'Reduced' testing
         smp_df = sampling_plan_frame_tm.loc[sampling_plan_frame_tm['SP_Level'] == 'Reduced']
@@ -231,8 +257,8 @@ class SamplingPlan_Transformation:
         # Merge in specification linking data to sampling plan rows
         sampling_plan_frame_SamplingPlanID = self.checkSamplingPlanId(product_api_call_list, new_arr,
                                                                       finished_product_list)
-        print("product_api_call_list", product_api_call_list)
-        print("finished_product_list in sample ", finished_product_list)
+        #print("product_api_call_list", product_api_call_list)
+        #print("finished_product_list in sample ", finished_product_list)
         help.excel(sampling_plan_frame_spec, 'new_arr_sample')
 
         # sm_tm_spec = pd.DataFrame({'SamplingPlanID': sampling_plan_frame_SamplingPlanID})
@@ -243,12 +269,12 @@ class SamplingPlan_Transformation:
         help.excel(sampling_plan_frame_spec, 'sampling_plan_frame_spec_new_0')
         sampling_plan_frame_spec = pd.merge(sm_tm_spec, sampling_plan_frame_spec, on='key').drop("key", 1)
         help.excel(sampling_plan_frame_spec, 'sampling_plan_frame_spec_new')
-        print('check SP', sampling_plan_frame_spec['SamplingPlanID_spec'])
+        #print('check SP', sampling_plan_frame_spec['SamplingPlanID_spec'])
         list = sampling_plan_frame_spec['SamplingPlanID_spec'].to_frame(name='SamplingPlanID_spec')
         list = list['SamplingPlanID_spec'].tolist()
-        print('check SP', list)
+        #print('check SP', list)
         sampling_plan_frame_spec['SamplingPlanID'] = self.get_sp_spec(product_api_call_list, list)
-        print(sampling_plan_frame_spec['SamplingPlanID'])
+        #print(sampling_plan_frame_spec['SamplingPlanID'])
         sampling_plan_frame_spec['SamplingPlanDescription'] = sampling_plan_frame_spec['SamplingPlanID']
         sampling_plan_frame_spec['SamplingPlanDescription'] = sampling_plan_frame_spec[
             'SamplingPlanDescription'].astype(

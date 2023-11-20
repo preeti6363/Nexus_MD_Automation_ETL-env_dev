@@ -2495,7 +2495,6 @@ class helper_functions:
         return response
 
     def get_finished_product(self, result):
-        print(result)
         finished_data = []
         for product in result:
             if product['PRODUCTCLASSIFICATION'] == 'Finished Product Part':
@@ -2535,11 +2534,9 @@ class helper_functions:
                 desc.append(fp['S_PRODUCTID'] + ' Common ' + new_arr['FP_SITECODE'])
         else:
             desc.append(new_arr['S_GCAS'] + ' Common ' + new_arr['FP_SITECODE'])
-        print("desc", desc)
         return pd.DataFrame(desc).reset_index(drop=True)
 
     def get_prodvariant_id(self, new_arr, finished_product_list):
-        print("finished product list", finished_product_list)
         if finished_product_list != []:
             return [x['S_PRODUCTID'] for x in finished_product_list if type(x) == dict]
         else:
@@ -2549,12 +2546,9 @@ class helper_functions:
         product_list = product_data.tolist()
         list = []
         for sm in product_api_call_list:
-            print("printsm", sm['SamplingPlanId'])
             if finished_product_list != [] and sm['SamplingPlanId']:
-                print("check")
                 return [x['S_PRODUCTID'] for x in finished_product_list if type(x) == dict]
             elif finished_product_list != [] and not sm['SamplingPlanId']:
-                print("in")
                 for l in product_list:
                     sep = '_'
                     l = str(l)
