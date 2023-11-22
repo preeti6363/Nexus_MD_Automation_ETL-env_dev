@@ -1,4 +1,5 @@
 import logging
+import math
 import os
 import sys
 from datetime import date
@@ -9,7 +10,6 @@ import requests
 
 today = date.today()
 CURRENT_PATH = os.path.dirname(os.path.realpath(__file__))
-
 
 prodvariantid_list_cl = []
 
@@ -184,8 +184,14 @@ class API_Load:
         df_workitem_tmp = workitem_table.drop_duplicates(['WORKITEMID', 'WORKITEMVERSIONID'])[
             ['WORKITEMID', 'WORKITEMVERSIONID']]
         unique_testMethodID = df_workitem_tmp.values.tolist()
-        df_prod_tmp = prod_frame.drop_duplicates(['S_PRODUCTID', 'PRODUCTVERSIONID'])[
-            ['S_PRODUCTID', 'PRODUCTVERSIONID']]
+        value = prod_frame['PRODUCTVERSIONID'].values
+        if value != ['']:
+            df_prod_tmp = prod_frame.drop_duplicates(['S_PRODUCTID', 'PRODUCTVERSIONID'])[
+                ['S_PRODUCTID', 'PRODUCTVERSIONID']]
+        else:
+            df_prod_tmp = prod_frame.drop_duplicates(['S_PRODUCTID', 'S_PRODUCTVERSIONID'])[
+                ['S_PRODUCTID', 'S_PRODUCTVERSIONID']]
+
         unique_productID = df_prod_tmp.values.tolist()
         df_sp_tmp = samplingplan_table.drop_duplicates(['S_SAMPLINGPLANID', 'S_SAMPLINGPLANVERSIONID'])[
             ['S_SAMPLINGPLANID', 'S_SAMPLINGPLANVERSIONID']]
@@ -207,7 +213,7 @@ class API_Load:
         try:
             handler = logging.FileHandler(key.log_path + 'pv_update_changeLog.log')
             logger.addHandler(handler)
-            print("site_code_str",site_code_str)
+            print("site_code_str", site_code_str)
             dict_pv_update_changeLog = help.changeLog_AddCheckOutSDI_main(prodvariantid_list_cl,
                                                                           key_changeLog_checkOutSDI,
                                                                           'LV_ProdVariant', site_code_str, assign_tag,
@@ -216,14 +222,14 @@ class API_Load:
             cmt_pv_update_frame = pd.DataFrame(dict_pv_update_changeLog)
             help.excel(cmt_pv_update_frame, 'cmt_pv_update_frame')
             for i in range(len(dict_pv_update_changeLog)):
-                print("CMT product variant" ,dict_pv_update_changeLog)
+                print("CMT product variant", dict_pv_update_changeLog)
                 try:
                     pv_update_changeLog_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',
                                                              json=dict_pv_update_changeLog[i],
                                                              headers={'Authorization': key.Token_id},
                                                              verify=self.verify)
                     pv_update_result = pv_update_changeLog_post.json()
-                    print("cmt product V json :" ,pv_update_result)
+                    print("cmt product V json :", pv_update_result)
                 except:
                     e = sys.exc_info()[0]
                     print('Product variant Change Log error', pv_update_changeLog_post)
@@ -241,14 +247,14 @@ class API_Load:
             help.excel(cmt_prod_frame, 'cmt_prod_frame')
             print('Product ChangeLog of Length: ', len(dict_product_changeLog))
             for i in range(len(dict_product_changeLog)):
-                print("product cmt" ,dict_product_changeLog)
+                print("product cmt", dict_product_changeLog)
                 try:
                     product_changeLog_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',
                                                            json=dict_product_changeLog[i],
                                                            headers={'Authorization': key.Token_id},
                                                            verify=self.verify)
                     prod_res = product_changeLog_post.json()
-                    print("product cmt json response" ,prod_res )
+                    print("product cmt json response", prod_res)
                 except:
                     e = sys.exc_info()[0]
                     print('Product Change Log error', product_changeLog_post)
@@ -652,7 +658,7 @@ class API_Load:
             print('ProdVariant AddSDI of length: ', len(nested_dict_addsdi))
 
             for i in range(len(nested_dict_addsdi)):
-                print("addsdinested_dict_addsdi[i]",nested_dict_addsdi[i])
+                print("addsdinested_dict_addsdi[i]", nested_dict_addsdi[i])
 
                 try:
                     prodvariant_addSDI_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'AddSDI',
@@ -660,12 +666,12 @@ class API_Load:
                                                             headers={'Authorization': key.Token_id},
                                                             verify=self.verify)
                     productvariantid = prodvariant_addSDI_post.json()['output']['newkeyid1']
-                    print("productvariantid",productvariantid)
+                    print("productvariantid", productvariantid)
                     prodvariantid_list.append(productvariantid)
                     # Get change log id for newly created Product Variant.
                     prodvariant_changelog_df = self.help.get_change_log(linkkeyid1=productvariantid, linkkeyid2=False)
                     prodvariant_changelogid = prodvariant_changelog_df.iloc[0]['changelogid']
-                    print("change log id",prodvariant_changelogid )
+                    print("change log id", prodvariant_changelogid)
                     # Add info to Product Variant Change Log
                     # Check in Change Log for the Product Variant
                     self.help.checkin_changelog(prodvariant_changelogid, {'Authorization': key.Token_id}, self.verify)
@@ -701,7 +707,7 @@ class API_Load:
             logger.addHandler(handler)
             # adding edited product variant IDsfor category tagging
             for i in update_pv_frame.index:
-                print("updatepv check",update_pv_frame['S_PRODVARIANTID'][i])
+                print("updatepv check", update_pv_frame['S_PRODVARIANTID'][i])
                 prodvariantid_list.append(update_pv_frame['S_PRODVARIANTID'][i])
                 prodvariantid_list_cl.append(
                     [update_pv_frame['S_PRODVARIANTID'][i], update_pv_frame['SAMPLINGPLANID'][i]])
@@ -746,7 +752,7 @@ class API_Load:
             help.excel(pv_api_frame, 'pv_api_spec_frame')
             print('ProdVariant AddSDI Spec of length: ', len(nested_dict_addsdispec))
             for i in range(len(nested_dict_addsdispec)):
-                print('nested_dict_addsdispec' ,nested_dict_addsdispec[i])
+                print('nested_dict_addsdispec', nested_dict_addsdispec[i])
                 try:
                     prodvariant_addSDISpec_post = requests.post(
                         key.dest_cred.url + '/' + 'actions' + '/' + 'AddSDISpec',
@@ -1618,7 +1624,7 @@ class API_Load:
         # ---------------------------------------------------------------------------
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
-        key_prod_addsdi = ['sdcid', 's_productid', 'productversionid', 'productdesc', 'sampletypeid', 'templateflag',
+        key_prod_addsdi = ['sdcid', 's_productid', 's_productversionid', 'productdesc', 'sampletypeid', 'templateflag',
                            'productmodeflag', 'productclassification', 'u_referencesystem', 'u_referencekey',
                            'u_revisionnumber', 'u_categoryplatform', 'u_enoviaprodstage', 'u_sapprodtype',
                            'u_enoviaprodcategory', 'u_enoviaprodsegment', 'u_longdesc', 'u_enoviaprodstatus',
@@ -1626,8 +1632,8 @@ class API_Load:
 
         # Remove Products that already exist from being loaded
         prod_frame = prod_frame[prod_frame['PRODUCTVERSIONID'] == '']
-        df_tmp_p = prod_frame.drop_duplicates(['S_PRODUCTID', 'PRODUCTVERSIONID'])[
-            ['S_PRODUCTID', 'PRODUCTVERSIONID', 'PRODUCTDESC', 'SAMPLETYPEID', 'TEMPLATEFLAG', 'PRODUCTMODEFLAG',
+        df_tmp_p = prod_frame.drop_duplicates(['S_PRODUCTID', 'S_PRODUCTVERSIONID'])[
+            ['S_PRODUCTID', 'S_PRODUCTVERSIONID', 'PRODUCTDESC', 'SAMPLETYPEID', 'TEMPLATEFLAG', 'PRODUCTMODEFLAG',
              'PRODUCTCLASSIFICATION', 'U_REFERENCESYSTEM', 'U_REFERENCEKEY', 'U_REVISIONNUMBER', 'U_CATEGORYPLATFORM',
              'U_ENOVIAPRODSTAGE', 'U_SAPPRODTYPE', 'U_ENOVIAPRODCATEGORY', 'U_ENOVIAPRODSEGMENT', 'U_LONGDESC',
              'U_ENOVIAPRODSTATUS', 'U_CP3TARGETUSE']]
