@@ -84,7 +84,7 @@
           "options": {
             "browserTarget": "MDAutomation:build",
             "proxyConfig": "proxy.conf.json",
-            "ssl": false,
+            "ssl": true,
             "sslKey": "masterdata.key",
             "sslCert": "masterdata.crt"
           },
