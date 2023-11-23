@@ -1161,9 +1161,13 @@ def transformapi(request):
                              speclimittype_table, help, key, logger)
 
             print("-----------------------------------")
-            print('* 4. Sampling Plan API Load Begins *')
-            api_ld.samplingplan_load(samplingplan_table, processstage_table, spdetail_table, spitem_table,
-                                     spdetailitem_table, help, key, logger)
+            print('* 4. Check if Sampling Plan Already Exists *')
+            if ev.check_sampling_plan_id(samplingplan_table):
+                print('* 4. Sampling Plan API Load Begins *')
+                api_ld.samplingplan_load(samplingplan_table, processstage_table, spdetail_table, spitem_table,
+                                         spdetailitem_table, help, key, logger)
+            else:
+                print('* 4. Sampling Plan Already Exist *')
             # the "not" was added by yasir on 1/20
             if not tm_frame_model_matched_ui.empty:
                 print("-----------------------------------")

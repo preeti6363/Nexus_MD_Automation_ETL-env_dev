@@ -1072,17 +1072,15 @@ class Extraction_Verification:
         samples_data = pd.read_sql(sql, con=conn)
         conn.close()
         return samples_data
-        #print('samples_data' ,samples_data)
-        # tnum = samples_data.values
-        # print(tnum)
 
-        # tnum = user_data[user_data['SYSUSERID'].str.contains(username, case=False, na=False)]
-        # sname = user_data[user_data['LOGONNAME'].str.contains(username, case=False, na=False)]
-        # if not tnum.empty:
-        #     tn = tnum['SYSUSERID'].values[0]
-        #     return tn
-        # elif not sname.empty:
-        #     sn = sname['LOGONNAME'].values[0]
-        #     return sn
-        # else:
-        #     return ("Invalid")
+    def check_sampling_plan_id(self ,samplingplan_table ):
+        dsn_tns = cx_Oracle.makedsn(self.key.def_cred.makedsn1, self.key.def_cred.makedsn2, self.key.def_cred.makedsn3)
+        pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
+        # pool.close(force=True)
+        conn = pool.acquire(user=self.key.def_cred.user, password=self.key.def_cred.password)
+        samplingplanidSeries = samplingplan_table['S_SAMPLINGPLANID']
+        samplingplanid = self.help.generate_unique_sql_string(samplingplanidSeries, sep=',', are_strings=True)
+        sql = 'select * from s_samplingplan where  s_samplingplanid = {0}'.format(samplingplanid)
+        s_samplingplanid = self.custom_sql_query_mda(sql)
+        
+
