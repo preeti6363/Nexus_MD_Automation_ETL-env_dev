@@ -217,7 +217,7 @@ class Extraction_Verification:
         # connection = pyodbc.connect(
         #     r'DRIVER={ODBC Driver 13 for SQL Server};Server=azw-nxautomwind;Database=azw-nxautowind;Trusted_Connection=yes;')
         driver = (r'DRIVER={ODBC Driver 13 for SQL Server};Server=%s;Database=%s;Trusted_Connection=yes;' % (
-        self.key.server, self.key.database))
+            self.key.server, self.key.database))
         connection = pyodbc.connect(r'%s' % driver)
         # connection = pyodbc.connect(
         #     r'DRIVER={ODBC Driver 13 for SQL Server};Server=%s;Database=%s;Trusted_Connection=yes;') %(self.key.server ,self.key.database)
@@ -676,17 +676,22 @@ class Extraction_Verification:
         # Patrick Bray    Jul-2020    Created     UKN
         # ---------------------------------------------------------------------------
         new_arr.loc[new_arr[
-            ['S_GCAS', 'S_CHARACTERISTIC', 'S_CHARACTERISTIC_SPECIFICS', 'S_TEST_GROUP', 'PLANT_TESTING_LEVEL',
-             'S_METHOD_VERSION', 'S_TM_NAME', 'TEST_METHOD_LOGIC', 'TEST_METHOD_ORIGIN', 'S_OTHER_TEST_METHOD_NUMBER',
-             'TEST_METHOD_REF_DOC_NAME', 'S_SAMPLING', 'SUBGROUP', 'PLANT_TESTING_RETESTING', 'ACTION_REQUIRED',
-             'CRITICALITY_FACTOR']].duplicated(keep=False), 'isCharacterDuplicate'] = True
+                        ['S_GCAS', 'S_CHARACTERISTIC', 'S_CHARACTERISTIC_SPECIFICS', 'S_TEST_GROUP',
+                         'PLANT_TESTING_LEVEL',
+                         'S_METHOD_VERSION', 'S_TM_NAME', 'TEST_METHOD_LOGIC', 'TEST_METHOD_ORIGIN',
+                         'S_OTHER_TEST_METHOD_NUMBER',
+                         'TEST_METHOD_REF_DOC_NAME', 'S_SAMPLING', 'SUBGROUP', 'PLANT_TESTING_RETESTING',
+                         'ACTION_REQUIRED',
+                         'CRITICALITY_FACTOR']].duplicated(keep=False), 'isCharacterDuplicate'] = True
         new_arr.isCharacterDuplicate = new_arr.isCharacterDuplicate.fillna(False)
 
         new_arr.loc[new_arr[
-            ['S_GCAS', 'S_CHARACTERISTIC', 'S_CHARACTERISTIC_SPECIFICS', 'S_TEST_METHOD_SPECIFICS', 'S_TEST_GROUP',
-             'S_SAMPLING', 'PLANT_TESTING_LEVEL', 'S_METHOD_VERSION', 'S_TM_NAME', 'TEST_METHOD_LOGIC',
-             'TEST_METHOD_ORIGIN', 'S_OTHER_TEST_METHOD_NUMBER', 'PLANT_TESTING_RETESTING', 'S_APPLICATION',
-             'ACTION_REQUIRED', 'CRITICALITY_FACTOR']].duplicated(keep=False), 'isCharacterStillDuplicate'] = True
+                        ['S_GCAS', 'S_CHARACTERISTIC', 'S_CHARACTERISTIC_SPECIFICS', 'S_TEST_METHOD_SPECIFICS',
+                         'S_TEST_GROUP',
+                         'S_SAMPLING', 'PLANT_TESTING_LEVEL', 'S_METHOD_VERSION', 'S_TM_NAME', 'TEST_METHOD_LOGIC',
+                         'TEST_METHOD_ORIGIN', 'S_OTHER_TEST_METHOD_NUMBER', 'PLANT_TESTING_RETESTING', 'S_APPLICATION',
+                         'ACTION_REQUIRED', 'CRITICALITY_FACTOR']].duplicated(
+            keep=False), 'isCharacterStillDuplicate'] = True
         new_arr.isCharacterStillDuplicate = new_arr.isCharacterStillDuplicate.fillna(False)
 
         return new_arr
@@ -799,12 +804,12 @@ class Extraction_Verification:
         no_bat_df2 = pd.merge(df_parts, df_plants, how='inner', on=['NAME', 'REVISION', 'TYPE'])
         help.excel(no_bat_df2, 'v_no_bat_df2_NoSpecs')
 
-        #help.upload_file_to_azure_blob_with_sas(no_bat_df2 ,"v_no_bat_df2_NoSpecs")
+        # help.upload_file_to_azure_blob_with_sas(no_bat_df2 ,"v_no_bat_df2_NoSpecs")
 
         no_bat_df2 = pd.merge(no_bat_df2, df_specs, how='inner', left_on=['NAME', 'REVISION', 'TYPE'],
                               right_on=['NAME', 'REVISION', 'TYPE'])
         help.excel(no_bat_df2, 'v_no_bat_df2_Specs')
-        #help.upload_file_to_azure_blob_with_sas(no_bat_df2, "v_no_bat_df2_Specs_new")
+        # help.upload_file_to_azure_blob_with_sas(no_bat_df2, "v_no_bat_df2_Specs_new")
         df_componentEquivalents = pd.merge(df_parts, df_componentEquivalents, how='left',
                                            left_on=['NAME', 'REVISION', 'TYPE'],
                                            right_on=['PART_NAME', 'PART_REVISION', 'PART_TYPE'])
@@ -1052,7 +1057,7 @@ class Extraction_Verification:
         sname = user_data[user_data['LOGONNAME'].str.contains(username, case=False, na=False)]
         if not tnum.empty:
             tn = tnum['SYSUSERID'].values[0]
-            print('tn',tn)
+            print('tn', tn)
             return tn
         elif not sname.empty:
             sn = sname['LOGONNAME'].values[0]
@@ -1073,14 +1078,16 @@ class Extraction_Verification:
         conn.close()
         return samples_data
 
-    def check_sampling_plan_id(self ,samplingplan_table ):
-        dsn_tns = cx_Oracle.makedsn(self.key.def_cred.makedsn1, self.key.def_cred.makedsn2, self.key.def_cred.makedsn3)
-        pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
-        # pool.close(force=True)
-        conn = pool.acquire(user=self.key.def_cred.user, password=self.key.def_cred.password)
+    def check_sampling_plan_id(self, samplingplan_table):
         samplingplanidSeries = samplingplan_table['S_SAMPLINGPLANID']
         samplingplanid = self.help.generate_unique_sql_string(samplingplanidSeries, sep=',', are_strings=True)
-        sql = 'select * from s_samplingplan where  s_samplingplanid = {0}'.format(samplingplanid)
+        sql = 'select s_samplingplanid from s_samplingplan where  s_samplingplanid IN ({0})'.format(samplingplanid)
         s_samplingplanid = self.custom_sql_query_mda(sql)
-        
-
+        s_samplingplanid = s_samplingplanid.values
+        print(s_samplingplanid)
+        if s_samplingplanid:
+            print('Plan exits')
+            return False
+        else:
+            print('Plan does not exits')
+            return True
