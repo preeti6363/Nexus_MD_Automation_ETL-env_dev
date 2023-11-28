@@ -153,6 +153,8 @@ def homepage(request):
     result = urllib.parse.quote(shortname)
     print('saving saml token with t-number key')
     help.write_pickle_dataframe(data, f"""{shortname}_{tnumber}.saml_token""")
+    help.write_pickle_dataframe(data, f"""{shortname}_{shortname}.saml_token""")
+    help.write_pickle_dataframe(data, f"""{tnumber}_{tnumber}.saml_token""")
     print(key.redirect_url)
     return redirect(f"""{key.redirect_url}/home?shortname={result}""")
 
@@ -435,6 +437,7 @@ def masterframeapi(request):
         new_arr = new_arr[new_arr['S_GCAS'].isin(product_list)]
         new_arr = new_arr[new_arr["BAP_SAP_TYPE"] != 'FERT']
         prod_frame = prod_frame[prod_frame['U_REFERENCEKEY'].isin(fp_product_list)]
+        print(prod_frame)
         # added to mitigate failure to load master frame the first time Part masters are shown to user
         # if (AMasterFrame.objects == True):
         #     qs2 = AMasterFrame.objects.all()
