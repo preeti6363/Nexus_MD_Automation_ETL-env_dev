@@ -17,7 +17,9 @@ import { AuditTrailService } from '../services/audit-trail.service';
 export class ProductSelectComponent implements OnInit {
   public ProductDetails: FormGroup;
   res: any = [];
+  retailRespList: any =[];
   products: any = [];
+  sampleObj: any;
   errorMsg = '';
   errorDefault = '';
   typeApproval: any = false;
@@ -36,34 +38,7 @@ export class ProductSelectComponent implements OnInit {
     { catalogname: 'Non-GxP with Approval', value:'Non-GxP with Approval'}
   ];
   templates = [
-    { catalogname: 'Select', value:''},
-    { catalogname: 'ReceptReq', value:'ReceptReq'},
-    { catalogname: 'RetainCreateDt+12M_A', value:'RetainCreateDt+12M_A'},
-    { catalogname: 'RetainCreateDt+12M', value:'RetainCreateDt+12M‎'},
-    { catalogname: 'RetainCreateDt+14D', value:'RetainCreateDt+14D'},
-    { catalogname: 'RetainCreateDt+15M', value:'RetainCreateDt+15M‎'},
-    { catalogname: 'RetainCreateDt+18M_A', value:'RetainCreateDt+18M_A'},
-    { catalogname: 'RetainCreateDt+18M', value:'RetainCreateDt+18M‎'},
-    { catalogname: 'RetainCreateDt+21M_A', value:'RetainCreateDt+21M_A'},
-    { catalogname: 'RetainCreateDt+24M', value:'RetainCreateDt+24M‎'},
-    { catalogname: 'RetainCreateDt+2M', value:'RetainCreateDt+2M'},
-    { catalogname: 'RetainCreateDt+2M_A', value:'RetainCreateDt+2M_A'},
-    { catalogname: 'RetainCreateDt+30D', value:'RetainCreateDt+30D'},
-    { catalogname: 'RetainCreateDt+30M_A', value:'RetainCreateDt+30M_A'},
-    { catalogname: 'RetainCreateDt+30M', value:'RetainCreateDt+30M‎'},
-    { catalogname: 'RetainCreateDt+35M', value:'RetainCreateDt+35M'},
-    { catalogname: 'RetainCreateDt+36M_A', value:'RetainCreateDt+36M_A'},
-    { catalogname: 'RetainCreateDt+36M', value:'RetainCreateDt+36M‎'},
-    { catalogname: 'RetainCreateDt+3M_A', value:'RetainCreateDt+3M_A'},
-    { catalogname: 'RetainCreateDt+3M', value:'RetainCreateDt+3M‎'},
-    { catalogname: 'RetainCreateDt+42M', value:'RetainCreateDt+42M'},
-    { catalogname: 'RetainCreateDt+42M_A', value:'RetainCreateDt+42M_A'},
-    { catalogname: 'RetainCreateDt+48M', value:'RetainCreateDt+48M'},
-    { catalogname: 'RetainCreateDt+48M_A', value:'RetainCreateDt+48M_A'},
-    { catalogname: 'RetainCreateDt+60M', value:'RetainCreateDt+60M'},
-    { catalogname: 'RetainCreateDt+7D', value:'RetainCreateDt+7D'},
-    { catalogname: 'RetainCreateDt+7D_A', value:'RetainCreateDt+7D_A'},
-    { catalogname: 'RetainCreateDt+9M_A', value:'RetainCreateDt+9M_A'}
+    { catalogname: 'Select', value:''}
   ];
   SourceLabel = [
     { catalogname: '', value:'Select'},
@@ -141,11 +116,16 @@ export class ProductSelectComponent implements OnInit {
         .subscribe(
           data => {
             this.res = data;
-            console.log('retain fetch success '+data);
               if (this.res['sample_template']){
-                console.log('sample_template');
+                console.log('getting response');
+                this.retailRespList=this.res['sample_template']
 
-                // this.router.navigate(['home/prod-select']);
+                for (var i in this.retailRespList) {
+                  this.sampleObj={};
+                  this.sampleObj.catalogname=this.retailRespList[i]['S_SAMPLEID'];
+                  this.sampleObj.value=this.retailRespList[i]['S_SAMPLEID'];
+                  this.templates.push(this.sampleObj);
+                }
               } else {
                 console.log('!sample_template');
               }
