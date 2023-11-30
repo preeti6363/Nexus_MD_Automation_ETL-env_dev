@@ -112,10 +112,8 @@ class SamplingPlan_Transformation:
 
 
         if 'JoinKey' in new_arr:
-            print("check point 1")
             new_arr = new_arr.set_index(["JoinKey", "PART_TYPE", "PART_DESC", "source_label_s_field", "GeneratedTMID", "SuggestedParameter","WORKITEMID", "PARAMID", "MASTER_VERSION", "MASTER_GCAS", "temp_key", "T_PRIMARYKEY","U_PROCEDURENUMBER", "WORKITEMDESC", "WORKITEMVERSIONID", "PARAMLISTID", "VARIANTID", "PARAMLISTVERSIONID","PARAMTYPE", "DATATYPES", "ENTRYREFTYPEID", "DISPLAYFORMAT", "TRANSFORMRULE", "match_bool", "JoinIndex","TestMethodID", "S_GCAS", "OLD_TM_NAME", "BAP_VERSION", "BAP_TYPE", "BAP_STATUS", "BAP_DESCRIPTION","BAP_SAP_DESCRIPTION", "BAP_SAP_TYPE", "PRODUCT_CATEGORY_PLATFORM", "SEGMENT", "BRAND", "PLANT","PLANT_CODE", "AUTHORIZED_TO_PRODUCE", "AUTHORIZED_TO_USE", "AUTHORIZED", "ACTIVATED", "S_NO","S_CHARACTERISTIC", "S_CHARACTERISTIC_SPECIFICS", "S_TM_NAME", "TEST_METHOD_LOGIC", "TEST_METHOD_ORIGIN","S_OTHER_TEST_METHOD_NUMBER", "S_TEST_METHOD_SPECIFICS", "TEST_METHOD_REF_DOC_NAME", "S_SAMPLING","SUBGROUP", "PLANT_TESTING_LEVEL", "PLANT_TESTING_RETESTING", "RETESTING_UNIT_OF_MEASURE","LOWER_SPECIFICATION_LIMIT", "LOWER_RRL", "LOWER_TARGET", "S_TARGET", "UPPER_TARGET", "UPPER_RRL","UPPER_SPECIFICATION_LIMIT", "UNIT_OF_MEASURE", "REPORT_TO_NEAREST", "REPORT_TYPE", "RELEASE_CRITERIA","ACTION_REQUIRED", "CRITICALITY_FACTOR", "S_BASIS", "S_APPLICATION", "REFERENCE_SPECIFICATION_TYPE","REFERENCE_NAME", "REFERENCE_REVISION", "REFERENCE_TYPE", "FP_SITECODE", "orig_other_tm_num","orig_tm_origin", "orig_tm_name", "S_METHOD_VERSION", "index1", "NAME", "REVISION", "TYPE","TEST_METHOD_NAME", "TEST_METHOD_REVISION", "BAT_DESCRIPTION", "BAT_SAP_DESCRIPTION", "TEST_METHOD_TYPE","TEST_METHOD_SAP_TYPE", "TEST_METHOD_STATUS", "METHOD_MERGED", "isVendorMethod", "isInternalMethod","isMicroMethod", "isCharacterDuplicate", "isCharacterStillDuplicate", "dataload_id"]).apply(lambda x: x.str.split(',').explode()).reset_index()
         else:
-            print("check point 2")
             new_arr = new_arr.set_index(
                 ['S_GCAS', 'OLD_TM_NAME', 'BAP_VERSION', 'BAP_TYPE', 'BAP_STATUS', 'BAP_DESCRIPTION',
                  'BAP_SAP_DESCRIPTION', 'BAP_SAP_TYPE', 'PRODUCT_CATEGORY_PLATFORM', 'SEGMENT', 'BRAND', 'PLANT',
@@ -138,16 +136,9 @@ class SamplingPlan_Transformation:
         help.excel(new_arr, 'sampling_plan_new_arr_data1')
         sampling_plan_frame_tm['isVendorMethod'] = new_arr['isVendorMethod']
         sampling_plan_frame_tm['isMicroMethod'] = new_arr['isMicroMethod']
-        # sampling_plan_frame_tm['SamplingPlanID'] = self.checkSamplingPlanId(product_api_call_list, new_arr ,finished_product_list)
-        # sampling_plan_frame_tm['SamplingPlanID'] = pd.DataFrame(['80715483_Common_4106','81755410_Common_4106'])
-        # help.excel( sampling_plan_frame_tm['SamplingPlanID'],'sampling_plan_frame_tm_test',)
-        # sampling_plan_frame_tm['SamplingPlanDescription'] = sampling_plan_frame_tm['SamplingPlanID']
-        # sampling_plan_frame_tm['SamplingPlanDescription'] = sampling_plan_frame_tm['SamplingPlanDescription'].astype(str)
-        # sampling_plan_frame_tm['SamplingPlanDescription'] = sampling_plan_frame_tm['SamplingPlanDescription'].replace("_", " ")
         sampling_plan_frame_tm['Template'] = 'ReceptReq'
         sampling_plan_frame_tm['SampleCountRule'] = 1
         sampling_plan_frame_tm['TM_Sequence'] = new_arr['S_NO']
-        #print("sampling_plan_frame_tm_number", sampling_plan_frame_tm['TM_Sequence'])
         sampling_plan_frame_tm['TM_Spec'] = 'WorkItem'
         sampling_plan_frame_tm['JoinIndex'] = new_arr['index1']
         sampling_plan_frame_tm['JoinKey'] = new_arr['S_GCAS']

@@ -265,7 +265,6 @@ class TestMethod_Transformation:
                                                                               x['S_CHARACTERISTIC_SPECIFICS'],
                                                                               True),
                                                 axis=1)
-        print("testmethiod", comp_frame['TestMethodID'])
         comp_frame['TestMethodDesc'] = comp.apply(lambda x: help.tm_comp_naming(x[tm_origin],
                                                                                 x['S_TEST_METHOD_SPECIFICS'],
                                                                                 x[other_tm_num],

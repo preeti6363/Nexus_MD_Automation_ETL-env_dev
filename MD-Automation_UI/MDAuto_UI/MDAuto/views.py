@@ -126,15 +126,10 @@ def loginapi(request):
 @csrf_exempt
 def retaintemplate(request):
     try:
-        print('getting retain values')
         retain_template = ev.get_retain_samples()
-        print('getting retain values 1')
         json_records = retain_template.reset_index(drop=True).to_json(orient='records')
-        print('getting retain values 2')
         data = json.loads(json_records)
-        print('getting retain values 3')
         context = {'sample_template': data}
-        print('getting retain values 4')
         return JsonResponse(context)
     except Exception as e:
         print(traceback.format_exc())
@@ -505,7 +500,6 @@ def masterframeapi(request):
         data2 = json.loads(new_arr)
         data3 = json.loads(tm_new_arr)
         data4 = json.loads(prod_frame)
-        print("data4 : ", data4)
         context = {'master_frame': data
             , 'tm_frame': data1, 'new_arr_masterframe': data2, 'tm_new_arr': data3, 'prod_frame_masterframe': data4,
                    'finished_product': finished_product_list}
@@ -597,6 +591,7 @@ def mastermatchingapi(request):
         tm_frame = pd.DataFrame(result["tm_frame_testmethod"])
         new_arr = pd.DataFrame(result["new_arr_masterframe"])
         product_api_call_list = result["product_api_call"]
+        print('product_api_call_list',product_api_call_list)
         DI = tm_frame['dataload_id'].iloc[0]
         tm_list = [x['TestMethodID'] for x in test_method_result if type(x) == dict]
         joinindex_list = [x['JoinIndex'] for x in test_method_result if type(x) == dict]
@@ -1053,6 +1048,7 @@ def transformapi(request):
         sampling_plan_frame_new_arr = sampling_plan_frame.merge(new_arr, left_on=['JoinIndex', 'JoinKey'],
                                                                 right_on=['index1', 'S_GCAS'], how='left')
         help.excel(spec_frame_new_arr, 'spec_frame_new_arr')
+        sampling_plan_frame_new_arr['Template'] = sampling_plan_frame_new_arr['SP_SourceLabel'].map(lambda x:result["product_api_call"]['templates']  if x == 'Retain' else "ReceptReq")
         help.excel(sampling_plan_frame_new_arr, 'sampling_plan_frame_new_arr')
 
         # TEST METHOD LOAD TABLES

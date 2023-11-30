@@ -2571,7 +2571,6 @@ class helper_functions:
             return [x['U_REFERENCEKEY'] for x in result if type(x) == dict]
 
     def template_selection(self, product_api_call_list, sp_sourceLabel_list):
-        # for  in product_api_call_list:
         template_list = []
         sp_sourceLabel_list_values = sp_sourceLabel_list.values.tolist()
         for sourceLabel_list_values in sp_sourceLabel_list_values:
