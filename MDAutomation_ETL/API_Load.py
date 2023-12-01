@@ -184,7 +184,12 @@ class API_Load:
         df_workitem_tmp = workitem_table.drop_duplicates(['WORKITEMID', 'WORKITEMVERSIONID'])[
             ['WORKITEMID', 'WORKITEMVERSIONID']]
         unique_testMethodID = df_workitem_tmp.values.tolist()
+        print('productversion to test' ,prod_frame['PRODUCTVERSIONID'])
+
         prod_frame['PRODUCTVERSIONID'] = prod_frame['PRODUCTVERSIONID'].replace(np.nan, '1')
+        print('productversion to test1', prod_frame['PRODUCTVERSIONID'])
+        prod_frame['PRODUCTVERSIONID'] = prod_frame['PRODUCTVERSIONID'].replace('', '1')
+        print('productversion to test2', prod_frame['PRODUCTVERSIONID'])
         # value = prod_frame['PRODUCTVERSIONID'].values
         # print("api value" ,value)
         # if value != ['']:
