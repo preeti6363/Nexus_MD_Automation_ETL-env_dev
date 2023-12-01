@@ -1084,7 +1084,9 @@ class Extraction_Verification:
         sql = 'select s_samplingplanid from s_samplingplan where  s_samplingplanid IN ({0})'.format(samplingplanid)
         s_samplingplanid = self.custom_sql_query_mda(sql)
         s_samplingplanid = s_samplingplanid.values
-        if s_samplingplanid:
+        print("s_samplingplanid" ,s_samplingplanid)
+
+        if len(s_samplingplanid) > 0:
             print('Plan exits')
             return False
         else:

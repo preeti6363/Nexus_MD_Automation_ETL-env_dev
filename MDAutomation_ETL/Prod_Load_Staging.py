@@ -265,8 +265,9 @@ class Prod_Load_Staging:
                                 productionsiteaddressid,
                                 samplingplanid as E_SAMPLINGPLANID
                                 from s_prodvariant
-                                where productid in ({0}) and productionsiteaddressid = {1} 
+                                where productid in ({0}) and productionsiteaddressid in ({1}) 
                                 and activeflag = 'Y' '''.format(product_id_sql_string, sitecode)
+        print("sql_prodVarId",sql_prodVarId)
         prodvar_exist = pd.read_sql(sql_prodVarId, con=conn)
         prodvar_exist = prodvar_exist.fillna('')
 
