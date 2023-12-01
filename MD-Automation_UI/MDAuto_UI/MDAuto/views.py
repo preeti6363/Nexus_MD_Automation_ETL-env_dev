@@ -916,23 +916,17 @@ def transformapi(request):
         cr_frame = pd.DataFrame(cr_frame)
         df_componentEquivalentsName = f"""{result["product_api_call"]["username"]}.df_componentEquivalents"""
         df_componentEquivalents = help.read_pickle_dataframe(df_componentEquivalentsName)
-
-        # site_code_str = ' '.join(site_code_str)
-        # print("site_code st" ,site_code_str)
-        # site_code = site_code_str[0] if (type(site_code_str) == 'list') else site_code_str
-        # print("site : " , site_code)
-        # Load data from models/ mssql database
         units_dict = units_pull()
-        # need new_arr from mastermatchingapi
         new_arr = pd.DataFrame(result["new_arr_mastermatching"])
         prod_frame = pd.DataFrame(result["prod_frame_masterframe"])
         match_frame = pd.DataFrame(result["matches"])
         tm_frame = pd.DataFrame(result["tm_frame_masterReview"])
-        tm_frame = pd.merge(match_frame[['GeneratedTMID', 'SuggestedParameter', 'JoinKey']],
-                            tm_frame,
-                            how='inner', on=['JoinKey', 'GeneratedTMID', 'SuggestedParameter'])
-        tm_frame = tm_frame.fillna('')
-        help.excel(tm_frame, 'tm_frame_after_matching')
+        if len(match_frame) > 0:
+            tm_frame = pd.merge(match_frame[['GeneratedTMID', 'SuggestedParameter', 'JoinKey']],
+                                tm_frame,
+                                how='inner', on=['JoinKey', 'GeneratedTMID', 'SuggestedParameter'])
+            tm_frame = tm_frame.fillna('')
+            help.excel(tm_frame, 'tm_frame_after_matching')
         # choice needs matches added to it
         if not tm_frame_model_matched_ui.empty:
             tm_frame_model_matched = tmt.choice_model_ex(tm_frame_model_matched_ui, new_arr)

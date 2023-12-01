@@ -160,11 +160,7 @@ class SamplingPlan_Transformation:
         help.excel(sampling_plan_frame_tm, 'sampling_plan_frame_tm_1')
         sampling_plan_frame_SamplingPlanID = self.checkSamplingPlanId(product_api_call_list, new_arr,
                                                                       finished_product_list)
-        #print("sample name", sampling_plan_frame_SamplingPlanID)
-        # sampling_plan_frame_tm['SamplingPlanID'] = pd.DataFrame(['80715483_Common_4106', '81755410_Common_4106'])
-        # sm_tm = pd.DataFrame({'SamplingPlanID': sampling_plan_frame_SamplingPlanID})
         sm_tm = pd.DataFrame(sampling_plan_frame_SamplingPlanID, columns=['SamplingPlanID'])
-        # sm_tm = pd.DataFrame({'SamplingPlanID': ['80715483_Common_41056','81755410_Common_41056']})
         sampling_plan_frame_tm['key'] = 1
         sm_tm['key'] = 1
         help.excel(sampling_plan_frame_tm, 'sampling_plan_frame_tm_new_0')
@@ -319,14 +315,16 @@ class SamplingPlan_Transformation:
         recon = sampling_plan_frame.loc[sampling_plan_frame['Recon_Level'] == 'Recontrol']
         recon['SP_ProcessStage'] = 'Aged Product'
         sampling_plan_frame = sampling_plan_frame.append(recon, ignore_index=True)
-
+        help.excel(sampling_plan_frame, 'sampling_plan_frame_main1')
         # Fill blank source labels with the 'Analytical' Tag
         # Split Source Label by commas
         sampling_plan_frame['SP_SourceLabel'] = sampling_plan_frame['source_label_s_field']
         sampling_plan_frame = sampling_plan_frame.fillna('')
+        help.excel(sampling_plan_frame, 'sampling_plan_frame_main2')
         y = sampling_plan_frame.assign(
             **{'SP_SourceLabel': sampling_plan_frame['SP_SourceLabel'].str.split(r",", expand=False)})
         sampling_plan_frame = y.explode('SP_SourceLabel')
+        help.excel(sampling_plan_frame, 'sampling_plan_frame_main3')
         # Sorts sampling plans by ID. For development clarity
         sampling_plan_frame.sort_values("SamplingPlanID", axis=0, ascending=True, inplace=True, na_position='last')
 
@@ -339,8 +337,10 @@ class SamplingPlan_Transformation:
                                                                   keep='first', inplace=False)
         sampling_plan_frame = sampling_plan_frame.fillna('')
         # REMOVE NULL SP_LINKED_ITEM_ID SAMPLING PLANS FROM THE FRAME
+        help.excel(sampling_plan_frame, 'sampling_plan_frame_main4')
         sampling_plan_frame = sampling_plan_frame[sampling_plan_frame['SP_Linked_Item_ID'] != '']
 
+        help.excel(sampling_plan_frame, 'sampling_plan_frame_main5')
         # sampling_plan_frame['Template'] = help.template_selection(product_api_call_list,sampling_plan_frame['SP_SourceLabel'])
         # DETERIMINE STAGE AND SPECS FOR SAMPLING PLAN if compounding
         sampling_plan_frame = self.assignProcessStageCompounding(sampling_plan_frame)
@@ -350,6 +350,7 @@ class SamplingPlan_Transformation:
             lambda x: help.titleCase(x.SP_ProcessStage, site_info, help), axis=1)
         # REORDER PROCESS STAGE
         sampling_plan_frame = self.orderProcessStages(sampling_plan_frame)
+        help.excel(sampling_plan_frame, 'sampling_plan_frame_main6')
         return sampling_plan_frame
 
     def orderProcessStages(self, sampling_plan_frame):

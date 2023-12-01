@@ -66,7 +66,7 @@ class SP_Load_Staging:
 
 
         processstage_table['LABEL'] = sampling_plan_frame['SP_ProcessStage']
-        print("process stage" ,processstage_table['LABEL'] )
+        #print("process stage" ,processstage_table['LABEL'] )
         processstage_table['S_SAMPLINGPLANID'] = sampling_plan_version + sampling_plan_frame['SamplingPlanID']
         processstage_table['S_SAMPLINGPLANVERSIONID'] = 1
         processstage_table['REPEATCOUNT'] = 1
@@ -119,6 +119,7 @@ class SP_Load_Staging:
         spdetail_table['LEVELID'] = sampling_plan_frame['SP_Level']
         #spdetail_table['SOURCELABEL'] = "Retain"
         spdetail_table['SOURCELABEL'] = sampling_plan_frame['SP_SourceLabel']
+        #print("details:" , spdetail_table['SOURCELABEL'])
         spdetail_table['TEMPLATEKEYID1'] = help.template_selection(product_api_call_list,sampling_plan_frame['SP_SourceLabel'])
         #spdetail_table['TEMPLATEKEYID1'] = 'ReceptReq'
         spdetail_table['TEMPLATESDCID'] = 'Sample'
@@ -133,7 +134,7 @@ class SP_Load_Staging:
         spdetail_table['CREATETOOL'] = 'AddSDIDetail'
         #Temporary Columns
         spdetail_table['LABEL'] = sampling_plan_frame['SP_ProcessStage'] # TODO  some of these are null
-        print("process stage for spdetail" , spdetail_table['LABEL'])
+        #print("process stage for spdetail" , spdetail_table['LABEL'])
         #SP DETAIL SCRIPT
         spdetail_table = pd.merge(spdetail_table, processstage_table[['S_SAMPLINGPLANID', 'LABEL', 'S_PROCESSSTAGEID']], left_on = ['S_SAMPLINGPLANID', 'LABEL'], right_on = ['S_SAMPLINGPLANID', 'LABEL'], how = 'left')
         spdetail_table = spdetail_table.rename(columns = {'S_PROCESSSTAGEID':'PROCESSSTAGEID'})
@@ -193,13 +194,13 @@ class SP_Load_Staging:
 
         spitem_table_drop.to_csv("C:/MD_ETL/backupfolder_do not delete/spitem_table_drop.csv")
         spID = list(spitem_table_drop['S_SAMPLINGPLANID'])
-        print("spID" ,spID)
+        #print("spID" ,spID)
         counts = {i:spID.count(i) for i in spID}.values()
-        print("counts", counts)
+        #print("counts", counts)
         outID = [list(range(0,x)) for x in counts]
-        print("outID", outID)
+        #print("outID", outID)
         spitem_table_drop['S_SAMPLINGPLANITEMNO'] = sum(outID, [])
-        print("spitem_table_drop['S_SAMPLINGPLANITEMNO']",spitem_table_drop['S_SAMPLINGPLANITEMNO'])
+        #print("spitem_table_drop['S_SAMPLINGPLANITEMNO']",spitem_table_drop['S_SAMPLINGPLANITEMNO'])
         spitem_table = spitem_table_drop.copy()
         spitem_table.to_csv("C:/MD_ETL/backupfolder_do not delete/spitem_table.csv")
 

@@ -7,7 +7,7 @@ from datetime import date
 # from json.decoder import JSONDecodeError
 import pandas as pd
 import requests
-
+import numpy as np
 today = date.today()
 CURRENT_PATH = os.path.dirname(os.path.realpath(__file__))
 
@@ -184,15 +184,18 @@ class API_Load:
         df_workitem_tmp = workitem_table.drop_duplicates(['WORKITEMID', 'WORKITEMVERSIONID'])[
             ['WORKITEMID', 'WORKITEMVERSIONID']]
         unique_testMethodID = df_workitem_tmp.values.tolist()
-        value = prod_frame['PRODUCTVERSIONID'].values
-        if value != ['']:
-            df_prod_tmp = prod_frame.drop_duplicates(['S_PRODUCTID', 'PRODUCTVERSIONID'])[
-                ['S_PRODUCTID', 'PRODUCTVERSIONID']]
-        else:
-            df_prod_tmp = prod_frame.drop_duplicates(['S_PRODUCTID', 'S_PRODUCTVERSIONID'])[
-                ['S_PRODUCTID', 'S_PRODUCTVERSIONID']]
+        prod_frame['PRODUCTVERSIONID'] = prod_frame['PRODUCTVERSIONID'].replace(np.nan, '1')
+        # value = prod_frame['PRODUCTVERSIONID'].values
+        # print("api value" ,value)
+        # if value != ['']:
+        df_prod_tmp = prod_frame.drop_duplicates(['S_PRODUCTID', 'PRODUCTVERSIONID'])[
+            ['S_PRODUCTID', 'PRODUCTVERSIONID']]
+        # else:
+        #     df_prod_tmp = prod_frame.drop_duplicates(['S_PRODUCTID', 'S_PRODUCTVERSIONID'])[
+        #         ['S_PRODUCTID', 'S_PRODUCTVERSIONID']]
 
         unique_productID = df_prod_tmp.values.tolist()
+        print('unique_productID',unique_productID)
         df_sp_tmp = samplingplan_table.drop_duplicates(['S_SAMPLINGPLANID', 'S_SAMPLINGPLANVERSIONID'])[
             ['S_SAMPLINGPLANID', 'S_SAMPLINGPLANVERSIONID']]
         unique_samplingID = df_sp_tmp.values.tolist()
