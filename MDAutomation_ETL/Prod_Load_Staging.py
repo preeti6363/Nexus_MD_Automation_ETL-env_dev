@@ -100,6 +100,7 @@ class Prod_Load_Staging:
         prod_var_id = pd.read_sql(sql, con=conn)
         pv_id = prod_var_id.max()
         pv_id = pv_id.str.lstrip('PV-')
+        pv_id = pv_id.str.lstrip('24-')
         pv_id = pv_id.str.lstrip('23-')
         pv_id = pv_id.str.lstrip('22-')
         pv_id = pv_id.str.lstrip('21-')
@@ -153,6 +154,8 @@ class Prod_Load_Staging:
         pv_sp['key'] = 1
         help.excel(pv_frame, 'pv_frame_00')
         pv_frame = pd.merge(pv_sp, pv_frame, on='key').drop("key", 1)
+        pv_frame = pv_frame.drop_duplicates()
+        pv_frame = pv_frame.reset_index(drop=True)
         help.excel(pv_frame, 'pv_frame_0')
         pv_frame['PRODVARIANTDESC'] = help.get_prodvariant_desc(new_arr,finished_product_list)
         #pv_frame['PRODVARIANTDESC'] = pv_frame['SAMPLINGPLANID']
@@ -214,6 +217,9 @@ class Prod_Load_Staging:
         help.excel(pv_frame_ce, 'pv_frame_ce_0')
         pv_frame_ce = pd.merge(pv_ce_sp, pv_frame_ce, on='key').drop("key", 1)
         #pv_frame_ce['PRODVARIANTDESC'] = pv_frame_ce['SAMPLINGPLANID']
+        help.excel(pv_frame_ce, 'pv_frame_ce_after_merge')
+        pv_frame_ce = pv_frame_ce.drop_duplicates()
+        pv_frame_ce = pv_frame_ce.reset_index(drop=True)
         pv_frame_ce['PRODVARIANTDESC'] = help.get_prodvariant_desc(new_arr,finished_product_list)
         print("PRODVARIANTDESC" ,pv_frame_ce['PRODVARIANTDESC'])
         help.excel(pv_frame_ce, 'pv_frame_ce_new_before')

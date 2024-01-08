@@ -85,7 +85,7 @@ export class ProductComponent implements OnInit {
         formulationItem++;
       }
     }
-    if(finishedItem==1 && formulationItem<1){
+    if((finishedItem==1 || finishedItem>1) && formulationItem<1){
       this.errorMsg = 'Please select Formulation Part with Finished Product Part Type!!!';
       return;
     }
