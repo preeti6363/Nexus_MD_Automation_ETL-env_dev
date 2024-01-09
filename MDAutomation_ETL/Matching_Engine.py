@@ -109,7 +109,6 @@ class Matching_Engine:
         sql = '''select distinct incoming_method_id as "incoming_method_id", incoming_reportable_parameter as "incoming_reportable_parameter", existing_method_id as "existing_method_id", existing_reportable_parameter as "existing_reportable_parameter", tm_gcas as "tm_gcas" 
         from a_trn_method_approved where {}
         '''.format(applysql)
-        print('local dev db', sql)
         # dsn_tns = cx_Oracle.makedsn(self.key.source_cred.makedsn1, self.key.source_cred.makedsn2, self.key.source_cred.makedsn3)
         # conn = cx_Oracle.connect(user=self.key.source_cred.user, password=self.key.source_cred.password, dsn=dsn_tns)
         #conn = pyodbc.connect(r'DRIVER={ODBC Driver 13 for SQL Server};Server=azw-nxautomwind;Database=azw-nxautowind;Trusted_Connection=yes;')
@@ -257,7 +256,7 @@ class Matching_Engine:
             AND maxvers.maxvers = pi.paramlistversionid
             WHERE 
             -- is active and not expired
-            w.versionstatus not in ('E','A') AND w.activeflag = 'Y' AND UPPER(pi.variantid) LIKE '%REPORTABLE%'
+            w.versionstatus not in ('E','A') AND w.activeflag = 'Y' AND UPPER(pi.variantid) LIKE 'REPORTABLE%'
             {1}
 
             UNION
@@ -265,11 +264,11 @@ class Matching_Engine:
             SELECT DISTINCT {0}
             FROM workitem w 
             JOIN (SELECT workitemid, MAX (workitemversionid) maxvers FROM workitem GROUP BY workitemid) maxvers ON maxvers.maxvers = w.workitemversionid AND maxvers.workitemid = w.workitemid
-            JOIN workitemitem wi ON  w.workitemid = wi.workitemid AND wi.workitemversionid = w.workitemversionid and wi.keyid2 not in ('C') and wi.keyid3 like '%Reportable%' 
+            JOIN workitemitem wi ON  w.workitemid = wi.workitemid AND wi.workitemversionid = w.workitemversionid and wi.keyid2 not in ('C') and wi.keyid3 like 'Reportable%' 
             LEFT JOIN paramlistitem pi ON wi.keyid1 = pi.paramlistid AND wi.keyid3 = pi.variantid and wi.keyid2 = pi.paramlistversionid
             WHERE 
             -- is active and not expired
-            w.versionstatus not in ('E','A') AND w.activeflag = 'Y' and pi.reportflag = 'Y' AND UPPER(pi.variantid) LIKE '%REPORTABLE%'
+            w.versionstatus not in ('E','A') AND w.activeflag = 'Y' and pi.reportflag = 'Y' AND UPPER(pi.variantid) LIKE 'REPORTABLE%'
             -- custom where clause 
              {1} '''.format(select_fields, custom_where)
         return sql
@@ -342,7 +341,7 @@ class Matching_Engine:
             -- is active and not expired
             w.versionstatus not in ('E','A')
             -- no model methods or methods with TO, Track Only or GAIM
-            AND w.workitemid NOT LIKE '% TO' AND w.workitemid NOT LIKE '%Track Only%' AND w.workitemid NOT LIKE '%GAIM%' AND w.activeflag = 'Y'  and wi.keyid3 like '%Reportable%'
+            AND w.workitemid NOT LIKE '% TO' AND w.workitemid NOT LIKE '%Track Only%' AND w.workitemid NOT LIKE '%GAIM%' AND w.activeflag = 'Y'  and wi.keyid3 like 'Reportable%'
             -- custom where clause
             {0}
 
@@ -351,7 +350,7 @@ class Matching_Engine:
             SELECT DISTINCT w.workitemid 
             FROM workitem w 
             JOIN (SELECT workitemid, MAX (workitemversionid) maxvers FROM workitem GROUP BY workitemid) maxvers ON maxvers.maxvers = w.workitemversionid AND maxvers.workitemid = w.workitemid
-            JOIN workitemitem wi ON  w.workitemid = wi.workitemid AND wi.workitemversionid = w.workitemversionid and wi.keyid2 not in ('C') and wi.keyid3 like '%Reportable%' 
+            JOIN workitemitem wi ON  w.workitemid = wi.workitemid AND wi.workitemversionid = w.workitemversionid and wi.keyid2 not in ('C') and wi.keyid3 like 'Reportable%' 
             LEFT JOIN paramlistitem pi ON wi.keyid1 = pi.paramlistid AND wi.keyid3 = pi.variantid and wi.keyid2 = pi.paramlistversionid
             WHERE 
             -- is active and not expired
@@ -411,11 +410,17 @@ class Matching_Engine:
         return gen_merged_df
 
     def template_selection_bool(self, product_api_call_list):
-        for i in product_api_call_list:
-            if i["SourceLabel"] == 'Retain':
-                return True
-            else:
-                return False
+
+        if product_api_call_list["SourceLabel"] == 'Retain':
+            return True
+        else:
+            return False
+
+        # for i in product_api_call_list:
+        #     if i["SourceLabel"] == 'Retain':
+        #         return True
+        #     else:
+        #         return False
     def prepare_df_for_approval(self, df,product_api_call_list):
         # performs the actions necessary to format the matching dataframe for approval
         # Remove unwanted fields and sorts the values
@@ -504,12 +509,12 @@ class Matching_Engine:
         #matches = matches[matches['Approve Match'] == 'Y']
         matches.loc[matches['Approve Match'] == 'Y', 'match_bool'] = 'T'
         matches = matches.drop(['Approve Match'], axis = 1)
-        matches = pd.merge(matches, tm_frame[['GeneratedTMID', 'SuggestedParameter', 'JoinIndex', 'JoinKey','TestMethodID']], how = 'inner', on = ['GeneratedTMID', 'SuggestedParameter','JoinKey']) 
+        matches = pd.merge(matches, tm_frame[['GeneratedTMID', 'SuggestedParameter', 'JoinIndex', 'JoinKey','TestMethodID']], how = 'inner', on = ['GeneratedTMID', 'SuggestedParameter','JoinKey'])
         matches = matches.fillna('')
         # matches['JoinIndex'] = matches['JoinIndex'].astype(str)
         # new_arr['index1'] = new_arr['index1'].astype(str)
         
-        matches = pd.merge(matches, new_arr, how = 'inner', left_on = ['JoinIndex', 'JoinKey'], right_on = ['index1', 'S_GCAS'])
+        matches = pd.merge(matches, new_arr, how = 'inner', left_on = ['JoinIndex', 'JoinKey','dataload_id'], right_on = ['index1', 'S_GCAS','dataload_id'])
         matches = matches.fillna('')
         matches = matches.drop(['tm_gcas'],axis=1)
         matches = matches.drop_duplicates().fillna('')

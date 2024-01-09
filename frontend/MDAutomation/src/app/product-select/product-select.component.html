@@ -152,8 +152,9 @@
             <td align="left" colspan="2">
               <div class="form-group">
                 <label class="center-block">A. Provide Existing Change Request ID:</label>
-                <input class="form-control" formControlName="CRExist" placeholder="Change Request ID">
-                <div *ngIf="ProductDetails.controls['CRExist'].invalid && ProductDetails.controls['CRExist'].touched" class="alert alert-danger">
+                <input class="form-control" formControlName="CRExist" placeholder="Change Request ID"  (keyup)="disableButton()">
+                <div *ngIf="ProductDetails.controls['CRExist'].invalid && ProductDetails.controls['CRExist'].touched
+                  && !ProductDetails.controls['CRCreate'].value" class="alert alert-danger">
                   <div *ngIf="ProductDetails.controls['CRExist'].errors.required">
                     Change Request ID is required.
                   </div></div>
@@ -163,8 +164,9 @@
               <div class="form-group">
                 <label class="center-block">B. Create New Change Request ID:</label>
                 <!-- and Provide Description: -->
-                <input class="form-control" formControlName="CRCreate" placeholder="Max length 255 Char">
-                <div *ngIf="ProductDetails.controls['CRCreate'].invalid && ProductDetails.controls['CRCreate'].touched && ProductDetails.controls['CRExist'].value" class="alert alert-danger">
+                <input class="form-control" formControlName="CRCreate" placeholder="Max length 255 Char" (keyup)="disableButton()">
+                <div *ngIf="ProductDetails.controls['CRCreate'].invalid && ProductDetails.controls['CRCreate'].touched
+                  && !ProductDetails.controls['CRExist'].value" class="alert alert-danger">
                   <div *ngIf="ProductDetails.controls['CRCreate'].errors.required">
                     Change Request ID is required.
                   </div></div>

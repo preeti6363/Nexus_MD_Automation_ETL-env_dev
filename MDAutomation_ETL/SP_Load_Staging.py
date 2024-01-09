@@ -66,6 +66,7 @@ class SP_Load_Staging:
 
 
         processstage_table['LABEL'] = sampling_plan_frame['SP_ProcessStage']
+        #print("process stage" ,processstage_table['LABEL'] )
         processstage_table['S_SAMPLINGPLANID'] = sampling_plan_version + sampling_plan_frame['SamplingPlanID']
         processstage_table['S_SAMPLINGPLANVERSIONID'] = 1
         processstage_table['REPEATCOUNT'] = 1
@@ -118,6 +119,7 @@ class SP_Load_Staging:
         spdetail_table['LEVELID'] = sampling_plan_frame['SP_Level']
         #spdetail_table['SOURCELABEL'] = "Retain"
         spdetail_table['SOURCELABEL'] = sampling_plan_frame['SP_SourceLabel']
+        #print("details:" , spdetail_table['SOURCELABEL'])
         spdetail_table['TEMPLATEKEYID1'] = help.template_selection(product_api_call_list,sampling_plan_frame['SP_SourceLabel'])
         #spdetail_table['TEMPLATEKEYID1'] = 'ReceptReq'
         spdetail_table['TEMPLATESDCID'] = 'Sample'
@@ -132,7 +134,7 @@ class SP_Load_Staging:
         spdetail_table['CREATETOOL'] = 'AddSDIDetail'
         #Temporary Columns
         spdetail_table['LABEL'] = sampling_plan_frame['SP_ProcessStage'] # TODO  some of these are null
-
+        #print("process stage for spdetail" , spdetail_table['LABEL'])
         #SP DETAIL SCRIPT
         spdetail_table = pd.merge(spdetail_table, processstage_table[['S_SAMPLINGPLANID', 'LABEL', 'S_PROCESSSTAGEID']], left_on = ['S_SAMPLINGPLANID', 'LABEL'], right_on = ['S_SAMPLINGPLANID', 'LABEL'], how = 'left')
         spdetail_table = spdetail_table.rename(columns = {'S_PROCESSSTAGEID':'PROCESSSTAGEID'})
@@ -190,11 +192,14 @@ class SP_Load_Staging:
         spitem_table = spitem_table.sort_values(by = ['S_SAMPLINGPLANID', 'ITEMKEYID1'])
         spitem_table_drop = spitem_table.drop_duplicates(subset = ['S_SAMPLINGPLANID', 'ITEMKEYID1'], keep = 'first')
 
-
         spID = list(spitem_table_drop['S_SAMPLINGPLANID'])
+        #print("spID" ,spID)
         counts = {i:spID.count(i) for i in spID}.values()
+        #print("counts", counts)
         outID = [list(range(0,x)) for x in counts]
+        #print("outID", outID)
         spitem_table_drop['S_SAMPLINGPLANITEMNO'] = sum(outID, [])
+        #print("spitem_table_drop['S_SAMPLINGPLANITEMNO']",spitem_table_drop['S_SAMPLINGPLANITEMNO'])
         spitem_table = spitem_table_drop.copy()
 
         spitem_table['USERSEQUENCE']  = spitem_table['S_SAMPLINGPLANITEMNO']
@@ -233,11 +238,16 @@ class SP_Load_Staging:
 
         #SPDETAILITEM SCRIPT
         spdetailitem_table = pd.merge(spdetailitem_table, spdetail_table[['S_SAMPLINGPLANID', 'LABEL', 'LEVELID', 'SOURCELABEL', 'S_SAMPLINGPLANDETAILNO', 'PROCESSSTAGEID']], left_on = ['S_SAMPLINGPLANID', 'LABEL', 'LEVELID', 'SOURCELABEL'], right_on = ['S_SAMPLINGPLANID', 'LABEL','LEVELID', 'SOURCELABEL'], how = 'left')
+        spdetailitem_table = pd.merge(spdetailitem_table, spitem_table[['S_SAMPLINGPLANID', 'ITEMKEYID1', 'S_SAMPLINGPLANITEMNO','ITEMSDCID']], left_on = ['S_SAMPLINGPLANID', 'ITEMKEYID1'], right_on = ['S_SAMPLINGPLANID', 'ITEMKEYID1'], how = 'left')
 
-        spdetailitem_table = pd.merge(spdetailitem_table, spitem_table[['S_SAMPLINGPLANID', 'ITEMKEYID1', 'S_SAMPLINGPLANITEMNO']], left_on = ['S_SAMPLINGPLANID', 'ITEMKEYID1'], right_on = ['S_SAMPLINGPLANID', 'ITEMKEYID1'], how = 'left')
+        df = spdetailitem_table[((spdetailitem_table['SOURCELABEL'] == 'Retain') & (spdetailitem_table['ITEMSDCID'] == 'WorkItem'))]
+        df1 = spdetailitem_table.drop_duplicates().merge(df.drop_duplicates(), on=df.columns.to_list(),
+                                         how='left', indicator=True)
+        spdetailitem_table = df1.loc[df1._merge == 'left_only', df1.columns != '_merge']
+
         #drop temporary columns
         spdetail_table = spdetail_table.drop(['LABEL'], axis = 1)
-        spdetailitem_table = spdetailitem_table.drop(['LABEL', 'LEVELID', 'SOURCELABEL', 'ITEMKEYID1','PROCESSSTAGEID'], axis = 1)
+        spdetailitem_table = spdetailitem_table.drop(['LABEL', 'LEVELID', 'SOURCELABEL', 'ITEMKEYID1','PROCESSSTAGEID','ITEMSDCID'], axis = 1)
 
 
         #Trim spaces from dataframe
@@ -270,19 +280,4 @@ class SP_Load_Staging:
         df.loc[(sampling_plan_frame['match_bool'] != 'T') | (sampling_plan_frame['SP_Linked_Item_ID'].str.contains('_Common_')), 'ITEMKEYID1'] = sampling_plan_version + df['ITEMKEYID1']
         return df
 
-    # def template_selection(self, product_api_call_list ,sp_sourceLabel_list):
-    #     #for  in product_api_call_list:
-    #     template_list = []
-    #     sp_sourceLabel_list_values = sp_sourceLabel_list.values.tolist()
-    #     for sourceLabel_list_values in sp_sourceLabel_list_values:
-    #         if sourceLabel_list_values == 'Retain':
-    #             for i in product_api_call_list:
-    #                 source_template = i["templates"]
-    #                 source_template = source_template.split()
-    #                 template_list.append(source_template)
-    #         else:
-    #             source_template = 'ReceptReq'
-    #             source_template = source_template.split()
-    #             template_list.append(source_template)
-    #     df = pd.DataFrame(template_list)
-    #     return df
+

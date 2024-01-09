@@ -2,11 +2,12 @@ import { Component, OnInit, Inject } from '@angular/core';
 import { FormControl, FormGroup, FormBuilder, Validators, FormArray } from '@angular/forms';
 import { ProductService } from '../services/product.service';
 import { Routes, RouterModule, Router } from '@angular/router';
-import { LOCAL_STORAGE, StorageService } from 'ngx-webstorage-service';
+import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 import { Body, SiteCode } from '../model/body';
 import { catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { ThrowStmt } from '@angular/compiler';
+import { AuditTrailService } from '../services/audit-trail.service';
 
 @Component({
   selector: 'app-product-select',
@@ -16,13 +17,15 @@ import { ThrowStmt } from '@angular/compiler';
 export class ProductSelectComponent implements OnInit {
   public ProductDetails: FormGroup;
   res: any = [];
+  retailRespList: any =[];
   products: any = [];
+  sampleObj: any;
   errorMsg = '';
   errorDefault = '';
   typeApproval: any = false;
   loading = false;
   isEnabled = false;
-  _isDisabled = false;
+  isDisabled = false;
   autoBatchApproval: any = false;
   curTstMethodVersion: any = false;
   selected:any;
@@ -35,40 +38,13 @@ export class ProductSelectComponent implements OnInit {
     { catalogname: 'Non-GxP with Approval', value:'Non-GxP with Approval'}
   ];
   templates = [
-    { catalogname: 'Select', value:''},
-    { catalogname: 'ReceptReq', value:'ReceptReq'},
-    { catalogname: 'RetainCreateDt+12M_A', value:'RetainCreateDt+12M_A'},
-    { catalogname: 'RetainCreateDt+12M', value:'RetainCreateDt+12M‎'},
-    { catalogname: 'RetainCreateDt+14D', value:'RetainCreateDt+14D'},
-    { catalogname: 'RetainCreateDt+15M', value:'RetainCreateDt+15M‎'},
-    { catalogname: 'RetainCreateDt+18M_A', value:'RetainCreateDt+18M_A'},
-    { catalogname: 'RetainCreateDt+18M', value:'RetainCreateDt+18M‎'},
-    { catalogname: 'RetainCreateDt+21M_A', value:'RetainCreateDt+21M_A'},
-    { catalogname: 'RetainCreateDt+24M', value:'RetainCreateDt+24M‎'},
-    { catalogname: 'RetainCreateDt+2M', value:'RetainCreateDt+2M'},
-    { catalogname: 'RetainCreateDt+2M_A', value:'RetainCreateDt+2M_A'},
-    { catalogname: 'RetainCreateDt+30D', value:'RetainCreateDt+30D'},
-    { catalogname: 'RetainCreateDt+30M_A', value:'RetainCreateDt+30M_A'},
-    { catalogname: 'RetainCreateDt+30M', value:'RetainCreateDt+30M‎'},
-    { catalogname: 'RetainCreateDt+35M', value:'RetainCreateDt+35M'},
-    { catalogname: 'RetainCreateDt+36M_A', value:'RetainCreateDt+36M_A'},
-    { catalogname: 'RetainCreateDt+36M', value:'RetainCreateDt+36M‎'},
-    { catalogname: 'RetainCreateDt+3M_A', value:'RetainCreateDt+3M_A'},
-    { catalogname: 'RetainCreateDt+3M', value:'RetainCreateDt+3M‎'},
-    { catalogname: 'RetainCreateDt+42M', value:'RetainCreateDt+42M'},
-    { catalogname: 'RetainCreateDt+42M_A', value:'RetainCreateDt+42M_A'},
-    { catalogname: 'RetainCreateDt+48M', value:'RetainCreateDt+48M'},
-    { catalogname: 'RetainCreateDt+48M_A', value:'RetainCreateDt+48M_A'},
-    { catalogname: 'RetainCreateDt+60M', value:'RetainCreateDt+60M'},
-    { catalogname: 'RetainCreateDt+7D', value:'RetainCreateDt+7D'},
-    { catalogname: 'RetainCreateDt+7D_A', value:'RetainCreateDt+7D_A'},
-    { catalogname: 'RetainCreateDt+9M_A', value:'RetainCreateDt+9M_A'}
+    { catalogname: 'Select', value:''}
   ];
   SourceLabel = [
     { catalogname: '', value:'Select'},
     { catalogname: 'Retain', value:'Retain'}
   ];
-  constructor(private router: Router, private productservice: ProductService, private formBuilder: FormBuilder, @Inject(LOCAL_STORAGE) private storage: StorageService) {
+  constructor(private router: Router, private productservice: ProductService, private formBuilder: FormBuilder, @Inject(SESSION_STORAGE) private storage: StorageService ,private AuditTrailService: AuditTrailService) {
     this.ProductDetails = this.formBuilder.group({
       SiteCode: [{value: '', disabled: false}, Validators.required],
       GCAS: [{value: '', disabled: false}, Validators.required],
@@ -84,6 +60,31 @@ export class ProductSelectComponent implements OnInit {
       typeOfWorks: this.typeOfWorks,
       templates: this.templates
     });
+  }
+  disableButton() {
+  console.log(this.ProductDetails.controls['CRCreate'].value);
+  console.log(this.ProductDetails.controls['CRExist'].value);
+    if(this.ProductDetails.controls['CRCreate'].value) {
+      console.log('CRExist disable');
+      this.ProductDetails.controls['CRExist'].disable();
+      this.isDisabled = true;
+      this.ProductDetails.controls['CRExist'].reset()
+    } else {
+      console.log('CRExist enable');
+      this.ProductDetails.controls['CRExist'].enable();
+      this.isDisabled = false;
+    }
+
+    if(this.ProductDetails.controls['CRExist'].value) {
+      console.log('CRCreate disable');
+      this.ProductDetails.controls['CRCreate'].disable();
+      this.isDisabled = true;
+      this.ProductDetails.controls['CRCreate'].reset()
+    } else {
+      console.log('CRCreate enable');
+      this.ProductDetails.controls['CRCreate'].enable();
+      this.isDisabled = false;
+    }
   }
   FpGCAS (): FormArray {
     return this.ProductDetails.get("FpGCAS") as FormArray
@@ -110,43 +111,50 @@ export class ProductSelectComponent implements OnInit {
     this.selectedSourceLabel = this.SourceLabel[0].catalogname;
     this.selectedTemplate = this.SourceLabel[0].catalogname;
     this.selected = this.typeOfWorks[0].catalogname;
+
+    this.productservice.getretainresponseapi()
+        .subscribe(
+          data => {
+            this.res = data;
+              if (this.res['sample_template']){
+                console.log('getting response');
+                this.retailRespList=this.res['sample_template']
+
+                for (var i in this.retailRespList) {
+                  this.sampleObj={};
+                  this.sampleObj.catalogname=this.retailRespList[i]['S_SAMPLEID'];
+                  this.sampleObj.value=this.retailRespList[i]['S_SAMPLEID'];
+                  this.templates.push(this.sampleObj);
+                }
+              } else {
+                console.log('!sample_template');
+              }
+            });
   }
   toggleLoad(event: { target: { checked: any; }; }) {
     // variable passed into view variable (load_boolean)
     this.typeApproval = !this.typeApproval;
   }
-  isDisabled(value: boolean) {
-    this._isDisabled = value;
-    console.log(value)
-    if(value) {
-      this.ProductDetails.controls['CRCreate'].disable();
-    } else {
-      this.ProductDetails.controls['CRCreate'].enable();
-    }
+  toggle(){
+    this.ProductDetails.controls['CRExist'].enable();
+    this.ProductDetails.controls['CRCreate'].enable();
   }
-  dis() {
-    if (this.ProductDetails.value['CRCreate']!=''){
+  clearVal(){
+    if(this.ProductDetails.controls['CRExist'].value){
+      console.log('disable create');
+      this.ProductDetails.controls['CRCreate'].disable();
+    }
+    if(this.ProductDetails.controls['CRCreate'].value){
+      console.log('disable exist');
       this.ProductDetails.controls['CRExist'].disable();
     }
-    else {
-      this.ProductDetails.controls['CRExist'].enable();
-    }
-    //  console.log(this.ProductDetails.value['CRCreate'])
-  }
-
-  dis1() {
-    if (this.ProductDetails.value['CRExist']!=''){
-      this.ProductDetails.controls['CRCreate'].disable();
-    }
-    else {
-      this.ProductDetails.controls['CRCreate'].enable();
-    }
-    //  console.log(this.ProductDetails.value['CRCreate'])
   }
   onSubmit() {
+    this.AuditTrailService.clearStorageKey(this.productservice.username+'-data_load');
     this.errorDefault = '';
     this.ProductDetails.controls['typeApprove'].setValue(this.typeApproval);
     this.ProductDetails.controls['username'].setValue(this.productservice.username);
+    this.toggle();
     this.res = this.ProductDetails.value;
     this.ProductDetails.disable();
     this.loading = true;
@@ -155,7 +163,7 @@ export class ProductSelectComponent implements OnInit {
       .subscribe(
         data => {
           this.products = data;
-          console.log(this.products)
+          this.disableButton();
           if (this.products == null){
             this.errorDefault = 'All Data already exists in the target system';
             this.loading = false;
@@ -173,7 +181,6 @@ export class ProductSelectComponent implements OnInit {
 
           }
           else if(this.products['crError']){
-            console.log(data)
             this.errorDefault = this.products['crError'];
             this.loading = false;
             this.ProductDetails.enable();
@@ -181,7 +188,6 @@ export class ProductSelectComponent implements OnInit {
             this.router.navigate(['/home/prod-select']);
           }
           else if(this.products['crError_1']){
-            console.log(data)
             this.errorDefault = this.products['crError_1'];
             this.loading = false;
             this.ProductDetails.enable();
@@ -225,7 +231,6 @@ export class ProductSelectComponent implements OnInit {
   }
 
   enable() {
-    console.log('enable');
     this.isEnabled=true;
   }
 }

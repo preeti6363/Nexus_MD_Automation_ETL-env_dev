@@ -6,7 +6,7 @@ import { FormControl, FormGroup } from '@angular/forms';
 import { AgGridAngular } from 'ag-grid-angular';
 import { Routes, RouterModule, Router } from '@angular/router';
 import { AuditTrailService } from '../services/audit-trail.service';
-import { LOCAL_STORAGE, StorageService } from 'ngx-webstorage-service';
+import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 
 @Component({
   selector: 'app-testmethod-select',
@@ -19,39 +19,40 @@ export class TestmethodSelectComponent implements OnInit {
   res: any = [];
   body: any = [];
   SelectedTM: any = [];
-  constructor(public productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(LOCAL_STORAGE) private storage: StorageService) { }
+  isAlreadyLoaded: boolean= false;
+  constructor(public productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService) { }
   // Column properties for Ag-Grid
   columnDefs = [
     { field: '', cellRenderer: this.checkseln.bind(this), checkboxSelection: true, headerName: '', headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true},
-    { field: 'S_GCAS', sortable: true, filter: true, headerName: 'ENOV Part GCAS', resizable: true, suppressSizeToFit: true},
-    { field: 'BAP_TYPE', sortable: true, filter: true,  headerName: 'ENOV Prod Type', resizable: true, suppressSizeToFit: true},
-    { field: 'BAP_SAP_DESCRIPTION', sortable: true, filter: true,  headerName: 'ENOV Prod Description', resizable: true, suppressSizeToFit: true},
-    { field: 'S_NO',sortable: true, filter: true,  headerName: 'ENOV Spec No', resizable: true, suppressSizeToFit: true},
-    { field: 'TestMethodID', sortable: true, filter: true,  headerName: 'Generated Test Method ID', resizable: true, suppressSizeToFit: true},
-    { field: 'S_CHARACTERISTIC', sortable: true, filter: true,  headerName: 'ENOV Characteristic', resizable: true, suppressSizeToFit: true},
-    { field: 'S_CHARACTERISTIC_SPECIFICS', sortable: true, filter: true,  headerName: 'ENOV Char Spec', resizable: true, suppressSizeToFit: true},
-    { field: 'S_APPLICATION', sortable: true, filter: true,  headerName: 'ENOV Application', resizable: true, suppressSizeToFit: true},
-    { field: 'S_TEST_METHOD_SPECIFICS', sortable: true, filter: true,  headerName: 'Enovia TM Specifics', resizable: true, suppressSizeToFit: true},
-    { field: 'S_TEST_GROUP', sortable: true, filter: true,  headerName: 'ENOV Test Group', resizable: true, suppressSizeToFit: true},
-    { field: 'PLANT_TESTING_LEVEL', sortable: true, filter: true,  headerName: 'ENOV Plnt Tsting', resizable: true, suppressSizeToFit: true},
-    { field: 'REPORT_TYPE', sortable: true, filter: true,  headerName: 'ENOV Rep Type', resizable: true, suppressSizeToFit: true},
-    { field: 'RELEASE_CRITERIA', sortable: true, filter: true,  headerName: 'ENOV Rel Criteria', resizable: true, suppressSizeToFit: true},
-    { field: 'ACTION_REQUIRED', sortable: true, filter: true,  headerName: 'ENOV Action Req', resizable: true, suppressSizeToFit: true},
-    { field: 'CRITICALITY_FACTOR', sortable: true, filter: true,  headerName: 'ENOV Criticality Factor', resizable: true, suppressSizeToFit: true},
-    { field: 'RefKey', sortable: true, filter: true,  headerName: 'TM Ref Key', resizable: true, suppressSizeToFit: true},
-    { field: 'MASTER_GCAS', sortable: true, filter: true,  headerName: 'ENOV Master GCAS', resizable: true, suppressSizeToFit: true},
-    { field: 'MASTER_VERSION', sortable: true, filter: true,  headerName: 'ENOV Master Rev', resizable: true, suppressSizeToFit: true}
+    //{ field: 'S_GCAS', sortable: true, filter: true, checkboxSelection: true, headerName: 'ENOV Master GCAS', suppressSizeToFit: true, resizable: true, sort: 'asc', headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true},
+    { field: 'S_GCAS', sortable: true, filter: true, headerName: 'ENOV Part GCAS', resizable: true, suppressSizeToFit: true, minWidth:100, width:120},
+    { field: 'BAP_TYPE', sortable: true, filter: true,  headerName: 'ENOV Prod Type', resizable: true, suppressSizeToFit: true, minWidth:100, width: 120},
+    { field: 'BAP_SAP_DESCRIPTION', sortable: true, filter: true,  headerName: 'ENOV Prod Description', resizable: true, suppressSizeToFit: true, minWidth:100, width: 210},
+    { field: 'S_NO',sortable: true, filter: true,  headerName: 'ENOV Spec No', resizable: true, suppressSizeToFit: true,minWidth: 60, width: 80},
+    { field: 'TestMethodID', sortable: true, filter: true,  headerName: 'Generated Test Method ID', resizable: true, suppressSizeToFit: true,width: 400, minWidth:320},
+    { field: 'S_CHARACTERISTIC', sortable: true, filter: true,  headerName: 'ENOV Characteristic', resizable: true, suppressSizeToFit: true,width: 120},
+    { field: 'S_CHARACTERISTIC_SPECIFICS', sortable: true, filter: true,  headerName: 'ENOV Char Spec', resizable: true, suppressSizeToFit: true,minWidth:80, width:100},
+    { field: 'S_APPLICATION', sortable: true, filter: true,  headerName: 'ENOV Application', resizable: true, suppressSizeToFit: true,minWidth:100, width: 155},
+    { field: 'S_TEST_METHOD_SPECIFICS', sortable: true, filter: true,  headerName: 'Enovia TM Specifics', resizable: false, suppressSizeToFit: true,minWidth: 400, width: 560},
+    { field: 'S_TEST_GROUP', sortable: true, filter: true,  headerName: 'ENOV Test Group', resizable: true, suppressSizeToFit: true,minWidth:100, width: 155},
+    { field: 'PLANT_TESTING_LEVEL', sortable: true, filter: true,  headerName: 'ENOV Plnt Tsting', resizable: true, suppressSizeToFit: true,minWidth:100, width: 155},
+    { field: 'REPORT_TYPE', sortable: true, filter: true,  headerName: 'ENOV Rep Type', resizable: true, suppressSizeToFit: true,minWidth:100, width: 110},
+    { field: 'RELEASE_CRITERIA', sortable: true, filter: true,  headerName: 'ENOV Rel Criteria', resizable: false, suppressSizeToFit: true, width:450, maxWidth:600, minWidth: 400},
+    { field: 'ACTION_REQUIRED', sortable: true, filter: true,  headerName: 'ENOV Action Req', resizable: true, suppressSizeToFit: true,minWidth:100, width: 100},
+    { field: 'CRITICALITY_FACTOR', sortable: true, filter: true,  headerName: 'ENOV Criticality Factor', resizable: true, suppressSizeToFit: true,minWidth:100, width: 110},
+    { field: 'RefKey', sortable: true, filter: true,  headerName: 'TM Ref Key', resizable: true, suppressSizeToFit: true,minWidth:100, width: 130},
+    { field: 'MASTER_GCAS', sortable: true, filter: true,  headerName: 'ENOV Master GCAS', resizable: true, suppressSizeToFit: true,minWidth:100, width: 155},
+    { field: 'MASTER_VERSION', sortable: true, filter: true,  headerName: 'ENOV Master Rev', resizable: true, suppressSizeToFit: true,minWidth:100, width: 155}
   ];
-  
+
   ngOnInit(): void {
     // Check authentication
     if (!this.productservice.token) {
       this.productservice.logout()
       this.router.navigate(['/'])
     }
-    
+
     else if ((this.storage.get(this.productservice.username)) && ('testMethods' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===false)){
-      console.log(this.storage.get(this.productservice.username))
       this.res = this.storage.get(this.productservice.username);
       // this.productservice.postTestMethod(this.res)
     }
@@ -61,12 +62,20 @@ export class TestmethodSelectComponent implements OnInit {
     else
     {
       // Retrieve test method data from backend through product service
-      this.body = this.productservice.getMasterFrame()
+      this.body.master_frame = this.productservice.getMasterFrame()
+      this.body.tm_frame=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_frame');
+      this.body.new_arr_masterframe=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-new_arr_masterframe');
+      this.body.tm_new_arr=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_new_arr');
+      this.body.prod_frame_masterframe=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-prod_frame_masterframe');
+      this.body.product_load=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-product_load');
+
       this.productservice.postTestMethod(this.body)
       .subscribe(
         data => {
           this.res = data;
-          this.AuditTrailService.storeOnLocalStorage(this.productservice.username, this.res);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username,this.res);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-test-method', this.res.testmethods);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_frame_testmethod', this.res.tm_frame_testmethod);
                 },
       )
   }}
@@ -75,6 +84,7 @@ export class TestmethodSelectComponent implements OnInit {
     // actions that complete upon creation of the grid
     // Autosize columns to the screen size
     params.api.sizeColumnsToFit();
+        params.api.sizeColumnsToFit();
   }
 
   getSelectedRows() {
@@ -93,6 +103,9 @@ export class TestmethodSelectComponent implements OnInit {
   }
 
   checkseln (params: any): any {
+    if(this.isAlreadyLoaded){
+      return;
+    }
     // actions that complete upon creation of the grid
     // Autosize columns to the screen size
     params.api.sizeColumnsToFit();
@@ -102,7 +115,8 @@ export class TestmethodSelectComponent implements OnInit {
       // params.forEachNode((row: { id: any; }, index: any) => {
       //   params.getRowNode(row.id).selectThisNode(true);
       // });
-    
+
+    this.isAlreadyLoaded=true;
   }
 }
 

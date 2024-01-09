@@ -3,7 +3,7 @@ import { ProductService } from '../services/product.service';
 import { AgGridAngular } from 'ag-grid-angular';
 import { Router } from '@angular/router';
 import { AuditTrailService } from '../services/audit-trail.service';
-import { LOCAL_STORAGE, StorageService } from 'ngx-webstorage-service';
+import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 
 @Component({
   selector: 'app-master-sme-review',
@@ -18,7 +18,7 @@ export class MasterSmeReviewComponent implements OnInit {
   SelectedRev: any = [];
   errMsg: any = '';
 
-  constructor(private productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(LOCAL_STORAGE) private storage: StorageService) { }
+  constructor(private productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService) { }
   columnDefs = [
     { field: 'MASTER_GCAS', sortable: true, filter: true,  headerName: 'Master GCAS', resizable: true, suppressSizeToFit: false, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true, checkboxSelection: true},
     { field: 'MASTER_VERSION', sortable: true, filter: true,  headerName: 'Master Rev', resizable: true, suppressSizeToFit: false},
@@ -29,7 +29,7 @@ export class MasterSmeReviewComponent implements OnInit {
     // { field: 'SuggestedParameter', editable: true , sortable: true, filter: true,  headerName: 'Existing Reportable Parameter', resizable: true, suppressSizeToFit: false },
     { field: 'RefKey', editable: true ,sortable: true, filter: true,  headerName: 'Procedure Number', resizable: true, suppressSizeToFit: false},
     { field: 'Refsys', editable: true ,sortable: true, filter: true,  headerName: 'Procedure Source', resizable: true, suppressSizeToFit: false},
-     
+
   ];
 
   ngOnInit(): void {
@@ -39,34 +39,40 @@ export class MasterSmeReviewComponent implements OnInit {
       this.router.navigate(['/'])
     }
     else if ((this.storage.get(this.productservice.username)) && ('master_review' in this.storage.get(this.productservice.username))  && (this.AuditTrailService.AuditFilter===false)){
-      console.log(this.storage.get(this.productservice.username))
       this.res = this.storage.get(this.productservice.username);
       // this.productservice.postTestMethod(this.res)
     }
     else if((this.storage.get(this.productservice.username)) && ('master_review' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===true)){
       this.res = this.AuditTrailService.AuditValues;
     }
-    else 
+    else
     {
     // Retrieve test method data from backend through product service
-    this.body = this.productservice.getMMFrame()
-    console.log(this.body,"tm comp")
+    this.body.match_store = this.productservice.getMMFrame()
+    this.body.tm_frame_mastermatching=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_frame_mastermatching');
+    this.body.tm_match_keys=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_match_keys');
+    this.body.new_arr_mastermatching=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-new_arr_mastermatching');
+
     this.productservice.postMasterReview(this.body)
       .subscribe(
         data => {
           this.res = data;
-          
+
           if (this.res['MatchingError']){
             this.errMsg = this.res['MatchingError'];
             // this.router.navigate(['home/prod-select']);
           }
           else {
-            this.AuditTrailService.storeOnLocalStorage(this.productservice.username, this.res);
+            this.AuditTrailService.storeOnLocalStorage(this.productservice.username,this.res);
+            this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master_review', this.res.master_review);
+            this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_frame_masterReview', this.res.tm_frame_masterReview);
+            this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-matches', this.res.matches);
+            this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_match_keys_ui', this.res.tm_match_keys_ui);
           }
                 },
                 error => {
                   this.errMsg = `Error: ${error.error.message}`;;
-                  }        
+                  }
       )
               }
   }
@@ -81,11 +87,9 @@ export class MasterSmeReviewComponent implements OnInit {
     // retrieve selected rows from UI grid
     const selectedNodes = this.agGrid.api.getSelectedNodes();
     const selectedData = selectedNodes.map(node => node.data );
-    console.log(selectedNodes)
     // const selectedData = selectedNodes;
     // set selected product data, saving it in the service
     this.SelectedRev = selectedData;
-    console.log(this.SelectedRev)
     this.productservice.setMasterReview(this.SelectedRev);
     // Navigate to new page
     this.router.navigate(['home/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review/sme-review']);

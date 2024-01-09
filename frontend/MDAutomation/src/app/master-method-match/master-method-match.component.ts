@@ -2,7 +2,7 @@ import { Component, OnInit, ViewChild, Inject } from '@angular/core';
 import { ProductService } from '../services/product.service';
 import { AgGridAngular } from 'ag-grid-angular';
 import { Router } from '@angular/router';
-import { LOCAL_STORAGE, StorageService } from 'ngx-webstorage-service';
+import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 import { AuditTrailService } from '../services/audit-trail.service';
 
 @Component({
@@ -18,16 +18,16 @@ export class MasterMethodMatchComponent implements OnInit {
   SelectedTM: any = [];
   errMsg: any = [];
 
-  constructor(private productservice: ProductService, private router: Router, @Inject(LOCAL_STORAGE) private storage: StorageService, private AuditTrailService: AuditTrailService) { }
+  constructor(private productservice: ProductService, private router: Router, @Inject(SESSION_STORAGE) private storage: StorageService, private AuditTrailService: AuditTrailService) { }
   columnDefs = [
     // { field: '', headerName: '', cellRenderer: this.checkseln.bind(this), checkboxSelection: true, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true},
-    { field: 'MASTER_GCAS', sortable: true, filter: true,  headerName: 'Master GCAS', resizable: true, suppressSizeToFit: true, checkboxSelection: true, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true},
-    { field: 'MASTER_VERSION', sortable: true, filter: true,  headerName: 'Master Rev', resizable: true, suppressSizeToFit: true},
-    { field: 'source_label_s_field', sortable: true, checkboxSelection: false, filter: true,  headerName: 'Source Label(s)', resizable: true, suppressSizeToFit: true, editable: true, headerCheckboxSelection: false, headerCheckboxSelectionFilteredOnly: false},
-    { field: 'incoming_method_id', sortable: true, filter: true,  headerName: 'ENOV Method ID', resizable: true, suppressSizeToFit: true},
-    { field: 'incoming_reportable_parameter', sortable: true, filter: true,  headerName: 'ENOV Reportable Parameter', resizable: true, suppressSizeToFit: true},
-    { field: 'existing_method_id', sortable: true, filter: true,  headerName: 'NEXUS Method ID', resizable: true, suppressSizeToFit: true, editable: true},
-    { field: 'existing_reportable_parameter', sortable: true, filter: true,  headerName: 'NEXUS Reportable Parameter', resizable: true, suppressSizeToFit: true, editable: true},
+    { field: 'MASTER_GCAS', sortable: true, filter: true,  headerName: 'Master GCAS', resizable: true, suppressSizeToFit: true, checkboxSelection: true, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true, minWidth:100, width: 130},
+    { field: 'MASTER_VERSION', sortable: true, filter: true,  headerName: 'Master Rev', resizable: true, suppressSizeToFit: true, minWidth:70, width: 70},
+    { field: 'source_label_s_field', sortable: true, checkboxSelection: false, filter: true,  headerName: 'Source Label(s)', resizable: true, suppressSizeToFit: true, editable: true, headerCheckboxSelection: false, headerCheckboxSelectionFilteredOnly: false, minWidth:100, width: 145},
+    { field: 'incoming_method_id', sortable: true, filter: true,  headerName: 'ENOV Method ID', resizable: true, suppressSizeToFit: true, minWidth:100, width: 380},
+    { field: 'incoming_reportable_parameter', sortable: true, filter: true,  headerName: 'ENOV Reportable Parameter', resizable: true, suppressSizeToFit: true, minWidth:100, width: 200},
+    { field: 'existing_method_id', sortable: true, filter: true,  headerName: 'NEXUS Method ID', resizable: true, suppressSizeToFit: true, editable: true, minWidth:100, width: 310},
+    { field: 'existing_reportable_parameter', sortable: true, filter: true,  headerName: 'NEXUS Reportable Parameter', resizable: true, suppressSizeToFit: true, editable: true, minWidth:200, width: 300},
     // { field: 'method_gcas', sortable: true, filter: true,  headerName: 'Method GCAS', resizable: true, suppressSizeToFit: true},
   ];
 
@@ -37,33 +37,38 @@ export class MasterMethodMatchComponent implements OnInit {
       this.router.navigate(['/'])
     }
     else if((this.storage.get(this.productservice.username)) && ('master_match' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===false)){
-      // console.log('check1')
       this.res = this.storage.get(this.productservice.username);
     }
     else if((this.storage.get(this.productservice.username)) && ('master_match' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===true)){
       this.res = this.storage.get(this.productservice.username);
     }
-    else 
+    else
     {
     // Retrieve test method data from backend through product service
-    this.body = this.productservice.getTMFrame();
-    console.log('check2')
-    // console.log(this.body,"tm comp")
+    this.body.test_methods = this.productservice.getTMFrame();
+    this.body.tm_frame_testmethod=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_frame_testmethod');
+    this.body.new_arr_masterframe=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-new_arr_masterframe');
+    this.body.product_load=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-product_load');
+    this.body.product_api_call=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-product_api_call');
     this.productservice.postMasterMatch(this.body)
       .subscribe(
         data => {
           this.res = data;
-          this.AuditTrailService.storeOnLocalStorage(this.productservice.username, this.res);
-          
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username,this.res);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master_match', this.res.master_match);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_match_keys', this.res.tm_match_keys);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_frame_mastermatching', this.res.tm_frame_mastermatching);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-new_arr_mastermatching', this.res.new_arr_mastermatching);
+
                 },
                 error => {
-                  
+
                   this.errMsg = error;
-                  
+
                   console.log(error,'antyhing');
                 }        )
               }
-    
+
   }
 
   onGridReady = (params: any) => {
@@ -84,11 +89,10 @@ export class MasterMethodMatchComponent implements OnInit {
     params.forEachNode((row: { id: any; }, index: any) => {
       params.getRowNode(row.id).selectThisNode(true);
     });
-    
+
   }
   getSelectedRows() {
     // retrieve selected rows from UI grid
-    console.log('click working')
     const selectedNodes = this.agGrid.api.getSelectedNodes();
     const selectedData = selectedNodes.map(node => node.data );
     // set selected product data, saving it in the service

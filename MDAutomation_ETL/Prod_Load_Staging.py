@@ -76,7 +76,7 @@ class Prod_Load_Staging:
 
         # product variant
         pv_frame = pd.DataFrame(
-            columns=['S_PRODVARIANTID', 'PRODVARIANTDESC', 'PRODVARIANTTYPE', 'PRODVARIANTRULEID', 'SAMPLINGPLANID',
+            columns=['S_PRODVARIANTID', 'PRODVARIANTDESC', 'PRODVARIANTTYPE', 'PRODVARIANTRULEID',
                      'SAMPLINGPLANVERSIONID', 'CURRENTSTATEID', 'PRODUCTID', 'MANUFACTURERADDRESSID',
                      'MANUFACTURERADDRESSTYPE', 'SUPPLIERADDRESSID', 'SUPPLIERADDRESSTYPE', 'USERSEQUENCE', 'NOTES',
                      'AUDITSEQUENCE', 'CREATEDT', 'CREATEBY', 'CREATETOOL', 'MODDT', 'MODBY', 'MODTOOL',
@@ -92,6 +92,7 @@ class Prod_Load_Staging:
         # SQL QUERY
         dsn_tns = cx_Oracle.makedsn(key.dest_cred.makedsn1, key.dest_cred.makedsn2, key.dest_cred.makedsn3)
         pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
+        print(self.key.dest_cred.user,self.key.dest_cred.password)
         conn = pool.acquire(user=self.key.dest_cred.user, password=self.key.dest_cred.password)
         # track only method
 
@@ -99,22 +100,15 @@ class Prod_Load_Staging:
         prod_var_id = pd.read_sql(sql, con=conn)
         pv_id = prod_var_id.max()
         pv_id = pv_id.str.lstrip('PV-')
+        pv_id = pv_id.str.lstrip('24-')
         pv_id = pv_id.str.lstrip('23-')
         pv_id = pv_id.str.lstrip('22-')
         pv_id = pv_id.str.lstrip('21-')
-        pv_id = pv_id.str.lstrip('20-')
+        #pv_id = pv_id.str.lstrip('20-')
 
-        # Create Product Variants without a supplier and manufacturer - this is a fix for the SAP Integration may be removed at a future date
-        #pv_frame['PRODVARIANTDESC'] = new_arr['S_GCAS'] + ' Common ' + new_arr['FP_SITECODE']
-        pv_frame['PRODVARIANTDESC'] = help.get_prodvariant_desc(new_arr,finished_product_list)
-        print('pv rame desc',pv_frame['PRODVARIANTDESC'])
-        pv_frame['PRODVARIANTTYPE'] = help.get_prodvariant_type(new_arr,finished_product_list)
-        print('pv frame type', pv_frame['PRODVARIANTTYPE'])
+        pv_frame['PRODVARIANTTYPE'] = help.get_prodvariant_type(new_arr, finished_product_list)
         pv_frame['PRODVARIANTRULEID'] = 'ManuallyAdjusted'
-        pv_frame['SAMPLINGPLANID'] = st.checkSamplingPlanId(product_api_call_list, new_arr)
         pv_frame['CURRENTSTATEID'] = 'Unqualified'
-        pv_frame['PRODUCTID'] =  prod_version +  help.get_prodvariant_id(new_arr,finished_product_list)
-        print('pv product id ' ,pv_frame['PRODUCTID'] )
         pv_frame['USERSEQUENCE'] = 1
         pv_frame['AUDITSEQUENCE'] = 1
         pv_frame['CREATEDT'] = today.strftime("%d-%b-%Y")
@@ -137,25 +131,32 @@ class Prod_Load_Staging:
         pv_frame['U_UNITSID'] = 'Each'
         pv_frame['U_AUTORELEASEFLAG'] = self.check_auto_batch_approval(product_api_call_list)
         pv_frame['U_TYPEOFWORK'] = self.select_type_of_work(product_api_call_list)
-        pv_frame['SPECID'] =  new_arr.apply(lambda x: help.spec_id_mods(x['S_APPLICATION'], x['S_TEST_GROUP'], x['S_GCAS'], x['FP_SITECODE']), axis = 1)
+        pv_frame['SPECID'] = self.specID_check(product_api_call_list, new_arr, help)
         pv_frame['SAVESPECVERSIONASCURRENT'] = 'Y'
         pv_frame['SPECVERSIONID'] = 'C'
         pv_frame['APPLYFLAG'] = 'N'
+        pv_frame_SamplingPlanID = st.checkSamplingPlanId(product_api_call_list, new_arr,
+                                                                      finished_product_list)
 
+        pv_sp = pd.DataFrame(pv_frame_SamplingPlanID, columns=['SAMPLINGPLANID'])
+        pv_frame['key'] = 1
+        pv_sp['key'] = 1
+        pv_frame = pd.merge(pv_sp, pv_frame, on='key').drop("key", 1)
+        pv_frame = pv_frame.drop_duplicates()
+        pv_frame = pv_frame.reset_index(drop=True)
+        pv_frame['PRODVARIANTDESC'] = help.get_prodvariant_desc(new_arr,finished_product_list)
+        pv_frame['PRODUCTID'] = help.get_product_id(new_arr,pv_frame['SAMPLINGPLANID'] ,finished_product_list,product_api_call_list)
         # Create Product Variants without a supplier and manufacturer
         pv_frame_ce = pd.DataFrame(
-            columns=['S_PRODVARIANTID', 'PRODVARIANTDESC', 'PRODVARIANTTYPE', 'PRODVARIANTRULEID', 'SAMPLINGPLANID',
+            columns=['S_PRODVARIANTID', 'PRODVARIANTDESC', 'PRODVARIANTTYPE', 'PRODVARIANTRULEID',
                      'SAMPLINGPLANVERSIONID', 'CURRENTSTATEID', 'PRODUCTID', 'MANUFACTURERADDRESSID',
                      'MANUFACTURERADDRESSTYPE', 'SUPPLIERADDRESSID', 'SUPPLIERADDRESSTYPE', 'USERSEQUENCE', 'NOTES',
                      'AUDITSEQUENCE', 'CREATEDT', 'CREATEBY', 'CREATETOOL', 'MODDT', 'MODBY', 'MODTOOL',
                      'PRODUCTIONSITEADDRESSID', 'PRODUCTIONSITEADDRESSTYPE', 'ACTIVEFLAG', 'U_COUNTRYOFSALES',
                      'U_REVISIONNUMBER', 'NOCOMPEQ_REM'])
-        pv_frame_ce['PRODVARIANTDESC'] = help.get_prodvariant_desc(new_arr,finished_product_list)
         pv_frame_ce['PRODVARIANTTYPE'] = help.get_prodvariant_type(new_arr,finished_product_list)
         pv_frame_ce['PRODVARIANTRULEID'] = 'ManuallyAdjusted'
-        pv_frame_ce['SAMPLINGPLANID'] = prod_version + st.checkSamplingPlanId(product_api_call_list, new_arr)
         pv_frame_ce['CURRENTSTATEID'] = 'Unqualified'
-        pv_frame_ce['PRODUCTID'] = prod_version + help.get_prodvariant_id(new_arr,finished_product_list)
         pv_frame_ce['USERSEQUENCE'] = 1
         pv_frame_ce['AUDITSEQUENCE'] = 1
         pv_frame_ce['CREATEDT'] = today.strftime("%d-%b-%Y")
@@ -180,10 +181,20 @@ class Prod_Load_Staging:
         pv_frame_ce['U_UNITSID'] = 'Each'
         pv_frame_ce['U_AUTORELEASEFLAG'] = self.check_auto_batch_approval(product_api_call_list)
         pv_frame_ce['U_TYPEOFWORK'] = self.select_type_of_work(product_api_call_list)
-        pv_frame_ce['SPECID'] = new_arr.apply(lambda x: help.spec_id_mods(x['S_APPLICATION'], x['S_TEST_GROUP'], x['S_GCAS'], x['FP_SITECODE']), axis=1)
+        pv_frame_ce['SPECID'] = self.specID_check(product_api_call_list, new_arr, help)
         pv_frame_ce['SAVESPECVERSIONASCURRENT'] = 'Y'
         pv_frame_ce['SPECVERSIONID'] = 'C'
         pv_frame_ce['APPLYFLAG'] = 'N'
+        pv_frame_ce_SamplingPlanID = st.checkSamplingPlanId(product_api_call_list, new_arr,
+                                                          finished_product_list)
+        pv_ce_sp = pd.DataFrame(pv_frame_ce_SamplingPlanID, columns=['SAMPLINGPLANID'])
+        pv_frame_ce['key'] = 1
+        pv_ce_sp['key'] = 1
+        pv_frame_ce = pd.merge(pv_ce_sp, pv_frame_ce, on='key').drop("key", 1)
+        pv_frame_ce = pv_frame_ce.drop_duplicates()
+        pv_frame_ce = pv_frame_ce.reset_index(drop=True)
+        pv_frame_ce['PRODVARIANTDESC'] = help.get_prodvariant_desc(new_arr,finished_product_list)
+        pv_frame_ce['PRODUCTID'] = help.get_product_id(new_arr,pv_frame_ce['SAMPLINGPLANID'] ,finished_product_list,product_api_call_list)
         frames = [pv_frame, pv_frame_ce]
         pv_frame = pd.concat(frames)
 
@@ -197,12 +208,12 @@ class Prod_Load_Staging:
         pad = id_df['ID']
         pad = pad.astype(str).str.zfill(8)
         pv_frame['S_PRODVARIANTID'] = 'PV-' + pad
-
         # Load hardcoded values
         pv_frame['CURRENTSTATEID'] = 'Unqualified'
 
         # Trim spaces from dataframe
         pv_frame = help.cleanup_dataframe(pv_frame)
+
         # # Take highest version ID from LV system and assign if incoming products exists else productversionid=1 as default
         # create sql string required to filter in where clause data from database
         product_id_frame = pv_frame['PRODUCTID']
@@ -229,20 +240,16 @@ class Prod_Load_Staging:
                                 productionsiteaddressid,
                                 samplingplanid as E_SAMPLINGPLANID
                                 from s_prodvariant
-                                where productid in ({0}) and productionsiteaddressid = {1} 
+                                where productid in ({0}) and productionsiteaddressid in ({1}) 
                                 and activeflag = 'Y' '''.format(product_id_sql_string, sitecode)
-        print('sql_prodVarId' , sql_prodVarId)
         prodvar_exist = pd.read_sql(sql_prodVarId, con=conn)
         prodvar_exist = prodvar_exist.fillna('')
 
         if prodvar_exist.empty:
-
-            print('pv exits')
             pv_frame = pv_frame.copy().fillna('')
             update_pv_frame = pv_frame[pv_frame['SAMPLINGPLANID'] == 'No Samples']
             # No existing product variants
         else:
-            print('pv  not exits')
             prodvar_exist['KEY'] = prodvar_exist['PRODUCTID'] + prodvar_exist['E_SUPPLIERADDRESSID']
             pv_frame['KEY'] = pv_frame['PRODUCTID'] + pv_frame['SUPPLIERADDRESSID']
 
@@ -290,3 +297,11 @@ class Prod_Load_Staging:
     def select_type_of_work(self, product_api_call_list):
         for i in product_api_call_list:
             return i['typeOfWorks']
+
+    def specID_check(self,product_api_call_list ,new_arr ,help):
+        for i in product_api_call_list:
+            if i["SamplingPlanId"] == "":
+                return ""
+            else:
+                return  new_arr.apply(lambda x: help.spec_id_mods(x['S_APPLICATION'], x['S_TEST_GROUP'], x['S_GCAS'], x['FP_SITECODE']),
+                      axis=1)

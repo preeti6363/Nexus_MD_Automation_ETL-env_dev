@@ -6,7 +6,7 @@ import { FormControl, FormGroup } from '@angular/forms';
 import { AgGridAngular } from 'ag-grid-angular';
 import { Routes, RouterModule, Router } from '@angular/router';
 import { AuditTrailService } from '../services/audit-trail.service';
-import { LOCAL_STORAGE, StorageService } from 'ngx-webstorage-service';
+import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 
 @Component({
   selector: 'app-product',
@@ -21,10 +21,10 @@ export class ProductComponent implements OnInit {
   SelectedProd: any = [];
   public data: any = [];
   errorMsg = '';
-  constructor(private productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(LOCAL_STORAGE) private storage: StorageService) { }
+  constructor(private productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService) { }
   // Column properties for Ag-Grid
   columnDefs = [
-    { field: 'U_REFERENCEKEY', sortable: true, filter: true, checkboxSelection: true, headerName: 'Part GCAS',  resizable: true, suppressSizeToFit: false, sort: 'asc', headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true},
+    { field: 'U_REFERENCEKEY', sortable: true, filter: true, checkboxSelection: true, headerName: 'Part GCAS',  resizable: true, suppressSizeToFit: false, sort: 'asc', headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true, minWidth: 150},
     { field: 'SAMPLETYPEID', sortable: true, filter: true, headerName: 'Part Type', resizable: true, suppressSizeToFit: false },
     { field: 'PRODUCTCLASSIFICATION', sortable: true, filter: true, headerName: 'Part Classification', resizable: true, suppressSizeToFit: false },
     { field: 'PRODUCTDESC', sortable: true, filter: true, headerName: 'Part Description', resizable: true, suppressSizeToFit: false },
@@ -38,14 +38,8 @@ export class ProductComponent implements OnInit {
       this.productservice.logout()
       this.router.navigate(['/'])
     }
-    // else if(!this.storage.get(this.ProductService.username)){
-    //   console.log(this.ProductService.username)
-    //   console.log(this.storage.get(this.ProductService.username))
-    //   this.res = this.storage.get(this.ProductService.username)
-    // }
+
     else if ((this.storage.get(this.productservice.username)) && ('products' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===false)){
-      console.log('loading from local storage')
-      console.log(this.storage.get(this.productservice.username))
       this.res = this.storage.get(this.productservice.username);
 
     }
@@ -54,13 +48,11 @@ export class ProductComponent implements OnInit {
     }
     else
     {
-      console.log(this.res);
       this.res = this.productservice.getProductFrame();
-      this.AuditTrailService.storeOnLocalStorage(this.productservice.username, this.res);
-  }
-  // else {
-  //   console.log(this.res)
-  // }
+      this.AuditTrailService.storeOnLocalStorage(this.productservice.username,this.res);
+      this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-product_load', this.res.product_load);
+      this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-product_api_call', this.res.product_api_call);
+    }
 }
 
   onGridReady(params: { api: { sizeColumnsToFit: () => void; }; }) {
@@ -93,7 +85,7 @@ export class ProductComponent implements OnInit {
         formulationItem++;
       }
     }
-    if(finishedItem==1 && formulationItem<1){
+    if((finishedItem==1 || finishedItem>1) && formulationItem<1){
       this.errorMsg = 'Please select Formulation Part with Finished Product Part Type!!!';
       return;
     }
@@ -101,15 +93,6 @@ export class ProductComponent implements OnInit {
     // set selected product data, saving it in the service
     this.SelectedProd = selectedData;
     this.productservice.setProductSelect(this.SelectedProd);
-    // this.ProductService.postTestMethod(this.SelectedProd)
-    //   .subscribe(
-    //     data => {
-    //       this.body = data;
-    //       console.log(this.body)
-    //       this.ProductService.setProductSelect(this.body)
-    //     }
-    //   )
-    // Navigate to new page
     this.router.navigate(['home/prod-select/prod/master-frame']);
   }
   returnWelcome() {

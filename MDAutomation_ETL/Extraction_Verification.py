@@ -73,15 +73,6 @@ class Extraction_Verification:
         # os.chdir(key.ch_dir)
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
-        # # Queries nx_migrate database to create source dataframe
-        # no_bat_df2, df_methods, df_componentEquivalents = self.construct_initial_query(gcas_str, site_code_str, help)
-        # if (no_bat_df2.__contains__('not found') ):
-        #     print(no_bat_df2,  'no_bat_df2')
-        #     return no_bat_df2, '', ''
-
-        # split rows with multiple GCAS and splitting characters into multiple rows
-        # new_arr = self.enovia_row_splitting(no_bat_df2)
-
         # MERGE BAT AND NON BAT
         new_arr = new_arr.merge(df_methods, left_on=['S_GCAS', 'BAP_VERSION', 'S_TM_NAME'],
                                 right_on=['NAME', 'REVISION', 'TEST_METHOD_NAME'], how='left')
@@ -127,9 +118,7 @@ class Extraction_Verification:
         new_arr_list = []
         df_componentEquivalents_list = []
         # iterates over 3 lists and till all are exhausted
-        print('getting multiple')
         for (a, b) in itertools.zip_longest(gcas_str, site_code_str):
-            print(a, b)
             # new_arr_new, units_dict_new, df_componentEquivalents_new = self.data_pull(a, b, help, test, site_info, key)
             new_arr_new, df_methods, df_componentEquivalents_new = self.construct_initial_query(a, b, help)
             if (new_arr_new.__contains__('not found')):
@@ -169,9 +158,9 @@ class Extraction_Verification:
             self.help.caselessContains(input_arr.S_TEST_GROUP, "as received"))))]
         rohFrame1 = input_arr[((input_arr.BAP_SAP_TYPE == 'FERT'))]
         rohFrame = pd.concat([rohFrame, rohFrame1])
-        rohFrame.loc[((rohFrame['ACTION_REQUIRED'] == 'REPORT') & (
+        rohFrame.loc[((rohFrame['ACTION_REQUIRED'] == 'REPORT') | (rohFrame['ACTION_REQUIRED'] == 'CONTROL') & (
             ~(rohFrame['S_APPLICATION'].str.lower().str.contains('recontrol', regex=True)))), 'isVendorMethod'] = True
-        rohFrame.loc[((rohFrame['ACTION_REQUIRED'] == 'REPORT') & (
+        rohFrame.loc[((rohFrame['ACTION_REQUIRED'] == 'REPORT') | (rohFrame['ACTION_REQUIRED'] == 'CONTROL') & (
             (rohFrame['S_APPLICATION'].str.lower().str.contains('recontrol', regex=True)))), 'isInternalMethod'] = True
         rohFrame.loc[((rohFrame['PLANT_TESTING_LEVEL'] == 'F') | (
                 rohFrame.PLANT_TESTING_LEVEL == 'FR')), 'isInternalMethod'] = True
@@ -228,7 +217,7 @@ class Extraction_Verification:
         # connection = pyodbc.connect(
         #     r'DRIVER={ODBC Driver 13 for SQL Server};Server=azw-nxautomwind;Database=azw-nxautowind;Trusted_Connection=yes;')
         driver = (r'DRIVER={ODBC Driver 13 for SQL Server};Server=%s;Database=%s;Trusted_Connection=yes;' % (
-        self.key.server, self.key.database))
+            self.key.server, self.key.database))
         connection = pyodbc.connect(r'%s' % driver)
         # connection = pyodbc.connect(
         #     r'DRIVER={ODBC Driver 13 for SQL Server};Server=%s;Database=%s;Trusted_Connection=yes;') %(self.key.server ,self.key.database)
@@ -687,17 +676,22 @@ class Extraction_Verification:
         # Patrick Bray    Jul-2020    Created     UKN
         # ---------------------------------------------------------------------------
         new_arr.loc[new_arr[
-            ['S_GCAS', 'S_CHARACTERISTIC', 'S_CHARACTERISTIC_SPECIFICS', 'S_TEST_GROUP', 'PLANT_TESTING_LEVEL',
-             'S_METHOD_VERSION', 'S_TM_NAME', 'TEST_METHOD_LOGIC', 'TEST_METHOD_ORIGIN', 'S_OTHER_TEST_METHOD_NUMBER',
-             'TEST_METHOD_REF_DOC_NAME', 'S_SAMPLING', 'SUBGROUP', 'PLANT_TESTING_RETESTING', 'ACTION_REQUIRED',
-             'CRITICALITY_FACTOR']].duplicated(keep=False), 'isCharacterDuplicate'] = True
+                        ['S_GCAS', 'S_CHARACTERISTIC', 'S_CHARACTERISTIC_SPECIFICS', 'S_TEST_GROUP',
+                         'PLANT_TESTING_LEVEL',
+                         'S_METHOD_VERSION', 'S_TM_NAME', 'TEST_METHOD_LOGIC', 'TEST_METHOD_ORIGIN',
+                         'S_OTHER_TEST_METHOD_NUMBER',
+                         'TEST_METHOD_REF_DOC_NAME', 'S_SAMPLING', 'SUBGROUP', 'PLANT_TESTING_RETESTING',
+                         'ACTION_REQUIRED',
+                         'CRITICALITY_FACTOR']].duplicated(keep=False), 'isCharacterDuplicate'] = True
         new_arr.isCharacterDuplicate = new_arr.isCharacterDuplicate.fillna(False)
 
         new_arr.loc[new_arr[
-            ['S_GCAS', 'S_CHARACTERISTIC', 'S_CHARACTERISTIC_SPECIFICS', 'S_TEST_METHOD_SPECIFICS', 'S_TEST_GROUP',
-             'S_SAMPLING', 'PLANT_TESTING_LEVEL', 'S_METHOD_VERSION', 'S_TM_NAME', 'TEST_METHOD_LOGIC',
-             'TEST_METHOD_ORIGIN', 'S_OTHER_TEST_METHOD_NUMBER', 'PLANT_TESTING_RETESTING', 'S_APPLICATION',
-             'ACTION_REQUIRED', 'CRITICALITY_FACTOR']].duplicated(keep=False), 'isCharacterStillDuplicate'] = True
+                        ['S_GCAS', 'S_CHARACTERISTIC', 'S_CHARACTERISTIC_SPECIFICS', 'S_TEST_METHOD_SPECIFICS',
+                         'S_TEST_GROUP',
+                         'S_SAMPLING', 'PLANT_TESTING_LEVEL', 'S_METHOD_VERSION', 'S_TM_NAME', 'TEST_METHOD_LOGIC',
+                         'TEST_METHOD_ORIGIN', 'S_OTHER_TEST_METHOD_NUMBER', 'PLANT_TESTING_RETESTING', 'S_APPLICATION',
+                         'ACTION_REQUIRED', 'CRITICALITY_FACTOR']].duplicated(
+            keep=False), 'isCharacterStillDuplicate'] = True
         new_arr.isCharacterStillDuplicate = new_arr.isCharacterStillDuplicate.fillna(False)
 
         return new_arr
@@ -806,24 +800,16 @@ class Extraction_Verification:
                         'Frequency']
         df_specs = df_specs[(~df_specs['CHARACTERISTICS'].isin(process_char))]
 
-        # Option to split data output by TYPE
-        # df_parts = df_parts[(df_parts["TYPE"].str.contains('Packag'))]
-        # df_parts = df_parts[(df_parts["TYPE"].str.contains('Raw Material'))]
-        # df_parts = df_parts[(df_parts["TYPE"].str.contains('Formul'))]
-
-        # Apply idxmax() and use .loc() on dataframe to filter the rows with max values:
-        # version = df_methods['TEST_METHOD_REVISION'].astype(str).replace('', '', regex=True)
-        # print ("VERSION")
-        # print (version)
-        # df_methods.loc[df_methods.groupby(["NAME", "REVISION", "TYPE", "TEST_METHOD_NAME"])["TEST_METHOD_REVISION"].idxmax()]
-
         # MERGE DATA FRAMES
         no_bat_df2 = pd.merge(df_parts, df_plants, how='inner', on=['NAME', 'REVISION', 'TYPE'])
         help.excel(no_bat_df2, 'v_no_bat_df2_NoSpecs')
 
+        # help.upload_file_to_azure_blob_with_sas(no_bat_df2 ,"v_no_bat_df2_NoSpecs")
+
         no_bat_df2 = pd.merge(no_bat_df2, df_specs, how='inner', left_on=['NAME', 'REVISION', 'TYPE'],
                               right_on=['NAME', 'REVISION', 'TYPE'])
         help.excel(no_bat_df2, 'v_no_bat_df2_Specs')
+        # help.upload_file_to_azure_blob_with_sas(no_bat_df2, "v_no_bat_df2_Specs_new")
         df_componentEquivalents = pd.merge(df_parts, df_componentEquivalents, how='left',
                                            left_on=['NAME', 'REVISION', 'TYPE'],
                                            right_on=['PART_NAME', 'PART_REVISION', 'PART_TYPE'])
@@ -1071,9 +1057,39 @@ class Extraction_Verification:
         sname = user_data[user_data['LOGONNAME'].str.contains(username, case=False, na=False)]
         if not tnum.empty:
             tn = tnum['SYSUSERID'].values[0]
+            print('tn', tn)
             return tn
         elif not sname.empty:
             sn = sname['LOGONNAME'].values[0]
+            print('sn', sn)
             return sn
         else:
             return ("Invalid")
+
+    def get_retain_samples(self):
+        dsn_tns = cx_Oracle.makedsn(self.key.def_cred.makedsn1, self.key.def_cred.makedsn2, self.key.def_cred.makedsn3)
+        pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
+        # pool.close(force=True)
+        conn = pool.acquire(user=self.key.def_cred.user, password=self.key.def_cred.password)
+
+        sql = '''select S_SAMPLEID from s_sample where S_SAMPLEID like 'Retain%' OR  S_SAMPLEID like 'ReceptReq%'   
+        and ACTIVEFLAG = 'Y' '''
+        samples_data = pd.read_sql(sql, con=conn)
+        conn.close()
+        return samples_data
+
+    def check_sampling_plan_id(self, samplingplan_table):
+        samplingplanidSeries = samplingplan_table['S_SAMPLINGPLANID']
+        samplingplanid = self.help.generate_unique_sql_string(samplingplanidSeries, sep=',', are_strings=True)
+        sql = 'select s_samplingplanid from s_samplingplan where  s_samplingplanid IN ({0})'.format(samplingplanid)
+        s_samplingplanid = self.custom_sql_query_mda(sql)
+        s_samplingplanid = s_samplingplanid.values
+        print("s_samplingplanid" ,s_samplingplanid)
+
+        if len(s_samplingplanid) > 0:
+            print('Plan exits')
+            return False
+        else:
+            print('Plan does not exits')
+            return True
+

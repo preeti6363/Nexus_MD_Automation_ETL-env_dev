@@ -23,10 +23,10 @@ cursor: pointer;
 width: 100px;
 height: 30px;
 }
-.button1 {background-color: #4CAF50;} 
-.button2 {background-color: #ff0000;} 
+.button1 {background-color: #4CAF50;}
+.button2 {background-color: #ff0000;}
 
-.center-align{ 
+.center-align{
   height: 14em;
   display: flex;
   align-items: center;

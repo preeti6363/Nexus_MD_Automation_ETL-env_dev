@@ -3,7 +3,7 @@ import { ProductService } from '../services/product.service';
 import { AgGridAngular } from 'ag-grid-angular';
 import { Router } from '@angular/router';
 import { AuditTrailService } from '../services/audit-trail.service';
-import { LOCAL_STORAGE, StorageService } from 'ngx-webstorage-service';
+import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 
 @Component({
   selector: 'app-sme-review',
@@ -18,7 +18,7 @@ export class SmeReviewComponent implements OnInit {
   SelectedRev: any = [];
   errMsg: any = '';
 
-  constructor(private productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(LOCAL_STORAGE) private storage: StorageService) { }
+  constructor(private productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService) { }
   columnDefs = [
     { field: '', headerName: '', checkboxSelection: true, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true},
     { field: 'JoinKey', sortable: true, filter: true,  headerName: 'Part GCAS', resizable: true, suppressSizeToFit: false},
@@ -38,23 +38,23 @@ export class SmeReviewComponent implements OnInit {
       this.router.navigate(['/'])
     }
     else if ((this.storage.get(this.productservice.username)) && ('review_frame' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===false)){
-      // console.log(this.storage.get(this.productservice.username))
       this.res = this.storage.get(this.productservice.username);
-      // this.productservice.postTestMethod(this.res)
     }
     else if((this.storage.get(this.productservice.username)) && ('review_frame' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===true)){
       this.res = this.AuditTrailService.AuditValues;
     }
-    else 
+    else
     {
     // Retrieve test method data from backend through product service
-    this.body = this.productservice.getMasterReview()
-    // console.log(this.body,"tm comp")
+    this.body.tm_frame_masterReview=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_frame_masterReview');
+    this.body.master_review=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-master_review');
     this.productservice.postSMEReview(this.body)
       .subscribe(
         data => {
           this.res = data;
-          this.AuditTrailService.storeOnLocalStorage(this.productservice.username, this.res);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username,this.res);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-sme-review', this.res.review_frame);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master_tmrev', this.res.master_tmrev);
           if (this.res['MethodMatchError']){
             this.errMsg = this.res['MethodMatchError'];
             // this.router.navigate(['home/prod-select']);
@@ -62,7 +62,7 @@ export class SmeReviewComponent implements OnInit {
                 },
                 error => {
                   this.errMsg = `Error: ${error.error.message}`;
-                  }        
+                  }
       )
               }
   }
@@ -77,7 +77,7 @@ export class SmeReviewComponent implements OnInit {
       params.forEachNode((row: { id: any; }, index: any) => {
         params.getRowNode(row.id).selectThisNode(true);
       });
-    
+
   }
 
   onGridReady(params: { api: { sizeColumnsToFit: () => void; }; }) {
@@ -90,11 +90,10 @@ export class SmeReviewComponent implements OnInit {
     // retrieve selected rows from UI grid
     const selectedNodes = this.agGrid.api.getSelectedNodes();
     const selectedData = selectedNodes.map(node => node.data );
-    console.log(selectedNodes)
     // const selectedData = selectedNodes;
     // set selected product data, saving it in the service
     this.SelectedRev = selectedData;
-    
+
     this.productservice.setReviewFrame(this.SelectedRev);
     // Navigate to new page
     this.router.navigate(['home/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review/sme-review/model-assign']);

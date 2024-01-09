@@ -1,3 +1,4 @@
+import cx_Oracle
 import numpy as np
 import pandas as pd
 import pickle
@@ -15,12 +16,16 @@ from fuzzywuzzy import fuzz
 import uuid
 from pathlib import Path
 import requests
+from io import BytesIO
 import itertools
 from MDAutomation_ETL.Extraction_Verification import Extraction_Verification
 from MDAutomation_ETL.Testing import Testing
 from MDAutomation_ETL.Site_Info import Site_Info
 from MDAutomation_ETL.MD_Load_Key import MD_Load_Key
 import requests
+from azure.storage.blob import BlobServiceClient, BlobClient, generate_blob_sas, BlobSasPermissions
+from azure.identity import DefaultAzureCredential
+from azure.storage.blob import BlobServiceClient, BlobClient, ContentSettings
 
 site_info = Site_Info()
 key = MD_Load_Key()  # add to security and path
@@ -41,10 +46,12 @@ class helper_functions:
         test_group = test_group.upper()
         application = application.upper()
         # if application.contains("RECONTROL", flags=re.IGNORECASE, regex=True) == True | test_group.contains("BULK RECONTROL", flags=re.IGNORECASE, regex=True) == True:
-        if "RECONTROL" in application or "BULK RECONTROL" in test_group or 'aged product' in test_group.lower():
+        if "RECONTROL REUSE" in application or "BULK RECONTROL" in test_group or 'aged product' in test_group.lower():
             return (product_gcas + "_Common_AP_" + sitecode)  # change to AP?
         elif "PACKED" in test_group:
             return (product_gcas + "_Common_PACK_" + sitecode)
+        elif "BULK RELEASE" in test_group:
+            return (product_gcas + "_Common_BR_" + sitecode)
         # elif test_group.contains("STABILITY", flags=re.IGNORECASE, regex=True) == True:
         elif 'IN PROCESS' in test_group:  # PB_EDIT 5-18
             return (product_gcas + '_Common_IP_' + sitecode)
@@ -192,14 +199,16 @@ class helper_functions:
 
     def create_review_file(self, pv_frame, prod_frame, tm_frame, new_arr, spec_frame_new_arr,
                            sampling_plan_frame_new_arr):
+        file_name = 'Review Data before Load ' + datetime.now().strftime(" %m_%d %H_%M_%S") + '.xlsx'
         with pd.ExcelWriter(
-                key.path + 'Review Data before Load ' + datetime.now().strftime(" %m_%d %H_%M_%S") + '.xlsx') as writer:
+                key.path + file_name) as writer:
             pv_frame.drop(columns='S_PRODVARIANTID').to_excel(writer, sheet_name='Product Variant')
             prod_frame.to_excel(writer, sheet_name='Product')
             pd.merge(tm_frame, new_arr, left_on=['JoinIndex', 'JoinKey'], right_on=['index1', 'S_GCAS'],
                      how='left').to_excel(writer, sheet_name='Test Method')
             spec_frame_new_arr.to_excel(writer, sheet_name='Specification')
             sampling_plan_frame_new_arr.to_excel(writer, sheet_name='Sampling Plan')
+        self.upload_review_file_to_azure_blob_with_sas(key.path,file_name)
 
     # Write CSV files to PG SharePoint drive and also add path in md_load_key file.
     def excel_PGDir(self, table, tag):
@@ -280,6 +289,7 @@ class helper_functions:
             name = self.origin_remover(name)  # removes origin from all words in string except for the first
         if characteristic.lower() == 'identification':
             name = name + ' ' + characteristic_specifics
+        print("name", name)
         return name
 
     def origin_remover(self, tm_name):
@@ -1661,16 +1671,16 @@ class helper_functions:
         for i in prodvariant_list:
             return i[2]
 
-    def prodvariant_addSDISpec_api_call(self, prodvariantid_list, prodvariant_list, key_productvariant_addsdispec):
+    def prodvariant_addSDISpec_api_call(self, prodvariantid_list, prodvariant_addspec_list,
+                                        key_productvariant_addsdispec):
         '''
         AddSDISpec  API call to create additional spec in product variant
         '''
         list_val = []
-
-        for i in prodvariantid_list:
+        for (i, j) in itertools.zip_longest(prodvariantid_list, prodvariant_addspec_list):
             list_val.append('LV_ProdVariant')
             list_val.append(i)
-            list_val.append(self.getscid(prodvariant_list))
+            list_val.append(j[2])
             list_val.append('Y')
             list_val.append('C')
             list_val.append('N')
@@ -1679,7 +1689,6 @@ class helper_functions:
         nested_dict_addsdispec = []
         for i in range(len(nested_val_addsdispec)):
             nested_dict_addsdispec.append(dict(zip(key_productvariant_addsdispec, nested_val_addsdispec[i])))
-
         return nested_dict_addsdispec
 
     def prodvariant_editSDISpec_api_call(self, prodvariantid_list, prodvariant_list, key_productvariant_addsdispec):
@@ -1989,7 +1998,6 @@ class helper_functions:
 
     def tm_frame_casting(self, tm_frame):
         tm_frame['TestMethodVersionID'] = tm_frame['TestMethodVersionID'].astype(int)
-        print('TM frame casting', tm_frame['TestMethodVersionID'])
         tm_frame['Department'] = tm_frame['Department'].astype(str)
         tm_frame['ParamListVersionID'] = tm_frame['ParamListVersionID'].astype(int)
         tm_frame['ParamSequence'] = tm_frame['ParamSequence'].astype(int)
@@ -2441,7 +2449,6 @@ class helper_functions:
 
     def get_change_log(self, changelogid=False, changerequestid=False, linksdcid=False, linkkeyid1=False,
                        linkkeyid2=False):
-        print('Quering Change Log Records...')
         # Gets all the attributes and assigns them to a dictionary.
         attributes = locals()
 
@@ -2450,17 +2457,13 @@ class helper_functions:
         for key, value in attributes.items():
             if key != 'self' and value:
                 where += " AND " + str(key) + " = '" + str(value) + "'"
-
+        dsn_tns = cx_Oracle.makedsn(self.key.def_cred.makedsn1, self.key.def_cred.makedsn2, self.key.def_cred.makedsn3)
+        pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
+        conn = pool.acquire(user=self.key.def_cred.user, password=self.key.def_cred.password)
         sql = "SELECT * FROM LV_SENSORY_PROD.CHANGELOG " + where
-        df = self.query_oracle_to_df(sql)
-
-        return df
-
-    def query_oracle_to_df(self, sql):
-        # os.chdir(key.ch_dir)
-        # df = pd.read_sql_query(sql, con=key.conn_mdps())
-        df = pd.read_sql_query(sql, con=key.conn)
+        df = pd.read_sql_query(sql, con=conn)
         df = df.rename(columns=str.lower)
+        conn.close()
         return df
 
     def checkin_changelog(self, changelogid, headers, verify):
@@ -2486,44 +2489,66 @@ class helper_functions:
         return response
 
     def get_finished_product(self, result):
+        finished_data = []
         for product in result:
             if product['PRODUCTCLASSIFICATION'] == 'Finished Product Part':
                 data = {
                     "PRODVARIANTTYPE": product['SAMPLETYPEID'],
                     "S_PRODUCTID": product['S_PRODUCTID']
                 }
-                return data
+                finished_data.append(data)
+            # else:
+            #     data = {
+            #         "PRODVARIANTTYPE": product['SAMPLETYPEID'],
+            #         "S_PRODUCTID": product['S_PRODUCTID']
+            #     }
+            #     finished_data.append(data)
+        return finished_data
 
     def get_prodvariant_desc(self, new_arr, finished_product_list):
-        if finished_product_list != [None]:
+        desc = []
+        if finished_product_list != []:
             for fp in finished_product_list:
-                return fp['S_PRODUCTID'] + ' Common ' + new_arr['FP_SITECODE']
+                desc.append(fp['S_PRODUCTID'] + ' Common ' + new_arr['FP_SITECODE'])
         else:
-            return new_arr['S_GCAS'] + ' Common ' + new_arr['FP_SITECODE']
+            desc.append(new_arr['S_GCAS'] + ' Common ' + new_arr['FP_SITECODE'])
+        return pd.DataFrame(desc).reset_index(drop=True)
 
     def get_prodvariant_id(self, new_arr, finished_product_list):
-        if finished_product_list != [None]:
-            for fp in finished_product_list:
-                return fp['S_PRODUCTID']
+        if finished_product_list != []:
+            return [x['S_PRODUCTID'] for x in finished_product_list if type(x) == dict]
         else:
             return new_arr['S_GCAS']
 
+    def get_product_id(self, new_arr,product_data ,finished_product_list,product_api_call_list):
+        product_list = product_data.tolist()
+        list = []
+        for sm in product_api_call_list:
+            if finished_product_list != [] and sm['SamplingPlanId']:
+                return [x['S_PRODUCTID'] for x in finished_product_list if type(x) == dict]
+            elif finished_product_list != [] and not sm['SamplingPlanId']:
+                for l in product_list:
+                    sep = '_'
+                    l = str(l)
+                    n = l.split(sep, 1)[0]
+                    list.append(n)
+                return list
+            else:
+                return new_arr['S_GCAS']
     def get_prodvariant_type(self, new_arr, finished_product_list):
-        if finished_product_list != [None]:
-            for fp in finished_product_list:
-                return fp['PRODVARIANTTYPE']
+        if finished_product_list != []:
+            return [x['PRODVARIANTTYPE'] for x in finished_product_list if type(x) == dict]
         else:
             return new_arr.apply(lambda x: self.rawmats(x['BAP_SAP_TYPE']), axis=1)
 
     def get_product_list(self, result, finished_product_list):
-        if finished_product_list != [None]:
+        if finished_product_list != []:
             return [x['S_PRODUCTID'] for x in finished_product_list if type(x) == dict]
 
         else:
             return [x['U_REFERENCEKEY'] for x in result if type(x) == dict]
 
     def template_selection(self, product_api_call_list, sp_sourceLabel_list):
-        # for  in product_api_call_list:
         template_list = []
         sp_sourceLabel_list_values = sp_sourceLabel_list.values.tolist()
         for sourceLabel_list_values in sp_sourceLabel_list_values:
@@ -2538,3 +2563,37 @@ class helper_functions:
                 template_list.append(source_template)
         df = pd.DataFrame(template_list)
         return df
+
+    # Call the function to upload the file to Azure Blob Storage using SAS token
+    def upload_file_to_azure_blob_with_sas(self, azure_blob_data, tag):
+        try:
+            file_name = tag + datetime.now().strftime(" %m_%d %H_%M_%S") + '.csv'
+            file_data = azure_blob_data.to_csv(None, sep=",")
+            account_url = f"https://{key.azure_storage_account}.blob.core.windows.net"
+            # blob_service_client = BlobServiceClient(account_url)
+            blob_url_with_sas = f"{account_url}/{key.azure_container_name}/{file_name}?{key.sas_token}"
+            # Get a BlobClient using the blob URL with SAS token
+            blob_client = BlobClient.from_blob_url(blob_url_with_sas)
+            # Upload the file to Azure Blob Storage
+            blob_client.upload_blob(file_data)
+            return True  # Successful upload
+        except Exception as e:
+            # Handle any exceptions that might occur during the upload
+            print(f"An error occurred: {str(e)}")
+            return False  # Upload failed
+
+    def upload_review_file_to_azure_blob_with_sas(self, file_path, file_name):
+        try:
+            account_url = f"https://{key.azure_storage_account}.blob.core.windows.net"
+            blob_url_with_sas = f"{account_url}/{key.azure_container_name}/{file_name}?{key.sas_token}"
+            # Get a BlobClient using the blob URL with SAS token
+            blob_client = BlobClient.from_blob_url(blob_url_with_sas)
+            # Upload the file to Azure Blob Storage
+            with open(file_path + file_name, "rb") as data:
+                blob_client.upload_blob(data, overwrite=True)
+            return True  # Successful upload
+
+        except Exception as e:
+            # Handle any exceptions that might occur during the upload
+            print(f"An error occurred: {str(e)}")
+            return False  # Upload failed
