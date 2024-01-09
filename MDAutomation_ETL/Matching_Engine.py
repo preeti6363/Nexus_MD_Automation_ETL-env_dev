@@ -109,7 +109,6 @@ class Matching_Engine:
         sql = '''select distinct incoming_method_id as "incoming_method_id", incoming_reportable_parameter as "incoming_reportable_parameter", existing_method_id as "existing_method_id", existing_reportable_parameter as "existing_reportable_parameter", tm_gcas as "tm_gcas" 
         from a_trn_method_approved where {}
         '''.format(applysql)
-        #print("match sql from Nexus", sql)
         # dsn_tns = cx_Oracle.makedsn(self.key.source_cred.makedsn1, self.key.source_cred.makedsn2, self.key.source_cred.makedsn3)
         # conn = cx_Oracle.connect(user=self.key.source_cred.user, password=self.key.source_cred.password, dsn=dsn_tns)
         #conn = pyodbc.connect(r'DRIVER={ODBC Driver 13 for SQL Server};Server=azw-nxautomwind;Database=azw-nxautowind;Trusted_Connection=yes;')
@@ -511,13 +510,11 @@ class Matching_Engine:
         matches.loc[matches['Approve Match'] == 'Y', 'match_bool'] = 'T'
         matches = matches.drop(['Approve Match'], axis = 1)
         matches = pd.merge(matches, tm_frame[['GeneratedTMID', 'SuggestedParameter', 'JoinIndex', 'JoinKey','TestMethodID']], how = 'inner', on = ['GeneratedTMID', 'SuggestedParameter','JoinKey'])
-        matches.to_csv("C:/MD_ETL/backupfolder_do not delete/matchesbefore.csv")
         matches = matches.fillna('')
         # matches['JoinIndex'] = matches['JoinIndex'].astype(str)
         # new_arr['index1'] = new_arr['index1'].astype(str)
         
         matches = pd.merge(matches, new_arr, how = 'inner', left_on = ['JoinIndex', 'JoinKey','dataload_id'], right_on = ['index1', 'S_GCAS','dataload_id'])
-        matches.to_csv("C:/MD_ETL/backupfolder_do not delete/matchesafter.csv")
         matches = matches.fillna('')
         matches = matches.drop(['tm_gcas'],axis=1)
         matches = matches.drop_duplicates().fillna('')
@@ -570,7 +567,6 @@ class Matching_Engine:
             pi.transformrule''',
             "(w.workitemid,pi.paramid) IN ((" + wi_id_str + ")) ")
             # Query DB
-            #print("matcing sql" ,sql)
             sql_df = self.ev.custom_sql_query_md_release(sql)
             match_app = pd.merge(match_keys, sql_df, how = 'left', left_on = ['Existing Method ID','Existing Reportable Parameter'], right_on = ['WORKITEMID','PARAMID'])        
             match_app = match_app.drop_duplicates().fillna('')

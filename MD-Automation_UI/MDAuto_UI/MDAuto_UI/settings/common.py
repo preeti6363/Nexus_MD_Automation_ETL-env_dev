@@ -42,7 +42,6 @@ INSTALLED_APPS = [
     'rest_framework',
     'sslserver',
     'corsheaders',
-    'sslserver',
     'MDAutomation_ETL',
 ]
 
@@ -140,7 +139,7 @@ SECURE_SSL_REDIRECT = True
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 ACCOUNT_DEFAULT_HTTP_PROTOCOL = "https"
-#SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 # CORS_ALLOWED_ORIGINS = [
 #     'https://fedauthtst.pg.com'
 # ] # If this is used, then not need to use `CORS_ALLOW_ALL_ORIGINS = True`

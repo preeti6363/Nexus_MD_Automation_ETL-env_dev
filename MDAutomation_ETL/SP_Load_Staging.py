@@ -192,7 +192,6 @@ class SP_Load_Staging:
         spitem_table = spitem_table.sort_values(by = ['S_SAMPLINGPLANID', 'ITEMKEYID1'])
         spitem_table_drop = spitem_table.drop_duplicates(subset = ['S_SAMPLINGPLANID', 'ITEMKEYID1'], keep = 'first')
 
-        spitem_table_drop.to_csv("C:/MD_ETL/backupfolder_do not delete/spitem_table_drop.csv")
         spID = list(spitem_table_drop['S_SAMPLINGPLANID'])
         #print("spID" ,spID)
         counts = {i:spID.count(i) for i in spID}.values()
@@ -202,7 +201,6 @@ class SP_Load_Staging:
         spitem_table_drop['S_SAMPLINGPLANITEMNO'] = sum(outID, [])
         #print("spitem_table_drop['S_SAMPLINGPLANITEMNO']",spitem_table_drop['S_SAMPLINGPLANITEMNO'])
         spitem_table = spitem_table_drop.copy()
-        spitem_table.to_csv("C:/MD_ETL/backupfolder_do not delete/spitem_table.csv")
 
         spitem_table['USERSEQUENCE']  = spitem_table['S_SAMPLINGPLANITEMNO']
 
@@ -240,21 +238,16 @@ class SP_Load_Staging:
 
         #SPDETAILITEM SCRIPT
         spdetailitem_table = pd.merge(spdetailitem_table, spdetail_table[['S_SAMPLINGPLANID', 'LABEL', 'LEVELID', 'SOURCELABEL', 'S_SAMPLINGPLANDETAILNO', 'PROCESSSTAGEID']], left_on = ['S_SAMPLINGPLANID', 'LABEL', 'LEVELID', 'SOURCELABEL'], right_on = ['S_SAMPLINGPLANID', 'LABEL','LEVELID', 'SOURCELABEL'], how = 'left')
-        spdetailitem_table.to_csv("C:/MD_ETL/backupfolder_do not delete/spdetailitem_table1.csv")
         spdetailitem_table = pd.merge(spdetailitem_table, spitem_table[['S_SAMPLINGPLANID', 'ITEMKEYID1', 'S_SAMPLINGPLANITEMNO','ITEMSDCID']], left_on = ['S_SAMPLINGPLANID', 'ITEMKEYID1'], right_on = ['S_SAMPLINGPLANID', 'ITEMKEYID1'], how = 'left')
 
         df = spdetailitem_table[((spdetailitem_table['SOURCELABEL'] == 'Retain') & (spdetailitem_table['ITEMSDCID'] == 'WorkItem'))]
-        df.to_csv("C:/MD_ETL/backupfolder_do not delete/df.csv")
         df1 = spdetailitem_table.drop_duplicates().merge(df.drop_duplicates(), on=df.columns.to_list(),
                                          how='left', indicator=True)
-        df1.to_csv("C:/MD_ETL/backupfolder_do not delete/df1.csv")
         spdetailitem_table = df1.loc[df1._merge == 'left_only', df1.columns != '_merge']
 
         #drop temporary columns
-        spdetailitem_table.to_csv("C:/MD_ETL/backupfolder_do not delete/spdetailitem_table2.csv")
         spdetail_table = spdetail_table.drop(['LABEL'], axis = 1)
         spdetailitem_table = spdetailitem_table.drop(['LABEL', 'LEVELID', 'SOURCELABEL', 'ITEMKEYID1','PROCESSSTAGEID','ITEMSDCID'], axis = 1)
-        spdetailitem_table.to_csv("C:/MD_ETL/backupfolder_do not delete/spdetailitem_table3.csv")
 
 
         #Trim spaces from dataframe
