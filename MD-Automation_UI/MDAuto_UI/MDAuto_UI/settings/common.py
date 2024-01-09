@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'sslserver',
     'corsheaders',
+    'sslserver',
     'MDAutomation_ETL',
 ]
 
