@@ -184,23 +184,13 @@ class API_Load:
         df_workitem_tmp = workitem_table.drop_duplicates(['WORKITEMID', 'WORKITEMVERSIONID'])[
             ['WORKITEMID', 'WORKITEMVERSIONID']]
         unique_testMethodID = df_workitem_tmp.values.tolist()
-        print('productversion to test' ,prod_frame['PRODUCTVERSIONID'])
 
         prod_frame['PRODUCTVERSIONID'] = prod_frame['PRODUCTVERSIONID'].replace(np.nan, '1')
-        print('productversion to test1', prod_frame['PRODUCTVERSIONID'])
         prod_frame['PRODUCTVERSIONID'] = prod_frame['PRODUCTVERSIONID'].replace('', '1')
-        print('productversion to test2', prod_frame['PRODUCTVERSIONID'])
-        # value = prod_frame['PRODUCTVERSIONID'].values
-        # print("api value" ,value)
-        # if value != ['']:
         df_prod_tmp = prod_frame.drop_duplicates(['S_PRODUCTID', 'PRODUCTVERSIONID'])[
             ['S_PRODUCTID', 'PRODUCTVERSIONID']]
-        # else:
-        #     df_prod_tmp = prod_frame.drop_duplicates(['S_PRODUCTID', 'S_PRODUCTVERSIONID'])[
-        #         ['S_PRODUCTID', 'S_PRODUCTVERSIONID']]
 
         unique_productID = df_prod_tmp.values.tolist()
-        print('unique_productID',unique_productID)
         df_sp_tmp = samplingplan_table.drop_duplicates(['S_SAMPLINGPLANID', 'S_SAMPLINGPLANVERSIONID'])[
             ['S_SAMPLINGPLANID', 'S_SAMPLINGPLANVERSIONID']]
         unique_samplingID = df_sp_tmp.values.tolist()
@@ -258,14 +248,12 @@ class API_Load:
             #help.excel(cmt_prod_frame, 'cmt_prod_frame')
             print('Product ChangeLog of Length: ', len(dict_product_changeLog))
             for i in range(len(dict_product_changeLog)):
-                print("product cmt", dict_product_changeLog)
                 try:
                     product_changeLog_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',
                                                            json=dict_product_changeLog[i],
                                                            headers={'Authorization': key.Token_id},
                                                            verify=self.verify)
                     prod_res = product_changeLog_post.json()
-                    print("product cmt json response", prod_res)
                 except:
                     e = sys.exc_info()[0]
                     print('Product Change Log error', product_changeLog_post)
