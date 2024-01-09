@@ -24,30 +24,19 @@ class SamplingPlan_Transformation:
         data = []
 
         if finished_product_list != []:
-            #print("test 1")
             for i, j in zip(product_api_call_list, finished_product_list):
-                #print("test 2")
                 if i["SamplingPlanId"] == "" and j["PRODVARIANTTYPE"] == "Finished":
-                    #print("test 3")
                     for (k, l) in itertools.zip_longest(pl, sm):
-                        #print("test 4")
                         d = k + '_Common_' + new_arr['FP_SITECODE'].astype(str)
-                        #print("final value", d.values.tolist())
-                        #print("print the SP1", k + '_Common_' + new_arr['FP_SITECODE'].astype(str))
                         data.append(d)
-
                 else:
-                    #print("print the sp 2", i["SamplingPlanId"])
                     data.append(i["SamplingPlanId"])
 
         else:
             for i in product_api_call_list:
-                #print("that")
                 if i["SamplingPlanId"] == "":
-                    #print("print the sp 3",new_arr['S_GCAS'].astype(str) + '_Common_' + new_arr['FP_SITECODE'].astype(str))
                     data.append(new_arr['S_GCAS'].astype(str) + '_Common_' + new_arr['FP_SITECODE'].astype(str))
                 else:
-                    #print("print the sp 4", i["SamplingPlanId"])
                     data.append(i["SamplingPlanId"])
 
         data = pd.DataFrame(data)
@@ -59,10 +48,7 @@ class SamplingPlan_Transformation:
         return data
 
     def get_sp_spec(self, product_api_call_list, sp_name):
-        #print("sp vlaue before", sp_name)
         for sp in product_api_call_list:
-            print("sp plan", sp)
-            #print("sp vlaue", sp_name)
             if sp['SamplingPlanId'] == "":
                 return sp_name
             else:
@@ -108,7 +94,6 @@ class SamplingPlan_Transformation:
                      'SP_Linked_Item_ID', 'SP_Linked_Item_Version', 'Match', 'TM_Spec', 'TM_Sequence',
                      'SampleCountRule', 'Template', 'SP_Notes', 'MatchCheck', 'SiteCode', 'removeIfDuplicate',
                      'JoinIndex', 'JoinKey'])
-        help.excel(new_arr, 'sampling_plan_new_arr_data')
 
 
         if 'JoinKey' in new_arr:
@@ -132,8 +117,6 @@ class SamplingPlan_Transformation:
                  'isCharacterStillDuplicate', 'dataload_id']).apply(lambda x: x.str.split(',').explode()).reset_index()
 
         # TEST METHOD ROWS
-        help.excel(sampling_plan_frame_tm, 'sampling_plan_frame_tm_0')
-        help.excel(new_arr, 'sampling_plan_new_arr_data1')
         sampling_plan_frame_tm['isVendorMethod'] = new_arr['isVendorMethod']
         sampling_plan_frame_tm['isMicroMethod'] = new_arr['isMicroMethod']
         sampling_plan_frame_tm['Template'] = 'ReceptReq'
@@ -157,30 +140,23 @@ class SamplingPlan_Transformation:
         sampling_plan_frame_tm['SP_Level'] = new_arr.apply(
             lambda x: help.SP_Level_check(x['PLANT_TESTING_LEVEL'], x['isVendorMethod'], sampling_plan_frame_tm, x),
             axis=1)
-        help.excel(sampling_plan_frame_tm, 'sampling_plan_frame_tm_1')
         sampling_plan_frame_SamplingPlanID = self.checkSamplingPlanId(product_api_call_list, new_arr,
                                                                       finished_product_list)
         sm_tm = pd.DataFrame(sampling_plan_frame_SamplingPlanID, columns=['SamplingPlanID'])
         sampling_plan_frame_tm['key'] = 1
         sm_tm['key'] = 1
-        help.excel(sampling_plan_frame_tm, 'sampling_plan_frame_tm_new_0')
         sampling_plan_frame_tm = pd.merge(sm_tm, sampling_plan_frame_tm, on='key').drop("key", 1)
-        help.excel(sampling_plan_frame_tm, 'sampling_plan_frame_tm_new')
         sampling_plan_frame_tm['SamplingPlanDescription'] = sampling_plan_frame_tm['SamplingPlanID']
         sampling_plan_frame_tm['SamplingPlanDescription'] = sampling_plan_frame_tm['SamplingPlanDescription'].astype(
             str)
         sampling_plan_frame_tm['SamplingPlanDescription'] = sampling_plan_frame_tm['SamplingPlanDescription'].replace(
             "_", " ")
-        help.excel(sampling_plan_frame_tm, 'sampling_plan_frame_tm_new_1')
         # Add test method ID information to the sampling plan frame. Allows sampling plan to link to test methods in LV
         # Merge in test method linking data to the sampling plan rows
         # Dropping duplicates removes the extra rows that would link to specs or include extra parameters
         temp = tm_frame
         # Note: This line below causes a loss of data when existing method matching selects two matches for the same method
-        # Adding 'TestMethodID' to the subset argument will remove this issue but causes problems with Process Stages being blank, cause is unknown.
-        # temp = temp.drop_duplicates(subset=['JoinKey', 'JoinIndex'], keep = 'first', inplace=False)
         temp = temp.drop_duplicates(subset=['TestMethodID', 'JoinKey', 'JoinIndex'], keep='first', inplace=False)
-        help.excel(sampling_plan_frame_tm, 'sampling_plan_frame_tm_new_2')
         sampling_plan_frame_tm = pd.merge(sampling_plan_frame_tm, temp[
             ['TestMethodID', 'TestMethodVersionID', 'JoinKey', 'JoinIndex', 'match_bool', 'source_label_s_field']],
                                           how='left',
@@ -188,12 +164,9 @@ class SamplingPlan_Transformation:
                                           right_on=['JoinKey', 'JoinIndex'],
                                           copy=False)
         # Map the link to test method
-        help.excel(sampling_plan_frame_tm, 'sampling_plan_frame_tm_2')
         sampling_plan_frame_tm['SP_Linked_Item_ID'] = sampling_plan_frame_tm['TestMethodID']
         # Version will be 1 unless coming from a matched method
         sampling_plan_frame_tm['SP_Linked_Item_Version'] = sampling_plan_frame_tm['TestMethodVersionID']
-        #print("sampling_plan_frame_tm value", sampling_plan_frame_tm['SP_Linked_Item_Version'])
-        help.excel(sampling_plan_frame_tm, 'sampling_plan_frame_tm_3')
         # Assign a 'full' testing counterpart to each test method that undergoes 'Reduced' testing
         smp_df = sampling_plan_frame_tm.loc[sampling_plan_frame_tm['SP_Level'] == 'Reduced']
         smp_df['SP_Level'] = 'Full'
@@ -201,27 +174,16 @@ class SamplingPlan_Transformation:
         # create these various fields using functions
         # Add the rows with the extra levels to the test method sampling plans
         sampling_plan_frame_tm = sampling_plan_frame_tm.append(smp_df, ignore_index=True)
-        help.excel(sampling_plan_frame_tm, 'sampling_plan_frame_tm_4')
         # Drop all null rows?
         sampling_plan_frame_tm = sampling_plan_frame_tm.dropna(how='all')
         sampling_plan_frame_tm = sampling_plan_frame_tm.reset_index(drop=True)
 
-        # SPEC ROWS
-        # Sampling_plan_frame_spec is a dataframe of those sampling plan rows that link to specifications
-        # sampling_plan_frame_spec['SampleCountRule'] = 1
-        # sampling_plan_frame_spec['SamplingPlanID'] = self.checkSamplingPlanId(product_api_call_list, new_arr ,finished_product_list)
-        # sampling_plan_frame_spec['SamplingPlanID'] = pd.DataFrame(['80715483_Common_4106','81755410_Common_4106'])
-        # sampling_plan_frame_spec['SamplingPlanDescription'] = sampling_plan_frame_spec['SamplingPlanID'].astype(str).replace("_", " ")
-        # sampling_plan_frame_spec['Template'] = 'ReceptReq'
+        # SPEC ROW
         sampling_plan_frame_spec['SampleCountRule'] = 1
-        # sampling_plan_frame_spec['TM_Sequence'] = 0
-        # sampling_plan_frame_spec['SP_Linked_Item_Version'] = 'C'
-        # sampling_plan_frame_spec['TM_Spec'] = 'SpecSDC'
         sampling_plan_frame_spec['JoinIndex'] = new_arr['index1']
         sampling_plan_frame_spec['JoinKey'] = new_arr['S_GCAS']
         sampling_plan_frame_spec['isMicroMethod'] = new_arr['isMicroMethod']
         sampling_plan_frame_spec['isVendorMethod'] = new_arr['isVendorMethod']
-        # sampling_plan_frame_spec['Template'] = self.sp_template_selection(product_api_call_list)
         sampling_plan_frame_spec['Template'] = 'ReceptReq'
         sampling_plan_frame_spec['SampleCountRule'] = 1
         sampling_plan_frame_spec['TM_Sequence'] = 0
@@ -240,28 +202,19 @@ class SamplingPlan_Transformation:
         sampling_plan_frame_spec['SP_Level'] = new_arr.apply(
             lambda x: help.SP_Level_check(x['PLANT_TESTING_LEVEL'], x['isVendorMethod'], sampling_plan_frame_spec, x),
             axis=1)
-        help.excel(sampling_plan_frame_spec, 'sampling_plan_frame_spec_1')
         # Merge in specification linking data to sampling plan rows
         sampling_plan_frame_SamplingPlanID = self.checkSamplingPlanId(product_api_call_list, new_arr,
                                                                       finished_product_list)
-        #print("product_api_call_list", product_api_call_list)
-        #print("finished_product_list in sample ", finished_product_list)
-        help.excel(sampling_plan_frame_spec, 'new_arr_sample')
 
-        # sm_tm_spec = pd.DataFrame({'SamplingPlanID': sampling_plan_frame_SamplingPlanID})
         sm_tm_spec = pd.DataFrame(sampling_plan_frame_SamplingPlanID, columns=['SamplingPlanID_spec'])
-        # sm_tm_spec = pd.DataFrame({'SamplingPlanID': ['80715483_Common_41056', '81755410_Common_41056']})
         sampling_plan_frame_spec['key'] = 1
         sm_tm_spec['key'] = 1
-        help.excel(sampling_plan_frame_spec, 'sampling_plan_frame_spec_new_0')
         sampling_plan_frame_spec = pd.merge(sm_tm_spec, sampling_plan_frame_spec, on='key').drop("key", 1)
-        help.excel(sampling_plan_frame_spec, 'sampling_plan_frame_spec_new')
-        #print('check SP', sampling_plan_frame_spec['SamplingPlanID_spec'])
+
         list = sampling_plan_frame_spec['SamplingPlanID_spec'].to_frame(name='SamplingPlanID_spec')
         list = list['SamplingPlanID_spec'].tolist()
-        #print('check SP', list)
         sampling_plan_frame_spec['SamplingPlanID'] = self.get_sp_spec(product_api_call_list, list)
-        #print(sampling_plan_frame_spec['SamplingPlanID'])
+
         sampling_plan_frame_spec['SamplingPlanDescription'] = sampling_plan_frame_spec['SamplingPlanID']
         sampling_plan_frame_spec['SamplingPlanDescription'] = sampling_plan_frame_spec[
             'SamplingPlanDescription'].astype(
@@ -270,7 +223,6 @@ class SamplingPlan_Transformation:
             'SamplingPlanDescription'].replace(
             "_", " ")
         sampling_plan_frame_spec['SP_Linked_Item_Version'] = "C"
-        help.excel(sampling_plan_frame_spec, 'sampling_plan_frame_spec_new_1')
         spec_temp = spec_frame
 
         # put all source labels per joinkey/joinindex into comma separated list
@@ -282,7 +234,6 @@ class SamplingPlan_Transformation:
         spec_temp = spec_temp.drop_duplicates(subset=['JoinKey', 'JoinIndex'],
                                               keep='first',
                                               inplace=False)
-        help.excel(sampling_plan_frame_spec, 'sampling_plan_frame_spec_2')
         sampling_plan_frame_spec = pd.merge(sampling_plan_frame_spec,
                                             spec_temp.reindex(columns=['SpecID', 'JoinKey', 'JoinIndex', 'match_bool',
                                                                        'source_label_s_field']),
@@ -291,40 +242,31 @@ class SamplingPlan_Transformation:
                                             right_on=['JoinKey', 'JoinIndex'])
         # Map sampling plan linking information
         sampling_plan_frame_spec['SP_Linked_Item_ID'] = sampling_plan_frame_spec['SpecID']
-        help.excel(sampling_plan_frame_spec, 'sampling_plan_frame_spec_3')
         # Assign a 'full' testing counterpart to each spec that undergoes 'Reduced' testing
         smp_df = sampling_plan_frame_spec.loc[sampling_plan_frame_spec['SP_Level'] == 'Reduced']
         smp_df['SP_Level'] = 'Full'
-        help.excel(sampling_plan_frame_spec, 'sampling_plan_frame_spec_4')
         sampling_plan_frame_spec = sampling_plan_frame_spec.append(smp_df, ignore_index=True)
         # This field has already been mapped to SP_Linked_Item_ID
-        help.excel(sampling_plan_frame_spec, 'sampling_plan_frame_spec_5')
         sampling_plan_frame_spec = sampling_plan_frame_spec.drop(columns=['SpecID'])
         sampling_plan_frame_spec = sampling_plan_frame_spec.dropna(how='all')
         sampling_plan_frame_spec = sampling_plan_frame_spec.reset_index(drop=True)
 
         # Append together spec and test method sampling plan rows into one singular dataframe
         sampling_plan_frame1 = sampling_plan_frame.append([sampling_plan_frame_spec], ignore_index=True)
-        help.excel(sampling_plan_frame1, 'sampling_plan_frame1')
         sampling_plan_frame2 = sampling_plan_frame.append([sampling_plan_frame_tm], ignore_index=True)
-        help.excel(sampling_plan_frame2, 'sampling_plan_frame2')
         sampling_plan_frame = sampling_plan_frame1.append([sampling_plan_frame2], ignore_index=True)
-        help.excel(sampling_plan_frame, 'sampling_plan_frame_main')
 
         # Add new rows for recontrol / aged product
         recon = sampling_plan_frame.loc[sampling_plan_frame['Recon_Level'] == 'Recontrol']
         recon['SP_ProcessStage'] = 'Aged Product'
         sampling_plan_frame = sampling_plan_frame.append(recon, ignore_index=True)
-        help.excel(sampling_plan_frame, 'sampling_plan_frame_main1')
         # Fill blank source labels with the 'Analytical' Tag
         # Split Source Label by commas
         sampling_plan_frame['SP_SourceLabel'] = sampling_plan_frame['source_label_s_field']
         sampling_plan_frame = sampling_plan_frame.fillna('')
-        help.excel(sampling_plan_frame, 'sampling_plan_frame_main2')
         y = sampling_plan_frame.assign(
             **{'SP_SourceLabel': sampling_plan_frame['SP_SourceLabel'].str.split(r",", expand=False)})
         sampling_plan_frame = y.explode('SP_SourceLabel')
-        help.excel(sampling_plan_frame, 'sampling_plan_frame_main3')
         # Sorts sampling plans by ID. For development clarity
         sampling_plan_frame.sort_values("SamplingPlanID", axis=0, ascending=True, inplace=True, na_position='last')
 
@@ -337,10 +279,8 @@ class SamplingPlan_Transformation:
                                                                   keep='first', inplace=False)
         sampling_plan_frame = sampling_plan_frame.fillna('')
         # REMOVE NULL SP_LINKED_ITEM_ID SAMPLING PLANS FROM THE FRAME
-        help.excel(sampling_plan_frame, 'sampling_plan_frame_main4')
         sampling_plan_frame = sampling_plan_frame[sampling_plan_frame['SP_Linked_Item_ID'] != '']
 
-        help.excel(sampling_plan_frame, 'sampling_plan_frame_main5')
         # sampling_plan_frame['Template'] = help.template_selection(product_api_call_list,sampling_plan_frame['SP_SourceLabel'])
         # DETERIMINE STAGE AND SPECS FOR SAMPLING PLAN if compounding
         sampling_plan_frame = self.assignProcessStageCompounding(sampling_plan_frame)
@@ -350,7 +290,6 @@ class SamplingPlan_Transformation:
             lambda x: help.titleCase(x.SP_ProcessStage, site_info, help), axis=1)
         # REORDER PROCESS STAGE
         sampling_plan_frame = self.orderProcessStages(sampling_plan_frame)
-        help.excel(sampling_plan_frame, 'sampling_plan_frame_main6')
         return sampling_plan_frame
 
     def orderProcessStages(self, sampling_plan_frame):

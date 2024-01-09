@@ -163,11 +163,9 @@ def homepage(request):
         attributes[attribute_name] = attribute_value
 
     # Print the extracted attributes
-    print(attributes)
     result = urllib.parse.quote(attributes['shortname'])
     help.write_pickle_dataframe(data, f"""{attributes['shortname']}_{attributes['T-number']}.saml_token""")
     help.write_pickle_dataframe(data, f"""{attributes['shortname']}_{attributes['shortname']}.saml_token""")
-    #help.write_pickle_dataframe(data, f"""{tnumber}_{tnumber}.saml_token""")
     return redirect(f"""{key.redirect_url}/home?shortname={result}""")
 
 @csrf_exempt
@@ -216,7 +214,6 @@ def productapi(request):
         site_code_list = []
         for i in gcas_list:
             site_code_list.append(result['SiteCode'])
-        print("cite string",site_code_list )
         categoryid = CRExist
         cr_desc = CRExist
         cat_check, cr_frame = ev.check_existing_Category(key, categoryid, cr_desc)
@@ -427,32 +424,21 @@ def masterframeapi(request):
     # ---------------------------------------------------------------------------
     try:
         print('*** BEGIN Master Frame Transformation ***')
-        #finished_product_list = []
         result = json.loads(request.body)
-        # df_equ = getsession(request ,df_componentEquivalents)
-        # print(df_equ)
         new_arr = help.read_pickle_dataframe(f"""{result["product_load"][0]['username']}.new_arr""")
         finished_product_list = help.get_finished_product(result["product"])
-        # print("finished_product" ,finished_product)
-        # finished_product_list.append(finished_product)
-        #print("finished_product_list" ,finished_product_list)
         product_list = [x['U_REFERENCEKEY'] for x in result["product"] if type(x) == dict]
         fp_product_list = help.get_product_list(result["product"], finished_product_list)
-        #print("fp list of product",fp_product_list)
         typeApprove = result["product_load"][0]['typeApprove']
         changeRequestID = result["product_load"][0]['changeRequestID']
         rand = result["product_load"][0]['rand']
 
         units_dict = units_pull()
         prod_frame = pd.DataFrame(result["product"]).reset_index(drop=True)
-        #print("prod_frame : ",prod_frame )
-        # new_arr = pd.DataFrame(result["new_arr"]).reset_index(drop=True)
         DI = prod_frame['dataload_id'].iloc[0]
         new_arr = new_arr[new_arr['S_GCAS'].isin(product_list)]
         new_arr = new_arr[new_arr["BAP_SAP_TYPE"] != 'FERT']
-        #print("prod_frame 3: ", prod_frame)
         prod_frame = prod_frame[prod_frame['U_REFERENCEKEY'].isin(fp_product_list)]
-        #print("prod_frame 2: ", prod_frame)
         # added to mitigate failure to load master frame the first time Part masters are shown to user
         # if (AMasterFrame.objects == True):
         #     qs2 = AMasterFrame.objects.all()
@@ -591,7 +577,6 @@ def mastermatchingapi(request):
         tm_frame = pd.DataFrame(result["tm_frame_testmethod"])
         new_arr = pd.DataFrame(result["new_arr_masterframe"])
         product_api_call_list = result["product_api_call"]
-        print('product_api_call_list',product_api_call_list)
         DI = tm_frame['dataload_id'].iloc[0]
         tm_list = [x['TestMethodID'] for x in test_method_result if type(x) == dict]
         joinindex_list = [x['JoinIndex'] for x in test_method_result if type(x) == dict]
@@ -814,7 +799,6 @@ def reviewapi(request):
         master_tmrev = pd.DataFrame(result["master_review"])
         master_tmrev['approve_match'] = 'Y'
         if not master_tmrev.empty:
-            print("Master frame is empty")
             store_data(master_tmrev, 'a_master_review_frame', key)
         tm_frame = pd.DataFrame(result["tm_frame_masterReview"])
         DI = tm_frame['dataload_id'].iloc[0]
@@ -1018,7 +1002,6 @@ def transformapi(request):
         # create sampling plan dataframe that attaches to existing methods in LV
         print("length of match frame" , len(match_frame))
         if len(match_frame) > 0:
-            print("in condition")
             # only run this portion of the code if there are matches to process
             sampling_plan_frame_match = spt.sp_transform(match_frame,tm_frame_match, spec_frame_match,
                                                          product_api_call_list, finished_product_list, help, test,
@@ -1295,7 +1278,6 @@ def savedataapi(request):
         print("*** BEGIN Data save for Audit Table ***")
         result = json.loads(request.body)
         a_dataload = pd.DataFrame(result)
-        print(a_dataload)
         store_data(a_dataload, 'a_dataload', key)
         context = {'dataload': 'success'}
         return JsonResponse(context)

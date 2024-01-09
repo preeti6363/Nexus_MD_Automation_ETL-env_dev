@@ -56,8 +56,8 @@ class API_Load:
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_addsdi = help.qcmethod_addSDI_api_call(workitem_list, key_qcmethod_addsdi)
-            qcMethod_addSDI_frame = pd.DataFrame(nested_dict_addsdi)
-            help.excel(qcMethod_addSDI_frame, 'qcMethod_addSDI_frame')
+            #qcMethod_addSDI_frame = pd.DataFrame(nested_dict_addsdi)
+            #help.excel(qcMethod_addSDI_frame, 'qcMethod_addSDI_frame')
             conn = requests.get(key.dest_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
                                 verify=self.verify)
             connID = conn.json()['connections']['connectionid']
@@ -85,8 +85,8 @@ class API_Load:
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_addsdiDetail = help.qcmethod_addSDIDetail_api_call(workitem_list, key_qcmethod_addsdiDetail)
-            qcMethod_addSDIDetail_frame = pd.DataFrame(nested_dict_addsdiDetail)
-            help.excel(qcMethod_addSDIDetail_frame, 'qcMethod_addSDIDetail_frame')
+            #qcMethod_addSDIDetail_frame = pd.DataFrame(nested_dict_addsdiDetail)
+            #help.excel(qcMethod_addSDIDetail_frame, 'qcMethod_addSDIDetail_frame')
             print('QCMETHOD AddSDIDetail of length: ', len(nested_dict_addsdiDetail))
             dict_addsdiDetail = {"actionblock": [
                 {"action": {
@@ -227,8 +227,11 @@ class API_Load:
                                                                           'LV_ProdVariant', site_code_str, assign_tag,
                                                                           changeRequestID, cat_allow=False,
                                                                           param_allow=False)
-            cmt_pv_update_frame = pd.DataFrame(dict_pv_update_changeLog)
-            help.excel(cmt_pv_update_frame, 'cmt_pv_update_frame')
+            # print("list before clear", prodvariantid_list_cl)
+            # prodvariantid_list_cl.clear()
+            # print("cleared list" , prodvariantid_list_cl)
+            #cmt_pv_update_frame = pd.DataFrame(dict_pv_update_changeLog)
+            #help.excel(cmt_pv_update_frame, 'cmt_pv_update_frame')
             for i in range(len(dict_pv_update_changeLog)):
                 print("CMT product variant", dict_pv_update_changeLog)
                 try:
@@ -251,8 +254,8 @@ class API_Load:
                                                                         'Product', site_code_str, assign_tag,
                                                                         changeRequestID, cat_allow=False,
                                                                         param_allow=False)
-            cmt_prod_frame = pd.DataFrame(dict_product_changeLog)
-            help.excel(cmt_prod_frame, 'cmt_prod_frame')
+            #cmt_prod_frame = pd.DataFrame(dict_product_changeLog)
+            #help.excel(cmt_prod_frame, 'cmt_prod_frame')
             print('Product ChangeLog of Length: ', len(dict_product_changeLog))
             for i in range(len(dict_product_changeLog)):
                 print("product cmt", dict_product_changeLog)
@@ -275,8 +278,8 @@ class API_Load:
             dict_sp_changeLog = help.changeLog_AddCheckOutSDI_main(unique_samplingID, key_changeLog_checkOutSDI,
                                                                    'LV_SamplingPlan', site_code_str, assign_tag,
                                                                    changeRequestID, cat_allow=False, param_allow=False)
-            cmt_sp_frame = pd.DataFrame(dict_sp_changeLog)
-            help.excel(cmt_sp_frame, 'cmt_sp_frame')
+            #cmt_sp_frame = pd.DataFrame(dict_sp_changeLog)
+            #help.excel(cmt_sp_frame, 'cmt_sp_frame')
             print('SamplingPlan ChangeLog of Length: ', len(dict_sp_changeLog))
             for i in range(len(dict_sp_changeLog)):
                 try:
@@ -298,8 +301,8 @@ class API_Load:
                                                                      'SpecSDC', site_code_str, assign_tag,
                                                                      changeRequestID, cat_allow=False,
                                                                      param_allow=False)
-            cmt_spec_frame = pd.DataFrame(dict_spec_changeLog)
-            help.excel(cmt_spec_frame, 'cmt_spec_frame')
+            #cmt_spec_frame = pd.DataFrame(dict_spec_changeLog)
+            #help.excel(cmt_spec_frame, 'cmt_spec_frame')
             print('Spec ChangeLog of Length: ', len(dict_spec_changeLog))
             for i in range(len(dict_spec_changeLog)):
                 try:
@@ -321,8 +324,8 @@ class API_Load:
                                                                          'QCMethod', site_code_str, assign_tag,
                                                                          changeRequestID, cat_allow=False,
                                                                          param_allow=False)
-            cmt_qcMethod_frame = pd.DataFrame(dict_qcMethod_changeLog)
-            help.excel(cmt_qcMethod_frame, 'cmt_qcMethod_frame')
+            #cmt_qcMethod_frame = pd.DataFrame(dict_qcMethod_changeLog)
+            #help.excel(cmt_qcMethod_frame, 'cmt_qcMethod_frame')
             print('QCMethod ChangeLog of Length: ', len(dict_qcMethod_changeLog))
             for i in range(len(dict_qcMethod_changeLog)):
                 try:
@@ -344,8 +347,8 @@ class API_Load:
                                                                          'WorkItem', site_code_str, assign_tag,
                                                                          changeRequestID, cat_allow=False,
                                                                          param_allow=False)
-            cmt_workItem_frame = pd.DataFrame(dict_workItem_changeLog)
-            help.excel(cmt_workItem_frame, 'cmt_workItem_frame')
+            #cmt_workItem_frame = pd.DataFrame(dict_workItem_changeLog)
+            #help.excel(cmt_workItem_frame, 'cmt_workItem_frame')
             print('WorkItem ChangeLog of Length: ', len(dict_workItem_changeLog))
             for i in range(len(dict_workItem_changeLog)):
                 try:
@@ -368,8 +371,8 @@ class API_Load:
                                                                           'ParamList', site_code_str, assign_tag,
                                                                           changeRequestID, cat_allow=False,
                                                                           param_allow=True)
-            cmt_paramList_frame = pd.DataFrame(dict_paramList_changeLog)
-            help.excel(cmt_paramList_frame, 'cmt_paramList_frame')
+            #cmt_paramList_frame = pd.DataFrame(dict_paramList_changeLog)
+            #help.excel(cmt_paramList_frame, 'cmt_paramList_frame')
             print('ParamList ChangeLog of Length: ', len(dict_paramList_changeLog))
             for i in range(len(dict_paramList_changeLog)):
                 try:
@@ -451,8 +454,8 @@ class API_Load:
             logger.addHandler(handler)
             # creates required dictionary to post through API
             dict_sp_addsdi = help.samplingplan_addSDI_api_call(samplingplan_list, key_samplingplan_addsdi)
-            samplingPlan_api_frame = pd.DataFrame(dict_sp_addsdi)
-            help.excel(samplingPlan_api_frame, 'samplingPlan_api_frame')
+            #samplingPlan_api_frame = pd.DataFrame(dict_sp_addsdi)
+            #help.excel(samplingPlan_api_frame, 'samplingPlan_api_frame')
             print('AddSDI of length: ', len(dict_sp_addsdi))
             dict_addsdi = {'actionblock': [
                 {"action": {
@@ -465,7 +468,7 @@ class API_Load:
                 try:
                     dict_addsdi['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdi['actionblock'][0]['action']['property'] = dict_sp_addsdi[i]
-                    print('dict_addsdi', dict_addsdi)
+                    #print('dict_addsdi', dict_addsdi)
                     samplingplan_addSDI_post = requests.post(key.dest_cred.url + '/' + 'actions', json=dict_addsdi,
                                                              headers={'Authorization': key.Token_id},
                                                              verify=self.verify)
@@ -484,8 +487,8 @@ class API_Load:
             # creates required dictionary to post through API
             dict_processStage_addsdi = help.processstage_addSDIDetail_api_call(processstage_list,
                                                                                key_processstage_addsdiDetail)
-            sp_processStage_api_frame = pd.DataFrame(dict_processStage_addsdi)
-            help.excel(sp_processStage_api_frame, 'sp_processStage_api_frame')
+            #sp_processStage_api_frame = pd.DataFrame(dict_processStage_addsdi)
+            #help.excel(sp_processStage_api_frame, 'sp_processStage_api_frame')
             print('ProcessStage AddSDIDetail of length: ', len(dict_processStage_addsdi))
             dict_addsdiDetail = {"actionblock": [
                 {"action": {
@@ -498,13 +501,11 @@ class API_Load:
                 try:
                     dict_addsdiDetail['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdiDetail['actionblock'][0]['action']['property'] = dict_processStage_addsdi[i]
-                    print('dict_addsdiDetail', dict_addsdiDetail)
                     processstage_addSDIDetail_post = requests.post(key.dest_cred.url + '/' + 'actions',
                                                                    json=dict_addsdiDetail,
                                                                    headers={'Authorization': key.Token_id},
                                                                    verify=self.verify)
                     spPS_results = processstage_addSDIDetail_post.json()
-                    print(spPS_results)
                 except:
                     e = sys.exc_info()[0]
                     print('PROCESSSTAGE AddSDIDetail API error', processstage_addSDIDetail_post)
@@ -517,8 +518,8 @@ class API_Load:
             logger.addHandler(handler)
             # creates required dictionary to post through API
             dict_spDetail_addsdi = help.spdetail_addSDIDetail_api_call(spdetail_list, key_spdetail_addsdiDetail)
-            spDetail_api_frame = pd.DataFrame(dict_spDetail_addsdi)
-            help.excel(spDetail_api_frame, 'spDetail_api_frame')
+            #spDetail_api_frame = pd.DataFrame(dict_spDetail_addsdi)
+            #help.excel(spDetail_api_frame, 'spDetail_api_frame')
             print('SPDETAIL AddSDIDetail of length: ', len(dict_spDetail_addsdi))
             dict_addsdiDetail = {"actionblock": [
                 {"action": {
@@ -531,7 +532,6 @@ class API_Load:
                 try:
                     dict_addsdiDetail['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdiDetail['actionblock'][0]['action']['property'] = dict_spDetail_addsdi[i]
-                    print('dict_addsdiDetail1', dict_addsdiDetail)
                     spdetail_addSDIDetail_post = requests.post(key.dest_cred.url + '/' + 'actions',
                                                                json=dict_addsdiDetail,
                                                                headers={'Authorization': key.Token_id},
@@ -549,8 +549,8 @@ class API_Load:
             logger.addHandler(handler)
             # creates required dictionary to post through API
             dict_spItem_addsdi = help.spitem_addSDIDetail_api_call(spitem_list, key_spitem_addsdiDetail)
-            spItem_api_frame = pd.DataFrame(dict_spItem_addsdi)
-            help.excel(spItem_api_frame, 'spItem_api_frame')
+            #spItem_api_frame = pd.DataFrame(dict_spItem_addsdi)
+            #help.excel(spItem_api_frame, 'spItem_api_frame')
             print('SPITEM AddSDIDetail of length: ', len(dict_spItem_addsdi))
             dict_addsdiDetail = {"actionblock": [
                 {"action": {
@@ -560,7 +560,6 @@ class API_Load:
                 }}]}
 
             for i in range(len(dict_spItem_addsdi)):
-                print('dict_spItem_addsdi', dict_spItem_addsdi)
                 try:
                     dict_addsdiDetail['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdiDetail['actionblock'][0]['action']['property'] = dict_spItem_addsdi[i]
@@ -582,8 +581,8 @@ class API_Load:
             # creates required dictionary to post through API
             dict_spDetailItem_addsdi = help.spdetailitem_addSDIDetail_api_call(spdetailitem_list,
                                                                                key_spdetailitem_addsdiDetail)
-            spDetailItem_api_frame = pd.DataFrame(dict_spDetailItem_addsdi)
-            help.excel(spDetailItem_api_frame, 'spDetailItem_api_frame')
+            #spDetailItem_api_frame = pd.DataFrame(dict_spDetailItem_addsdi)
+            #help.excel(spDetailItem_api_frame, 'spDetailItem_api_frame')
             print('SPDETAILITEM AddSDIDetail of length: ', len(dict_spDetailItem_addsdi))
             dict_addsdiDetail = {"actionblock": [
                 {"action": {
@@ -593,7 +592,6 @@ class API_Load:
                 }}]}
 
             for i in range(len(dict_spDetailItem_addsdi)):
-                print('dict_spDetailItem_addsdi', dict_spDetailItem_addsdi)
                 try:
                     dict_addsdiDetail['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdiDetail['actionblock'][0]['action']['property'] = dict_spDetailItem_addsdi[i]
@@ -661,25 +659,20 @@ class API_Load:
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_addsdi = help.prodvariant_addSDI_api_call(prodvariant_list, key_prodvariant_addsdi)
-            pv_api_frame = pd.DataFrame(nested_dict_addsdi)
-            help.excel(pv_api_frame, 'pv_api_frame')
-            print('ProdVariant AddSDI of length: ', len(nested_dict_addsdi))
+            #pv_api_frame = pd.DataFrame(nested_dict_addsdi)
+            #help.excel(pv_api_frame, 'pv_api_frame')
 
             for i in range(len(nested_dict_addsdi)):
-                print("addsdinested_dict_addsdi[i]", nested_dict_addsdi[i])
-
                 try:
                     prodvariant_addSDI_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'AddSDI',
                                                             json=nested_dict_addsdi[i],
                                                             headers={'Authorization': key.Token_id},
                                                             verify=self.verify)
                     productvariantid = prodvariant_addSDI_post.json()['output']['newkeyid1']
-                    print("productvariantid", productvariantid)
                     prodvariantid_list.append(productvariantid)
                     # Get change log id for newly created Product Variant.
                     prodvariant_changelog_df = self.help.get_change_log(linkkeyid1=productvariantid, linkkeyid2=False)
                     prodvariant_changelogid = prodvariant_changelog_df.iloc[0]['changelogid']
-                    print("change log id", prodvariant_changelogid)
                     # Add info to Product Variant Change Log
                     # Check in Change Log for the Product Variant
                     self.help.checkin_changelog(prodvariant_changelogid, {'Authorization': key.Token_id}, self.verify)
@@ -696,9 +689,7 @@ class API_Load:
             # creates required dictionary to post through API
             nested_dict_editsdi = help.prodvariant_editSDI_api_call(update_prodvariant_list, key_prodvariant_editsdi)
             pv_edit_api_frame = pd.DataFrame(nested_dict_editsdi)
-            help.excel(pv_edit_api_frame, 'pv_edit_api_frame')
             for i in range(len(nested_dict_editsdi)):
-                print("nested_dict_editsdi[i]", nested_dict_editsdi[i])
                 try:
                     prodvariant_editSDI_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'EditSDI',
                                                              json=nested_dict_editsdi[i],
@@ -715,16 +706,14 @@ class API_Load:
             logger.addHandler(handler)
             # adding edited product variant IDsfor category tagging
             for i in update_pv_frame.index:
-                print("updatepv check", update_pv_frame['S_PRODVARIANTID'][i])
                 prodvariantid_list.append(update_pv_frame['S_PRODVARIANTID'][i])
                 prodvariantid_list_cl.append(
                     [update_pv_frame['S_PRODVARIANTID'][i], update_pv_frame['SAMPLINGPLANID'][i]])
-            print("prodvariantid_list_cl", prodvariantid_list_cl)
             # creates required dictionary to post through API
             nested_dict_addcategoryitem = help.prodvariant_addCategoryItem_api_call(categoryid, prodvariantid_list,
                                                                                     key_prodvariant_addcategoryitem)
-            pv_cat_api_frame = pd.DataFrame(nested_dict_addcategoryitem)
-            help.excel(pv_cat_api_frame, 'pv_cat_api_frame')
+            #pv_cat_api_frame = pd.DataFrame(nested_dict_addcategoryitem)
+            #help.excel(pv_cat_api_frame, 'pv_cat_api_frame')
             dict_addcategoryitem = {'actionblock': [
                 {"action": {
                     "id": "AddCategoryItem",
@@ -756,11 +745,10 @@ class API_Load:
 
             nested_dict_addsdispec = help.prodvariant_addSDISpec_api_call(prodvariantid_list, prodvariant_addspec_list,
                                                                           key_productvariant_addsdispec)
-            pv_api_frame = pd.DataFrame(nested_dict_addsdispec)
-            help.excel(pv_api_frame, 'pv_api_spec_frame')
+            #pv_api_frame = pd.DataFrame(nested_dict_addsdispec)
+            #help.excel(pv_api_frame, 'pv_api_spec_frame')
             print('ProdVariant AddSDI Spec of length: ', len(nested_dict_addsdispec))
             for i in range(len(nested_dict_addsdispec)):
-                print('nested_dict_addsdispec', nested_dict_addsdispec[i])
                 try:
                     prodvariant_addSDISpec_post = requests.post(
                         key.dest_cred.url + '/' + 'actions' + '/' + 'AddSDISpec',
@@ -864,7 +852,6 @@ class API_Load:
                 try:
                     dict_addsdi['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdi['actionblock'][0]['action']['property'] = nested_dict_addsdi[i]
-                    print(dict_addsdi)
                     paramlist_addSDI_post = requests.post(key.dest_cred.url + '/' + 'actions', json=dict_addsdi,
                                                           headers={'Authorization': key.Token_id},
                                                           verify=self.verify)
@@ -897,7 +884,6 @@ class API_Load:
                                                       headers={'Authorization': key.Token_id},
                                                       verify=self.verify)
                     param_res = param_addSDI_post.json()
-                    print(param_res)
                 except:
                     e = sys.exc_info()[0]
                     print('param AddSDI API error', param_addSDI_post)
@@ -927,7 +913,6 @@ class API_Load:
                                                                     headers={'Authorization': key.Token_id},
                                                                     verify=self.verify)
                     pli_res = paramlistitem_addSDIDetail_post.json()
-                    print(pli_res)
                 except:
                     e = sys.exc_info()[0]
                     print('paramlistitem AddSDIDetail API error', paramlistitem_addSDIDetail_post)
@@ -1000,8 +985,8 @@ class API_Load:
             # creates required dictionary to post through API - AddSDIWorksheetRule
             nested_dict_addSDIWorksheetRule = help.qcmethod_addSDIWorksheetRule_api_call(workitem_list,
                                                                                          key_addsdiWorksheetRule)
-            qcMethod_addSDIWorksheetRule_frame = pd.DataFrame(nested_dict_addSDIWorksheetRule)
-            help.excel(qcMethod_addSDIWorksheetRule_frame, 'qcMethod_addSDIWorksheetRule_frame')
+            #qcMethod_addSDIWorksheetRule_frame = pd.DataFrame(nested_dict_addSDIWorksheetRule)
+            #help.excel(qcMethod_addSDIWorksheetRule_frame, 'qcMethod_addSDIWorksheetRule_frame')
             print('QCMETHOD AddSDIWorksheetRule of length: ', len(nested_dict_addSDIWorksheetRule))
             conn = requests.get(key.dest_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
                                 verify=self.verify)
@@ -1024,7 +1009,6 @@ class API_Load:
                     qc_res = qcmethod_addSDIWorksheetRule_post.json()
                 except:
                     e = sys.exc_info()[0]
-                    print('QCMETHOD AddSDIWorksheetRule API Error: ', qcmethod_addSDIWorksheetRule_post)
                     logger.error("Error Found", exc_info=True)
                 qcmethod_addSDIWorksheetRule_post.close()
 
@@ -1036,8 +1020,8 @@ class API_Load:
             # creates required dictionary to post through API - AddSDIWorksheetRule
             nested_dict_addSDIWorksheetRuleWI = help.workitem_addSDIWorksheetRule_api_call(workitem_list,
                                                                                            key_addsdiWorksheetRule_WI)
-            addSDIWorksheetRuleWI_frame = pd.DataFrame(nested_dict_addSDIWorksheetRuleWI)
-            help.excel(addSDIWorksheetRuleWI_frame, 'Workitem_addSDIWorksheetRuleWI_frame')
+            #addSDIWorksheetRuleWI_frame = pd.DataFrame(nested_dict_addSDIWorksheetRuleWI)
+            #help.excel(addSDIWorksheetRuleWI_frame, 'Workitem_addSDIWorksheetRuleWI_frame')
             print('WORKITEM AddSDIWorksheetRule of length: ', len(nested_dict_addSDIWorksheetRuleWI))
             dict_addsdiWorksheetRule = {"actionblock": [
                 {"action": {
@@ -1104,8 +1088,8 @@ class API_Load:
             dict_workItem_changeLog = help.changeLogTemp_AddCheckOutSDI_main(unique_testMethodID,
                                                                              key_changeLog_checkOutSDI, 'WorkItem',
                                                                              cat_allow=False, param_allow=False)
-            cmt_workItem_frame = pd.DataFrame(dict_workItem_changeLog)
-            help.excel(cmt_workItem_frame, 'cmt_workItem_frame')
+            #cmt_workItem_frame = pd.DataFrame(dict_workItem_changeLog)
+            #help.excel(cmt_workItem_frame, 'cmt_workItem_frame')
             print('WorkItem ChangeLog of Length: ', len(dict_workItem_changeLog))
             for i in range(len(dict_workItem_changeLog)):
                 try:
@@ -1115,7 +1099,6 @@ class API_Load:
                     wi_res = workItem_changeLogTemp_post.json()
                 except:
                     e = sys.exc_info()[0]
-                    print('WorkItem Change Log error', workItem_changeLogTemp_post)
                     logger.error("Error Found", exc_info=True)
                 workItem_changeLogTemp_post.close()
 
@@ -1125,8 +1108,8 @@ class API_Load:
             dict_paramList_changeLog = help.changeLogTemp_AddCheckOutSDI_main(unique_paramlist,
                                                                               key_changeLog_checkOutSDI, 'ParamList',
                                                                               cat_allow=False, param_allow=True)
-            cmt_paramList_frame = pd.DataFrame(dict_paramList_changeLog)
-            help.excel(cmt_paramList_frame, 'cmt_paramList_frame')
+            #cmt_paramList_frame = pd.DataFrame(dict_paramList_changeLog)
+            #help.excel(cmt_paramList_frame, 'cmt_paramList_frame')
             print('ParamList ChangeLog of Length: ', len(dict_paramList_changeLog))
             for i in range(len(dict_paramList_changeLog)):
                 try:
@@ -1147,8 +1130,8 @@ class API_Load:
             dict_qcMethod_changeLog = help.changeLogTemp_AddCheckOutSDI_main(unique_testMethodID,
                                                                              key_changeLog_checkOutSDI, 'QCMethod',
                                                                              cat_allow=False, param_allow=False)
-            cmt_qcMethod_frame = pd.DataFrame(dict_qcMethod_changeLog)
-            help.excel(cmt_qcMethod_frame, 'cmt_qcMethod_frame')
+            #cmt_qcMethod_frame = pd.DataFrame(dict_qcMethod_changeLog)
+            #help.excel(cmt_qcMethod_frame, 'cmt_qcMethod_frame')
             print('QCMethod ChangeLog of Length: ', len(dict_qcMethod_changeLog))
             for i in range(len(dict_qcMethod_changeLog)):
                 try:
@@ -1306,7 +1289,6 @@ class API_Load:
                                                                          headers={'Authorization': key.Token_id},
                                                                          verify=self.verify)
                     workiteminstr_res = workiteminstrument_addSDIDetail_post.json()
-                    print(workiteminstr_res)
                 except:
                     e = sys.exc_info()[0]
                     print('WorkItemInstrument AddSDIDetail API error', workiteminstrument_addSDIDetail_post)
@@ -1444,7 +1426,6 @@ class API_Load:
                 try:
                     dict_addsdi['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdi['actionblock'][0]['action']['property'] = nested_dict_addsdi[i]
-                    print("spec request", dict_addsdi)
                     spec_addSDI_post = requests.post(key.dest_cred.url + '/' + 'actions', json=dict_addsdi,
                                                      headers={'Authorization': key.Token_id},
                                                      verify=self.verify)
@@ -1656,7 +1637,6 @@ class API_Load:
             # creates required dictionary to post through API
             nested_dict_addsdi = help.prod_addSDI_api_call(prod_list, key_prod_addsdi)
             p_api_frame = pd.DataFrame(nested_dict_addsdi)
-            help.excel(p_api_frame, 'product_api_frame')
             print('Product AddSDI of length: ', len(nested_dict_addsdi))
             dict_addsdi = {'actionblock': [
                 {"action": {

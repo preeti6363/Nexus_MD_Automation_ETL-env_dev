@@ -208,7 +208,7 @@ class helper_functions:
                      how='left').to_excel(writer, sheet_name='Test Method')
             spec_frame_new_arr.to_excel(writer, sheet_name='Specification')
             sampling_plan_frame_new_arr.to_excel(writer, sheet_name='Sampling Plan')
-        # self.upload_review_file_to_azure_blob_with_sas(key.path,file_name)
+        self.upload_review_file_to_azure_blob_with_sas(key.path,file_name)
 
     # Write CSV files to PG SharePoint drive and also add path in md_load_key file.
     def excel_PGDir(self, table, tag):
@@ -927,11 +927,8 @@ class helper_functions:
         param_idx = [i for i, regex in enumerate(single_match_frame['S_CHARACTERISTIC_REGEX']) if
                      re.match(regex, single_match_frame.iloc[i]['PARAMID_buffer'], re.IGNORECASE)]
         param_match = single_match_frame.iloc[list(param_idx)]
-        print(param_match)
-        print("parametes", param_match['VARIANTID'])
         # only want where model method variant is reportable (could solve datatype misalignment issues)
         param_match = param_match[param_match['VARIANTID'] == 'Reportable']
-        print("actual pramaetr retured", param_match)
         return param_match
 
     def remove_non_parameters(self, param_match):
@@ -2001,7 +1998,6 @@ class helper_functions:
 
     def tm_frame_casting(self, tm_frame):
         tm_frame['TestMethodVersionID'] = tm_frame['TestMethodVersionID'].astype(int)
-        print('TM frame casting', tm_frame['TestMethodVersionID'])
         tm_frame['Department'] = tm_frame['Department'].astype(str)
         tm_frame['ParamListVersionID'] = tm_frame['ParamListVersionID'].astype(int)
         tm_frame['ParamSequence'] = tm_frame['ParamSequence'].astype(int)
@@ -2465,7 +2461,6 @@ class helper_functions:
         pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
         conn = pool.acquire(user=self.key.def_cred.user, password=self.key.def_cred.password)
         sql = "SELECT * FROM LV_SENSORY_PROD.CHANGELOG " + where
-        print('sql for changelog', sql)
         df = pd.read_sql_query(sql, con=conn)
         df = df.rename(columns=str.lower)
         conn.close()
@@ -2491,7 +2486,6 @@ class helper_functions:
             ]
         }
         response = requests.post(url=url, json=body, headers=headers, verify=verify)
-        print("changelog json" ,response)
         return response
 
     def get_finished_product(self, result):
@@ -2510,23 +2504,7 @@ class helper_functions:
             #     }
             #     finished_data.append(data)
         return finished_data
-    # def get_finished_product(self, result):
-    #     print(result)
-    #     finished_data = []
-    #     for product in result:
-    #         if product['PRODUCTCLASSIFICATION'] == 'Finished Product Part':
-    #             data = {
-    #                 "PRODVARIANTTYPE": product['SAMPLETYPEID'],
-    #                 "S_PRODUCTID": product['S_PRODUCTID']
-    #             }
-    #             finished_data.append(data)
-    #         else:
-    #             data = {
-    #                 "PRODVARIANTTYPE": product['SAMPLETYPEID'],
-    #                 "S_PRODUCTID": product['S_PRODUCTID']
-    #             }
-    #             finished_data.append(data)
-    #     return finished_data
+
     def get_prodvariant_desc(self, new_arr, finished_product_list):
         desc = []
         if finished_product_list != []:
@@ -2619,10 +2597,3 @@ class helper_functions:
             # Handle any exceptions that might occur during the upload
             print(f"An error occurred: {str(e)}")
             return False  # Upload failed
-
-    # def get_sp_spec(self,product_api_call_list , sp_name):
-    #     for sp in product_api_call_list:
-    #         if sp['SamplingPlanId']:
-    #             return ''
-    #         else:
-    #             return sp_name

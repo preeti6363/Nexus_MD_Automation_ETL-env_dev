@@ -106,17 +106,9 @@ class Prod_Load_Staging:
         pv_id = pv_id.str.lstrip('21-')
         #pv_id = pv_id.str.lstrip('20-')
 
-        # Create Product Variants without a supplier and manufacturer - this is a fix for the SAP Integration may be removed at a future date
-        #pv_frame['PRODVARIANTDESC'] = new_arr['S_GCAS'] + ' Common ' + new_arr['FP_SITECODE']
-        #pv_frame['PRODVARIANTDESC'] = help.get_prodvariant_desc(new_arr,finished_product_list)
         pv_frame['PRODVARIANTTYPE'] = help.get_prodvariant_type(new_arr, finished_product_list)
         pv_frame['PRODVARIANTRULEID'] = 'ManuallyAdjusted'
-        #pv_frame['SAMPLINGPLANID'] = st.checkSamplingPlanId(product_api_call_list, new_arr, finished_product_list)
-        #pv_frame['SAMPLINGPLANID'] = ['80715483_Common_4106', '80715483_Common_4106','80715483_Common_pack_4106']
         pv_frame['CURRENTSTATEID'] = 'Unqualified'
-        #pv_frame['PRODUCTID'] =  help.get_prodvariant_id(new_arr,finished_product_list)
-        print("prod version" ,pv_frame['PRODUCTID'])
-        print("original prd" ,prod_version)
         pv_frame['USERSEQUENCE'] = 1
         pv_frame['AUDITSEQUENCE'] = 1
         pv_frame['CREATEDT'] = today.strftime("%d-%b-%Y")
@@ -145,23 +137,15 @@ class Prod_Load_Staging:
         pv_frame['APPLYFLAG'] = 'N'
         pv_frame_SamplingPlanID = st.checkSamplingPlanId(product_api_call_list, new_arr,
                                                                       finished_product_list)
-        #pv_frame_SamplingPlanID =  ['80715483_Common_4106', '81755410_Common_4106', '81755410_Common_PACK_4106']
-        print("pv_frame sample name",pv_frame_SamplingPlanID)
-        # sampling_plan_frame_tm['SamplingPlanID'] = pd.DataFrame(['80715483_Common_4106', '81755410_Common_4106'])
+
         pv_sp = pd.DataFrame(pv_frame_SamplingPlanID, columns=['SAMPLINGPLANID'])
-        # sm_tm = pd.DataFrame({'SamplingPlanID': ['80715483_Common_41056','81755410_Common_41056']})
         pv_frame['key'] = 1
         pv_sp['key'] = 1
-        help.excel(pv_frame, 'pv_frame_00')
         pv_frame = pd.merge(pv_sp, pv_frame, on='key').drop("key", 1)
         pv_frame = pv_frame.drop_duplicates()
         pv_frame = pv_frame.reset_index(drop=True)
-        help.excel(pv_frame, 'pv_frame_0')
         pv_frame['PRODVARIANTDESC'] = help.get_prodvariant_desc(new_arr,finished_product_list)
-        #pv_frame['PRODVARIANTDESC'] = pv_frame['SAMPLINGPLANID']
         pv_frame['PRODUCTID'] = help.get_product_id(new_arr,pv_frame['SAMPLINGPLANID'] ,finished_product_list,product_api_call_list)
-
-        help.excel(pv_frame, 'pv_frame_new')
         # Create Product Variants without a supplier and manufacturer
         pv_frame_ce = pd.DataFrame(
             columns=['S_PRODVARIANTID', 'PRODVARIANTDESC', 'PRODVARIANTTYPE', 'PRODVARIANTRULEID',
@@ -170,11 +154,8 @@ class Prod_Load_Staging:
                      'AUDITSEQUENCE', 'CREATEDT', 'CREATEBY', 'CREATETOOL', 'MODDT', 'MODBY', 'MODTOOL',
                      'PRODUCTIONSITEADDRESSID', 'PRODUCTIONSITEADDRESSTYPE', 'ACTIVEFLAG', 'U_COUNTRYOFSALES',
                      'U_REVISIONNUMBER', 'NOCOMPEQ_REM'])
-        #pv_frame_ce['PRODVARIANTDESC'] = help.get_prodvariant_desc(new_arr,finished_product_list)
         pv_frame_ce['PRODVARIANTTYPE'] = help.get_prodvariant_type(new_arr,finished_product_list)
         pv_frame_ce['PRODVARIANTRULEID'] = 'ManuallyAdjusted'
-        #pv_frame_ce['SAMPLINGPLANID'] = ['80715483_Common_4106', '80715483_Common_4106','80715483_Common_pack_4106']
-        #pv_frame_ce['SAMPLINGPLANID'] = st.checkSamplingPlanId(product_api_call_list, new_arr ,finished_product_list)
         pv_frame_ce['CURRENTSTATEID'] = 'Unqualified'
         pv_frame_ce['USERSEQUENCE'] = 1
         pv_frame_ce['AUDITSEQUENCE'] = 1
@@ -204,27 +185,16 @@ class Prod_Load_Staging:
         pv_frame_ce['SAVESPECVERSIONASCURRENT'] = 'Y'
         pv_frame_ce['SPECVERSIONID'] = 'C'
         pv_frame_ce['APPLYFLAG'] = 'N'
-        # pv_frame_ce['PRODUCTID'] = help.get_prodvariant_id(new_arr, finished_product_list)
         pv_frame_ce_SamplingPlanID = st.checkSamplingPlanId(product_api_call_list, new_arr,
                                                           finished_product_list)
-        # pv_frame_ce_SamplingPlanID = ['80715483_Common_4106', '81755410_Common_4106','81755410_Common_PACK_4106']
-        print("pv_frame_ce sample name", pv_frame_ce_SamplingPlanID)
-        # sampling_plan_frame_tm['SamplingPlanID'] = pd.DataFrame(['80715483_Common_4106', '81755410_Common_4106'])
         pv_ce_sp = pd.DataFrame(pv_frame_ce_SamplingPlanID, columns=['SAMPLINGPLANID'])
-        # sm_tm = pd.DataFrame({'SamplingPlanID': ['80715483_Common_41056','81755410_Common_41056']})
         pv_frame_ce['key'] = 1
         pv_ce_sp['key'] = 1
-        help.excel(pv_frame_ce, 'pv_frame_ce_0')
         pv_frame_ce = pd.merge(pv_ce_sp, pv_frame_ce, on='key').drop("key", 1)
-        #pv_frame_ce['PRODVARIANTDESC'] = pv_frame_ce['SAMPLINGPLANID']
-        help.excel(pv_frame_ce, 'pv_frame_ce_after_merge')
         pv_frame_ce = pv_frame_ce.drop_duplicates()
         pv_frame_ce = pv_frame_ce.reset_index(drop=True)
         pv_frame_ce['PRODVARIANTDESC'] = help.get_prodvariant_desc(new_arr,finished_product_list)
-        print("PRODVARIANTDESC" ,pv_frame_ce['PRODVARIANTDESC'])
-        help.excel(pv_frame_ce, 'pv_frame_ce_new_before')
         pv_frame_ce['PRODUCTID'] = help.get_product_id(new_arr,pv_frame_ce['SAMPLINGPLANID'] ,finished_product_list,product_api_call_list)
-        help.excel(pv_frame_ce, 'pv_frame_ce_new')
         frames = [pv_frame, pv_frame_ce]
         pv_frame = pd.concat(frames)
 
@@ -238,7 +208,6 @@ class Prod_Load_Staging:
         pad = id_df['ID']
         pad = pad.astype(str).str.zfill(8)
         pv_frame['S_PRODVARIANTID'] = 'PV-' + pad
-        print(pv_frame['S_PRODVARIANTID'])
         # Load hardcoded values
         pv_frame['CURRENTSTATEID'] = 'Unqualified'
 
@@ -273,7 +242,6 @@ class Prod_Load_Staging:
                                 from s_prodvariant
                                 where productid in ({0}) and productionsiteaddressid in ({1}) 
                                 and activeflag = 'Y' '''.format(product_id_sql_string, sitecode)
-        print("sql_prodVarId",sql_prodVarId)
         prodvar_exist = pd.read_sql(sql_prodVarId, con=conn)
         prodvar_exist = prodvar_exist.fillna('')
 
