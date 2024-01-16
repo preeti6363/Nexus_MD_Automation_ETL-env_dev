@@ -1,35 +1,30 @@
-from django.conf.global_settings import LOGIN_REDIRECT_URL
 from django.shortcuts import render, redirect
-from django.http import HttpResponse, HttpResponseRedirect, HttpResponseNotAllowed
+from django.http import HttpResponse
 from django.contrib.auth.models import User
-from rest_framework import viewsets, permissions, status
+from rest_framework import viewsets, permissions
 from . import serializers
 import pandas as pd
 import base64
-from urllib.parse import urlencode, quote_plus
+from urllib.parse import urlencode
 import urllib.parse
 from lxml import etree
 from urllib.parse import unquote
-pd.options.mode.chained_assignment = None  # default='warn'
+
+pd.options.mode.chained_assignment = None
 from django.http import JsonResponse
 from MDAutomation_ETL import (Config_FPM, Extraction_Verification, helper_functions, Prod_Load_Staging, MD_Load_Key,
                               Specification_Transformation, Spec_Load_Staging, SamplingPlan_Transformation,
-                              SP_Load_Staging, UI_Transformation, Category_Load_Staging)
-from MDAutomation_ETL import (Site_Info, Testing, TestMethod_Transformation, TM_Load_Staging, TEKO_Extraction,
+                              SP_Load_Staging, Category_Load_Staging)
+from MDAutomation_ETL import (Site_Info, TestMethod_Transformation, TM_Load_Staging,
                               Matching_Engine,
                               TM_Template_Verification, TM_Template_Transformation, API_Load)
-from NEXUS_CMT_CHECKER.CMT_Checker_Main import cmt_checker_main
 from django.views.decorators.csrf import csrf_exempt
-import json, sys
+import json
 import logging
 import traceback
 import numpy as np
 from .permissions import ReadOnly
-from .models import (ADataload, AMasterFrame, AReviewFrame, ATmNewArr, MDAutoPost, AProdFrame, ANewArr, ATmFrame,
-                     AMethodMatchStore, ATmFrameFinal,
-                     TrnUnits, ATmFrameForModelMatch, AMatchFrameMm, AMasterFrame, ATmNewArr, AMasterMatchStore,
-                     ATmFrameIntermediate,
-                     AMasterReviewFrame, ACounter, ATmFrameReview, ATmFrameModelMatched)
+from .models import (ADataload, MDAutoPost,TrnUnits,ACounter)
 from .utils import store_data, store_data_append
 from django_pandas.io import read_frame
 from datetime import datetime
@@ -37,21 +32,18 @@ from datetime import datetime
 # Instantiate Base Classes
 key = MD_Load_Key.MD_Load_Key()
 help = helper_functions.helper_functions()
-test = Testing.Testing(help, key)
 logger = logging.getLogger()
 site_info = Site_Info.Site_Info()
-api_ld = API_Load.API_Load(help, test, site_info, key, logger)
-ev = Extraction_Verification.Extraction_Verification(help, test, site_info, key)
-test = Testing.Testing(help, key)
-tmt = TestMethod_Transformation.TestMethod_Transformation(help, test, site_info, key)
-me = Matching_Engine.Matching_Engine(help, test, site_info, key, tmt, ev)
-st = Specification_Transformation.Specification_Transformation(help, test, site_info, key)
-spt = SamplingPlan_Transformation.SamplingPlan_Transformation(help, test, site_info, key)
-cs = Category_Load_Staging.Category_Load_Staging(help, test, site_info, key)
-uit = UI_Transformation.UI_Transformation(help, test, site_info, key)
-ps = Prod_Load_Staging.Prod_Load_Staging(help, test, site_info, key)
-tmtemp = TM_Template_Transformation.TM_Template_Transformation(help, test, site_info, key, ev, tmt)
-tmver = TM_Template_Verification.TM_Template_Verification(help, test, site_info, key, ev, tmt, tmtemp)
+api_ld = API_Load.API_Load(help, site_info, key, logger)
+ev = Extraction_Verification.Extraction_Verification(help, site_info, key)
+tmt = TestMethod_Transformation.TestMethod_Transformation(help, site_info, key)
+me = Matching_Engine.Matching_Engine(help,site_info, key, tmt, ev)
+st = Specification_Transformation.Specification_Transformation(help, site_info, key)
+spt = SamplingPlan_Transformation.SamplingPlan_Transformation(help,site_info, key)
+cs = Category_Load_Staging.Category_Load_Staging(help, site_info, key)
+ps = Prod_Load_Staging.Prod_Load_Staging(help,site_info, key)
+tmtemp = TM_Template_Transformation.TM_Template_Transformation(help,site_info, key, ev, tmt)
+tmver = TM_Template_Verification.TM_Template_Verification(help,site_info, key, ev, tmt, tmtemp)
 
 
 def index(request, path=''):
@@ -123,6 +115,7 @@ def loginapi(request):
         print('response_data:', response_data)
     return response
 
+
 @csrf_exempt
 def retaintemplate(request):
     try:
@@ -139,11 +132,12 @@ def retaintemplate(request):
         print('response_data:', response_data)
     return response
 
+
 @csrf_exempt
 def homepage(request):
     data = request.body.decode('UTF-8')
     data = unquote(data)
-    data = data.replace("SAMLResponse=" ,"")
+    data = data.replace("SAMLResponse=", "")
 
     saml_data = base64.b64decode(data).decode(('UTF-8'))
     saml_xml = f'''{saml_data}'''
@@ -156,8 +150,9 @@ def homepage(request):
                                         namespaces={'saml': 'urn:oasis:names:tc:SAML:2.0:assertion'}):
         attribute_name = attribute_element.get('Name')
         attribute_value = \
-        attribute_element.xpath('saml:AttributeValue', namespaces={'saml': 'urn:oasis:names:tc:SAML:2.0:assertion'})[
-            0].text
+            attribute_element.xpath('saml:AttributeValue',
+                                    namespaces={'saml': 'urn:oasis:names:tc:SAML:2.0:assertion'})[
+                0].text
 
         # Store the attribute in the dictionary
         attributes[attribute_name] = attribute_value
@@ -168,12 +163,14 @@ def homepage(request):
     help.write_pickle_dataframe(data, f"""{attributes['shortname']}_{attributes['shortname']}.saml_token""")
     return redirect(f"""{key.redirect_url}/home?shortname={result}""")
 
+
 @csrf_exempt
 def getsamlresponseapi(request):
     result = json.loads(request.body)
     saml_response = help.read_pickle_dataframe(f"""{result['shortname']}_{result['userid']}.saml_token""")
     context = {'saml_response': saml_response}
     return JsonResponse(context)
+
 
 @csrf_exempt
 def productapi(request):
@@ -236,7 +233,7 @@ def productapi(request):
         elif (CRNew != None) & (CRExist != None):
             return JsonResponse({'crError_1': 'Please choose one Change request ID for Validation'})
         # PULL SOURCE DATA FROM FPM through API call
-        new_arr, units_dict, df_componentEquivalents = ev.data_pull_multiple_fp(gcas_list, site_code_list, help, test,
+        new_arr, units_dict, df_componentEquivalents = ev.data_pull_multiple_fp(gcas_list, site_code_list, help,
                                                                                 site_info, key)
         if (new_arr.__contains__('not found')):
             data = []
@@ -250,11 +247,11 @@ def productapi(request):
             response.status_code = 204
             return response
         # PERFORM PRODUCT STAGING
-        ps = Prod_Load_Staging.Prod_Load_Staging(help, test, site_info, key)
+        ps = Prod_Load_Staging.Prod_Load_Staging(help,  site_info, key)
         new = new_arr.drop_duplicates(
             ['S_GCAS', 'OLD_TM_NAME', 'BAP_VERSION', 'BAP_TYPE', 'OLD_TM_NAME', 'BAP_DESCRIPTION', 'BAP_STATUS'])[
             ['S_GCAS', 'OLD_TM_NAME', 'BAP_VERSION', 'BAP_TYPE', 'OLD_TM_NAME', 'BAP_DESCRIPTION', 'BAP_STATUS']]
-        prod_frame = ps.prod_stage(new_arr, site_info.prod_version, help, test, site_info, key)
+        prod_frame = ps.prod_stage(new_arr, site_info.prod_version, help,  site_info, key)
         # Inserts into dataload for Audit purpose
         rand = counter_pull(changeRequestID) + 1
         dataload = pd.DataFrame()
@@ -439,11 +436,7 @@ def masterframeapi(request):
         new_arr = new_arr[new_arr['S_GCAS'].isin(product_list)]
         new_arr = new_arr[new_arr["BAP_SAP_TYPE"] != 'FERT']
         prod_frame = prod_frame[prod_frame['U_REFERENCEKEY'].isin(fp_product_list)]
-        # added to mitigate failure to load master frame the first time Part masters are shown to user
-        # if (AMasterFrame.objects == True):
-        #     qs2 = AMasterFrame.objects.all()
-        #     master_frame_old = read_frame(qs2)
-        tm_frame = tmt.tm_transform(new_arr, help, test, site_info, key, units_dict)
+        tm_frame = tmt.tm_transform(new_arr, help,  site_info, key, units_dict)
         master_frame, tm_new_arr = tmt.master_remove_stage(tm_frame, new_arr)
         if (typeApprove):
             tm_frame['dataload_id'] = np.where((tm_frame['PART_TYPE'].str.contains('Packag')),
@@ -965,7 +958,7 @@ def transformapi(request):
 
         pv_frame, update_pv_frame, prod_frame = ps.pv_stage(new_arr, df_componentEquivalents, site_info.prod_version,
                                                             prod_frame, product_api_call_list, finished_product_list,
-                                                            help, test, site_info,
+                                                            help,  site_info,
                                                             key)
         help.excel(prod_frame, 'P-prod_frame')
         help.excel(pv_frame, 'P-pv_frame')
@@ -982,7 +975,7 @@ def transformapi(request):
             instrument_frame, reagent_frame, attribute_frame, param_limit_frame = tmt.extra_datframes_creator(ev,
                                                                                                               tm_frame)
         # CREATE SPECIFICATION INTERMEDIATE TABLE
-        spec_frame = st.spec_transform(new_arr, tm_frame, help, test, site_info, key)
+        spec_frame = st.spec_transform(new_arr, tm_frame, help,  site_info, key)
         help.excel(spec_frame, 'spec_frame_test11.0')
         if len(match_frame) > 0:
             # Create specs that attach to existing LV Test Methods/Parameter Lists
@@ -994,17 +987,17 @@ def transformapi(request):
         # create sampling plan dataframe that attaches to new methods
 
         sampling_plan_frame = spt.sp_transform(new_arr, tm_frame, spec_frame, product_api_call_list,
-                                               finished_product_list, help, test,
+                                               finished_product_list, help,
                                                site_info)
         help.excel(new_arr, 'sampling_plan_new_arr_data_inview')
         help.excel(match_frame, 'match_new_arr_data_inview')
         help.excel(sampling_plan_frame, 'sampling_plan_frame_before_if')
         # create sampling plan dataframe that attaches to existing methods in LV
-        print("length of match frame" , len(match_frame))
+        print("length of match frame", len(match_frame))
         if len(match_frame) > 0:
             # only run this portion of the code if there are matches to process
-            sampling_plan_frame_match = spt.sp_transform(match_frame,tm_frame_match, spec_frame_match,
-                                                         product_api_call_list, finished_product_list, help, test,
+            sampling_plan_frame_match = spt.sp_transform(match_frame, tm_frame_match, spec_frame_match,
+                                                         product_api_call_list, finished_product_list, help,
                                                          site_info)
             # merge those two dataframes to create official sampling plan intermediate frame
             sampling_plan_frame_merged = spt.sp_merge(sampling_plan_frame, sampling_plan_frame_match, help)
@@ -1025,20 +1018,21 @@ def transformapi(request):
         sampling_plan_frame_new_arr = sampling_plan_frame.merge(new_arr, left_on=['JoinIndex', 'JoinKey'],
                                                                 right_on=['index1', 'S_GCAS'], how='left')
         help.excel(spec_frame_new_arr, 'spec_frame_new_arr')
-        sampling_plan_frame_new_arr['Template'] = sampling_plan_frame_new_arr['SP_SourceLabel'].map(lambda x:result["product_api_call"]['templates']  if x == 'Retain' else "ReceptReq")
+        sampling_plan_frame_new_arr['Template'] = sampling_plan_frame_new_arr['SP_SourceLabel'].map(
+            lambda x: result["product_api_call"]['templates'] if x == 'Retain' else "ReceptReq")
         help.excel(sampling_plan_frame_new_arr, 'sampling_plan_frame_new_arr')
 
         # TEST METHOD LOAD TABLES
-        tms = TM_Load_Staging.TM_Load_Staging(help, test, site_info, key)
+        tms = TM_Load_Staging.TM_Load_Staging(help,  site_info, key)
         if not tm_frame_model_matched_ui.empty:
             workitem_table, workitemitem_table, paramlist_table, paramlistitem_table, param_table = tms.tm_stage(
-                tm_frame, units_dict, site_info.tm_version, help, test, site_info, key)
-            instrument_frame_table = tms.instruments_stage(instrument_frame, help, test, site_info, key)
-            reagent_frame_table = tms.reagents_stage(reagent_frame, help, test, site_info, key)
-            attribute_frame_table = tms.attributes_stage(attribute_frame, help, test, site_info, key)
+                tm_frame, units_dict, site_info.tm_version, help,  site_info, key)
+            instrument_frame_table = tms.instruments_stage(instrument_frame, help,  site_info, key)
+            reagent_frame_table = tms.reagents_stage(reagent_frame, help,  site_info, key)
+            attribute_frame_table = tms.attributes_stage(attribute_frame, help,  site_info, key)
             # Add Report Group CoA Attributes to Parameter Lists
             attribute_frame_table = attribute_frame_table.append(
-                tms.sdi_attributes_stage(tm_frame, help, test, site_info, key), ignore_index=True)
+                tms.sdi_attributes_stage(tm_frame, help,  site_info, key), ignore_index=True)
 
             help.excel(workitem_table, 'TM-workitem_table')
             help.excel(workitemitem_table, 'TM-workitemitem_table')
@@ -1050,11 +1044,11 @@ def transformapi(request):
             help.excel(attribute_frame_table, 'TM-attribute_frame_table')
 
         # SPEC LOAD TABLES
-        ss = Spec_Load_Staging.Spec_Load_Staging(help, test, site_info, key)
+        ss = Spec_Load_Staging.Spec_Load_Staging(help,  site_info, key)
         spec_table, specrule_table, specparamitems_table, specparamlimits_table, speclimittype_table = ss.spec_stage(
-            spec_frame, units_dict, site_info.spec_version, help, test, site_info, key)
+            spec_frame, units_dict, site_info.spec_version, help,  site_info, key)
         if not tm_frame_model_matched_ui.empty:
-            param_limits_table = ss.param_limit_stage(param_limit_frame, help, test, site_info, key)
+            param_limits_table = ss.param_limit_stage(param_limit_frame, help,  site_info, key)
             help.excel(param_limits_table, 'SPEC-param_limits_table')
         help.excel(spec_table, 'SPEC-spec_table')
         help.excel(specrule_table, 'SPEC-specrule_table')
@@ -1063,9 +1057,9 @@ def transformapi(request):
         help.excel(speclimittype_table, 'SPEC-speclimittype_table')
 
         # SAMPLING PLAN LOAD TABLES
-        sps = SP_Load_Staging.SP_Load_Staging(help, test, site_info, key)
+        sps = SP_Load_Staging.SP_Load_Staging(help,  site_info, key)
         samplingplan_table, processstage_table, spdetail_table, spitem_table, spdetailitem_table = sps.sp_stage(
-            sampling_plan_frame, site_info.sp_version, product_api_call_list, help, test, site_info, key)
+            sampling_plan_frame, site_info.sp_version, product_api_call_list, help,  site_info, key)
         help.excel(samplingplan_table, 'SP-samplingplan_table')
         help.excel(processstage_table, 'SP-processstage_table')
         help.excel(spdetail_table, 'SP-spdetail_table')
@@ -1184,50 +1178,6 @@ def transformapi(request):
         data = json.loads(json_records)
         context = {'products': data}
         return JsonResponse(context)
-    except Exception as e:
-        print(traceback.format_exc())
-        response_data = {'error': str(e)}
-        response = HttpResponse(json.dumps(response_data), content_type="application/json")
-        response.status_code = 400
-        print('response_data:', response_data)
-    return response
-
-
-@csrf_exempt
-def cmtCheckerApi(request):
-    try:
-
-        # loads input data json
-        result = json.loads(request.body)
-        if (result['ChangeRequest'] != ''):
-            print(result['ChangeRequest'])
-
-            # assign input ChangeRequest to a variable
-            ChangeRequest = result['ChangeRequest']
-
-            # assign data quality check bool to a variable
-            dq_chk = result['dqValue']
-            print('***DQ Check BOOLEAN = ', dq_chk, '***')
-
-            # instantiate cmt checker class
-            cmt = cmt_checker_main()
-
-            # run checks based on inputs
-            summary_frame = cmt.cmt_checker_main(ChangeRequest, dq_chk)
-
-            # convert summary frame of checks back to json for output
-            json_records = summary_frame.reset_index(drop=True).to_json(orient='records')
-
-            # wrap json results in variable 'data', and outputs as 'context' in JsonResponse
-            data = []
-            data = json.loads(json_records)
-            context = {'summary': data}
-            return JsonResponse(context)
-        else:
-            print("Invalid CR")
-            response = HttpResponse(json.dumps("Invalid CR"), content_type="application/json")
-            response.status_code = 204
-            return response
     except Exception as e:
         print(traceback.format_exc())
         response_data = {'error': str(e)}

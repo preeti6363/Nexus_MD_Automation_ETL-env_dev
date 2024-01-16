@@ -3,9 +3,8 @@ import numpy as np
 from datetime import date
 today = date.today()
 class TM_Load_Staging:
-    def __init__(self, help, test, site_info, key):
+    def __init__(self, help, site_info, key):
         self.help = help
-        self.test = test
         self.site_info = site_info
         self.key = key
 
@@ -217,7 +216,7 @@ class TM_Load_Staging:
 
 
 
-    def instruments_stage(self,instrument_frame, help, test, site_info, key):
+    def instruments_stage(self,instrument_frame, help, site_info, key):
 
         #Not sure if I have to keep these modifications here (copied from previous block)
         #instrument_frame['TestMethodID']= instrument_frame['TestMethodID'].str.replace('&amp;', 'and') 

@@ -6,9 +6,9 @@ import numpy as np
 
 class SamplingPlan_Transformation:
     # Initializer
-    def __init__(self, help, test, site_info, key):
+    def __init__(self, help, site_info, key):
         self.help = help
-        self.test = test
+        #self.test = test
         self.site_info = site_info
         self.key = key
         self.match_frame =None
@@ -62,9 +62,9 @@ class SamplingPlan_Transformation:
                 return i["SamplingPlanId"]
 
     def sp_transform(self,new_arr, tm_frame, spec_frame, product_api_call_list, finished_product_list,
-                     help, test,
+                     help,
                      site_info):
-        # ---------------------------------------------------------------------------
+        # --------------------------------------------------------------------------
         # DESCRIPTION: creates new sampling plans from enovia, spec, and test method data
         # INPUTS:
         #     new_arr - enovia raw dataframe

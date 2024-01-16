@@ -19,7 +19,7 @@ import requests
 from io import BytesIO
 import itertools
 from MDAutomation_ETL.Extraction_Verification import Extraction_Verification
-from MDAutomation_ETL.Testing import Testing
+#from MDAutomation_ETL.Testing import Testing
 from MDAutomation_ETL.Site_Info import Site_Info
 from MDAutomation_ETL.MD_Load_Key import MD_Load_Key
 import requests
@@ -32,8 +32,8 @@ key = MD_Load_Key()  # add to security and path
 
 # site_info = Site_Info.Site_Info()
 # key = MD_Load_Key.MD_Load_Key()
-test = Testing(help, key)
-ev = Extraction_Verification(help, test, site_info, key)
+#test = Testing(help, key)
+ev = Extraction_Verification(help, site_info, key)
 
 
 class helper_functions:
@@ -2009,7 +2009,7 @@ class helper_functions:
         # iterates over 3 lists and till all are exhausted
         for (a, b, c, d) in itertools.zip_longest(gcas_str, site_code_str, gcasversion_str, fptype_str):
             print(a, b, c, d)
-            new_arr_new, units_dict_new, df_componentEquivalents_new = ev.data_pull(a, b, c, d, help, test, site_info,
+            new_arr_new, units_dict_new, df_componentEquivalents_new = ev.data_pull(a, b, c, d, help, site_info,
                                                                                     key)
             new_arr_list.append(new_arr_new)
             df_componentEquivalents_list.append(df_componentEquivalents_new)

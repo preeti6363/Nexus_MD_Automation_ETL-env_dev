@@ -7,25 +7,25 @@ from datetime import date
 today = date.today()
 import numpy as np
 from MDAutomation_ETL.SamplingPlan_Transformation import SamplingPlan_Transformation
-from MDAutomation_ETL.Testing import Testing
+#from MDAutomation_ETL.Testing import Testing
 from MDAutomation_ETL.Site_Info import Site_Info
 from MDAutomation_ETL.MD_Load_Key import MD_Load_Key
 
 site_info = Site_Info()
 key = MD_Load_Key()  # add to security and path
-test = Testing(help, key)
+#test = Testing(help, key)
 
-st = SamplingPlan_Transformation(help, test, site_info, key)
+st = SamplingPlan_Transformation(help,site_info, key)
 
 
 class Prod_Load_Staging:
-    def __init__(self, help, test, site_info, key):
+    def __init__(self, help, site_info, key):
         self.help = help
-        self.test = test
+        #self.test = test
         self.site_info = site_info
         self.key = key
 
-    def prod_stage(self, new_arr, prod_version, help, test, site_info, key):
+    def prod_stage(self, new_arr, prod_version, help, site_info, key):
         # Product Frame
         prod_frame = pd.DataFrame(
             columns=['S_PRODUCTID', 'PRODUCTDESC', 'SAMPLETYPEID', 'CREATEDT', 'CREATEBY', 'CREATETOOL', 'MODDT',
@@ -71,7 +71,7 @@ class Prod_Load_Staging:
         prod_frame = help.cleanup_dataframe(prod_frame)
         return prod_frame
 
-    def pv_stage(self, new_arr, df_componentEquivalents, prod_version, prod_frame, product_api_call_list,finished_product_list, help, test,
+    def pv_stage(self, new_arr, df_componentEquivalents, prod_version, prod_frame, product_api_call_list,finished_product_list, help,
                  site_info, key):
 
         # product variant

@@ -19,7 +19,7 @@ import pyodbc
 # from MDAuto.models import (TrnUnits)
 from django_pandas.io import read_frame
 import itertools
-from MDAutomation_ETL.Testing import Testing
+#from MDAutomation_ETL.Testing import Testing
 from MDAutomation_ETL.Site_Info import Site_Info
 from MDAutomation_ETL.MD_Load_Key import MD_Load_Key
 
@@ -28,7 +28,7 @@ key = MD_Load_Key()  # add to security and path
 
 # site_info = Site_Info.Site_Info()
 # key = MD_Load_Key.MD_Load_Key()
-test = Testing(help, key)
+#test = Testing(help, key)
 from sqlalchemy.dialects.oracle import \
     BFILE, BLOB, CHAR, CLOB, DATE, \
     DOUBLE_PRECISION, FLOAT, INTERVAL, LONG, NCLOB, NCHAR, \
@@ -41,17 +41,16 @@ today = date.today()
 
 # Instantiate base class
 cf = Config_FPM()
-st = SamplingPlan_Transformation(help, test, site_info, key)
+st = SamplingPlan_Transformation(help, site_info, key)
 
 
 class Extraction_Verification:
-    def __init__(self, help, test, site_info, key):
+    def __init__(self, help, site_info, key):
         self.help = help
-        self.test = test
         self.site_info = site_info
         self.key = key
 
-    def data_pull(self, gcas_str, site_code_str, help, test, site_info, key, new_arr, df_methods):
+    def data_pull(self, gcas_str, site_code_str, help, site_info, key, new_arr, df_methods):
         # ---------------------------------------------------------------------------
         # DESCRIPTION: Pull the enovia information from the NEXUS2 tables and convert into usable dataframe
         # INPUTS:  
@@ -76,8 +75,7 @@ class Extraction_Verification:
         # MERGE BAT AND NON BAT
         new_arr = new_arr.merge(df_methods, left_on=['S_GCAS', 'BAP_VERSION', 'S_TM_NAME'],
                                 right_on=['NAME', 'REVISION', 'TEST_METHOD_NAME'], how='left')
-        # REMOVE VALIDATION DOCUMENTS
-        new_arr = self.remove_validation_documents(new_arr)
+
         # REMOVE VERSION FROM ASTM METHODS 5-26
         new_arr = self.astm_version_remover(new_arr)
         # creates vendor methods and also labels existing rows as vendor methods if needed
@@ -114,7 +112,7 @@ class Extraction_Verification:
 
         return new_arr, units_dict
 
-    def data_pull_multiple_fp(self, gcas_str, site_code_str, help, test, site_info, key):
+    def data_pull_multiple_fp(self, gcas_str, site_code_str, help, site_info, key):
         new_arr_list = []
         df_componentEquivalents_list = []
         # iterates over 3 lists and till all are exhausted
@@ -131,7 +129,7 @@ class Extraction_Verification:
         final_new_arr = pd.concat(new_arr_list)
 
         final_new_arr = final_new_arr.drop_duplicates()
-        final_new_arr, units_dict_new = self.data_pull(gcas_str, site_code_str, help, test, site_info, key,
+        final_new_arr, units_dict_new = self.data_pull(gcas_str, site_code_str, help, site_info, key,
                                                        final_new_arr, df_methods)
         final_df_CE = pd.concat(df_componentEquivalents_list)
 
@@ -696,27 +694,6 @@ class Extraction_Verification:
 
         return new_arr
 
-    def remove_validation_documents(self, new_arr):
-        # DESCRIPTION: Pull the enovia information from the NEXUS2 tables and convert into usable dataframe
-        # INPUTS:  
-        #     new_arr - dataframe that represents the rows of enovia specification data from the extract
-        # OUTPUTS:   
-        #     new_arr - now with validation documents removed
-        # NOTES: this function currently does nothing as the validation documents were removed from the extract
-        # REVISION HISTORY  
-        # Name                      Date         Reason                 Github Commit  
-        # Patrick Bray            Jul-2020     Created                  N/A
-        # Ashley Crumholt         May-2021     FPM Updates              N/A
-        # Siraz                   May-2021     updated validation reports
-        # ---------------------------------------------------------------------------
-        validation_reports = pd.read_csv(
-            self.key.test_path + 'List of Enovia GCAS Methods that are Validation Reports.csv').fillna('')
-        validation_reports = validation_reports[validation_reports['DESCRIPTION'].str.contains('Validation|VALIDATION')]
-        new_arr_no_vd = new_arr[~new_arr['S_TM_NAME'].astype(str).isin(validation_reports['NAME'].astype(str))]
-        print('Validation Reports Found: ', len(new_arr) - len(new_arr_no_vd))
-        new_arr = new_arr_no_vd.copy()
-        return new_arr
-
     # DATABASE QUERY FUNCTIONS
     def custom_sql_query_mda(self, sql):
         # accepts a string to use as query from md_automation
@@ -802,18 +779,15 @@ class Extraction_Verification:
 
         # MERGE DATA FRAMES
         no_bat_df2 = pd.merge(df_parts, df_plants, how='inner', on=['NAME', 'REVISION', 'TYPE'])
-        help.excel(no_bat_df2, 'v_no_bat_df2_NoSpecs')
 
         # help.upload_file_to_azure_blob_with_sas(no_bat_df2 ,"v_no_bat_df2_NoSpecs")
 
         no_bat_df2 = pd.merge(no_bat_df2, df_specs, how='inner', left_on=['NAME', 'REVISION', 'TYPE'],
                               right_on=['NAME', 'REVISION', 'TYPE'])
-        help.excel(no_bat_df2, 'v_no_bat_df2_Specs')
         # help.upload_file_to_azure_blob_with_sas(no_bat_df2, "v_no_bat_df2_Specs_new")
         df_componentEquivalents = pd.merge(df_parts, df_componentEquivalents, how='left',
                                            left_on=['NAME', 'REVISION', 'TYPE'],
                                            right_on=['PART_NAME', 'PART_REVISION', 'PART_TYPE'])
-        # help.excel(df_componentEquivalents, 'df_componentEquivalents_postJoin')
 
         # RENAME DATA FRAME COLUMNS
         df_methods.rename(columns={'TEST_METHOD_DESCRIPTION': 'BAT_DESCRIPTION',

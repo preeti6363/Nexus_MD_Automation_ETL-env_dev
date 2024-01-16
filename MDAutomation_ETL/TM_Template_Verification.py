@@ -18,7 +18,7 @@ import pickle
 import sys
 from MDAutomation_ETL.MD_Load_Key import MD_Load_Key
 from MDAutomation_ETL.helper_functions import helper_functions
-from MDAutomation_ETL.Testing import Testing
+#from MDAutomation_ETL.Testing import Testing
 from MDAutomation_ETL.Site_Info import Site_Info
 from MDAutomation_ETL.Extraction_Verification import Extraction_Verification
 from datetime import datetime
@@ -32,18 +32,18 @@ logger = logging.getLogger()
 today = date.today()
 key = MD_Load_Key()
 help = helper_functions()
-test = Testing(help, key)
+#test = Testing(help, key)
 site_info = Site_Info()
-ev = Extraction_Verification(help, test, site_info, key)
-tmt = TestMethod_Transformation(help, test, site_info, key)
+ev = Extraction_Verification(help, site_info, key)
+tmt = TestMethod_Transformation(help,site_info, key)
 #os.chdir(key.ch_dir)
 os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
 class TM_Template_Verification:
     #Initializer
-    def __init__(self, help, test, site_info, key, ev, tmt, tmtemp):
+    def __init__(self, help, site_info, key, ev, tmt, tmtemp):
         self.help = help
-        self.test = test
+        #self.test = test
         self.site_info = site_info
         self.key = key
         self.ev = ev

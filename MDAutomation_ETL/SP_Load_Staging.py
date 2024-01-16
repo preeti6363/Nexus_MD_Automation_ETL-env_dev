@@ -4,13 +4,13 @@ from datetime import date
 today = date.today()
 
 class SP_Load_Staging:
-    def __init__(self, help, test, site_info, key):
+    def __init__(self, help, site_info, key):
         self.help = help
-        self.test = test
+        #self.test = test
         self.site_info = site_info
         self.key = key
 
-    def sp_stage(self, sampling_plan_frame, sampling_plan_version,product_api_call_list, help, test, site_info, key):
+    def sp_stage(self, sampling_plan_frame, sampling_plan_version,product_api_call_list, help, site_info, key):
         #SAMPLINGPLAN PARENT TABLE
         samplingplan_table = pd.DataFrame(columns = ['S_SAMPLINGPLANID',
         'S_SAMPLINGPLANVERSIONID',

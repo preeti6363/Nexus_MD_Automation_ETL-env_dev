@@ -3,12 +3,11 @@ import numpy as np
 
 
 class Specification_Transformation:
-    def __init__(self, help, test, site_info, key):
+    def __init__(self, help, site_info, key):
         self.help = help
-        self.test = test
         self.site_info = site_info
         self.key = key
-    def spec_transform(self, new_arr, tm_frame, help, test, site_info, key):
+    def spec_transform(self, new_arr, tm_frame, help, site_info, key):
         #--------------------------------------------------------------------------- 
         # DESCRIPTION: creates specification data from enovia data and links to paraeter lists
         # INPUTS:  

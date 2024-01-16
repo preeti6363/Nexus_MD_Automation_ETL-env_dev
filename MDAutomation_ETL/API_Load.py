@@ -15,9 +15,9 @@ prodvariantid_list_cl = []
 
 
 class API_Load:
-    def __init__(self, help, test, site_info, key, logger):
+    def __init__(self, help,site_info, key, logger):
         self.help = help
-        self.test = test
+        #self.test = test
         self.site_info = site_info
         self.key = key
         self.logger = logger

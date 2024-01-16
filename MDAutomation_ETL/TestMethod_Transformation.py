@@ -4,23 +4,23 @@ import re
 from datetime import datetime
 from pathlib import Path
 from MDAutomation_ETL.Extraction_Verification import Extraction_Verification
-from MDAutomation_ETL.Testing import Testing
+#from MDAutomation_ETL.Testing import Testing
 from MDAutomation_ETL.Site_Info import Site_Info
 from MDAutomation_ETL.MD_Load_Key import MD_Load_Key
 import sys
 import cx_Oracle
 
 key = MD_Load_Key()
-test = Testing(help, key)
+#test = Testing(help, key)
 site_info = Site_Info()
-ev = Extraction_Verification(help, test, site_info, key)
+ev = Extraction_Verification(help,site_info, key)
 
 
 class TestMethod_Transformation:
     # Initializer
-    def __init__(self, help, test, site_info, key):
+    def __init__(self, help, site_info, key):
         self.help = help
-        self.test = test
+        #self.test = test
         self.site_info = site_info
         self.key = key
         self.ev = ev
@@ -67,7 +67,7 @@ class TestMethod_Transformation:
             'S_BASIS': 'BASIS'
         }
 
-    def tm_transform(self, new_arr, help, test, site_info, key, units_dict):
+    def tm_transform(self, new_arr, help, site_info, key, units_dict):
         # ---------------------------------------------------------------------------
         # DESCRIPTION: creates a dataframe representing individual test methods from raw enovia data
         # INPUTS:  

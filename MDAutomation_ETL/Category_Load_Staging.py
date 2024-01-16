@@ -5,9 +5,9 @@ from pytz import timezone
 today = date.today()
 
 class Category_Load_Staging:
-    def __init__(self, help, test, site_info, key):
+    def __init__(self, help, site_info, key):
         self.help = help
-        self.test = test
+        #self.test = test
         self.site_info = site_info
         self.key = key
 
