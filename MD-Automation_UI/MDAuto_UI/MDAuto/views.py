@@ -24,7 +24,7 @@ import logging
 import traceback
 import numpy as np
 from .permissions import ReadOnly
-from .models import (ADataload, MDAutoPost,TrnUnits,ACounter)
+from .models import (ADataload, MDAutoPost, TrnUnits, ACounter)
 from .utils import store_data, store_data_append
 from django_pandas.io import read_frame
 from datetime import datetime
@@ -37,13 +37,13 @@ site_info = Site_Info.Site_Info()
 api_ld = API_Load.API_Load(help, site_info, key, logger)
 ev = Extraction_Verification.Extraction_Verification(help, site_info, key)
 tmt = TestMethod_Transformation.TestMethod_Transformation(help, site_info, key)
-me = Matching_Engine.Matching_Engine(help,site_info, key, tmt, ev)
+me = Matching_Engine.Matching_Engine(help, site_info, key, tmt, ev)
 st = Specification_Transformation.Specification_Transformation(help, site_info, key)
-spt = SamplingPlan_Transformation.SamplingPlan_Transformation(help,site_info, key)
+spt = SamplingPlan_Transformation.SamplingPlan_Transformation(help, site_info, key)
 cs = Category_Load_Staging.Category_Load_Staging(help, site_info, key)
-ps = Prod_Load_Staging.Prod_Load_Staging(help,site_info, key)
-tmtemp = TM_Template_Transformation.TM_Template_Transformation(help,site_info, key, ev, tmt)
-tmver = TM_Template_Verification.TM_Template_Verification(help,site_info, key, ev, tmt, tmtemp)
+ps = Prod_Load_Staging.Prod_Load_Staging(help, site_info, key)
+tmtemp = TM_Template_Transformation.TM_Template_Transformation(help, site_info, key, ev, tmt)
+tmver = TM_Template_Verification.TM_Template_Verification(help, site_info, key, ev, tmt, tmtemp)
 
 
 def index(request, path=''):
@@ -247,11 +247,11 @@ def productapi(request):
             response.status_code = 204
             return response
         # PERFORM PRODUCT STAGING
-        ps = Prod_Load_Staging.Prod_Load_Staging(help,  site_info, key)
+        ps = Prod_Load_Staging.Prod_Load_Staging(help, site_info, key)
         new = new_arr.drop_duplicates(
             ['S_GCAS', 'OLD_TM_NAME', 'BAP_VERSION', 'BAP_TYPE', 'OLD_TM_NAME', 'BAP_DESCRIPTION', 'BAP_STATUS'])[
             ['S_GCAS', 'OLD_TM_NAME', 'BAP_VERSION', 'BAP_TYPE', 'OLD_TM_NAME', 'BAP_DESCRIPTION', 'BAP_STATUS']]
-        prod_frame = ps.prod_stage(new_arr, site_info.prod_version, help,  site_info, key)
+        prod_frame = ps.prod_stage(result,new_arr, site_info.prod_version, help, site_info, key)
         # Inserts into dataload for Audit purpose
         rand = counter_pull(changeRequestID) + 1
         dataload = pd.DataFrame()
@@ -410,6 +410,12 @@ def productapi(request):
     return response
 
 
+# @csrf_exempt
+# def check_existing_sp_Spec():
+#     #new_arr = help.read_pickle_dataframe(f"""{result["product_load"][0]['username']}.new_arr""")
+#     print("check")
+#   return true/false
+
 @csrf_exempt
 def masterframeapi(request):
     # DESCRIPTION: performs all steps after user intervention is completed to create
@@ -422,8 +428,11 @@ def masterframeapi(request):
     try:
         print('*** BEGIN Master Frame Transformation ***')
         result = json.loads(request.body)
+        print("result of call" , result)
         new_arr = help.read_pickle_dataframe(f"""{result["product_load"][0]['username']}.new_arr""")
         finished_product_list = help.get_finished_product(result["product"])
+        product_api_call_list = [result["product_api_call"]]
+        print("result of api call product data list",product_api_call_list)
         product_list = [x['U_REFERENCEKEY'] for x in result["product"] if type(x) == dict]
         fp_product_list = help.get_product_list(result["product"], finished_product_list)
         typeApprove = result["product_load"][0]['typeApprove']
@@ -435,8 +444,10 @@ def masterframeapi(request):
         DI = prod_frame['dataload_id'].iloc[0]
         new_arr = new_arr[new_arr['S_GCAS'].isin(product_list)]
         new_arr = new_arr[new_arr["BAP_SAP_TYPE"] != 'FERT']
+        samples = spt.checkSamplingPlanId(product_api_call_list,new_arr, finished_product_list, )
+        print("samleing plan name ", samples)
         prod_frame = prod_frame[prod_frame['U_REFERENCEKEY'].isin(fp_product_list)]
-        tm_frame = tmt.tm_transform(new_arr, help,  site_info, key, units_dict)
+        tm_frame = tmt.tm_transform(new_arr, help, site_info, key, units_dict)
         master_frame, tm_new_arr = tmt.master_remove_stage(tm_frame, new_arr)
         if (typeApprove):
             tm_frame['dataload_id'] = np.where((tm_frame['PART_TYPE'].str.contains('Packag')),
@@ -956,9 +967,9 @@ def transformapi(request):
             'tm_frame_new_arr+Matches')
         # PRODUCT VARIANT LOAD TABLES
 
-        pv_frame, update_pv_frame, prod_frame = ps.pv_stage(new_arr, df_componentEquivalents, site_info.prod_version,
+        pv_frame, update_pv_frame, prod_frame ,product_version = ps.pv_stage(new_arr, df_componentEquivalents, site_info.prod_version,
                                                             prod_frame, product_api_call_list, finished_product_list,
-                                                            help,  site_info,
+                                                            help, site_info,
                                                             key)
         help.excel(prod_frame, 'P-prod_frame')
         help.excel(pv_frame, 'P-pv_frame')
@@ -975,7 +986,7 @@ def transformapi(request):
             instrument_frame, reagent_frame, attribute_frame, param_limit_frame = tmt.extra_datframes_creator(ev,
                                                                                                               tm_frame)
         # CREATE SPECIFICATION INTERMEDIATE TABLE
-        spec_frame = st.spec_transform(new_arr, tm_frame, help,  site_info, key)
+        spec_frame = st.spec_transform(new_arr, tm_frame, help, site_info, key)
         help.excel(spec_frame, 'spec_frame_test11.0')
         if len(match_frame) > 0:
             # Create specs that attach to existing LV Test Methods/Parameter Lists
@@ -1023,16 +1034,16 @@ def transformapi(request):
         help.excel(sampling_plan_frame_new_arr, 'sampling_plan_frame_new_arr')
 
         # TEST METHOD LOAD TABLES
-        tms = TM_Load_Staging.TM_Load_Staging(help,  site_info, key)
+        tms = TM_Load_Staging.TM_Load_Staging(help, site_info, key)
         if not tm_frame_model_matched_ui.empty:
             workitem_table, workitemitem_table, paramlist_table, paramlistitem_table, param_table = tms.tm_stage(
-                tm_frame, units_dict, site_info.tm_version, help,  site_info, key)
-            instrument_frame_table = tms.instruments_stage(instrument_frame, help,  site_info, key)
-            reagent_frame_table = tms.reagents_stage(reagent_frame, help,  site_info, key)
-            attribute_frame_table = tms.attributes_stage(attribute_frame, help,  site_info, key)
+                tm_frame, units_dict, site_info.tm_version, help, site_info, key)
+            instrument_frame_table = tms.instruments_stage(instrument_frame, help, site_info, key)
+            reagent_frame_table = tms.reagents_stage(reagent_frame, help, site_info, key)
+            attribute_frame_table = tms.attributes_stage(attribute_frame, help, site_info, key)
             # Add Report Group CoA Attributes to Parameter Lists
             attribute_frame_table = attribute_frame_table.append(
-                tms.sdi_attributes_stage(tm_frame, help,  site_info, key), ignore_index=True)
+                tms.sdi_attributes_stage(tm_frame, help, site_info, key), ignore_index=True)
 
             help.excel(workitem_table, 'TM-workitem_table')
             help.excel(workitemitem_table, 'TM-workitemitem_table')
@@ -1044,11 +1055,11 @@ def transformapi(request):
             help.excel(attribute_frame_table, 'TM-attribute_frame_table')
 
         # SPEC LOAD TABLES
-        ss = Spec_Load_Staging.Spec_Load_Staging(help,  site_info, key)
+        ss = Spec_Load_Staging.Spec_Load_Staging(help, site_info, key)
         spec_table, specrule_table, specparamitems_table, specparamlimits_table, speclimittype_table = ss.spec_stage(
-            spec_frame, units_dict, site_info.spec_version, help,  site_info, key)
+            spec_frame, units_dict, site_info.spec_version, help, site_info, key)
         if not tm_frame_model_matched_ui.empty:
-            param_limits_table = ss.param_limit_stage(param_limit_frame, help,  site_info, key)
+            param_limits_table = ss.param_limit_stage(param_limit_frame, help, site_info, key)
             help.excel(param_limits_table, 'SPEC-param_limits_table')
         help.excel(spec_table, 'SPEC-spec_table')
         help.excel(specrule_table, 'SPEC-specrule_table')
@@ -1057,9 +1068,9 @@ def transformapi(request):
         help.excel(speclimittype_table, 'SPEC-speclimittype_table')
 
         # SAMPLING PLAN LOAD TABLES
-        sps = SP_Load_Staging.SP_Load_Staging(help,  site_info, key)
+        sps = SP_Load_Staging.SP_Load_Staging(help, site_info, key)
         samplingplan_table, processstage_table, spdetail_table, spitem_table, spdetailitem_table = sps.sp_stage(
-            sampling_plan_frame, site_info.sp_version, product_api_call_list, help,  site_info, key)
+            sampling_plan_frame, site_info.sp_version, product_api_call_list, help, site_info, key)
         help.excel(samplingplan_table, 'SP-samplingplan_table')
         help.excel(processstage_table, 'SP-processstage_table')
         help.excel(spdetail_table, 'SP-spdetail_table')
@@ -1143,7 +1154,7 @@ def transformapi(request):
 
             print("-----------------------------------")
             print('* 6. Product API Load Begins *')
-            api_ld.product_load(prod_frame, help, key, logger)
+            api_ld.product_load(prod_frame,product_version,help, key, logger)
 
             print("-----------------------------------")
             print('* 7. Category API Load Begins *')
