@@ -100,6 +100,7 @@ export class masterFrame{
     masterFrame: any = [];
     //new_arr: any = [];
     product_load: any = [];
+    product_api_call: any = [];
 }
 
 export class mastermatch{

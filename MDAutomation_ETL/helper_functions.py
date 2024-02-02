@@ -2490,7 +2490,9 @@ class helper_functions:
 
     def get_finished_product(self, result):
         finished_data = []
+        print("result to check" ,result)
         for product in result:
+            print("finished_data" ,product)
             if product['PRODUCTCLASSIFICATION'] == 'Finished Product Part':
                 data = {
                     "PRODVARIANTTYPE": product['SAMPLETYPEID'],
@@ -2505,14 +2507,32 @@ class helper_functions:
             #     finished_data.append(data)
         return finished_data
 
-    def get_prodvariant_desc(self, new_arr, finished_product_list):
-        desc = []
+    def get_PRODUCTIONSITEADDRESSID(self, new_arr, finished_product_list):
+        id = []
         if finished_product_list != []:
             for fp in finished_product_list:
-                desc.append(fp['S_PRODUCTID'] + ' Common ' + new_arr['FP_SITECODE'])
+                id.append(new_arr['FP_SITECODE'])
         else:
-            desc.append(new_arr['S_GCAS'] + ' Common ' + new_arr['FP_SITECODE'])
-        return pd.DataFrame(desc).reset_index(drop=True)
+            id.append(new_arr['FP_SITECODE'])
+        return pd.DataFrame(id).reset_index(drop=True)
+
+    def get_version(self ,version ,finished_product_list ):
+        id = []
+        if finished_product_list != []:
+            for fp in finished_product_list:
+                id.append(version)
+        else:
+            id.append(version)
+        return pd.DataFrame(id).reset_index(drop=True)
+
+    def get_U_PROCESSNUM(self, new_arr, finished_product_list):
+        id = []
+        if finished_product_list != []:
+            for fp in finished_product_list:
+                id.append(new_arr['S_GCAS'])
+        else:
+            id.append(new_arr['S_GCAS'])
+        return pd.DataFrame(id).reset_index(drop=True)
 
     def get_prodvariant_id(self, new_arr, finished_product_list):
         if finished_product_list != []:
@@ -2523,18 +2543,37 @@ class helper_functions:
     def get_product_id(self, new_arr,product_data ,finished_product_list,product_api_call_list):
         product_list = product_data.tolist()
         list = []
+        pd_list= []
         for sm in product_api_call_list:
             if finished_product_list != [] and sm['SamplingPlanId']:
-                return [x['S_PRODUCTID'] for x in finished_product_list if type(x) == dict]
+                pr = [x['S_PRODUCTID'] for x in finished_product_list if type(x) == dict]
+                pdes = [x['S_PRODUCTID']+ ' Common ' + new_arr['FP_SITECODE'] for x in finished_product_list if type(x) == dict]
+                print("pdes 1" ,pdes)
+                pdes = pd.DataFrame(pdes).reset_index(drop=True)
+                print("pdes 3", pdes)
+                return pd.DataFrame(pr) , pd.DataFrame(pdes).reset_index(drop=True)
             elif finished_product_list != [] and not sm['SamplingPlanId']:
                 for l in product_list:
                     sep = '_'
                     l = str(l)
                     n = l.split(sep, 1)[0]
                     list.append(n)
-                return list
+                    pdes = l.replace("_", " ")
+                    pd_list.append(pdes)
+                    print("pdes2",pd_list)
+                return list ,pd_list
             else:
-                return new_arr['S_GCAS']
+                return new_arr['S_GCAS'] , new_arr['S_GCAS'] + ' Common ' + new_arr['FP_SITECODE']
+
+    def get_prodvariant_desc(self ,new_arr, finished_product_list):
+        desc = []
+        if finished_product_list != []:
+            for fp in finished_product_list:
+                desc.append(fp['S_PRODUCTID'] + ' Common ' + new_arr['FP_SITECODE'])
+        else:
+            desc.append(new_arr['S_GCAS'] + ' Common ' + new_arr['FP_SITECODE'])
+        return pd.DataFrame(desc).reset_index(drop=True)
+
     def get_prodvariant_type(self, new_arr, finished_product_list):
         if finished_product_list != []:
             return [x['PRODVARIANTTYPE'] for x in finished_product_list if type(x) == dict]
@@ -2597,3 +2636,48 @@ class helper_functions:
             # Handle any exceptions that might occur during the upload
             print(f"An error occurred: {str(e)}")
             return False  # Upload failed
+
+    def get_product_version_id(self ,prod_id_var,finished_product_list):
+        prod_id_var = pd.DataFrame(prod_id_var)
+        id = []
+        if finished_product_list != []:
+            for fp in finished_product_list:
+                if prod_id_var.empty:
+                    print("empty")
+                    id.append('1')
+                elif prod_id_var['VERSIONSTATUS'].values[0] == 'P':
+                    print('status id P')
+                    id.append(prod_id_var['PRODUCTVERSIONID'])
+                else :
+                    print('whats inside', str([prod_id_var['VERSIONSTATUS'].values[0]]), str(['P']))
+                    print(type(str([prod_id_var['VERSIONSTATUS'].values[0]])))
+                    print(type(str(['P'])))
+                    data = int(prod_id_var['PRODUCTVERSIONID'].values[0]) + 1
+                    print('data inside', data)
+                    id.append(data)
+
+        else:
+            if prod_id_var.empty:
+                print("empty else")
+                id.append('1')
+            else:
+                if prod_id_var['VERSIONSTATUS'].values[0] != 'P':
+                    data = int(prod_id_var['PRODUCTVERSIONID'].values[0]) + 1
+                    id.append(data)
+        return pd.DataFrame(id).reset_index(drop=True)
+
+    # def get_s_prod_version(self ,product_id,result):
+    #     dsn_tns = cx_Oracle.makedsn(key.dest_cred.makedsn1, key.dest_cred.makedsn2, key.dest_cred.makedsn3)
+    #     pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
+    #     conn = pool.acquire(user=self.key.dest_cred.user, password=self.key.dest_cred.password)
+    #     product_id_sql_string = self.generate_unique_sql_string(product_id, sep=',', are_strings=True)
+    #
+    #     # Max version query
+    #     sql_prodId = '''select VERSIONSTATUS , S_PRODUCTID as PRODUCTID, max(S_PRODUCTVERSIONID) as PRODUCTVERSIONID  from s_product
+    #             where s_productid in ({})
+    #             group by s_PRODUCTID ,VERSIONSTATUS order by PRODUCTVERSIONID desc
+    #             FETCH FIRST 1 ROWS ONLY'''.format(product_id_sql_string)
+    #     prod_id_var = pd.read_sql(sql_prodId, con=conn)
+    #     print("result of data",result)
+    #     finished_product_list = self.get_finished_product(result["product"])
+    #     self.get_product_version_id(prod_id_var,finished_product_list)

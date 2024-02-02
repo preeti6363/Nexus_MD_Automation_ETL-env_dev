@@ -63,6 +63,7 @@ export class MasterFrameComponent implements OnInit {
       this.body.masterFrame = this.productservice.getProductSelect()
       //this.body.new_arr=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-new_arr');
       this.body.product_load=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-product_load');
+      this.body.product_api_call=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-product_api_call');
       this.productservice.postMasterFrame(this.body)
       .subscribe(
         data => {

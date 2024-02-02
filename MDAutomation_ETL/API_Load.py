@@ -185,10 +185,10 @@ class API_Load:
             ['WORKITEMID', 'WORKITEMVERSIONID']]
         unique_testMethodID = df_workitem_tmp.values.tolist()
 
-        prod_frame['PRODUCTVERSIONID'] = prod_frame['PRODUCTVERSIONID'].replace(np.nan, '1')
-        prod_frame['PRODUCTVERSIONID'] = prod_frame['PRODUCTVERSIONID'].replace('', '1')
-        df_prod_tmp = prod_frame.drop_duplicates(['S_PRODUCTID', 'PRODUCTVERSIONID'])[
-            ['S_PRODUCTID', 'PRODUCTVERSIONID']]
+        # prod_frame['PRODUCTVERSIONID'] = prod_frame['PRODUCTVERSIONID'].replace(np.nan, '1')
+        # prod_frame['PRODUCTVERSIONID'] = prod_frame['PRODUCTVERSIONID'].replace('', '1')
+        df_prod_tmp = prod_frame.drop_duplicates(['S_PRODUCTID', 'S_PRODUCTVERSIONID'])[
+            ['S_PRODUCTID', 'S_PRODUCTVERSIONID']]
 
         unique_productID = df_prod_tmp.values.tolist()
         df_sp_tmp = samplingplan_table.drop_duplicates(['S_SAMPLINGPLANID', 'S_SAMPLINGPLANVERSIONID'])[
@@ -1591,7 +1591,7 @@ class API_Load:
             print('Category error: ', str(e))
             logger.error("Category main error: ", exc_info=True)
 
-    def product_load(self, prod_frame, help, key, logger):
+    def product_load(self, prod_frame,product_version, help, key, logger):
         # ---------------------------------------------------------------------------
         # DESCRIPTION: creates Product Variant data using API calls
         # INPUTS:
@@ -1608,7 +1608,10 @@ class API_Load:
                            'u_cp3targetuse', 'checkinsdiflag']
 
         # Remove Products that already exist from being loaded
-        prod_frame = prod_frame[prod_frame['PRODUCTVERSIONID'] == '']
+        #prod_frame = prod_frame[prod_frame['PRODUCTVERSIONID'] == '']
+        print("product version" ,product_version)
+        prod_frame['S_PRODUCTVERSIONID'] = product_version
+        print("prod ver" ,prod_frame['S_PRODUCTVERSIONID'])
         df_tmp_p = prod_frame.drop_duplicates(['S_PRODUCTID', 'S_PRODUCTVERSIONID'])[
             ['S_PRODUCTID', 'S_PRODUCTVERSIONID', 'PRODUCTDESC', 'SAMPLETYPEID', 'TEMPLATEFLAG', 'PRODUCTMODEFLAG',
              'PRODUCTCLASSIFICATION', 'U_REFERENCESYSTEM', 'U_REFERENCEKEY', 'U_REVISIONNUMBER', 'U_CATEGORYPLATFORM',

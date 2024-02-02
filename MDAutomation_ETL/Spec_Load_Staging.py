@@ -10,7 +10,7 @@ class Spec_Load_Staging():
         self.site_info = site_info
         self.key = key
 
-    def spec_stage(self, spec_frame, units_dict, spec_version, help, test, site_info, key):
+    def spec_stage(self, spec_frame, units_dict, spec_version, help, site_info, key):
         #PB_EDIT SPECTABLE
         spec_table = pd.DataFrame(columns = ['SPECID',
         'SPECVERSIONID',
@@ -296,7 +296,7 @@ class Spec_Load_Staging():
         return spec_table, specrule_table, specparamitems_table, specparamlimits_table, speclimittype_table
         
 
-    def param_limit_stage(self,param_limit_frame, help, test, site_info, key):
+    def param_limit_stage(self,param_limit_frame, help, site_info, key):
         # Define columns in frame
         param_limits_table = pd.DataFrame(columns = ['PARAMLISTID','VARIANTID','PARAMLISTVERSIONID','PARAMTYPE','LIMITFAILEDACTIONID','LIMITTYPEID','MANAGEDFLAG','OPERATOR','PARAMID','UNITSID','USERSEQUENCE','CREATEBY','CREATEDT','CREATETOOL','MODBY','MODDT','MODTOOL'])
 

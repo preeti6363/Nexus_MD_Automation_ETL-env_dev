@@ -8,7 +8,7 @@ class TM_Load_Staging:
         self.site_info = site_info
         self.key = key
 
-    def tm_stage(self,tm_frame, units_dict, tm_version, help, test, site_info, key):
+    def tm_stage(self,tm_frame, units_dict, tm_version, help, site_info, key):
         #--------------------------------------------------------------------------- 
         # DESCRIPTION: formats the test method frame into several different tables corresponding with lab vantage structure 
         # INPUTS:  
@@ -296,7 +296,7 @@ class TM_Load_Staging:
         return instrument_frame_table
 
 
-    def reagents_stage(self,reagent_frame, help, test, site_info, key):
+    def reagents_stage(self,reagent_frame, help, site_info, key):
 
         #Not sure if I have to keep these modifications here (copied from previous block)
         #reagent_frame['TestMethodID']= reagent_frame['TestMethodID'].str.replace('&amp;', 'and') 
@@ -365,7 +365,7 @@ class TM_Load_Staging:
 
 
 
-    def attributes_stage(self,attribute_frame, help, test, site_info, key):
+    def attributes_stage(self,attribute_frame, help, site_info, key):
         # stages attributes pulled from models
         
         # Define columns in frame
@@ -410,7 +410,7 @@ class TM_Load_Staging:
         return attribute_frame_table
 
 
-    def sdi_attributes_stage(self, tm_frame, help, test, site_info, key):
+    def sdi_attributes_stage(self, tm_frame, help, site_info, key):
         #--------------------------------------------------------------------------- 
         # DESCRIPTION: reads a frame and creates SDI Attribute frame
         # INPUTS:

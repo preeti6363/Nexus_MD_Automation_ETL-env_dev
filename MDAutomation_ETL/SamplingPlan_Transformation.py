@@ -27,7 +27,8 @@ class SamplingPlan_Transformation:
             for i, j in zip(product_api_call_list, finished_product_list):
                 if i["SamplingPlanId"] == "" and j["PRODVARIANTTYPE"] == "Finished":
                     for (k, l) in itertools.zip_longest(pl, sm):
-                        d = k + '_Common_' + new_arr['FP_SITECODE'].astype(str)
+                        d = k + '_Common_' + i["SiteCode"]
+                        #d = k + '_Common_' + new_arr['FP_SITECODE'].astype(str)
                         data.append(d)
                 else:
                     data.append(i["SamplingPlanId"])
@@ -35,7 +36,7 @@ class SamplingPlan_Transformation:
         else:
             for i in product_api_call_list:
                 if i["SamplingPlanId"] == "":
-                    data.append(new_arr['S_GCAS'].astype(str) + '_Common_' + new_arr['FP_SITECODE'].astype(str))
+                    data.append(new_arr['S_GCAS'].astype(str) + '_Common_' + i["SiteCode"])
                 else:
                     data.append(i["SamplingPlanId"])
 
@@ -45,6 +46,7 @@ class SamplingPlan_Transformation:
         data = str(data)
         data = data.replace('[[', '').replace('], [', ',').replace(']]', '').replace("'", "")
         data = data.split(",")
+        print("Sampling_plan" , data)
         return data
 
     def get_sp_spec(self, product_api_call_list, sp_name):
