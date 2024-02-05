@@ -19,7 +19,7 @@ import requests
 from io import BytesIO
 import itertools
 from MDAutomation_ETL.Extraction_Verification import Extraction_Verification
-#from MDAutomation_ETL.Testing import Testing
+# from MDAutomation_ETL.Testing import Testing
 from MDAutomation_ETL.Site_Info import Site_Info
 from MDAutomation_ETL.MD_Load_Key import MD_Load_Key
 import requests
@@ -32,7 +32,7 @@ key = MD_Load_Key()  # add to security and path
 
 # site_info = Site_Info.Site_Info()
 # key = MD_Load_Key.MD_Load_Key()
-#test = Testing(help, key)
+# test = Testing(help, key)
 ev = Extraction_Verification(help, site_info, key)
 
 
@@ -208,7 +208,7 @@ class helper_functions:
                      how='left').to_excel(writer, sheet_name='Test Method')
             spec_frame_new_arr.to_excel(writer, sheet_name='Specification')
             sampling_plan_frame_new_arr.to_excel(writer, sheet_name='Sampling Plan')
-        self.upload_review_file_to_azure_blob_with_sas(key.path,file_name)
+        self.upload_review_file_to_azure_blob_with_sas(key.path, file_name)
 
     # Write CSV files to PG SharePoint drive and also add path in md_load_key file.
     def excel_PGDir(self, table, tag):
@@ -1296,6 +1296,23 @@ class helper_functions:
         id_str = series.str.cat(sep=sep)
         return id_str
 
+    def generate_unique_order_sql_string(self, series):
+        print('series to test' , series)
+        sum = 0
+        num = len(series)
+        #series = [series]
+        print(num , "num")
+        print(type(series) , "num")
+        order_condition = ""
+        #series = '80715483', '80680632'
+        print("check type" ,type(series))
+        for (i, j) in itertools.zip_longest(series, range(0, num)):
+            t = f"""'{i}', {j} ,"""
+            print(t)
+            order_condition = order_condition + t
+        condition = order_condition.rstrip(',')
+        print("condition"  ,condition)
+        return condition
     def match_best_keys(self, df, key1, key2, by):
         '''
         Measures the Levensheim distance between two series (key1, key2 - strings of column name)
@@ -2490,21 +2507,14 @@ class helper_functions:
 
     def get_finished_product(self, result):
         finished_data = []
-        print("result to check" ,result)
         for product in result:
-            print("finished_data" ,product)
             if product['PRODUCTCLASSIFICATION'] == 'Finished Product Part':
                 data = {
                     "PRODVARIANTTYPE": product['SAMPLETYPEID'],
                     "S_PRODUCTID": product['S_PRODUCTID']
                 }
                 finished_data.append(data)
-            # else:
-            #     data = {
-            #         "PRODVARIANTTYPE": product['SAMPLETYPEID'],
-            #         "S_PRODUCTID": product['S_PRODUCTID']
-            #     }
-            #     finished_data.append(data)
+
         return finished_data
 
     def get_PRODUCTIONSITEADDRESSID(self, new_arr, finished_product_list):
@@ -2516,7 +2526,7 @@ class helper_functions:
             id.append(new_arr['FP_SITECODE'])
         return pd.DataFrame(id).reset_index(drop=True)
 
-    def get_version(self ,version ,finished_product_list ):
+    def get_version(self, version, finished_product_list):
         id = []
         if finished_product_list != []:
             for fp in finished_product_list:
@@ -2540,18 +2550,19 @@ class helper_functions:
         else:
             return new_arr['S_GCAS']
 
-    def get_product_id(self, new_arr,product_data ,finished_product_list,product_api_call_list):
+    def get_product_id(self, new_arr, product_data, finished_product_list, product_api_call_list):
         product_list = product_data.tolist()
         list = []
-        pd_list= []
+        pd_list = []
         for sm in product_api_call_list:
             if finished_product_list != [] and sm['SamplingPlanId']:
                 pr = [x['S_PRODUCTID'] for x in finished_product_list if type(x) == dict]
-                pdes = [x['S_PRODUCTID']+ ' Common ' + new_arr['FP_SITECODE'] for x in finished_product_list if type(x) == dict]
-                print("pdes 1" ,pdes)
+                pdes = [x['S_PRODUCTID'] + ' Common ' + new_arr['FP_SITECODE'] for x in finished_product_list if
+                        type(x) == dict]
+                print("pdes 1", pdes)
                 pdes = pd.DataFrame(pdes).reset_index(drop=True)
                 print("pdes 3", pdes)
-                return pd.DataFrame(pr) , pd.DataFrame(pdes).reset_index(drop=True)
+                return pd.DataFrame(pr), pd.DataFrame(pdes).reset_index(drop=True)
             elif finished_product_list != [] and not sm['SamplingPlanId']:
                 for l in product_list:
                     sep = '_'
@@ -2560,12 +2571,12 @@ class helper_functions:
                     list.append(n)
                     pdes = l.replace("_", " ")
                     pd_list.append(pdes)
-                    print("pdes2",pd_list)
-                return list ,pd_list
+                    #print("pdes2", pd_list)
+                return list, pd_list
             else:
-                return new_arr['S_GCAS'] , new_arr['S_GCAS'] + ' Common ' + new_arr['FP_SITECODE']
+                return new_arr['S_GCAS'], new_arr['S_GCAS'] + ' Common ' + new_arr['FP_SITECODE']
 
-    def get_prodvariant_desc(self ,new_arr, finished_product_list):
+    def get_prodvariant_desc(self, new_arr, finished_product_list):
         desc = []
         if finished_product_list != []:
             for fp in finished_product_list:
@@ -2637,47 +2648,53 @@ class helper_functions:
             print(f"An error occurred: {str(e)}")
             return False  # Upload failed
 
-    def get_product_version_id(self ,prod_id_var,finished_product_list):
+    # def get_product_version_id(self ,prod_id_var,finished_product_list):
+    #     prod_id_var = pd.DataFrame(prod_id_var)
+    #     id = []
+    #     if finished_product_list != []:
+    #         for fp in finished_product_list:
+    #             if prod_id_var.empty:
+    #                 print("empty")
+    #                 id.append('1')
+    #             elif prod_id_var['VERSIONSTATUS'].values[0] == 'P':
+    #                 print('status id P')
+    #                 id.append(prod_id_var['PRODUCTVERSIONID'])
+    #             else :
+    #                 print('whats inside', str([prod_id_var['VERSIONSTATUS'].values[0]]), str(['P']))
+    #                 print(type(str([prod_id_var['VERSIONSTATUS'].values[0]])))
+    #                 print(type(str(['P'])))
+    #                 data = int(prod_id_var['PRODUCTVERSIONID'].values[0]) + 1
+    #                 print('data inside', data)
+    #                 id.append(data)
+    #
+    #     else:
+    #         if prod_id_var.empty:
+    #             print("empty else")
+    #             id.append('1')
+    #         else:
+    #             if prod_id_var['VERSIONSTATUS'].values[0] != 'P':
+    #                 data = int(prod_id_var['PRODUCTVERSIONID'].values[0]) + 1
+    #                 id.append(data)
+    #     return pd.DataFrame(id).reset_index(drop=True)
+    def get_product_version_id(self, prod_id_var):
         prod_id_var = pd.DataFrame(prod_id_var)
         id = []
-        if finished_product_list != []:
-            for fp in finished_product_list:
-                if prod_id_var.empty:
-                    print("empty")
-                    id.append('1')
-                elif prod_id_var['VERSIONSTATUS'].values[0] == 'P':
-                    print('status id P')
-                    id.append(prod_id_var['PRODUCTVERSIONID'])
-                else :
-                    print('whats inside', str([prod_id_var['VERSIONSTATUS'].values[0]]), str(['P']))
-                    print(type(str([prod_id_var['VERSIONSTATUS'].values[0]])))
-                    print(type(str(['P'])))
-                    data = int(prod_id_var['PRODUCTVERSIONID'].values[0]) + 1
+        if prod_id_var.empty:
+            print("empty")
+            id.append('1')
+        else:
+            #for pd_id in prod_id_var['PRODUCTID']:
+            for pd_id, pd_ve in itertools.zip_longest(prod_id_var['PRODUCTVERSIONID'], prod_id_var['VERSIONSTATUS']):
+                print("pd_id", pd_id)
+                print("pd_id_ver", pd_ve)
+
+                if pd_ve == 'P':
+                    print('status id P', pd_ve)
+                    id.append(pd_id)
+                else:
+                    print('whats inside',pd_ve)
+                    data = int(pd_id) + 1
+                    data =str(data)
                     print('data inside', data)
                     id.append(data)
-
-        else:
-            if prod_id_var.empty:
-                print("empty else")
-                id.append('1')
-            else:
-                if prod_id_var['VERSIONSTATUS'].values[0] != 'P':
-                    data = int(prod_id_var['PRODUCTVERSIONID'].values[0]) + 1
-                    id.append(data)
         return pd.DataFrame(id).reset_index(drop=True)
-
-    # def get_s_prod_version(self ,product_id,result):
-    #     dsn_tns = cx_Oracle.makedsn(key.dest_cred.makedsn1, key.dest_cred.makedsn2, key.dest_cred.makedsn3)
-    #     pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
-    #     conn = pool.acquire(user=self.key.dest_cred.user, password=self.key.dest_cred.password)
-    #     product_id_sql_string = self.generate_unique_sql_string(product_id, sep=',', are_strings=True)
-    #
-    #     # Max version query
-    #     sql_prodId = '''select VERSIONSTATUS , S_PRODUCTID as PRODUCTID, max(S_PRODUCTVERSIONID) as PRODUCTVERSIONID  from s_product
-    #             where s_productid in ({})
-    #             group by s_PRODUCTID ,VERSIONSTATUS order by PRODUCTVERSIONID desc
-    #             FETCH FIRST 1 ROWS ONLY'''.format(product_id_sql_string)
-    #     prod_id_var = pd.read_sql(sql_prodId, con=conn)
-    #     print("result of data",result)
-    #     finished_product_list = self.get_finished_product(result["product"])
-    #     self.get_product_version_id(prod_id_var,finished_product_list)
