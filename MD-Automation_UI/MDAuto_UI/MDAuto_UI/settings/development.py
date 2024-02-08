@@ -2,18 +2,15 @@
 
 from MDAuto_UI.settings.common import *
 import sys
-
+import os
 DEBUG = False
 
 ALLOWED_HOSTS = ['*']
 # print('In deve',MD_Load_Key.token_auth)
-# update local path to import ETL methods to run from UI
-
-etl_path = 'C:\\Cycle6\\Nexus_MD_Automation_ETL\\'
-fpm_path = 'C:\\Cycle6\\Nexus_MD_Automation_ETL\\nexus-fpm-Dev-0.0\\App'
-django_path = 'C:\\Cycle6\\\\Nexus_MD_Automation_ETL\\MD-Automation_UI\\MDAuto_UI\\MDAuto'
+etl_path = os.path.abspath('..\\..\\ /').rstrip(" ")
+fpm_path = os.path.abspath("{}nexus-fpm-Dev-0.0\\App".format(etl_path))
+django_path = os.path.abspath("{}MD-Automation_UI\\MDAuto_UI\\MDAuto".format(etl_path))
 sys.path = ['', etl_path, fpm_path, django_path] + sys.path
-
 
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
