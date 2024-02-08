@@ -44,7 +44,7 @@ class Spec_Load_Staging():
         ])
 
         spec_table['SPECID'] =  spec_version + spec_frame['SpecID']
-        spec_table['SPECVERSIONID'] = 1
+        spec_table['SPECVERSIONID'] = spec_frame['SpecVersion']
         spec_table['SPECDESC'] =  spec_frame['SpecDescription']
         spec_table['AUDITSEQUENCE'] = 1
         spec_table['TEMPLATEFLAG'] ='N'
@@ -92,7 +92,7 @@ class Spec_Load_Staging():
 
 
         speclimittype_table['SPECID'] =  spec_version + spec_frame['SpecID']
-        speclimittype_table['SPECVERSIONID'] =1
+        speclimittype_table['SPECVERSIONID'] =spec_frame['SpecVersion']
         speclimittype_table['LIMITTYPESEQUENCE'] =1
         speclimittype_table['LIMITTYPEID'] ='LowerSpecLimit'
         speclimittype_table['CONDITION'] = 'Fail'
@@ -130,7 +130,7 @@ class Spec_Load_Staging():
 
 
         specrule_table['SPECID'] = spec_version + spec_frame['SpecID']
-        specrule_table['SPECVERSIONID'] = 1
+        specrule_table['SPECVERSIONID'] = spec_frame['SpecVersion']
         specrule_table['RULENO'] = 1
         specrule_table['RULEDEF'] = 'Fail;Fail'
         specrule_table['MODDT'] = today.strftime("%d-%b-%Y")
@@ -174,7 +174,7 @@ class Spec_Load_Staging():
 
         
         specparamitems_table['SPECID'] = spec_version + spec_frame['SpecID']
-        specparamitems_table['SPECVERSIONID'] = 1
+        specparamitems_table['SPECVERSIONID'] = spec_frame['SpecVersion']
 
         specparamitems_table['PARAMLISTID'] = spec_frame['ParameterListID']
         # only add the prefix if the spec is not a match in the system 
@@ -247,7 +247,7 @@ class Spec_Load_Staging():
         ])
 
         specparamlimits_table['SPECID'] = spec_version + spec_frame['SpecID']
-        specparamlimits_table['SPECVERSIONID'] = 1
+        specparamlimits_table['SPECVERSIONID'] = spec_frame['SpecVersion']
 
         specparamlimits_table['PARAMLISTID'] = spec_frame['ParameterListID']
         # only add the prefix if the spec is not a match in the system 

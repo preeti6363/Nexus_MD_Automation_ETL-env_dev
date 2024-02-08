@@ -2,7 +2,9 @@ import itertools
 
 import pandas as pd
 import numpy as np
-
+from MDAutomation_ETL.MD_Load_Key import MD_Load_Key
+import cx_Oracle
+key = MD_Load_Key()
 
 class SamplingPlan_Transformation:
     # Initializer
@@ -46,7 +48,6 @@ class SamplingPlan_Transformation:
         data = str(data)
         data = data.replace('[[', '').replace('], [', ',').replace(']]', '').replace("'", "")
         data = data.split(",")
-        print("Sampling_plan" , data)
         return data
 
     def get_sp_spec(self, product_api_call_list, sp_name):
@@ -292,6 +293,40 @@ class SamplingPlan_Transformation:
             lambda x: help.titleCase(x.SP_ProcessStage, site_info, help), axis=1)
         # REORDER PROCESS STAGE
         sampling_plan_frame = self.orderProcessStages(sampling_plan_frame)
+        sampling_plan_frame = sampling_plan_frame.drop_duplicates()
+        sampling_plan_frame = sampling_plan_frame.reset_index(drop=True)
+
+        self.help.excel(sampling_plan_frame, 'sampling_plan_frame_version')
+        if len(sampling_plan_frame) > 0:
+            samplingplanidSeries = sampling_plan_frame['SamplingPlanID']
+            samplingplanid_sql_string = self.help.generate_unique_sql_string(samplingplanidSeries, sep=',', are_strings=True)
+            print('samplingplanid_sql_string',samplingplanid_sql_string)
+            sql_samplingplan_version_id = '''SELECT S_SAMPLINGPLANID  AS SamplingPlanID , SAMPLINGPLANVERSIONID, VERSIONSTATUS AS SP_VERSIONSTATUS
+            FROM (SELECT ROW_NUMBER() OVER (PARTITION BY S_SAMPLINGPLANID ORDER BY S_SAMPLINGPLANID,S_SAMPLINGPLANVERSIONID DESC) AS R,
+                S_SAMPLINGPLANID ,max(S_SAMPLINGPLANVERSIONID) AS SAMPLINGPLANVERSIONID, VERSIONSTATUS
+            FROM S_SAMPLINGPLAN   where  S_SAMPLINGPLANID in ({})
+            group by S_SAMPLINGPLANID ,VERSIONSTATUS ,S_SAMPLINGPLANVERSIONID order by S_SAMPLINGPLANVERSIONID desc
+            )  WHERE R = 1 '''.format(samplingplanid_sql_string)
+
+            print('sql_samplingplan_version_id',sql_samplingplan_version_id)
+            read_sampling_plan_version = help.sql_query_utility(sql_samplingplan_version_id)
+            print('read_sampling_plan_version' ,read_sampling_plan_version)
+
+            samplingplan_version_frame = pd.DataFrame(columns=['SAMPLINGPLANID'])
+            print('check values' ,sampling_plan_frame['SamplingPlanID'].reset_index(drop=True, inplace=True))
+            # print('check values', sampling_plan_frame['SamplingPlanID'].to_frame(name='SamplingPlanID'))
+            self.help.excel(sampling_plan_frame, '2sampling_plan_frame_version')
+            samplingplan_version_frame['SAMPLINGPLANID'] = sampling_plan_frame['SamplingPlanID']
+            print('values fr ' , samplingplan_version_frame)
+            dfNew = pd.merge(samplingplan_version_frame, read_sampling_plan_version, how="left", left_on=['SAMPLINGPLANID'], right_on=['SAMPLINGPLANID'])
+            # dfNew.drop(dfNew.filter(regex='_1$').columns, axis=1, inplace=True)
+            print('test passed')
+            dfNew1 = dfNew.replace(np.nan, '0')
+            print(dfNew1)
+            sampling_plan_frame['S_SAMPLINGPLANVERSIONID'] = help.get_product_version_id(dfNew1)
+            self.help.excel(sampling_plan_frame, '3sampling_plan_frame_version')
+            print('Sp version:' ,sampling_plan_frame['S_SAMPLINGPLANVERSIONID'])
+
         return sampling_plan_frame
 
     def orderProcessStages(self, sampling_plan_frame):

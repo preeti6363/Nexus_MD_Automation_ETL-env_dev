@@ -128,7 +128,8 @@ class Prod_Load_Staging:
         pv_frame['MANUFACTURERADDRESSTYPE'] = ''
         pv_frame['SUPPLIERADDRESSID'] = ''
         pv_frame['SUPPLIERADDRESSTYPE'] = ''
-        pv_frame['U_PROCESSNUM'] = help.get_U_PROCESSNUM(new_arr, finished_product_list)
+        #pv_frame['U_PROCESSNUM'] = help.get_U_PROCESSNUM(new_arr, finished_product_list)
+        pv_frame['U_PROCESSNUM'] = new_arr['S_GCAS']
         pv_frame['U_UNITSID'] = 'Each'
         pv_frame['U_AUTORELEASEFLAG'] = self.check_auto_batch_approval(product_api_call_list)
         pv_frame['U_TYPEOFWORK'] = self.select_type_of_work(product_api_call_list)
@@ -181,7 +182,8 @@ class Prod_Load_Staging:
             lambda x: 'Organization' if x['COMPONENT_EQUIVALENT'] != '' else '', axis=1)
         pv_frame_ce['MANUFACTURERADDRESSID'] = ''
         pv_frame_ce['MANUFACTURERADDRESSTYPE'] = ''
-        pv_frame_ce['U_PROCESSNUM'] = help.get_U_PROCESSNUM(new_arr_CE, finished_product_list)
+        #pv_frame_ce['U_PROCESSNUM'] = help.get_U_PROCESSNUM(new_arr, finished_product_list)
+        pv_frame_ce['U_PROCESSNUM'] = new_arr_CE['S_GCAS']
         pv_frame_ce['U_UNITSID'] = 'Each'
         pv_frame_ce['U_AUTORELEASEFLAG'] = self.check_auto_batch_approval(product_api_call_list)
         pv_frame_ce['U_TYPEOFWORK'] = self.select_type_of_work(product_api_call_list)
@@ -254,9 +256,7 @@ class Prod_Load_Staging:
 
         print(sql)
         prod_id_var = pd.read_sql(sql_prodId, con=conn)
-        prod_version = pd.DataFrame(
-            #columns=['PRODUCTID' ,'PRODUCTVERSIONID_1', 'VERSIONSTATUS_1'])
-            columns=['PRODUCTID'])
+        prod_version = pd.DataFrame(columns=['PRODUCTID'])
 
         prod_version['PRODUCTID'] = pv_frame['PRODUCTID']
         self.help.excel(prod_version, 'prod_version')
@@ -279,17 +279,19 @@ class Prod_Load_Staging:
         # Check duplicates
         sitecode = pv_frame['PRODUCTIONSITEADDRESSID'].drop_duplicates()
         sitecode = self.help.generate_unique_sql_string(sitecode, sep=',', are_strings=True)
+        productvariantversion = self.help.generate_unique_sql_string(product_version, sep=',', are_strings=True)
         sql_prodVarId = '''select s_prodvariantid as E_PRODVARIANTID, 
                                 productid,  
                                 supplieraddressid AS E_SUPPLIERADDRESSID, 
                                 productionsiteaddressid,
-                                samplingplanid as E_SAMPLINGPLANID
+                                samplingplanid as E_SAMPLINGPLANID,
+                                productversionid as E_PRODUCTVERSIONID
                                 from s_prodvariant
-                                where productid in ({0}) and productionsiteaddressid in ({1}) 
-                                and activeflag = 'Y' '''.format(product_id_sql_string, sitecode)
+                                where productid in ({0}) and productionsiteaddressid in ({1})  and productversionid in  ({2})
+                                and activeflag = 'Y' '''.format(product_id_sql_string, sitecode ,productvariantversion)
         prodvar_exist = pd.read_sql(sql_prodVarId, con=conn)
         prodvar_exist = prodvar_exist.fillna('')
-
+        self.help.excel(prodvar_exist, 'prodvar_exist77.0.0')
         if prodvar_exist.empty:
             pv_frame = pv_frame.copy().fillna('')
             update_pv_frame = pv_frame[pv_frame['SAMPLINGPLANID'] == 'No Samples']

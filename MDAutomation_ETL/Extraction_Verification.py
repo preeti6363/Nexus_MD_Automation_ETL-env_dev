@@ -944,28 +944,17 @@ class Extraction_Verification:
         except Exception as e:
             print('error while dropping existing child records:', str(e))
 
-    def remove_existing_sampling_plans(self, sampling_plan_frame):
-        # ---------------------------------------------------------------------------
-        # DESCRIPTION: Existing Child Table Filter - remove sampling plans
-        # INPUTS:  
-        #     input_arr - sampling_plan_frame dataframe
-        # OUTPUTS:   
-        #     sampling_plan_frame  - remove destination LV already exist records from sampling_plan_frame
-        # NOTES: <any caveats to running of this script>  
-        # REVISION HISTORY  
-        # Name     Date         Reason          ALM
-        # Siraz    April-2021   Created         
-        # ---------------------------------------------------------------------------
+    def remove_existing_sampling_plans(self, samplingplan_table):
         try:
             # Sampling plans records to drop already in LVS
-            sampIDSeries = sampling_plan_frame['SamplingPlanID']
+            sampIDSeries = samplingplan_table['S_SAMPLINGPLANID']
             sampID = self.help.generate_unique_sql_string(sampIDSeries, sep=',', are_strings=True)
-            samp_sql = 'select distinct S_SAMPLINGPLANID from S_SAMPLINGPLAN where S_SAMPLINGPLANID IN ({0})'.format(
-                sampID)
+            samp_sql = f"""select distinct S_SAMPLINGPLANID from S_SAMPLINGPLAN where S_SAMPLINGPLANID IN ({sampID})  and VERSIONSTATUS in ('P')"""
             sampID_drop = self.custom_sql_query_mda(samp_sql)
+            print('drop rows for existing sampling plan' ,sampID_drop)
             samp_lst_to_drop = sampID_drop['S_SAMPLINGPLANID'].tolist()
-            sampling_plan_frame = sampling_plan_frame[~sampling_plan_frame.SamplingPlanID.isin(samp_lst_to_drop)]
-            return sampling_plan_frame
+            samplingplan_table = samplingplan_table[~samplingplan_table.S_SAMPLINGPLANID.isin(samp_lst_to_drop)]
+            return samplingplan_table
 
         except Exception as e:
             print(traceback.format_exc())
@@ -1024,7 +1013,7 @@ class Extraction_Verification:
 
         sql = '''select su.sysuserid, su.logonname from sysuser su
                 join sysuserjobtype sj on su.sysuserid = sj.sysuserid
-                where jobtypeid in ('GlobalMasterData','SysAdmin','NonProd_GlobalMD','LocalMasterData') '''
+                where jobtypeid in ('GlobalMasterData','SysAdmin','NonProd_GlobalMD','LocalMasterData','NonProd_LocalMD') '''
         user_data = pd.read_sql(sql, con=conn)
         conn.close()
         tnum = user_data[user_data['SYSUSERID'].str.contains(username, case=False, na=False)]

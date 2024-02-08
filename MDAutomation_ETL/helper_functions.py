@@ -2536,9 +2536,13 @@ class helper_functions:
         return pd.DataFrame(id).reset_index(drop=True)
 
     def get_U_PROCESSNUM(self, new_arr, finished_product_list):
+        self.excel(new_arr, 'new_arr_newtest')
+        print('check 3')
         id = []
         if finished_product_list != []:
+            print('check 4')
             for fp in finished_product_list:
+                print('check 5' , new_arr['S_GCAS'])
                 id.append(new_arr['S_GCAS'])
         else:
             id.append(new_arr['S_GCAS'])
@@ -2683,18 +2687,39 @@ class helper_functions:
             print("empty")
             id.append('1')
         else:
-            #for pd_id in prod_id_var['PRODUCTID']:
-            for pd_id, pd_ve in itertools.zip_longest(prod_id_var['PRODUCTVERSIONID'], prod_id_var['VERSIONSTATUS']):
-                print("pd_id", pd_id)
-                print("pd_id_ver", pd_ve)
+            if 'PRODUCTVERSIONID' in prod_id_var.columns:
+                print('Product  case')
+                VERSIONID = prod_id_var['PRODUCTVERSIONID']
+                VERSIONSTATUS = prod_id_var['VERSIONSTATUS']
 
+            elif 'SAMPLINGPLANVERSIONID' in prod_id_var.columns:
+                print('Sampling plan case')
+                VERSIONID = prod_id_var['SAMPLINGPLANVERSIONID']
+                VERSIONSTATUS = prod_id_var['SP_VERSIONSTATUS']
+
+            elif 'SPECVERSIONID' in prod_id_var.columns:
+                print('Specification case')
+                VERSIONID = prod_id_var['SPECVERSIONID']
+                VERSIONSTATUS = prod_id_var['SPEC_VERSIONSTATUS']
+
+            for pd_id, pd_ve in itertools.zip_longest(VERSIONID, VERSIONSTATUS):
+            #for pd_id, pd_ve in itertools.zip_longest(prod_id_var['PRODUCTVERSIONID'], prod_id_var['VERSIONSTATUS']):
                 if pd_ve == 'P':
-                    print('status id P', pd_ve)
                     id.append(pd_id)
                 else:
-                    print('whats inside',pd_ve)
+                    print('status :', pd_ve)
+                    print('version id :', pd_id)
                     data = int(pd_id) + 1
                     data =str(data)
-                    print('data inside', data)
                     id.append(data)
         return pd.DataFrame(id).reset_index(drop=True)
+
+    def sql_query_utility(self, sql):
+        # accepts a string to use as query from md_automation
+        dsn_tns = cx_Oracle.makedsn(self.key.dest_cred.makedsn1, self.key.dest_cred.makedsn2,
+                                    self.key.dest_cred.makedsn3)
+        pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
+        conn = pool.acquire(user=self.key.dest_cred.user, password=self.key.dest_cred.password)
+        df = pd.read_sql(sql, con=conn)
+        conn.close()
+        return df.fillna('')

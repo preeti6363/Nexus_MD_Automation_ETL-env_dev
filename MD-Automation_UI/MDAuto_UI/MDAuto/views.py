@@ -764,7 +764,6 @@ def masterReviewapi(request):
 
             # Master tm_frame review
             master_tmrev = tmt.master_tmrev_stage(tm_frame)
-            help.excel(master_tmrev, 'master_tmrev-test13.0')
             # parsing the DataFrame in json format.
             matches = matches.loc[:, ~matches.columns.duplicated()]
             json_records = master_tmrev.reset_index(drop=True).to_json(orient='records')
@@ -993,7 +992,7 @@ def transformapi(request):
             spec_frame_match = st.spec_transform_sm(match_frame, help)
             # Merge those two dataframes together to create official specification intermediate frame
             spec_frame_merged = st.spec_merge(spec_frame, spec_frame_match)
-
+        help.excel(spec_frame, 'spec_frame_test11.0')
         # CREATE SAMPLING PLAN INTERMEDIATE TABLE
         # create sampling plan dataframe that attaches to new methods
 
@@ -1033,6 +1032,8 @@ def transformapi(request):
             lambda x: result["product_api_call"]['templates'] if x == 'Retain' else "ReceptReq")
         help.excel(sampling_plan_frame_new_arr, 'sampling_plan_frame_new_arr')
 
+        #sampling_plan_frame = ev.remove_existing_sampling_plans(sampling_plan_frame)
+
         # TEST METHOD LOAD TABLES
         tms = TM_Load_Staging.TM_Load_Staging(help, site_info, key)
         if not tm_frame_model_matched_ui.empty:
@@ -1071,6 +1072,8 @@ def transformapi(request):
         sps = SP_Load_Staging.SP_Load_Staging(help, site_info, key)
         samplingplan_table, processstage_table, spdetail_table, spitem_table, spdetailitem_table = sps.sp_stage(
             sampling_plan_frame, site_info.sp_version, product_api_call_list, help, site_info, key)
+        # check duplicate SP and remove them
+        samplingplan_table_load = ev.remove_existing_sampling_plans(samplingplan_table)
         help.excel(samplingplan_table, 'SP-samplingplan_table')
         help.excel(processstage_table, 'SP-processstage_table')
         help.excel(spdetail_table, 'SP-spdetail_table')
@@ -1140,12 +1143,12 @@ def transformapi(request):
 
             print("-----------------------------------")
             print('* 4. Check if Sampling Plan Already Exists *')
-            if ev.check_sampling_plan_id(samplingplan_table):
-                print('* 4. Sampling Plan API Load Begins *')
-                api_ld.samplingplan_load(samplingplan_table, processstage_table, spdetail_table, spitem_table,
-                                         spdetailitem_table, help, key, logger)
-            else:
-                print('* 4. Sampling Plan Already Exist *')
+            #if ev.check_sampling_plan_id(samplingplan_table):
+                #print('* 4. Sampling Plan API Load Begins *')
+            api_ld.samplingplan_load(samplingplan_table_load, processstage_table, spdetail_table, spitem_table,
+                                     spdetailitem_table, help, key, logger)
+            # else:
+            #     print('* 4. Sampling Plan Already Exist *')
             # the "not" was added by yasir on 1/20
             if not tm_frame_model_matched_ui.empty:
                 print("-----------------------------------")
