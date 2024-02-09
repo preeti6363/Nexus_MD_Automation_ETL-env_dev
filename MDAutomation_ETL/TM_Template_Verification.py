@@ -54,12 +54,13 @@ class TM_Template_Verification:
         # takes a table name and field name as input strings
         # returns of series of distinct id's on the field name for the table specified
         # select distinct(field_name) from table_name
-        dsn_tns = cx_Oracle.makedsn(key.dest_cred.makedsn1, key.dest_cred.makedsn2, key.dest_cred.makedsn3)
-        pool = cx_Oracle.SessionPool(dsn = dsn_tns, homogeneous = False, encoding = "UTF-8")
-        conn = pool.acquire(user = key.dest_cred.user, password = key.dest_cred.password)
+        # dsn_tns = cx_Oracle.makedsn(key.dest_cred.makedsn1, key.dest_cred.makedsn2, key.dest_cred.makedsn3)
+        # pool = cx_Oracle.SessionPool(dsn = dsn_tns, homogeneous = False, encoding = "UTF-8")
+        # conn = pool.acquire(user = key.dest_cred.user, password = key.dest_cred.password)
         sql = '''select distinct({}) from {} {}'''.format(field_name, table_name, optional_where)
-        distinct_series = pd.read_sql(sql, con = conn)
-        conn.close()
+        # distinct_series = pd.read_sql(sql, con = conn)
+        # conn.close()
+        distinct_series = self.help.sql_query_utility(sql)
         return distinct_series.fillna('')
 
     def parent_field_verify(self, df, violations_frame, table_name, field_name, column_name):

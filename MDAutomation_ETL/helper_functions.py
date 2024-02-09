@@ -1297,22 +1297,23 @@ class helper_functions:
         return id_str
 
     def generate_unique_order_sql_string(self, series):
-        print('series to test' , series)
+        print('series to test', series)
         sum = 0
         num = len(series)
-        #series = [series]
-        print(num , "num")
-        print(type(series) , "num")
+        # series = [series]
+        print(num, "num")
+        print(type(series), "num")
         order_condition = ""
-        #series = '80715483', '80680632'
-        print("check type" ,type(series))
+        # series = '80715483', '80680632'
+        print("check type", type(series))
         for (i, j) in itertools.zip_longest(series, range(0, num)):
             t = f"""'{i}', {j} ,"""
             print(t)
             order_condition = order_condition + t
         condition = order_condition.rstrip(',')
-        print("condition"  ,condition)
+        print("condition", condition)
         return condition
+
     def match_best_keys(self, df, key1, key2, by):
         '''
         Measures the Levensheim distance between two series (key1, key2 - strings of column name)
@@ -2512,7 +2513,7 @@ class helper_functions:
                 finished_data.append(data)
 
         return finished_data
-
+#merge
     def get_PRODUCTIONSITEADDRESSID(self, new_arr, finished_product_list):
         id = []
         if finished_product_list != []:
@@ -2521,7 +2522,7 @@ class helper_functions:
         else:
             id.append(new_arr['FP_SITECODE'])
         return pd.DataFrame(id).reset_index(drop=True)
-
+#merge
     def get_version(self, version, finished_product_list):
         id = []
         if finished_product_list != []:
@@ -2531,6 +2532,7 @@ class helper_functions:
             id.append(version)
         return pd.DataFrame(id).reset_index(drop=True)
 
+#tocheck
     def get_U_PROCESSNUM(self, new_arr, finished_product_list):
         self.excel(new_arr, 'new_arr_newtest')
         print('check 3')
@@ -2538,17 +2540,11 @@ class helper_functions:
         if finished_product_list != []:
             print('check 4')
             for fp in finished_product_list:
-                print('check 5' , new_arr['S_GCAS'])
+                print('check 5', new_arr['S_GCAS'])
                 id.append(new_arr['S_GCAS'])
         else:
             id.append(new_arr['S_GCAS'])
         return pd.DataFrame(id).reset_index(drop=True)
-
-    def get_prodvariant_id(self, new_arr, finished_product_list):
-        if finished_product_list != []:
-            return [x['S_PRODUCTID'] for x in finished_product_list if type(x) == dict]
-        else:
-            return new_arr['S_GCAS']
 
     def get_product_id(self, new_arr, product_data, finished_product_list, product_api_call_list):
         product_list = product_data.tolist()
@@ -2571,32 +2567,44 @@ class helper_functions:
                     list.append(n)
                     pdes = l.replace("_", " ")
                     pd_list.append(pdes)
-                    #print("pdes2", pd_list)
+                    # print("pdes2", pd_list)
                 return list, pd_list
             else:
                 return new_arr['S_GCAS'], new_arr['S_GCAS'] + ' Common ' + new_arr['FP_SITECODE']
 
-    def get_prodvariant_desc(self, new_arr, finished_product_list):
-        desc = []
-        if finished_product_list != []:
-            for fp in finished_product_list:
-                desc.append(fp['S_PRODUCTID'] + ' Common ' + new_arr['FP_SITECODE'])
-        else:
-            desc.append(new_arr['S_GCAS'] + ' Common ' + new_arr['FP_SITECODE'])
-        return pd.DataFrame(desc).reset_index(drop=True)
-
+#merge
     def get_prodvariant_type(self, new_arr, finished_product_list):
         if finished_product_list != []:
             return [x['PRODVARIANTTYPE'] for x in finished_product_list if type(x) == dict]
         else:
             return new_arr.apply(lambda x: self.rawmats(x['BAP_SAP_TYPE']), axis=1)
 
+#remain
     def get_product_list(self, result, finished_product_list):
         if finished_product_list != []:
             return [x['S_PRODUCTID'] for x in finished_product_list if type(x) == dict]
 
         else:
             return [x['U_REFERENCEKEY'] for x in result if type(x) == dict]
+
+#to implement
+    def get_product_metadata(self, new_arr, finished_product_list, version):
+        id = []
+        productionsiteadd_id = []
+        if finished_product_list != []:
+            productvariant_type = [x['PRODVARIANTTYPE'] for x in finished_product_list if type(x) == dict]
+            for fp in finished_product_list:
+                id.append(version)
+                # get_PRODUCTIONSITEADDRESSID
+                productionsiteadd_id.append(new_arr['FP_SITECODE'])
+
+        else:
+            productvariant_type = new_arr.apply(lambda x: self.rawmats(x['BAP_SAP_TYPE']), axis=1)
+            id.append(version)
+            productionsiteadd_id.append(new_arr['FP_SITECODE'])
+
+        return productvariant_type, pd.DataFrame(id).reset_index(
+            drop=True), pd.DataFrame(productionsiteadd_id).reset_index(drop=True)
 
     def template_selection(self, product_api_call_list, sp_sourceLabel_list):
         template_list = []
@@ -2671,14 +2679,14 @@ class helper_functions:
                 VERSIONSTATUS = prod_id_var['SPEC_VERSIONSTATUS']
 
             for pd_id, pd_ve in itertools.zip_longest(VERSIONID, VERSIONSTATUS):
-            #for pd_id, pd_ve in itertools.zip_longest(prod_id_var['PRODUCTVERSIONID'], prod_id_var['VERSIONSTATUS']):
+                # for pd_id, pd_ve in itertools.zip_longest(prod_id_var['PRODUCTVERSIONID'], prod_id_var['VERSIONSTATUS']):
                 if pd_ve == 'P':
                     id.append(pd_id)
                 else:
                     print('status :', pd_ve)
                     print('version id :', pd_id)
                     data = int(pd_id) + 1
-                    data =str(data)
+                    data = str(data)
                     id.append(data)
         return pd.DataFrame(id).reset_index(drop=True)
 
@@ -2688,7 +2696,6 @@ class helper_functions:
                                     self.key.ref_cred.makedsn3)
         pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
         conn = pool.acquire(user=self.key.ref_cred.user, password=self.key.ref_cred.password)
-        print(self.key.ref_cred.user, self.key.ref_cred.password)
         df = pd.read_sql(sql, con=conn)
         conn.close()
         return df.fillna('')

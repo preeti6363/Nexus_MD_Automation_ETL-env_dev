@@ -91,11 +91,6 @@ class Prod_Load_Staging:
         new_arr_CE['EQUIVALENT_CODE'] = new_arr_CE['EQUIVALENT_CODE'].str.zfill(10)
         new_arr_CE = new_arr_CE.fillna('')
         # SQL QUERY
-        # dsn_tns = cx_Oracle.makedsn(key.dest_cred.makedsn1, key.dest_cred.makedsn2, key.dest_cred.makedsn3)
-        # pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
-        # conn = pool.acquire(user=self.key.dest_cred.user, password=self.key.dest_cred.password)
-        # track only method
-
         sql = '''select MAX(S_PRODVARIANTID) from S_ProdVariant'''
         prod_var_id = self.help.sql_query_utility(sql)
         pv_id = prod_var_id.max()
@@ -105,8 +100,16 @@ class Prod_Load_Staging:
         pv_id = pv_id.str.lstrip('22-')
         pv_id = pv_id.str.lstrip('21-')
         # pv_id = pv_id.str.lstrip('20-')
+        version = new_arr['BAP_VERSION'].astype(str).replace('\.0', '', regex=True)
+        version = version.str.zfill(3)
+        get_prodvariant_type, get_version, get_PRODUCTIONSITEADDRESSID = self.help.get_product_metadata(
+            new_arr, finished_product_list, version)
+        print('get_prodvariant_type new' ,get_prodvariant_type)
+        print('get_version new' ,get_version)
+        print('get_PRODUCTIONSITEADDRESSID new' ,get_PRODUCTIONSITEADDRESSID)
 
         pv_frame['PRODVARIANTTYPE'] = help.get_prodvariant_type(new_arr, finished_product_list)
+        print('get_prodvariant_type old', pv_frame['PRODVARIANTTYPE'])
         pv_frame['PRODVARIANTRULEID'] = 'ManuallyAdjusted'
         pv_frame['CURRENTSTATEID'] = 'Unqualified'
         pv_frame['USERSEQUENCE'] = 1
@@ -118,17 +121,18 @@ class Prod_Load_Staging:
         pv_frame['MODBY'] = 'System'
         pv_frame['MODTOOL'] = 'AddSDI'
         pv_frame['PRODUCTIONSITEADDRESSID'] = help.get_PRODUCTIONSITEADDRESSID(new_arr,
-                                                                               finished_product_list)  # new_arr['FP_SITECODE']
+                                                                               finished_product_list)
+        print('get_PRODUCTIONSITEADDRESSID old', pv_frame['PRODUCTIONSITEADDRESSID'])
+        print('PRODUCTIONSITEADDRESSID old 1 ' ,pv_frame['PRODUCTIONSITEADDRESSID'])
         pv_frame['PRODUCTIONSITEADDRESSTYPE'] = 'Organization'
         pv_frame['ACTIVEFLAG'] = 'Y'
-        version = new_arr['BAP_VERSION'].astype(str).replace('\.0', '', regex=True)
-        version = version.str.zfill(3)
         pv_frame['U_REVISIONNUMBER'] = help.get_version(version, finished_product_list)
+        print('get_version old', pv_frame['U_REVISIONNUMBER'])
         pv_frame['MANUFACTURERADDRESSID'] = ''
         pv_frame['MANUFACTURERADDRESSTYPE'] = ''
         pv_frame['SUPPLIERADDRESSID'] = ''
         pv_frame['SUPPLIERADDRESSTYPE'] = ''
-        #pv_frame['U_PROCESSNUM'] = help.get_U_PROCESSNUM(new_arr, finished_product_list)
+        # pv_frame['U_PROCESSNUM'] = help.get_U_PROCESSNUM(new_arr, finished_product_list)
         pv_frame['U_PROCESSNUM'] = new_arr['S_GCAS']
         pv_frame['U_UNITSID'] = 'Each'
         pv_frame['U_AUTORELEASEFLAG'] = self.check_auto_batch_approval(product_api_call_list)
@@ -160,6 +164,7 @@ class Prod_Load_Staging:
                      'PRODUCTIONSITEADDRESSID', 'PRODUCTIONSITEADDRESSTYPE', 'ACTIVEFLAG', 'U_COUNTRYOFSALES',
                      'U_REVISIONNUMBER', 'NOCOMPEQ_REM'])
         pv_frame_ce['PRODVARIANTTYPE'] = help.get_prodvariant_type(new_arr_CE, finished_product_list)
+        print('get_prodvariant_type old 2', pv_frame_ce['PRODVARIANTTYPE'])
         pv_frame_ce['PRODVARIANTRULEID'] = 'ManuallyAdjusted'
         pv_frame_ce['CURRENTSTATEID'] = 'Unqualified'
         pv_frame_ce['USERSEQUENCE'] = 1
@@ -171,18 +176,20 @@ class Prod_Load_Staging:
         pv_frame_ce['MODBY'] = 'System'
         pv_frame_ce['MODTOOL'] = 'AddSDI'
         pv_frame_ce['PRODUCTIONSITEADDRESSID'] = help.get_PRODUCTIONSITEADDRESSID(new_arr_CE, finished_product_list)
+        print('PRODUCTIONSITEADDRESSID old 2', pv_frame_ce['PRODUCTIONSITEADDRESSID'])
         pv_frame_ce['PRODUCTIONSITEADDRESSTYPE'] = 'Organization'
         pv_frame_ce['ACTIVEFLAG'] = 'Y'
         version_ce = new_arr_CE['BAP_VERSION'].astype(str).replace('\.0', '', regex=True)
         version_ce = version_ce.str.zfill(3)
         pv_frame_ce['U_REVISIONNUMBER'] = help.get_version(version_ce, finished_product_list)
+        print('get version old 2 ' ,pv_frame_ce['U_REVISIONNUMBER'])
         pv_frame_ce['SUPPLIERADDRESSID'] = new_arr_CE.apply(
             lambda x: x['EQUIVALENT_CODE'] if x['COMPONENT_EQUIVALENT'] != '' else '', axis=1)
         pv_frame_ce['SUPPLIERADDRESSTYPE'] = new_arr_CE.apply(
             lambda x: 'Organization' if x['COMPONENT_EQUIVALENT'] != '' else '', axis=1)
         pv_frame_ce['MANUFACTURERADDRESSID'] = ''
         pv_frame_ce['MANUFACTURERADDRESSTYPE'] = ''
-        #pv_frame_ce['U_PROCESSNUM'] = help.get_U_PROCESSNUM(new_arr, finished_product_list)
+        # pv_frame_ce['U_PROCESSNUM'] = help.get_U_PROCESSNUM(new_arr, finished_product_list)
         pv_frame_ce['U_PROCESSNUM'] = new_arr_CE['S_GCAS']
         pv_frame_ce['U_UNITSID'] = 'Each'
         pv_frame_ce['U_AUTORELEASEFLAG'] = self.check_auto_batch_approval(product_api_call_list)
@@ -234,7 +241,7 @@ class Prod_Load_Staging:
         # create sql string required to filter in where clause data from database
         product_id_frame = pv_frame['PRODUCTID']
         product_id_sql_string = self.help.generate_unique_sql_string(product_id_frame, sep=',', are_strings=True)
-        print('product_id_sql_string' ,product_id_sql_string)
+        print('product_id_sql_string', product_id_sql_string)
         # product_id_order_sql_string = self.help.generate_unique_order_sql_string(product_id_frame)
         # print("product_id_order_sql_string" ,product_id_order_sql_string)
         # Max version query
@@ -252,22 +259,22 @@ class Prod_Load_Staging:
                    S_PRODUCTID as PRODUCTID, max(S_PRODUCTVERSIONID) as PRODUCTVERSIONID ,VERSIONSTATUS
                FROM s_product  T where s_productid in ({})  group by S_PRODUCTID ,VERSIONSTATUS ,S_PRODUCTVERSIONID  order by PRODUCTVERSIONID desc 
                )  WHERE R = 1 '''.format(product_id_sql_string
-                                                                    )
+                                         )
 
         # print(sql)
         prod_id_var = self.help.sql_query_utility(sql_prodId)
-        #prod_id_var = pd.read_sql(sql_prodId, con=conn)
+        # prod_id_var = pd.read_sql(sql_prodId, con=conn)
         prod_version = pd.DataFrame(columns=['PRODUCTID'])
 
         prod_version['PRODUCTID'] = pv_frame['PRODUCTID']
         self.help.excel(prod_version, 'prod_version')
         dfNew = pd.merge(prod_version, prod_id_var, how="left", left_on=['PRODUCTID'], right_on=['PRODUCTID'])
-        #dfNew.drop(dfNew.filter(regex='_1$').columns, axis=1, inplace=True)
+        # dfNew.drop(dfNew.filter(regex='_1$').columns, axis=1, inplace=True)
         dfNew1 = dfNew.replace(np.nan, '0')
         print("prod_id_var", prod_id_var)
         self.help.excel(prod_id_var, 'prod_id_var')
         self.help.excel(dfNew, 'dfNew')
-        print("dfNew",dfNew)
+        print("dfNew", dfNew)
         # conn.close()
         # Assign productversionid for existing products checking in LV destination system else 1 for new products
         pv_frame_merged = pv_frame.merge(prod_id_var, how='left', on='PRODUCTID')
@@ -289,8 +296,8 @@ class Prod_Load_Staging:
                                 productversionid as E_PRODUCTVERSIONID
                                 from s_prodvariant
                                 where productid in ({0}) and productionsiteaddressid in ({1})  and productversionid in  ({2})
-                                and activeflag = 'Y' '''.format(product_id_sql_string, sitecode ,productvariantversion)
-        #prodvar_exist = pd.read_sql(sql_prodVarId, con=conn)
+                                and activeflag = 'Y' '''.format(product_id_sql_string, sitecode, productvariantversion)
+        # prodvar_exist = pd.read_sql(sql_prodVarId, con=conn)
         prodvar_exist = self.help.sql_query_utility(sql_prodVarId)
         prodvar_exist = prodvar_exist.fillna('')
         self.help.excel(prodvar_exist, 'prodvar_exist77.0.0')
@@ -328,8 +335,6 @@ class Prod_Load_Staging:
             pv_frame = pv_nosamp[(pv_nosamp['E_PRODVARIANTID'] == '')]
             pv_frame = pv_frame.reset_index(drop=True)
             pv_frame = pv_frame.drop(columns=['KEY', 'E_SAMPLINGPLANID', 'E_PRODVARIANTID'])
-
-        conn.close()
 
         # Identify Products that already exist
         prod_frame = prod_frame.merge(prod_id_var, how='left', left_on=['S_PRODUCTID'], right_on=['PRODUCTID'])
