@@ -1276,9 +1276,9 @@ class TestMethod_Transformation:
         model_methods = ev.sandbox_pull_no_trn(modm_clause)
         model_methods['ModelIndex'] = model_methods.index.astype(str)
 
-        dsn_tns = cx_Oracle.makedsn(self.key.ref_cred.makedsn1, self.key.ref_cred.makedsn2, self.key.ref_cred.makedsn3)
-        pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
-        conn = pool.acquire(user=self.key.ref_cred.user, password=self.key.ref_cred.password)
+        # dsn_tns = cx_Oracle.makedsn(self.key.ref_cred.makedsn1, self.key.ref_cred.makedsn2, self.key.ref_cred.makedsn3)
+        # pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
+        # conn = pool.acquire(user=self.key.ref_cred.user, password=self.key.ref_cred.password)
 
         sql = ''' 
         select distinct
@@ -1293,8 +1293,7 @@ class TestMethod_Transformation:
         where w.versionstatus not in ('E','A') and p.versionstatus not in ('E','A') and w.activeflag = 'Y' and p.activeflag = 'Y' and w.workitemid LIKE 'MODM%' and w.workitemid not like '%MODM_GENERAL%' and p.variantid like 'Reportable%'  
     
         '''
-        model_methods = pd.read_sql(sql, con=conn)
-        conn.close()
+        model_methods = self.help.sql_query_utility(sql)
         model_methods['ModelIndex'] = model_methods.index.astype(str)
 
         # MODEL MATCHING MAIN
@@ -1972,7 +1971,7 @@ class TestMethod_Transformation:
                 "and w.workitemid IN (" + wi_id_str + ") AND UPPER(pi.variantid) LIKE 'REPORTABLE%' and pi.reportflag = 'Y' ")
 
             # Query DB
-            sql_df = self.ev.custom_sql_query_md_release(sql)
+            sql_df = self.help.sql_query_utility(sql)
             # Join that information with the matching keys.
             match_df = pd.merge(tm_mod, sql_df, how='inner', right_on='WORKITEMID', left_on='ExistingMethod(s)')
             # Only take the parameter matches that were best
@@ -2419,7 +2418,7 @@ class TestMethod_Transformation:
             "and w.workitemid IN (" + wi_id_str + ") AND UPPER(pi.variantid) LIKE 'REPORTABLE%' and pi.reportflag = 'Y' ")
 
         # Query DB
-        sql_df = ev.custom_sql_query_md_release(sql)
+        sql_df = self.help.sql_query_utility(sql)
         # help.excel(sql_df, "sql_df")
         # Join that information with the matching keys.
         match_df = pd.merge(tm_mod, sql_df, how='inner', right_on='WORKITEMID', left_on='Test Method ID')
@@ -2801,7 +2800,7 @@ class TestMethod_Transformation:
                     from workitem where WORKITEMID in ({0})                    
                      '''.format(pl_id_str)
         #     # Query DB
-        sql_pl = self.ev.custom_sql_query_md_release(sqlpl)
+        sql_pl = self.help.sql_query_utility(sqlpl)
         pl_violations_frame = sql_pl.drop_duplicates().fillna('')
 
         if len(pl_violations_frame) > 0:

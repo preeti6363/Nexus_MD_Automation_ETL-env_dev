@@ -91,13 +91,13 @@ class Prod_Load_Staging:
         new_arr_CE['EQUIVALENT_CODE'] = new_arr_CE['EQUIVALENT_CODE'].str.zfill(10)
         new_arr_CE = new_arr_CE.fillna('')
         # SQL QUERY
-        dsn_tns = cx_Oracle.makedsn(key.dest_cred.makedsn1, key.dest_cred.makedsn2, key.dest_cred.makedsn3)
-        pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
-        conn = pool.acquire(user=self.key.dest_cred.user, password=self.key.dest_cred.password)
+        # dsn_tns = cx_Oracle.makedsn(key.dest_cred.makedsn1, key.dest_cred.makedsn2, key.dest_cred.makedsn3)
+        # pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
+        # conn = pool.acquire(user=self.key.dest_cred.user, password=self.key.dest_cred.password)
         # track only method
 
         sql = '''select MAX(S_PRODVARIANTID) from S_ProdVariant'''
-        prod_var_id = pd.read_sql(sql, con=conn)
+        prod_var_id = self.help.sql_query_utility(sql)
         pv_id = prod_var_id.max()
         pv_id = pv_id.str.lstrip('PV-')
         pv_id = pv_id.str.lstrip('24-')
@@ -254,8 +254,9 @@ class Prod_Load_Staging:
                )  WHERE R = 1 '''.format(product_id_sql_string
                                                                     )
 
-        print(sql)
-        prod_id_var = pd.read_sql(sql_prodId, con=conn)
+        # print(sql)
+        prod_id_var = self.help.sql_query_utility(sql_prodId)
+        #prod_id_var = pd.read_sql(sql_prodId, con=conn)
         prod_version = pd.DataFrame(columns=['PRODUCTID'])
 
         prod_version['PRODUCTID'] = pv_frame['PRODUCTID']
@@ -289,7 +290,8 @@ class Prod_Load_Staging:
                                 from s_prodvariant
                                 where productid in ({0}) and productionsiteaddressid in ({1})  and productversionid in  ({2})
                                 and activeflag = 'Y' '''.format(product_id_sql_string, sitecode ,productvariantversion)
-        prodvar_exist = pd.read_sql(sql_prodVarId, con=conn)
+        #prodvar_exist = pd.read_sql(sql_prodVarId, con=conn)
+        prodvar_exist = self.help.sql_query_utility(sql_prodVarId)
         prodvar_exist = prodvar_exist.fillna('')
         self.help.excel(prodvar_exist, 'prodvar_exist77.0.0')
         if prodvar_exist.empty:

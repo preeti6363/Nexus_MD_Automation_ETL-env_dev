@@ -194,7 +194,8 @@ class Matching_Engine:
             SqlToAppend )
 
             # Query DB
-            sql_df = self.ev.custom_sql_query_md_release(sql)
+            #sql_df = self.ev.custom_sql_query_md_release(sql)
+            sql_df = self.help.sql_query_utility(sql)
             # Join that information with the matching keys.
             reqparam_df = pd.merge(req_param, sql_df, how = 'left', on = 'WORKITEMID')
             reqparam_df = reqparam_df.fillna('')
@@ -360,7 +361,8 @@ class Matching_Engine:
             -- custom where clause 
              {0} '''.format(SqlToAppend)
 
-        pg_dest_df = self.ev.custom_sql_query_md_release(sql)
+        pg_dest_df = self.help.sql_query_utility(sql)
+        #pg_dest_df = self.ev.custom_sql_query_md_release(sql)
         pg_merged_df = self.field_match_merge(source_df=tm_frame, dest_df=pg_dest_df)
 
         return pg_merged_df
@@ -386,7 +388,8 @@ class Matching_Engine:
             AND w.workitemid NOT LIKE '%GAIM%' AND w.workitemid NOT LIKE 'IV_%' AND w.workitemid NOT LIKE 'IM_%' AND w.workitemid NOT LIKE 'RQC%'
             AND w.workitemid NOT LIKE 'IC_%' AND w.workitemid NOT LIKE 'ICM_%' AND w.workitemid NOT LIKE 'EXP-%'
         '''
-        gen_wi_id_series = self.ev.custom_sql_query_md_release(sql)
+        gen_wi_id_series = self.help.sql_query_utility(sql)
+        #gen_wi_id_series = self.ev.custom_sql_query_md_release(sql)
 
         return gen_wi_id_series
 
@@ -560,7 +563,7 @@ class Matching_Engine:
             pi.transformrule''',
             "(w.workitemid,pi.paramid) IN ((" + wi_id_str + ")) ")
             # Query DB
-            sql_df = self.ev.custom_sql_query_md_release(sql)
+            sql_df = self.help.sql_query_utility(sql)
             match_app = pd.merge(match_keys, sql_df, how = 'left', left_on = ['Existing Method ID','Existing Reportable Parameter'], right_on = ['WORKITEMID','PARAMID'])        
             match_app = match_app.drop_duplicates().fillna('')
             match_issue = match_app[(match_app['WORKITEMVERSIONID'] == '')]

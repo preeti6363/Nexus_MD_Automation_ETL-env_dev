@@ -398,7 +398,7 @@ class TM_Template_Transformation:
             # create a string that is separated by commas from list
             dest_id_col_string = ','.join(dest_id_col_list[i])
             # select field and version information from destination db
-            dest_df = ev.custom_sql_query_md_release('''select {}, {} from {}'''.format(dest_id_col_string, dest_version_col_list[i], dest_table_name))  
+            dest_df = self.help.sql_query_utility('''select {}, {} from {}'''.format(dest_id_col_string, dest_version_col_list[i], dest_table_name))
             # upversion the new data where necessary
             tm_frame = self.upversion_from_destination(tm_frame, dest_df, source_id_col_list[i], dest_id_col_list[i], source_version_col_list[i], dest_version_col_list[i])
         # remove columns unnecessarily added during the process

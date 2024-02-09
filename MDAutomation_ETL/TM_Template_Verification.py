@@ -278,7 +278,7 @@ class TM_Template_Verification:
             sup_id_str = self.help.generate_unique_sql_string(pv_frame.SUPPLIERADDRESSID, sep=',', are_strings=True)
             sql = ''' select ADDRESSID, ACTIVEFLAG as MD_ACTIVEFLAG from address where addressid in ({}) '''.format(sup_id_str)
             # Query DB
-            sql_df = self.ev.custom_sql_query_md_release(sql)
+            sql_df = self.help.sql_query_utility(sql)
             print(sql_df)
             pv_violations_frame = pd.merge(pv_frame[['PRODUCTID','SUPPLIERADDRESSID']], sql_df, left_on = ['SUPPLIERADDRESSID'], right_on = ['ADDRESSID'], how ='left')        
             pv_violations_frame = pv_violations_frame.drop_duplicates().fillna('')

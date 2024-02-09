@@ -2474,13 +2474,9 @@ class helper_functions:
         for key, value in attributes.items():
             if key != 'self' and value:
                 where += " AND " + str(key) + " = '" + str(value) + "'"
-        dsn_tns = cx_Oracle.makedsn(self.key.def_cred.makedsn1, self.key.def_cred.makedsn2, self.key.def_cred.makedsn3)
-        pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
-        conn = pool.acquire(user=self.key.def_cred.user, password=self.key.def_cred.password)
         sql = "SELECT * FROM LV_SENSORY_PROD.CHANGELOG " + where
-        df = pd.read_sql_query(sql, con=conn)
+        df = self.sql_query_utility(sql)
         df = df.rename(columns=str.lower)
-        conn.close()
         return df
 
     def checkin_changelog(self, changelogid, headers, verify):
@@ -2652,34 +2648,6 @@ class helper_functions:
             print(f"An error occurred: {str(e)}")
             return False  # Upload failed
 
-    # def get_product_version_id(self ,prod_id_var,finished_product_list):
-    #     prod_id_var = pd.DataFrame(prod_id_var)
-    #     id = []
-    #     if finished_product_list != []:
-    #         for fp in finished_product_list:
-    #             if prod_id_var.empty:
-    #                 print("empty")
-    #                 id.append('1')
-    #             elif prod_id_var['VERSIONSTATUS'].values[0] == 'P':
-    #                 print('status id P')
-    #                 id.append(prod_id_var['PRODUCTVERSIONID'])
-    #             else :
-    #                 print('whats inside', str([prod_id_var['VERSIONSTATUS'].values[0]]), str(['P']))
-    #                 print(type(str([prod_id_var['VERSIONSTATUS'].values[0]])))
-    #                 print(type(str(['P'])))
-    #                 data = int(prod_id_var['PRODUCTVERSIONID'].values[0]) + 1
-    #                 print('data inside', data)
-    #                 id.append(data)
-    #
-    #     else:
-    #         if prod_id_var.empty:
-    #             print("empty else")
-    #             id.append('1')
-    #         else:
-    #             if prod_id_var['VERSIONSTATUS'].values[0] != 'P':
-    #                 data = int(prod_id_var['PRODUCTVERSIONID'].values[0]) + 1
-    #                 id.append(data)
-    #     return pd.DataFrame(id).reset_index(drop=True)
     def get_product_version_id(self, prod_id_var):
         prod_id_var = pd.DataFrame(prod_id_var)
         id = []
@@ -2716,10 +2684,11 @@ class helper_functions:
 
     def sql_query_utility(self, sql):
         # accepts a string to use as query from md_automation
-        dsn_tns = cx_Oracle.makedsn(self.key.dest_cred.makedsn1, self.key.dest_cred.makedsn2,
-                                    self.key.dest_cred.makedsn3)
+        dsn_tns = cx_Oracle.makedsn(self.key.ref_cred.makedsn1, self.key.ref_cred.makedsn2,
+                                    self.key.ref_cred.makedsn3)
         pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
-        conn = pool.acquire(user=self.key.dest_cred.user, password=self.key.dest_cred.password)
+        conn = pool.acquire(user=self.key.ref_cred.user, password=self.key.ref_cred.password)
+        print(self.key.ref_cred.user, self.key.ref_cred.password)
         df = pd.read_sql(sql, con=conn)
         conn.close()
         return df.fillna('')
