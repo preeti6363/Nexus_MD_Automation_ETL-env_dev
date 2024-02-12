@@ -68,7 +68,7 @@ class Category_Load_Staging:
         # Patrick         Dec-4-2020    Add env tag   (NEW MD LOAD KEY) implemented env tag for categories, requests env from user 
         # Raviteja        Dec-9-2020    Add EST Time    
         #---------------------------------------------------  ------------------------
-        assign_tag = "Auto-" + self.key.dest_cred.category_tag + '_' + datetime.now(timezone('EST')).strftime("%d-%b-%Y_%H:%M")
+        assign_tag = "Auto-" + self.key.ref_cred.category_tag + '_' + datetime.now(timezone('EST')).strftime("%d-%b-%Y_%H:%M")
         for i in staging_frame_list:
             if 'Category' not in i.columns:
                 i['Category'] = assign_tag

@@ -104,9 +104,9 @@ class Prod_Load_Staging:
         version = version.str.zfill(3)
         get_prodvariant_type, get_version, get_PRODUCTIONSITEADDRESSID = self.help.get_product_metadata(
             new_arr, finished_product_list, version)
-        print('get_prodvariant_type new' ,get_prodvariant_type)
-        print('get_version new' ,get_version)
-        print('get_PRODUCTIONSITEADDRESSID new' ,get_PRODUCTIONSITEADDRESSID)
+        print('get_prodvariant_type new', get_prodvariant_type)
+        print('get_version new', get_version)
+        print('get_PRODUCTIONSITEADDRESSID new', get_PRODUCTIONSITEADDRESSID)
 
         pv_frame['PRODVARIANTTYPE'] = help.get_prodvariant_type(new_arr, finished_product_list)
         print('get_prodvariant_type old', pv_frame['PRODVARIANTTYPE'])
@@ -123,7 +123,7 @@ class Prod_Load_Staging:
         pv_frame['PRODUCTIONSITEADDRESSID'] = help.get_PRODUCTIONSITEADDRESSID(new_arr,
                                                                                finished_product_list)
         print('get_PRODUCTIONSITEADDRESSID old', pv_frame['PRODUCTIONSITEADDRESSID'])
-        print('PRODUCTIONSITEADDRESSID old 1 ' ,pv_frame['PRODUCTIONSITEADDRESSID'])
+        print('PRODUCTIONSITEADDRESSID old 1 ', pv_frame['PRODUCTIONSITEADDRESSID'])
         pv_frame['PRODUCTIONSITEADDRESSTYPE'] = 'Organization'
         pv_frame['ACTIVEFLAG'] = 'Y'
         pv_frame['U_REVISIONNUMBER'] = help.get_version(version, finished_product_list)
@@ -182,7 +182,7 @@ class Prod_Load_Staging:
         version_ce = new_arr_CE['BAP_VERSION'].astype(str).replace('\.0', '', regex=True)
         version_ce = version_ce.str.zfill(3)
         pv_frame_ce['U_REVISIONNUMBER'] = help.get_version(version_ce, finished_product_list)
-        print('get version old 2 ' ,pv_frame_ce['U_REVISIONNUMBER'])
+        print('get version old 2 ', pv_frame_ce['U_REVISIONNUMBER'])
         pv_frame_ce['SUPPLIERADDRESSID'] = new_arr_CE.apply(
             lambda x: x['EQUIVALENT_CODE'] if x['COMPONENT_EQUIVALENT'] != '' else '', axis=1)
         pv_frame_ce['SUPPLIERADDRESSTYPE'] = new_arr_CE.apply(
@@ -287,19 +287,29 @@ class Prod_Load_Staging:
         # Check duplicates
         sitecode = pv_frame['PRODUCTIONSITEADDRESSID'].drop_duplicates()
         sitecode = self.help.generate_unique_sql_string(sitecode, sep=',', are_strings=True)
-        productvariantversion = self.help.generate_unique_sql_string(product_version, sep=',', are_strings=True)
-        sql_prodVarId = '''select s_prodvariantid as E_PRODVARIANTID, 
-                                productid,  
-                                supplieraddressid AS E_SUPPLIERADDRESSID, 
+        # productvariantversion = self.help.generate_unique_sql_string(product_version, sep=',', are_strings=True)
+        sampling_plan_series = self.help.generate_unique_sql_string(pv_frame['SAMPLINGPLANID'], sep=',',
+                                                                    are_strings=True)
+        print('product variant version query', sampling_plan_series)
+        sql_prodVarId = '''SELECT    E_PRODVARIANTID,  productid,     E_SUPPLIERADDRESSID,  productionsiteaddressid,  E_PRODUCTVERSIONID,                                E_SAMPLINGPLANID
+                                FROM (SELECT ROW_NUMBER() OVER (PARTITION BY productid ORDER BY productid,s_prodvariantid DESC) AS R, 
+                   s_prodvariantid as E_PRODVARIANTID,
+                                productid,
+                                supplieraddressid AS E_SUPPLIERADDRESSID,
                                 productionsiteaddressid,
-                                samplingplanid as E_SAMPLINGPLANID,
-                                productversionid as E_PRODUCTVERSIONID
-                                from s_prodvariant
-                                where productid in ({0}) and productionsiteaddressid in ({1})  and productversionid in  ({2})
-                                and activeflag = 'Y' '''.format(product_id_sql_string, sitecode, productvariantversion)
+                                productversionid as E_PRODUCTVERSIONID,
+                                samplingplanid as E_SAMPLINGPLANID
+               FROM s_prodvariant T where productid in ({0})
+               and productionsiteaddressid in ({1})  and
+               samplingplanid in  ({2})
+             and activeflag = 'Y'  group by s_prodvariantid,productid ,supplieraddressid ,productionsiteaddressid
+             ,productversionid ,samplingplanid  order by E_PRODUCTVERSIONID desc    )  WHERE R = 1  '''.format(
+            product_id_sql_string, sitecode, sampling_plan_series)
         # prodvar_exist = pd.read_sql(sql_prodVarId, con=conn)
+        # print('sql_prodVarId',sql_prodVarId)
         prodvar_exist = self.help.sql_query_utility(sql_prodVarId)
         prodvar_exist = prodvar_exist.fillna('')
+        # prodvar_exist['E_PRODUCTVERSIONID'] = pv_frame['PRODUCTVERSIONID']
         self.help.excel(prodvar_exist, 'prodvar_exist77.0.0')
         if prodvar_exist.empty:
             pv_frame = pv_frame.copy().fillna('')
@@ -308,31 +318,40 @@ class Prod_Load_Staging:
         else:
             prodvar_exist['KEY'] = prodvar_exist['PRODUCTID'] + prodvar_exist['E_SUPPLIERADDRESSID']
             pv_frame['KEY'] = pv_frame['PRODUCTID'] + pv_frame['SUPPLIERADDRESSID']
-
+            self.help.excel(pv_frame, 'pv_frame_duperge.0.0')
             prodvar_nosamp = prodvar_exist[prodvar_exist['E_SAMPLINGPLANID'] == 'No Samples']
             prodvar_dup = prodvar_exist[prodvar_exist['E_SAMPLINGPLANID'] != 'No Samples']
-
+            # prodvar_dup = prodvar_dup[prodvar_dup['E_PRODVARIANTID'] != pv_frame['PRODUCTVERSIONID']]
             # Segregating Existing Product Variants which needs to be updated and dropping already existing Product Variants
-
+            # if prodvar_dup['E_PRODVARIANTID'].equals(pv_frame['PRODUCTVERSIONID']):
+            #     prodvar_dup = prodvar_dup['E_PRODVARIANTID'].drop_duplicates()
+            self.help.excel(prodvar_dup, 'pprodvar_duperge.0.0')
             # Find where product variants already exist
             pv_dupmerge = pv_frame.merge(prodvar_dup,
                                          left_on=['KEY', 'PRODUCTIONSITEADDRESSID', 'SAMPLINGPLANID', 'PRODUCTID'],
                                          right_on=['KEY', 'PRODUCTIONSITEADDRESSID', 'E_SAMPLINGPLANID', 'PRODUCTID'],
+                                         # left_on=['KEY', 'PRODUCTIONSITEADDRESSID', 'SAMPLINGPLANID', 'PRODUCTID',
+                                         #          'PRODUCTVERSIONID'],
+                                         # right_on=['KEY', 'PRODUCTIONSITEADDRESSID', 'E_SAMPLINGPLANID', 'PRODUCTID',
+                                         #           'E_PRODVARIANTID'],
                                          how='left').fillna('')
             pv_dupmerge = pv_dupmerge.fillna('')
-            pv_dupmerge = pv_dupmerge[pv_dupmerge['E_PRODVARIANTID'] == '']
+            self.help.excel(pv_dupmerge, 'pv_dupmerge.0.0')
+            pv_dupmerge = pv_dupmerge[pv_dupmerge['E_PRODUCTVERSIONID'] != pv_dupmerge['PRODUCTVERSIONID']]
+            self.help.excel(pv_dupmerge, 'pv_dupmergeprodvar_exist77.0.0')
             pv_dupmerge = pv_dupmerge.drop(['E_PRODVARIANTID', 'E_SAMPLINGPLANID'], axis=1)
-
+            self.help.excel(pv_dupmerge, 'pv_dupmerge45.0.0')
             # Find where product variants need to be updated
             pv_nosamp = pv_dupmerge.merge(prodvar_nosamp, on=['KEY', 'PRODUCTIONSITEADDRESSID', 'PRODUCTID'],
                                           how='left')
             pv_nosamp = pv_nosamp.fillna('')
-
+            self.help.excel(pv_nosamp, 'pv_nosampst77.0.0')
             update_pv_frame = pv_nosamp[
                 (pv_nosamp['E_PRODVARIANTID'] != '') & (pv_nosamp['E_SAMPLINGPLANID'] == 'No Samples')]
             update_pv_frame['S_PRODVARIANTID'] = update_pv_frame['E_PRODVARIANTID']
             update_pv_frame = update_pv_frame.reset_index(drop=True)
             pv_frame = pv_nosamp[(pv_nosamp['E_PRODVARIANTID'] == '')]
+            self.help.excel(pv_frame, 'pv_frameexist77.0.0')
             pv_frame = pv_frame.reset_index(drop=True)
             pv_frame = pv_frame.drop(columns=['KEY', 'E_SAMPLINGPLANID', 'E_PRODVARIANTID'])
 

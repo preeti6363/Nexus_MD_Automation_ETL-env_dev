@@ -1232,9 +1232,9 @@ class helper_functions:
             if load_choice.lower() == 'n':
                 loop_check = False
                 # Reset connections in Key file
-                key.dest_cred = key.mdr
+                key.ref_cred = key.mdr
             elif load_choice.lower() == 'm':
-                key.dest_cred = key.mdps
+                key.ref_cred = key.mdps
                 loop_check = False
             else:
                 print('Invalid Input\n')
@@ -1286,7 +1286,7 @@ class helper_functions:
             print('WARNING: Returning Empty String for SQL query IN')
             return ''
         # remove duplicates
-        series = series.drop_duplicates()
+        #series = series.drop_duplicates()
         if are_strings:
             # add quotes
             series = "'" + series + "'"
@@ -2481,7 +2481,7 @@ class helper_functions:
         return df
 
     def checkin_changelog(self, changelogid, headers, verify):
-        url = key.dest_cred.url + '/actions'
+        url = key.ref_cred.url + '/actions'
 
         field_dictionary = {
             "sdcid": 'LV_ChangeLog',

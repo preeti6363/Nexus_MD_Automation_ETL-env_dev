@@ -58,7 +58,7 @@ class API_Load:
             nested_dict_addsdi = help.qcmethod_addSDI_api_call(workitem_list, key_qcmethod_addsdi)
             #qcMethod_addSDI_frame = pd.DataFrame(nested_dict_addsdi)
             #help.excel(qcMethod_addSDI_frame, 'qcMethod_addSDI_frame')
-            conn = requests.get(key.dest_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
+            conn = requests.get(key.ref_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
                                 verify=self.verify)
             connID = conn.json()['connections']['connectionid']
             dict_addsdi = {'actionblock': [
@@ -72,7 +72,7 @@ class API_Load:
                 try:
                     dict_addsdi['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdi['actionblock'][0]['action']['property'] = nested_dict_addsdi[i]
-                    qcmethod_addSDI_post = requests.post(key.dest_cred.url + '/' + 'actions', json=dict_addsdi,
+                    qcmethod_addSDI_post = requests.post(key.ref_cred.url + '/' + 'actions', json=dict_addsdi,
                                                          headers={'Authorization': 'Token {}'.format(connID)},
                                                          verify=self.verify)
                 except:
@@ -99,7 +99,7 @@ class API_Load:
                 try:
                     dict_addsdiDetail['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdiDetail['actionblock'][0]['action']['property'] = nested_dict_addsdiDetail[i]
-                    qcmethod_addSDIDetail_post = requests.post(key.dest_cred.url + '/' + 'actions',
+                    qcmethod_addSDIDetail_post = requests.post(key.ref_cred.url + '/' + 'actions',
                                                                json=dict_addsdiDetail,
                                                                headers={'Authorization': key.Token_id},
                                                                verify=self.verify)
@@ -137,12 +137,12 @@ class API_Load:
         value_ChangeRequest_AddSDI = list(
             "LV_ChangeRequest,{0},Accepted,{1},{1}".format(assign_tag, site_code).split(','))
         dict_changeRequest_addSDI = dict(zip(key_changeRequest_AddSDI, value_ChangeRequest_AddSDI))
-        # conn = requests.get(key.dest_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
+        # conn = requests.get(key.ref_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
         #                     verify=self.verify)
         # print(conn.json())
         # connID = conn.json()['connections']['connectionid']
         try:
-            changeRequest_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'AddSDI',
+            changeRequest_post = requests.post(key.ref_cred.url + '/' + 'actions' + '/' + 'AddSDI',
                                                json=dict_changeRequest_addSDI,
                                                headers={'Authorization': key.Token_id}, verify=self.verify)
             changeRequestID = changeRequest_post.json()['output']['newkeyid1']
@@ -225,7 +225,7 @@ class API_Load:
             for i in range(len(dict_pv_update_changeLog)):
                 print("CMT product variant", dict_pv_update_changeLog)
                 try:
-                    pv_update_changeLog_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',
+                    pv_update_changeLog_post = requests.post(key.ref_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',
                                                              json=dict_pv_update_changeLog[i],
                                                              headers={'Authorization': key.Token_id},
                                                              verify=self.verify)
@@ -249,7 +249,7 @@ class API_Load:
             print('Product ChangeLog of Length: ', len(dict_product_changeLog))
             for i in range(len(dict_product_changeLog)):
                 try:
-                    product_changeLog_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',
+                    product_changeLog_post = requests.post(key.ref_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',
                                                            json=dict_product_changeLog[i],
                                                            headers={'Authorization': key.Token_id},
                                                            verify=self.verify)
@@ -271,7 +271,7 @@ class API_Load:
             print('SamplingPlan ChangeLog of Length: ', len(dict_sp_changeLog))
             for i in range(len(dict_sp_changeLog)):
                 try:
-                    sp_changeLog_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',
+                    sp_changeLog_post = requests.post(key.ref_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',
                                                       json=dict_sp_changeLog[i],
                                                       headers={'Authorization': key.Token_id},
                                                       verify=self.verify)
@@ -294,7 +294,7 @@ class API_Load:
             print('Spec ChangeLog of Length: ', len(dict_spec_changeLog))
             for i in range(len(dict_spec_changeLog)):
                 try:
-                    spec_changeLog_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',
+                    spec_changeLog_post = requests.post(key.ref_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',
                                                         json=dict_spec_changeLog[i],
                                                         headers={'Authorization': key.Token_id},
                                                         verify=self.verify)
@@ -317,7 +317,7 @@ class API_Load:
             print('QCMethod ChangeLog of Length: ', len(dict_qcMethod_changeLog))
             for i in range(len(dict_qcMethod_changeLog)):
                 try:
-                    qcMethod_changeLog_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',
+                    qcMethod_changeLog_post = requests.post(key.ref_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',
                                                             json=dict_qcMethod_changeLog[i],
                                                             headers={'Authorization': key.Token_id},
                                                             verify=self.verify)
@@ -340,7 +340,7 @@ class API_Load:
             print('WorkItem ChangeLog of Length: ', len(dict_workItem_changeLog))
             for i in range(len(dict_workItem_changeLog)):
                 try:
-                    workItem_changeLog_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',
+                    workItem_changeLog_post = requests.post(key.ref_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',
                                                             json=dict_workItem_changeLog[i],
                                                             headers={'Authorization': key.Token_id},
                                                             verify=self.verify)
@@ -364,7 +364,7 @@ class API_Load:
             print('ParamList ChangeLog of Length: ', len(dict_paramList_changeLog))
             for i in range(len(dict_paramList_changeLog)):
                 try:
-                    paramList_changeLog_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',
+                    paramList_changeLog_post = requests.post(key.ref_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',
                                                              json=dict_paramList_changeLog[i],
                                                              headers={'Authorization': key.Token_id},
                                                              verify=self.verify)
@@ -457,7 +457,7 @@ class API_Load:
                     dict_addsdi['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdi['actionblock'][0]['action']['property'] = dict_sp_addsdi[i]
                     #print('dict_addsdi', dict_addsdi)
-                    samplingplan_addSDI_post = requests.post(key.dest_cred.url + '/' + 'actions', json=dict_addsdi,
+                    samplingplan_addSDI_post = requests.post(key.ref_cred.url + '/' + 'actions', json=dict_addsdi,
                                                              headers={'Authorization': key.Token_id},
                                                              verify=self.verify)
                     sp_results = samplingplan_addSDI_post.json()
@@ -489,7 +489,7 @@ class API_Load:
                 try:
                     dict_addsdiDetail['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdiDetail['actionblock'][0]['action']['property'] = dict_processStage_addsdi[i]
-                    processstage_addSDIDetail_post = requests.post(key.dest_cred.url + '/' + 'actions',
+                    processstage_addSDIDetail_post = requests.post(key.ref_cred.url + '/' + 'actions',
                                                                    json=dict_addsdiDetail,
                                                                    headers={'Authorization': key.Token_id},
                                                                    verify=self.verify)
@@ -520,7 +520,7 @@ class API_Load:
                 try:
                     dict_addsdiDetail['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdiDetail['actionblock'][0]['action']['property'] = dict_spDetail_addsdi[i]
-                    spdetail_addSDIDetail_post = requests.post(key.dest_cred.url + '/' + 'actions',
+                    spdetail_addSDIDetail_post = requests.post(key.ref_cred.url + '/' + 'actions',
                                                                json=dict_addsdiDetail,
                                                                headers={'Authorization': key.Token_id},
                                                                verify=self.verify)
@@ -551,7 +551,7 @@ class API_Load:
                 try:
                     dict_addsdiDetail['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdiDetail['actionblock'][0]['action']['property'] = dict_spItem_addsdi[i]
-                    spitem_addSDIDetail_post = requests.post(key.dest_cred.url + '/' + 'actions',
+                    spitem_addSDIDetail_post = requests.post(key.ref_cred.url + '/' + 'actions',
                                                              json=dict_addsdiDetail,
                                                              headers={'Authorization': key.Token_id},
                                                              verify=self.verify)
@@ -583,7 +583,7 @@ class API_Load:
                 try:
                     dict_addsdiDetail['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdiDetail['actionblock'][0]['action']['property'] = dict_spDetailItem_addsdi[i]
-                    spdetailitem_addSDIDetail_post = requests.post(key.dest_cred.url + '/' + 'actions',
+                    spdetailitem_addSDIDetail_post = requests.post(key.ref_cred.url + '/' + 'actions',
                                                                    json=dict_addsdiDetail,
                                                                    headers={'Authorization': key.Token_id},
                                                                    verify=self.verify)
@@ -651,12 +651,14 @@ class API_Load:
             #help.excel(pv_api_frame, 'pv_api_frame')
 
             for i in range(len(nested_dict_addsdi)):
+                print('data send to nexus for product variant' ,nested_dict_addsdi[i])
                 try:
-                    prodvariant_addSDI_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'AddSDI',
+                    prodvariant_addSDI_post = requests.post(key.ref_cred.url + '/' + 'actions' + '/' + 'AddSDI',
                                                             json=nested_dict_addsdi[i],
                                                             headers={'Authorization': key.Token_id},
                                                             verify=self.verify)
                     productvariantid = prodvariant_addSDI_post.json()['output']['newkeyid1']
+                    print('productvariantid',productvariantid)
                     prodvariantid_list.append(productvariantid)
                     # Get change log id for newly created Product Variant.
                     prodvariant_changelog_df = self.help.get_change_log(linkkeyid1=productvariantid, linkkeyid2=False)
@@ -679,7 +681,7 @@ class API_Load:
             pv_edit_api_frame = pd.DataFrame(nested_dict_editsdi)
             for i in range(len(nested_dict_editsdi)):
                 try:
-                    prodvariant_editSDI_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'EditSDI',
+                    prodvariant_editSDI_post = requests.post(key.ref_cred.url + '/' + 'actions' + '/' + 'EditSDI',
                                                              json=nested_dict_editsdi[i],
                                                              headers={'Authorization': key.Token_id},
                                                              verify=self.verify)
@@ -714,7 +716,7 @@ class API_Load:
                     dict_addcategoryitem['actionblock'][0]['action']['name'] = 'action{}'.format(
                         help.my_random_string(3))
                     dict_addcategoryitem['actionblock'][0]['action']['property'] = nested_dict_addcategoryitem[i]
-                    prodvariant_addCategoryItem_post = requests.post(key.dest_cred.url + '/' + 'actions',
+                    prodvariant_addCategoryItem_post = requests.post(key.ref_cred.url + '/' + 'actions',
                                                                      json=dict_addcategoryitem,
                                                                      headers={'Authorization': key.Token_id},
                                                                      verify=self.verify)
@@ -739,7 +741,7 @@ class API_Load:
             for i in range(len(nested_dict_addsdispec)):
                 try:
                     prodvariant_addSDISpec_post = requests.post(
-                        key.dest_cred.url + '/' + 'actions' + '/' + 'AddSDISpec',
+                        key.ref_cred.url + '/' + 'actions' + '/' + 'AddSDISpec',
                         json=nested_dict_addsdispec[i],
                         headers={'Authorization': key.Token_id},
                         verify=self.verify)
@@ -826,7 +828,7 @@ class API_Load:
             # creates required dictionary to post through API
             nested_dict_addsdi = help.paramlist_addSDI_api_call(paramlist_list, key_paramlist_addsdi)
             print('Paramlist_table AddSDI of length: ', len(nested_dict_addsdi))
-            # conn = requests.get(key.dest_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
+            # conn = requests.get(key.ref_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
             #                     verify=self.verify)
             # connID = conn.json()['connections']['connectionid']
             dict_addsdi = {'actionblock': [
@@ -840,7 +842,7 @@ class API_Load:
                 try:
                     dict_addsdi['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdi['actionblock'][0]['action']['property'] = nested_dict_addsdi[i]
-                    paramlist_addSDI_post = requests.post(key.dest_cred.url + '/' + 'actions', json=dict_addsdi,
+                    paramlist_addSDI_post = requests.post(key.ref_cred.url + '/' + 'actions', json=dict_addsdi,
                                                           headers={'Authorization': key.Token_id},
                                                           verify=self.verify)
                     pl_res = paramlist_addSDI_post.json()
@@ -868,7 +870,7 @@ class API_Load:
                 try:
                     dict_addsdi['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdi['actionblock'][0]['action']['property'] = nested_dict_addsdi[i]
-                    param_addSDI_post = requests.post(key.dest_cred.url + '/' + 'actions', json=dict_addsdi,
+                    param_addSDI_post = requests.post(key.ref_cred.url + '/' + 'actions', json=dict_addsdi,
                                                       headers={'Authorization': key.Token_id},
                                                       verify=self.verify)
                     param_res = param_addSDI_post.json()
@@ -896,7 +898,7 @@ class API_Load:
                 try:
                     dict_addsdiDetail['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdiDetail['actionblock'][0]['action']['property'] = nested_dict_addsdiDetail[i]
-                    paramlistitem_addSDIDetail_post = requests.post(key.dest_cred.url + '/' + 'actions',
+                    paramlistitem_addSDIDetail_post = requests.post(key.ref_cred.url + '/' + 'actions',
                                                                     json=dict_addsdiDetail,
                                                                     headers={'Authorization': key.Token_id},
                                                                     verify=self.verify)
@@ -925,7 +927,7 @@ class API_Load:
                 try:
                     dict_addsdiDetail['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdiDetail['actionblock'][0]['action']['property'] = nested_dict_addsdiDetail[i]
-                    paramlimits_addSDIDetail_post = requests.post(key.dest_cred.url + '/' + 'actions',
+                    paramlimits_addSDIDetail_post = requests.post(key.ref_cred.url + '/' + 'actions',
                                                                   json=dict_addsdiDetail,
                                                                   headers={'Authorization': key.Token_id},
                                                                   verify=self.verify)
@@ -976,7 +978,7 @@ class API_Load:
             #qcMethod_addSDIWorksheetRule_frame = pd.DataFrame(nested_dict_addSDIWorksheetRule)
             #help.excel(qcMethod_addSDIWorksheetRule_frame, 'qcMethod_addSDIWorksheetRule_frame')
             print('QCMETHOD AddSDIWorksheetRule of length: ', len(nested_dict_addSDIWorksheetRule))
-            conn = requests.get(key.dest_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
+            conn = requests.get(key.ref_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
                                 verify=self.verify)
             connID = conn.json()['connections']['connectionid']
             dict_addsdiWorksheetRule = {"actionblock": [
@@ -991,7 +993,7 @@ class API_Load:
                         help.my_random_string(3))
                     dict_addsdiWorksheetRule['actionblock'][0]['action']['property'] = nested_dict_addSDIWorksheetRule[
                         i]
-                    qcmethod_addSDIWorksheetRule_post = requests.post(key.dest_cred.url + '/' + 'actions',
+                    qcmethod_addSDIWorksheetRule_post = requests.post(key.ref_cred.url + '/' + 'actions',
                                                                       json=dict_addsdiWorksheetRule, headers={
                             'Authorization': 'Token {}'.format(connID)}, verify=self.verify)
                     qc_res = qcmethod_addSDIWorksheetRule_post.json()
@@ -1023,7 +1025,7 @@ class API_Load:
                         help.my_random_string(3))
                     dict_addsdiWorksheetRule['actionblock'][0]['action']['property'] = \
                         nested_dict_addSDIWorksheetRuleWI[i]
-                    workitem_addSDIWorksheetRule_post = requests.post(key.dest_cred.url + '/' + 'actions',
+                    workitem_addSDIWorksheetRule_post = requests.post(key.ref_cred.url + '/' + 'actions',
                                                                       json=dict_addsdiWorksheetRule,
                                                                       headers={'Authorization': key.Token_id},
                                                                       verify=self.verify)
@@ -1082,7 +1084,7 @@ class API_Load:
             for i in range(len(dict_workItem_changeLog)):
                 try:
                     workItem_changeLogTemp_post = requests.post(
-                        key.dest_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI', json=dict_workItem_changeLog[i],
+                        key.ref_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI', json=dict_workItem_changeLog[i],
                         headers={'Authorization': key.Token_id}, verify=self.verify)
                     wi_res = workItem_changeLogTemp_post.json()
                 except:
@@ -1101,7 +1103,7 @@ class API_Load:
             print('ParamList ChangeLog of Length: ', len(dict_paramList_changeLog))
             for i in range(len(dict_paramList_changeLog)):
                 try:
-                    paramList_changeLog_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',
+                    paramList_changeLog_post = requests.post(key.ref_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',
                                                              json=dict_paramList_changeLog[i],
                                                              headers={'Authorization': key.Token_id},
                                                              verify=self.verify)
@@ -1123,7 +1125,7 @@ class API_Load:
             print('QCMethod ChangeLog of Length: ', len(dict_qcMethod_changeLog))
             for i in range(len(dict_qcMethod_changeLog)):
                 try:
-                    qcMethod_changeLog_post = requests.post(key.dest_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',
+                    qcMethod_changeLog_post = requests.post(key.ref_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',
                                                             json=dict_qcMethod_changeLog[i],
                                                             headers={'Authorization': key.Token_id},
                                                             verify=self.verify)
@@ -1200,7 +1202,7 @@ class API_Load:
             # creates required dictionary to post through API
             nested_dict_addsdi = help.workitem_addSDI_api_call(workitem_list, key_workitem_addsdi)
             print('AddSDI of length: ', len(nested_dict_addsdi))
-            # conn = requests.get(key.dest_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id}
+            # conn = requests.get(key.ref_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id}
             #                     , verify=self.verify)
             # connID = conn.json()['connections']['connectionid']
             dict_addsdi = {'actionblock': [
@@ -1214,7 +1216,7 @@ class API_Load:
                 try:
                     dict_addsdi['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdi['actionblock'][0]['action']['property'] = nested_dict_addsdi[i]
-                    workitem_addSDI_post = requests.post(key.dest_cred.url + '/' + 'actions', json=dict_addsdi,
+                    workitem_addSDI_post = requests.post(key.ref_cred.url + '/' + 'actions', json=dict_addsdi,
                                                          headers={'Authorization': key.Token_id},
                                                          verify=self.verify)
                     wi_res = workitem_addSDI_post.json()
@@ -1243,7 +1245,7 @@ class API_Load:
                 try:
                     dict_addsdiDetail['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdiDetail['actionblock'][0]['action']['property'] = nested_dict_addsdiDetail[i]
-                    workitemitem_addSDIDetail_post = requests.post(key.dest_cred.url + '/' + 'actions',
+                    workitemitem_addSDIDetail_post = requests.post(key.ref_cred.url + '/' + 'actions',
                                                                    json=dict_addsdiDetail,
                                                                    headers={'Authorization': key.Token_id},
                                                                    verify=self.verify)
@@ -1272,7 +1274,7 @@ class API_Load:
                 try:
                     dict_addsdiDetail['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdiDetail['actionblock'][0]['action']['property'] = nested_dict_addsdiDetail[i]
-                    workiteminstrument_addSDIDetail_post = requests.post(key.dest_cred.url + '/' + 'actions',
+                    workiteminstrument_addSDIDetail_post = requests.post(key.ref_cred.url + '/' + 'actions',
                                                                          json=dict_addsdiDetail,
                                                                          headers={'Authorization': key.Token_id},
                                                                          verify=self.verify)
@@ -1301,7 +1303,7 @@ class API_Load:
                 try:
                     dict_addsdiDetail['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdiDetail['actionblock'][0]['action']['property'] = nested_dict_addsdiDetail[i]
-                    workitemreagenttype_addSDIDetail_post = requests.post(key.dest_cred.url + '/' + 'actions',
+                    workitemreagenttype_addSDIDetail_post = requests.post(key.ref_cred.url + '/' + 'actions',
                                                                           json=dict_addsdiDetail,
                                                                           headers={'Authorization': key.Token_id},
                                                                           verify=self.verify)
@@ -1332,7 +1334,7 @@ class API_Load:
                     dict_addsdiAttribute['actionblock'][0]['action']['name'] = 'action{}'.format(
                         help.my_random_string(3))
                     dict_addsdiAttribute['actionblock'][0]['action']['property'] = nested_dict_addsdiAttribute[i]
-                    attribute_addSDIAttribute_post = requests.post(key.dest_cred.url + '/' + 'actions',
+                    attribute_addSDIAttribute_post = requests.post(key.ref_cred.url + '/' + 'actions',
                                                                    json=dict_addsdiAttribute,
                                                                    headers={'Authorization': key.Token_id},
                                                                    verify=self.verify)
@@ -1414,7 +1416,7 @@ class API_Load:
                 try:
                     dict_addsdi['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdi['actionblock'][0]['action']['property'] = nested_dict_addsdi[i]
-                    spec_addSDI_post = requests.post(key.dest_cred.url + '/' + 'actions', json=dict_addsdi,
+                    spec_addSDI_post = requests.post(key.ref_cred.url + '/' + 'actions', json=dict_addsdi,
                                                      headers={'Authorization': key.Token_id},
                                                      verify=self.verify)
                     spec_res = spec_addSDI_post.json()
@@ -1442,7 +1444,7 @@ class API_Load:
                 try:
                     dict_addsdiDetail['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdiDetail['actionblock'][0]['action']['property'] = nested_dict_addsdiDetail[i]
-                    speclimittype_addSDIDetail_post = requests.post(key.dest_cred.url + '/' + 'actions',
+                    speclimittype_addSDIDetail_post = requests.post(key.ref_cred.url + '/' + 'actions',
                                                                     json=dict_addsdiDetail,
                                                                     headers={'Authorization': key.Token_id},
                                                                     verify=self.verify)
@@ -1471,7 +1473,7 @@ class API_Load:
                 try:
                     dict_addsdiDetail['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdiDetail['actionblock'][0]['action']['property'] = nested_dict_addsdiDetail[i]
-                    specparamitems_addSDIDetail_post = requests.post(key.dest_cred.url + '/' + 'actions',
+                    specparamitems_addSDIDetail_post = requests.post(key.ref_cred.url + '/' + 'actions',
                                                                      json=dict_addsdiDetail,
                                                                      headers={'Authorization': key.Token_id},
                                                                      verify=self.verify)
@@ -1500,7 +1502,7 @@ class API_Load:
                 try:
                     dict_addsdiDetail['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdiDetail['actionblock'][0]['action']['property'] = nested_dict_addsdiDetail[i]
-                    specparamlimits_addSDIDetail_post = requests.post(key.dest_cred.url + '/' + 'actions',
+                    specparamlimits_addSDIDetail_post = requests.post(key.ref_cred.url + '/' + 'actions',
                                                                       json=dict_addsdiDetail,
                                                                       headers={'Authorization': key.Token_id},
                                                                       verify=self.verify)
@@ -1529,7 +1531,7 @@ class API_Load:
                 try:
                     dict_addsdiDetail['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdiDetail['actionblock'][0]['action']['property'] = nested_dict_addsdiDetail[i]
-                    specrule_addSDIDetail_post = requests.post(key.dest_cred.url + '/' + 'actions',
+                    specrule_addSDIDetail_post = requests.post(key.ref_cred.url + '/' + 'actions',
                                                                json=dict_addsdiDetail,
                                                                headers={'Authorization': key.Token_id},
                                                                verify=self.verify)
@@ -1576,7 +1578,7 @@ class API_Load:
                 try:
                     dict_addsdi['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdi['actionblock'][0]['action']['property'] = nested_dict_addsdi[i]
-                    category_addSDI_post = requests.post(key.dest_cred.url + '/' + 'actions', json=dict_addsdi,
+                    category_addSDI_post = requests.post(key.ref_cred.url + '/' + 'actions', json=dict_addsdi,
                                                          headers={'Authorization': key.Token_id},
                                                          verify=self.verify)
                     cat_res = category_addSDI_post.json()
@@ -1641,7 +1643,7 @@ class API_Load:
                     dict_addsdi['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdi['actionblock'][0]['action']['property'] = nested_dict_addsdi[i]
                     print('product data', dict_addsdi)
-                    product_addSDI_post = requests.post(key.dest_cred.url + '/' + 'actions', json=dict_addsdi,
+                    product_addSDI_post = requests.post(key.ref_cred.url + '/' + 'actions', json=dict_addsdi,
                                                         headers={'Authorization': key.Token_id},
                                                         verify=self.verify)
                     p_res = product_addSDI_post.json()
