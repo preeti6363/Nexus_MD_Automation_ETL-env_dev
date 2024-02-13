@@ -11,6 +11,7 @@ class SP_Load_Staging:
         self.key = key
 
     def sp_stage(self, sampling_plan_frame, sampling_plan_version,product_api_call_list, help, site_info, key):
+        sampling_plan_frame = sampling_plan_frame.sort_values(['SamplingPlanID', 'SP_Linked_Item_ID', 'SP_ProcessStage'])
         #SAMPLINGPLAN PARENT TABLE
         samplingplan_table = pd.DataFrame(columns = ['S_SAMPLINGPLANID',
         'S_SAMPLINGPLANVERSIONID',
@@ -32,7 +33,9 @@ class SP_Load_Staging:
 
 
         samplingplan_table['S_SAMPLINGPLANID'] = sampling_plan_version + sampling_plan_frame['SamplingPlanID']
+        print('SP id in sp load' ,samplingplan_table['S_SAMPLINGPLANID'])
         samplingplan_table['S_SAMPLINGPLANVERSIONID'] = sampling_plan_frame['S_SAMPLINGPLANVERSIONID']
+        print('SP version in sp load', samplingplan_table['S_SAMPLINGPLANVERSIONID'])
         samplingplan_table['SAMPLINGPLANDESC'] = sampling_plan_frame['SamplingPlanDescription']
         samplingplan_table['TEMPLATEFLAG'] = 'N'
         samplingplan_table['MODDT'] = today.strftime("%d-%b-%Y")
@@ -42,7 +45,7 @@ class SP_Load_Staging:
         samplingplan_table['CREATEBY'] = 'MD_AUTOMATION'
         samplingplan_table['CREATETOOL'] = 'AddSDI'
         samplingplan_table['ACTIVEFLAG'] = 'Y'
-        samplingplan_table['VERSIONSTATUS'] = 'P'
+        samplingplan_table['VERSIONSTATUS'] = sampling_plan_frame['VERSIONSTATUS']
         samplingplan_table['SECURITYDEPARTMENT'] = sampling_plan_frame['SiteCode']
         samplingplan_table['SECURITYUSER'] = 'lv_admin1'
 
@@ -68,6 +71,7 @@ class SP_Load_Staging:
         processstage_table['LABEL'] = sampling_plan_frame['SP_ProcessStage']
         #print("process stage" ,processstage_table['LABEL'] )
         processstage_table['S_SAMPLINGPLANID'] = sampling_plan_version + sampling_plan_frame['SamplingPlanID']
+        print('processstage_tableid in sp load', processstage_table['S_SAMPLINGPLANID'])
         processstage_table['S_SAMPLINGPLANVERSIONID'] = sampling_plan_frame['S_SAMPLINGPLANVERSIONID']
         processstage_table['REPEATCOUNT'] = 1
         processstage_table['AUDITSEQUENCE'] = 1
@@ -115,6 +119,7 @@ class SP_Load_Staging:
 
 
         spdetail_table['S_SAMPLINGPLANID'] = sampling_plan_version +  sampling_plan_frame['SamplingPlanID']
+        print('spdetail_table in sp load', spdetail_table['S_SAMPLINGPLANID'])
         spdetail_table['S_SAMPLINGPLANVERSIONID'] = sampling_plan_frame['S_SAMPLINGPLANVERSIONID']
         spdetail_table['LEVELID'] = sampling_plan_frame['SP_Level']
         #spdetail_table['SOURCELABEL'] = "Retain"
@@ -169,6 +174,7 @@ class SP_Load_Staging:
         ])
 
         spitem_table['S_SAMPLINGPLANID'] = sampling_plan_version + sampling_plan_frame['SamplingPlanID']
+        print('spitem_table in sp load', spitem_table['S_SAMPLINGPLANID'])
         spitem_table['S_SAMPLINGPLANVERSIONID'] = sampling_plan_frame['S_SAMPLINGPLANVERSIONID']
         spitem_table['ITEMSDCID'] = sampling_plan_frame['TM_Spec']
 

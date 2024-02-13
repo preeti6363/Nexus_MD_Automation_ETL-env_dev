@@ -137,7 +137,8 @@ class Specification_Transformation:
         if len(spec_frame) > 0:
             dfNew1 = self.getspec_version(spec_frame)
             self.help.excel(dfNew1, 'dfNew2spec_version')
-            spec_frame['SpecVersion'] = help.get_product_version_id(dfNew1)
+            sm_version, version_status = help.get_version_status_id(dfNew1)
+            spec_frame['SpecVersion'] = sm_version
             self.help.excel(spec_frame, '3SPECID_frame_version')
             print('SPECID version:', spec_frame['SpecVersion'])
 
@@ -245,7 +246,9 @@ class Specification_Transformation:
         if len(spec_frame_sm) > 0:
             dfNew1 = self.getspec_version(spec_frame_sm)
             self.help.excel(dfNew1, 'dfNew1spec_version')
-            spec_frame_sm['SpecVersion'] = help.get_product_version_id(dfNew1)
+            sm_version, version_status = help.get_version_status_id(dfNew1)
+            spec_frame_sm['SpecVersion'] = sm_version
+            spec_frame_sm['versionstatus'] = version_status
             self.help.excel(spec_frame_sm, '3SPECID_frame_version')
             print('SPECID version:', spec_frame_sm['SpecVersion'])
         return spec_frame_sm

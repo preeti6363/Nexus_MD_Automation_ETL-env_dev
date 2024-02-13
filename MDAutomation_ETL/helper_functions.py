@@ -2660,23 +2660,11 @@ class helper_functions:
         prod_id_var = pd.DataFrame(prod_id_var)
         id = []
         if prod_id_var.empty:
-            print("empty")
+            print("empty product")
             id.append('1')
         else:
-            if 'PRODUCTVERSIONID' in prod_id_var.columns:
-                print('Product  case')
-                VERSIONID = prod_id_var['PRODUCTVERSIONID']
-                VERSIONSTATUS = prod_id_var['VERSIONSTATUS']
-
-            elif 'SAMPLINGPLANVERSIONID' in prod_id_var.columns:
-                print('Sampling plan case')
-                VERSIONID = prod_id_var['SAMPLINGPLANVERSIONID']
-                VERSIONSTATUS = prod_id_var['SP_VERSIONSTATUS']
-
-            elif 'SPECVERSIONID' in prod_id_var.columns:
-                print('Specification case')
-                VERSIONID = prod_id_var['SPECVERSIONID']
-                VERSIONSTATUS = prod_id_var['SPEC_VERSIONSTATUS']
+            VERSIONID = prod_id_var['PRODUCTVERSIONID']
+            VERSIONSTATUS = prod_id_var['VERSIONSTATUS']
 
             for pd_id, pd_ve in itertools.zip_longest(VERSIONID, VERSIONSTATUS):
                 # for pd_id, pd_ve in itertools.zip_longest(prod_id_var['PRODUCTVERSIONID'], prod_id_var['VERSIONSTATUS']):
@@ -2699,3 +2687,35 @@ class helper_functions:
         df = pd.read_sql(sql, con=conn)
         conn.close()
         return df.fillna('')
+    def get_version_status_id(self, id_var):
+        id_var = pd.DataFrame(id_var)
+        id = []
+        ver = []
+        if id_var.empty:
+            print("empty spec or ")
+            id.append('1')  ,ver.append('P')
+        else:
+
+            if 'SAMPLINGPLANVERSIONID' in id_var.columns:
+                print('Sampling plan case')
+                VERSIONID = id_var['SAMPLINGPLANVERSIONID']
+                VERSIONSTATUS = id_var['SP_VERSIONSTATUS']
+
+            elif 'SPECVERSIONID' in id_var.columns:
+                print('Specification case')
+                VERSIONID = id_var['SPECVERSIONID']
+                VERSIONSTATUS = id_var['SPEC_VERSIONSTATUS']
+
+            for pd_id, pd_ve in itertools.zip_longest(VERSIONID, VERSIONSTATUS):
+                # for pd_id, pd_ve in itertools.zip_longest(prod_id_var['PRODUCTVERSIONID'], prod_id_var['VERSIONSTATUS']):
+                if pd_ve == 'P':
+                    id.append(pd_id) ,ver.append('P')
+                elif pd_ve == 'C':
+                    id.append(pd_id)  ,ver.append('C')
+                else:
+                    print('status :', pd_ve)
+                    print('version id :', pd_id)
+                    data = int(pd_id) + 1
+                    data = str(data)
+                    id.append(data) ,ver.append('P')
+        return pd.DataFrame(id).reset_index(drop=True) , pd.DataFrame(ver).reset_index(drop=True)

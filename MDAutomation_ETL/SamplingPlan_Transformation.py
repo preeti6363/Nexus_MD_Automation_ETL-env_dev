@@ -145,10 +145,13 @@ class SamplingPlan_Transformation:
             axis=1)
         sampling_plan_frame_SamplingPlanID = self.checkSamplingPlanId(product_api_call_list, new_arr,
                                                                       finished_product_list)
+        print('SP name in sample transform' ,sampling_plan_frame_SamplingPlanID )
         sm_tm = pd.DataFrame(sampling_plan_frame_SamplingPlanID, columns=['SamplingPlanID'])
+        print('SP name in sample transform 1', sm_tm)
         sampling_plan_frame_tm['key'] = 1
         sm_tm['key'] = 1
         sampling_plan_frame_tm = pd.merge(sm_tm, sampling_plan_frame_tm, on='key').drop("key", 1)
+        self.help.excel(sampling_plan_frame_tm, 'sampling_plan_frame_tm_1')
         sampling_plan_frame_tm['SamplingPlanDescription'] = sampling_plan_frame_tm['SamplingPlanID']
         sampling_plan_frame_tm['SamplingPlanDescription'] = sampling_plan_frame_tm['SamplingPlanDescription'].astype(
             str)
@@ -213,7 +216,7 @@ class SamplingPlan_Transformation:
         sampling_plan_frame_spec['key'] = 1
         sm_tm_spec['key'] = 1
         sampling_plan_frame_spec = pd.merge(sm_tm_spec, sampling_plan_frame_spec, on='key').drop("key", 1)
-
+        self.help.excel(sampling_plan_frame_spec, 'ssampling_plan_frame_specme_tm_1')
         list = sampling_plan_frame_spec['SamplingPlanID_spec'].to_frame(name='SamplingPlanID_spec')
         list = list['SamplingPlanID_spec'].tolist()
         sampling_plan_frame_spec['SamplingPlanID'] = self.get_sp_spec(product_api_call_list, list)
@@ -253,12 +256,13 @@ class SamplingPlan_Transformation:
         sampling_plan_frame_spec = sampling_plan_frame_spec.drop(columns=['SpecID'])
         sampling_plan_frame_spec = sampling_plan_frame_spec.dropna(how='all')
         sampling_plan_frame_spec = sampling_plan_frame_spec.reset_index(drop=True)
-
         # Append together spec and test method sampling plan rows into one singular dataframe
         sampling_plan_frame1 = sampling_plan_frame.append([sampling_plan_frame_spec], ignore_index=True)
+        self.help.excel(sampling_plan_frame1, 'sampling_plan_frame1')
         sampling_plan_frame2 = sampling_plan_frame.append([sampling_plan_frame_tm], ignore_index=True)
+        self.help.excel(sampling_plan_frame2, 'sampling_plan_frame2')
         sampling_plan_frame = sampling_plan_frame1.append([sampling_plan_frame2], ignore_index=True)
-
+        self.help.excel(sampling_plan_frame, 'sampling_plan_frame_3')
         # Add new rows for recontrol / aged product
         recon = sampling_plan_frame.loc[sampling_plan_frame['Recon_Level'] == 'Recontrol']
         recon['SP_ProcessStage'] = 'Aged Product'
@@ -271,8 +275,8 @@ class SamplingPlan_Transformation:
             **{'SP_SourceLabel': sampling_plan_frame['SP_SourceLabel'].str.split(r",", expand=False)})
         sampling_plan_frame = y.explode('SP_SourceLabel')
         # Sorts sampling plans by ID. For development clarity
-        sampling_plan_frame.sort_values("SamplingPlanID", axis=0, ascending=True, inplace=True, na_position='last')
-
+        #sampling_plan_frame.sort_values("SamplingPlanID", axis=0, ascending=True, inplace=True, na_position='last')
+        self.help.excel(sampling_plan_frame, 'sampling_plan_frame_version11')
         # Drop duplicates created during sampling plan creation process
         sampling_plan_frame = sampling_plan_frame.drop_duplicates(subset=
                                                                   ['SamplingPlanID', 'SamplingPlanDescription',
@@ -291,6 +295,7 @@ class SamplingPlan_Transformation:
         # PERFORM TITLE CASING
         sampling_plan_frame['SP_ProcessStage'] = sampling_plan_frame.apply(
             lambda x: help.titleCase(x.SP_ProcessStage, site_info, help), axis=1)
+        self.help.excel(sampling_plan_frame, 'sampling_plan_frame_version12')
         # REORDER PROCESS STAGE
         sampling_plan_frame = self.orderProcessStages(sampling_plan_frame)
         sampling_plan_frame = sampling_plan_frame.drop_duplicates()
@@ -313,19 +318,21 @@ class SamplingPlan_Transformation:
             print('read_sampling_plan_version' ,read_sampling_plan_version)
 
             samplingplan_version_frame = pd.DataFrame(columns=['SAMPLINGPLANID'])
-            print('check values' ,sampling_plan_frame['SamplingPlanID'].reset_index(drop=True, inplace=True))
+            #print('check values' ,sampling_plan_frame['SamplingPlanID'].reset_index(drop=True, inplace=True))
             # print('check values', sampling_plan_frame['SamplingPlanID'].to_frame(name='SamplingPlanID'))
             self.help.excel(sampling_plan_frame, '2sampling_plan_frame_version')
             samplingplan_version_frame['SAMPLINGPLANID'] = sampling_plan_frame['SamplingPlanID']
-            print('values fr ' , samplingplan_version_frame)
+            #print('values fr ' , samplingplan_version_frame)
             dfNew = pd.merge(samplingplan_version_frame, read_sampling_plan_version, how="left", left_on=['SAMPLINGPLANID'], right_on=['SAMPLINGPLANID'])
             # dfNew.drop(dfNew.filter(regex='_1$').columns, axis=1, inplace=True)
-            print('test passed')
+            #print('test passed')
             dfNew1 = dfNew.replace(np.nan, '0')
-            print(dfNew1)
-            sampling_plan_frame['S_SAMPLINGPLANVERSIONID'] = help.get_product_version_id(dfNew1)
+            #print(dfNew1)
+            sm_version ,version_status = help.get_version_status_id(dfNew1)
+            sampling_plan_frame['S_SAMPLINGPLANVERSIONID'] = sm_version
+            sampling_plan_frame['VERSIONSTATUS'] = version_status
             self.help.excel(sampling_plan_frame, '3sampling_plan_frame_version')
-            print('Sp version:' ,sampling_plan_frame['S_SAMPLINGPLANVERSIONID'])
+            #print('Sp version:' ,sampling_plan_frame['S_SAMPLINGPLANVERSIONID'])
 
         return sampling_plan_frame
 
@@ -342,8 +349,13 @@ class SamplingPlan_Transformation:
         # perform reordering according
         sampling_plan_frame['SP_ProcessStage'] = pd.Categorical(sampling_plan_frame['SP_ProcessStage'],
                                                                 categories=process_stage_order, ordered=True)
-        sampling_plan_frame = sampling_plan_frame.sort_values(
+        sampling_plan_frame_sorted = sampling_plan_frame.sort_values(
             ['SamplingPlanID', 'SP_Linked_Item_ID', 'SP_ProcessStage'])
+        self.help.excel(sampling_plan_frame_sorted, 'sorted sampling_plan_frame_version')
+
+
+        self.help.excel(sampling_plan_frame, 'unsorted sampling_plan_frame_version')
+
         return sampling_plan_frame
 
     def assignProcessStageCompounding(self, sampling_plan_frame):

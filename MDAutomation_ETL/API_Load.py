@@ -222,6 +222,7 @@ class API_Load:
             # print("cleared list" , prodvariantid_list_cl)
             #cmt_pv_update_frame = pd.DataFrame(dict_pv_update_changeLog)
             #help.excel(cmt_pv_update_frame, 'cmt_pv_update_frame')
+            print('Product variant ChangeLog of Length: ', len(dict_pv_update_changeLog))
             for i in range(len(dict_pv_update_changeLog)):
                 print("CMT product variant", dict_pv_update_changeLog)
                 try:

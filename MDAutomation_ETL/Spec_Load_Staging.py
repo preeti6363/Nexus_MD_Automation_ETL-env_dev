@@ -54,7 +54,7 @@ class Spec_Load_Staging():
         spec_table['MODDT'] = today.strftime("%d-%b-%Y")
         spec_table['MODBY'] = 'MD_AUTOMATION'
         spec_table['MODTOOL'] = 'AddSDI'
-        spec_table['VERSIONSTATUS'] ='P'
+        spec_table['VERSIONSTATUS'] = spec_frame['versionstatus']
         spec_table['RULETYPEFLAG'] ='B'
         spec_table['SPECTYPEFLAG'] ='S'
         spec_table['ACTIVEFLAG'] ='Y'

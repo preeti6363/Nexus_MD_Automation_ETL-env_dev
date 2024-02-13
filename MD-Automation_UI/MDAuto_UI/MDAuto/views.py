@@ -251,7 +251,7 @@ def productapi(request):
         new = new_arr.drop_duplicates(
             ['S_GCAS', 'OLD_TM_NAME', 'BAP_VERSION', 'BAP_TYPE', 'OLD_TM_NAME', 'BAP_DESCRIPTION', 'BAP_STATUS'])[
             ['S_GCAS', 'OLD_TM_NAME', 'BAP_VERSION', 'BAP_TYPE', 'OLD_TM_NAME', 'BAP_DESCRIPTION', 'BAP_STATUS']]
-        prod_frame = ps.prod_stage(result,new_arr, site_info.prod_version, help, site_info, key)
+        prod_frame = ps.prod_stage(result, new_arr, site_info.prod_version, help, site_info, key)
         # Inserts into dataload for Audit purpose
         rand = counter_pull(changeRequestID) + 1
         dataload = pd.DataFrame()
@@ -428,11 +428,11 @@ def masterframeapi(request):
     try:
         print('*** BEGIN Master Frame Transformation ***')
         result = json.loads(request.body)
-        print("result of call" , result)
+        print("result of call", result)
         new_arr = help.read_pickle_dataframe(f"""{result["product_load"][0]['username']}.new_arr""")
         finished_product_list = help.get_finished_product(result["product"])
         product_api_call_list = [result["product_api_call"]]
-        print("result of api call product data list",product_api_call_list)
+        print("result of api call product data list", product_api_call_list)
         product_list = [x['U_REFERENCEKEY'] for x in result["product"] if type(x) == dict]
         fp_product_list = help.get_product_list(result["product"], finished_product_list)
         typeApprove = result["product_load"][0]['typeApprove']
@@ -444,7 +444,7 @@ def masterframeapi(request):
         DI = prod_frame['dataload_id'].iloc[0]
         new_arr = new_arr[new_arr['S_GCAS'].isin(product_list)]
         new_arr = new_arr[new_arr["BAP_SAP_TYPE"] != 'FERT']
-        samples = spt.checkSamplingPlanId(product_api_call_list,new_arr, finished_product_list, )
+        samples = spt.checkSamplingPlanId(product_api_call_list, new_arr, finished_product_list, )
         print("samleing plan name ", samples)
         prod_frame = prod_frame[prod_frame['U_REFERENCEKEY'].isin(fp_product_list)]
         tm_frame = tmt.tm_transform(new_arr, help, site_info, key, units_dict)
@@ -966,13 +966,6 @@ def transformapi(request):
             'tm_frame_new_arr+Matches')
         # PRODUCT VARIANT LOAD TABLES
 
-        pv_frame, update_pv_frame, prod_frame ,product_version = ps.pv_stage(new_arr, df_componentEquivalents, site_info.prod_version,
-                                                            prod_frame, product_api_call_list, finished_product_list,
-                                                            help, site_info,
-                                                            key)
-        help.excel(prod_frame, 'P-prod_frame')
-        help.excel(pv_frame, 'P-pv_frame')
-        help.excel(update_pv_frame, 'P-update_pv_frame')
         # REMOVE EXISTING NEXUS TEST METHODS FROM tm_frame
         ''' we do not want these test methods to be loaded, because they already exist, 
         these will be handled in match_frame for the specifications and sampling plans, 
@@ -1032,7 +1025,7 @@ def transformapi(request):
             lambda x: result["product_api_call"]['templates'] if x == 'Retain' else "ReceptReq")
         help.excel(sampling_plan_frame_new_arr, 'sampling_plan_frame_new_arr')
 
-        #sampling_plan_frame = ev.remove_existing_sampling_plans(sampling_plan_frame)
+        # sampling_plan_frame = ev.remove_existing_sampling_plans(sampling_plan_frame)
 
         # TEST METHOD LOAD TABLES
         tms = TM_Load_Staging.TM_Load_Staging(help, site_info, key)
@@ -1075,11 +1068,21 @@ def transformapi(request):
         # check duplicate SP and remove them
         samplingplan_table_load = ev.remove_existing_sampling_plans(samplingplan_table)
         help.excel(samplingplan_table, 'SP-samplingplan_table')
+        help.excel(samplingplan_table_load, 'SP-samplingplan_table_load')
         help.excel(processstage_table, 'SP-processstage_table')
         help.excel(spdetail_table, 'SP-spdetail_table')
         help.excel(spitem_table, 'SP-spitem_table')
         help.excel(spdetailitem_table, 'SP-spdetailitem_table')
 
+        pv_frame, update_pv_frame, prod_frame, product_version = ps.pv_stage(new_arr, df_componentEquivalents,
+                                                                             site_info.prod_version,
+                                                                             prod_frame, product_api_call_list,
+                                                                             finished_product_list,sampling_plan_frame,
+                                                                             help, site_info,
+                                                                             key)
+        help.excel(prod_frame, 'P-prod_frame')
+        help.excel(pv_frame, 'P-pv_frame')
+        help.excel(update_pv_frame, 'P-update_pv_frame')
         # Create Review Data Before Load file for user
         help.create_review_file(pv_frame, prod_frame, tm_frame, new_arr, spec_frame_new_arr,
                                 sampling_plan_frame_new_arr)
@@ -1143,8 +1146,8 @@ def transformapi(request):
 
             print("-----------------------------------")
             print('* 4. Check if Sampling Plan Already Exists *')
-            #if ev.check_sampling_plan_id(samplingplan_table):
-                #print('* 4. Sampling Plan API Load Begins *')
+            # if ev.check_sampling_plan_id(samplingplan_table):
+            # print('* 4. Sampling Plan API Load Begins *')
             api_ld.samplingplan_load(samplingplan_table_load, processstage_table, spdetail_table, spitem_table,
                                      spdetailitem_table, help, key, logger)
             # else:
@@ -1157,7 +1160,7 @@ def transformapi(request):
 
             print("-----------------------------------")
             print('* 6. Product API Load Begins *')
-            api_ld.product_load(prod_frame,product_version,help, key, logger)
+            api_ld.product_load(prod_frame, product_version, help, key, logger)
 
             print("-----------------------------------")
             print('* 7. Category API Load Begins *')
@@ -1172,6 +1175,8 @@ def transformapi(request):
 
             print("-----------------------------------")
             print('* 9. CMT Load Begins *')
+            samplingplan_table = samplingplan_table[samplingplan_table['VERSIONSTATUS'] != 'C']
+            spec_table = spec_table[spec_table['VERSIONSTATUS'] != 'C']
             api_ld.cmt_load(samplingplan_table, spec_table, workitem_table, paramlist_table, prod_frame, pv_frame,
                             update_pv_frame, site_code, categoryid, changeRequestID, help, key, logger)
             # the "not" was added by yasir 1/20

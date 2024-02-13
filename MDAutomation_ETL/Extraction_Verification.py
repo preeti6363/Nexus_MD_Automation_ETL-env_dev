@@ -948,7 +948,7 @@ class Extraction_Verification:
             # Sampling plans records to drop already in LVS
             sampIDSeries = samplingplan_table['S_SAMPLINGPLANID']
             sampID = self.help.generate_unique_sql_string(sampIDSeries, sep=',', are_strings=True)
-            samp_sql = f"""select distinct S_SAMPLINGPLANID from S_SAMPLINGPLAN where S_SAMPLINGPLANID IN ({sampID})  and VERSIONSTATUS in ('P')"""
+            samp_sql = f"""select distinct S_SAMPLINGPLANID from S_SAMPLINGPLAN where S_SAMPLINGPLANID IN ({sampID})  and VERSIONSTATUS in ('P' ,'C')"""
             sampID_drop = self.help.sql_query_utility(samp_sql)
             print('drop rows for existing sampling plan' ,sampID_drop)
             samp_lst_to_drop = sampID_drop['S_SAMPLINGPLANID'].tolist()
@@ -1035,11 +1035,6 @@ class Extraction_Verification:
             return ("Invalid")
 
     def get_retain_samples(self):
-        # dsn_tns = cx_Oracle.makedsn(self.key.def_cred.makedsn1, self.key.def_cred.makedsn2, self.key.def_cred.makedsn3)
-        # pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
-        # # pool.close(force=True)
-        # conn = pool.acquire(user=self.key.def_cred.user, password=self.key.def_cred.password)
-
         sql = '''select S_SAMPLEID from s_sample where S_SAMPLEID like 'Retain%' OR  S_SAMPLEID like 'ReceptReq%'   
         and ACTIVEFLAG = 'Y' '''
         samples_data = self.help.sql_query_utility(sql)
