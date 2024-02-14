@@ -1016,10 +1016,7 @@ class Extraction_Verification:
 
         sql = '''select su.sysuserid, su.logonname from sysuser su
                 join sysuserjobtype sj on su.sysuserid = sj.sysuserid
-                where jobtypeid in ('GlobalMasterData','SysAdmin','NonProd_GlobalMD','LocalMasterData') '''
-                #where jobtypeid in ('GlobalMasterData','SysAdmin','NonProd_GlobalMD','LocalMasterData','NonProd_LocalMD') '''
-        # user_data = pd.read_sql(sql, con=conn)
-        # conn.close()
+                where jobtypeid in ('GlobalMasterData','SysAdmin','NonProd_GlobalMD','LocalMasterData','NonProd_LocalMD') '''
         user_data = self.help.sql_query_utility(sql)
         tnum = user_data[user_data['SYSUSERID'].str.contains(username, case=False, na=False)]
         sname = user_data[user_data['LOGONNAME'].str.contains(username, case=False, na=False)]

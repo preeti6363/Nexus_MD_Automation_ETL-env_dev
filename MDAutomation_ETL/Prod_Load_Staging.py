@@ -90,6 +90,9 @@ class Prod_Load_Staging:
                               right_on=['PART_NAME', 'PART_REVISION', 'PART_TYPE'])
         new_arr_CE['EQUIVALENT_CODE'] = new_arr_CE['EQUIVALENT_CODE'].str.zfill(10)
         new_arr_CE = new_arr_CE.fillna('')
+        sampling_plan_frame = sampling_plan_frame[(sampling_plan_frame['SamplingPlanID'] != '')].reset_index(drop=True)
+        sampling_plan_frame = sampling_plan_frame.reset_index(drop=True)
+        print('print data ',sampling_plan_frame['SamplingPlanID'])
         # SQL QUERY
         sql = '''select MAX(S_PRODVARIANTID) from S_ProdVariant'''
         prod_var_id = self.help.sql_query_utility(sql)
@@ -104,12 +107,7 @@ class Prod_Load_Staging:
         version = version.str.zfill(3)
         get_prodvariant_type, get_version, get_PRODUCTIONSITEADDRESSID = self.help.get_product_metadata(
             new_arr, finished_product_list, version)
-        print('get_prodvariant_type new', get_prodvariant_type)
-        print('get_version new', get_version)
-        print('get_PRODUCTIONSITEADDRESSID new', get_PRODUCTIONSITEADDRESSID)
-
         pv_frame['PRODVARIANTTYPE'] = help.get_prodvariant_type(new_arr, finished_product_list)
-        print('get_prodvariant_type old', pv_frame['PRODVARIANTTYPE'])
         pv_frame['PRODVARIANTRULEID'] = 'ManuallyAdjusted'
         pv_frame['CURRENTSTATEID'] = 'Unqualified'
         pv_frame['USERSEQUENCE'] = 1
@@ -122,12 +120,9 @@ class Prod_Load_Staging:
         pv_frame['MODTOOL'] = 'AddSDI'
         pv_frame['PRODUCTIONSITEADDRESSID'] = help.get_PRODUCTIONSITEADDRESSID(new_arr,
                                                                                finished_product_list)
-        print('get_PRODUCTIONSITEADDRESSID old', pv_frame['PRODUCTIONSITEADDRESSID'])
-        print('PRODUCTIONSITEADDRESSID old 1 ', pv_frame['PRODUCTIONSITEADDRESSID'])
         pv_frame['PRODUCTIONSITEADDRESSTYPE'] = 'Organization'
         pv_frame['ACTIVEFLAG'] = 'Y'
         pv_frame['U_REVISIONNUMBER'] = help.get_version(version, finished_product_list)
-        print('get_version old', pv_frame['U_REVISIONNUMBER'])
         pv_frame['MANUFACTURERADDRESSID'] = ''
         pv_frame['MANUFACTURERADDRESSTYPE'] = ''
         pv_frame['SUPPLIERADDRESSID'] = ''
@@ -164,7 +159,6 @@ class Prod_Load_Staging:
                      'PRODUCTIONSITEADDRESSID', 'PRODUCTIONSITEADDRESSTYPE', 'ACTIVEFLAG', 'U_COUNTRYOFSALES',
                      'U_REVISIONNUMBER', 'NOCOMPEQ_REM'])
         pv_frame_ce['PRODVARIANTTYPE'] = help.get_prodvariant_type(new_arr_CE, finished_product_list)
-        print('get_prodvariant_type old 2', pv_frame_ce['PRODVARIANTTYPE'])
         pv_frame_ce['PRODVARIANTRULEID'] = 'ManuallyAdjusted'
         pv_frame_ce['CURRENTSTATEID'] = 'Unqualified'
         pv_frame_ce['USERSEQUENCE'] = 1
@@ -176,13 +170,11 @@ class Prod_Load_Staging:
         pv_frame_ce['MODBY'] = 'System'
         pv_frame_ce['MODTOOL'] = 'AddSDI'
         pv_frame_ce['PRODUCTIONSITEADDRESSID'] = help.get_PRODUCTIONSITEADDRESSID(new_arr_CE, finished_product_list)
-        print('PRODUCTIONSITEADDRESSID old 2', pv_frame_ce['PRODUCTIONSITEADDRESSID'])
         pv_frame_ce['PRODUCTIONSITEADDRESSTYPE'] = 'Organization'
         pv_frame_ce['ACTIVEFLAG'] = 'Y'
         version_ce = new_arr_CE['BAP_VERSION'].astype(str).replace('\.0', '', regex=True)
         version_ce = version_ce.str.zfill(3)
         pv_frame_ce['U_REVISIONNUMBER'] = help.get_version(version_ce, finished_product_list)
-        print('get version old 2 ', pv_frame_ce['U_REVISIONNUMBER'])
         pv_frame_ce['SUPPLIERADDRESSID'] = new_arr_CE.apply(
             lambda x: x['EQUIVALENT_CODE'] if x['COMPONENT_EQUIVALENT'] != '' else '', axis=1)
         pv_frame_ce['SUPPLIERADDRESSTYPE'] = new_arr_CE.apply(
@@ -235,12 +227,16 @@ class Prod_Load_Staging:
         pv_frame['CURRENTSTATEID'] = 'Unqualified'
         self.help.excel(pv_frame, 'pv_frame255.0.0')
         pv_sm_version = pd.DataFrame(columns=['SamplingPlanID','S_SAMPLINGPLANVERSIONID'])
+        self.help.excel(sampling_plan_frame, 'psampling_plan_frame.0.0')
         pv_sm_version['SamplingPlanID'] = sampling_plan_frame['SamplingPlanID']
         pv_sm_version['S_SAMPLINGPLANVERSIONID'] = sampling_plan_frame['S_SAMPLINGPLANVERSIONID']
         print('data version  to sp ', pv_sm_version['S_SAMPLINGPLANVERSIONID'].reset_index(drop=True))
         pv_sm_version = pv_sm_version.drop_duplicates(subset=['SamplingPlanID']).reset_index(drop=True)
         self.help.excel(pv_sm_version, 'pv_sm_version')
+        print('get value ',pv_sm_version['S_SAMPLINGPLANVERSIONID'].values[0])
+        get_value = pv_sm_version['S_SAMPLINGPLANVERSIONID'].values[0]
         pv_frame['SAMPLINGPLANVERSIONID'] =  pv_sm_version['S_SAMPLINGPLANVERSIONID']
+        pv_frame['SAMPLINGPLANVERSIONID'] = pv_frame['SAMPLINGPLANVERSIONID'].replace(np.nan, get_value)
         print('data to sp ' ,pv_sm_version['SamplingPlanID'].reset_index(drop=True).reset_index(drop=True))
         # pv_frame['SAMPLINGPLANVERSIONID'] = samplingplan_table['S_SAMPLINGPLANVERSIONID'].reset_index(drop=True)
         print('sp version in product', pv_frame['SAMPLINGPLANVERSIONID'])
@@ -282,9 +278,7 @@ class Prod_Load_Staging:
         # dfNew.drop(dfNew.filter(regex='_1$').columns, axis=1, inplace=True)
         dfNew1 = dfNew.replace(np.nan, '0')
         print("prod_id_var", prod_id_var)
-        self.help.excel(prod_id_var, 'prod_id_var')
-        self.help.excel(dfNew, 'dfNew')
-        print("dfNew", dfNew)
+        print("dfNew", dfNew1)
         # conn.close()
         # Assign productversionid for existing products checking in LV destination system else 1 for new products
         pv_frame_merged = pv_frame.merge(prod_id_var, how='left', on='PRODUCTID')
