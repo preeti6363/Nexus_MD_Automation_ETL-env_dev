@@ -15,6 +15,10 @@ from pathlib import Path
 import os, sys
 import datetime
 
+from MDAuto_UI.settings.config import Config
+
+CONFIG = Config()
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -22,7 +26,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/3.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = '18_-%aee+%5)3)hpn$!553l9&3gd7j+2iwpjhy&*felo5pfs#n'
+SECRET_KEY = CONFIG.get_credential('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
@@ -166,3 +170,4 @@ JWT_AUTH = {
     'JWT_ALLOW_REFRESH': True,
     'JWT_EXPIRATION_DELTA': datetime.timedelta(seconds=1200),
 }
+
