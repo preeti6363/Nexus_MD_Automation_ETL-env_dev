@@ -6,7 +6,7 @@ import { map } from 'rxjs/operators';
 import { Body, tmFrame, matchingFrame, productFrame, selectProduct, user, SiteCode, FpGCAS, prodDetails } from '../model/body';
 import { selectedTestMethods, rawiProduct, selectedMM, modelAssignFrame, reviewFrame, login, masterFrame } from '../model/body';
 import { mastermatch, masterReview } from '../model/body';
-import { environment } from 'src/environments/environment';
+import { environment } from 'src/environments/environment.qa';
 import { Token } from '@angular/compiler/src/ml_parser/lexer';
 import { Router } from '@angular/router';
 import { AuditTrailService } from '../services/audit-trail.service';

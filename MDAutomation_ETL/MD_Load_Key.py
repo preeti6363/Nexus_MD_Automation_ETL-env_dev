@@ -35,9 +35,12 @@ class MD_Load_Key():
 
     md_folder_path = os.path.abspath('..\\..\\MD_ETL\\')
     path = os.path.abspath("{}\\output\\ /".format(md_folder_path)).rstrip(" ")
+    az_path = 'output'
     cDrive = os.path.abspath("{}\\cmtInput\\ /".format(md_folder_path)).rstrip(" ")
     log_path = os.path.abspath("{}\\log\\ /".format(md_folder_path)).rstrip(" ")
+    az_log = 'log'
     test_path = os.path.abspath("{}\\test\\ /".format(md_folder_path)).rstrip(" ")
+    az_test = 'test'
     input_path = os.path.abspath("{}\\input\\ /".format(md_folder_path)).rstrip(" ")
     load_template_path = os.path.abspath("{}\\loadTemplates\\ /".format(md_folder_path)).rstrip(" ")
 
@@ -81,6 +84,7 @@ class MD_Load_Key():
         print('Instantitiating MD Load Key Class...')
         self.environment = environment
         self.config = self.config_map[environment]
+        self.sas_token = self.get_credential('SAS_TOKEN')
 
         # keyvault name
         self.__keyvault_name = 'mdauto'
@@ -94,6 +98,13 @@ class MD_Load_Key():
         nx_secret = json.loads(self.get_keyvault_secret(nx_secret_name))
         mssql_secret = json.loads(self.get_keyvault_secret(mssql_secret_name))
         nexus_secret = json.loads(self.get_keyvault_secret(nexus_secret_name))
+
+        # API_Load
+        sa_secret = json.loads(self.get_keyvault_secret('storage'))
+        self.sa_account = sa_secret.get('sa_account')
+        self.azure_storage_account = sa_secret.get('sa_account')
+        self.sa_account_key = sa_secret.get('sa_account_key')
+        self.azure_container_name = 'output'
 
         # set connections
         self._set_connection_nx(nx_secret)
@@ -194,33 +205,55 @@ class MD_Load_Key():
 
 
 if __name__ == '__main__':
-    key = MD_Load_Key()
+    # key = MD_Load_Key()
 
-    nx = {
-        'server': key.makedsn1_nexus,
-        'port': key.makedsn2_nexus,
-        'sid': key.makedsn3_nexus,
-        'password': key.password_nexus,
-        'login_password': key.login_password
-    }
-    print(nx)
 
-    print(key.server)
-    print(key.database)
-    print(key.user_azw)
-    print(key.password_azw)
-    print(key.redirect_url)
+    def get_certificate_from_blob():
+        """
+        This function is designed to pick a blob from 'certs' container by name and save it in a temp file.
+        """
+        account_url = f'https://fpdlasadev.blob.core.windows.net'
+        blob_service_client = BlobServiceClient(account_url=account_url,
+                                                credential={"account_name": creds['sa_account'],
+                                                            "account_key": creds['sa_account_key']})
+        blob_client = blob_service_client.get_blob_client(container='certs', blob='dev.cert')
+        print(f'Blob Client created...')
+        blob_data = blob_client.download_blob().readall()
+        print(blob_data.decode('utf-8'))
 
-    mssql = {
-        'server': key.server,
-        'database': key.database,
-        'user_azw': key.user_azw,
-        'password_azw': key.password_azw,
-        'redirect_url': key.redirect_url
-    }
-    print(mssql)
 
-    # test conn
-    print(key.conn)
-    result = 'Connection' in str(key.conn)
-    print(result)
+    get_certificate_from_blob()
+
+    # print({
+    #     'sa_account': key.sa_account,
+    #     'sa_account_key': key.sa_account_key,
+    # })
+
+    # nx = {
+    #     'server': key.makedsn1_nexus,
+    #     'port': key.makedsn2_nexus,
+    #     'sid': key.makedsn3_nexus,
+    #     'password': key.password_nexus,
+    #     'login_password': key.login_password
+    # }
+    # print(nx)
+    #
+    # print(key.server)
+    # print(key.database)
+    # print(key.user_azw)
+    # print(key.password_azw)
+    # print(key.redirect_url)
+    #
+    # mssql = {
+    #     'server': key.server,
+    #     'database': key.database,
+    #     'user_azw': key.user_azw,
+    #     'password_azw': key.password_azw,
+    #     'redirect_url': key.redirect_url
+    # }
+    # print(mssql)
+    #
+    # # test conn
+    # print(key.conn)
+    # result = 'Connection' in str(key.conn)
+    # print(result)

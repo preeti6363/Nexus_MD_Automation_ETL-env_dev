@@ -97,7 +97,6 @@ class MDAutoPostViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
 
-
 @csrf_exempt
 def loginapi(request):
     try:
@@ -705,6 +704,7 @@ def masterReviewapi(request):
     try:
         print("*** BEGIN Master SME REVIEW ***")
         result = json.loads(request.body)
+
         tm_match_keys_ui = pd.DataFrame(result["match_store"])
         tm_match_keys_ui['approve_match'] = 'Y'
         tm_frame = pd.DataFrame(result["tm_frame_mastermatching"])

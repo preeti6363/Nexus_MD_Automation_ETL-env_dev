@@ -1,17 +1,76 @@
 import json
+import tempfile
+from io import BytesIO, StringIO
+
 import numpy as np
 import os
 import sys
 import pandas as pd
 import requests
+from azure.storage.blob import BlobServiceClient
 from requests.auth import HTTPBasicAuth
 import time,datetime
 import urllib3
 
 import jparser
 
+from MDAutomation_ETL.MD_Load_Key import MD_Load_Key
+key = MD_Load_Key()
+
 # Global Variables
 ONLINE = True  # True will query API, False will not query API.  NOTE: Offline mode is primarily used for code development and debugging.
+
+
+def get_blob(blob_name, container_name='test'):
+    container_name = container_name
+    print(f'Fetching blob {blob_name} from container {container_name}...')
+    account_url = f'https://{key.sa_account}.blob.core.windows.net'
+    blob_service_client = BlobServiceClient(account_url=account_url,
+                                            credential={"account_name": key.sa_account,
+                                                        "account_key": key.sa_account_key})
+    blob_client = blob_service_client.get_blob_client(container=container_name, blob=blob_name)
+
+    blob_data = blob_client.download_blob()
+    blob_stream = BytesIO()
+    blob_data.readinto(blob_stream)
+    blob_stream.seek(0)
+    print('Done.')
+    return blob_stream
+
+
+def update_blob(blob_name, df, container='test'):
+    container_name = container
+    print('Creating blob client for update_blob...')
+    account_url = f'https://{key.sa_account}.blob.core.windows.net'
+    blob_service_client = BlobServiceClient(account_url=account_url,
+                                            credential={"account_name": key.sa_account,
+                                                        "account_key": key.sa_account_key})
+    blob_client = blob_service_client.get_blob_client(container=container_name, blob=blob_name)
+    print('Converting df to in-memory format...')
+    csv_buffer = StringIO()
+    df.to_csv(csv_buffer, index=False)
+    csv_content = csv_buffer.getvalue()
+    csv_buffer.close()
+    print('Updating...')
+    blob_client.upload_blob(csv_content, overwrite=True)
+    print('Done.')
+
+
+def check_blob_exists(container_name, blob_name):
+    account_url = f'https://{key.sa_account}.blob.core.windows.net'
+    blob_service_client = BlobServiceClient(account_url=account_url,
+                                            credential={"account_name": key.sa_account,
+                                                        "account_key": key.sa_account_key})
+
+    # Get a blob client for the specified container and blob
+    blob_client = blob_service_client.get_blob_client(container=container_name, blob=blob_name)
+
+    # Check if the blob exists
+    exists = blob_client.exists()
+
+    print(f"Blob {'exists' if exists else 'does not exist'} in container '{container_name}'.")
+    return exists
+
 
 class FPM:
     # Constructor
@@ -30,8 +89,8 @@ class FPM:
 
         
         # Create's a temporary directory.
-        if not os.path.exists(self.root_path + 'temp'):
-            os.mkdir(self.root_path + 'temp')
+        # if not os.path.exists(self.root_path + 'temp'):
+        #     os.mkdir(self.root_path + 'temp')
         
         if ONLINE:
             # Surpresses Requests Warnings
@@ -73,18 +132,30 @@ class FPM:
         self.jp = jparser.jParser()
 
     # Saves a json repsonse to a file.
-    def save_json_to_file(self,jsonfile,filename):
-        if(self.save_json):
-            path = self.root_path + 'temp/' + filename + '.json'
-            with open(path,'w') as outfile:
-                json.dump(jsonfile,outfile)
-
+    def save_json_to_file(self, jsonfile, filename):
+        print(f'Running save_json_to_file for file {filename}...')
+        temp_dir = tempfile.gettempdir()  # sys temp
+        temp_file_path = os.path.join(temp_dir, f"{filename}.json")
+        with open(temp_file_path, 'w') as temp_file:  # Open in text mode
+            print(f'Writing {filename} to {temp_file_path}...')
+            json.dump(jsonfile, temp_file)
+            print(f'JSON saved in {temp_file_path}!')
+        # if(self.save_json):
+        #     path = self.root_path + 'temp/' + filename + '.json'
+        #     with open(path,'w') as outfile:
+        #         json.dump(jsonfile, outfile)
     # Loads a json file to variable.
-    def load_from_file(self,filename):
-        path = self.root_path + 'temp/' + filename + '.json'
-        with open('temp/'+filename+'.json', "r") as read_file:
+    def load_from_file(self, filename):
+        # path = self.root_path + 'temp/' + filename + '.json'
+        # with open('temp/'+filename+'.json', "r") as read_file:
+        #     jsonfile = json.load(read_file)
+        # return jsonfile
+        print('load_from_file...')
+        temp_dir = tempfile.gettempdir()  # sys temp
+        print('Reading from', temp_dir + '\\' + name_string + '.pickle', '...')
+        with open(temp_dir + '\\' + filename + '.json', 'rb') as read_file:
             jsonfile = json.load(read_file)
-        return jsonfile
+            return jsonfile
 
     # Method to peform get requests.  Includes additional logging functionality.
     def query_api(self, request_type = 'post', url = None, headers = None, data = None, json=None):
@@ -304,6 +375,7 @@ class FPM:
 
         # Format Plant Authorization to be TRUE or FALSE
         def format_plant_auth(value):
+            # This doesn't work if ONLINE=False
             if(value == 'Yes'): return 'TRUE'
             elif(value == 'No'): return 'FALSE'        
 
@@ -541,13 +613,19 @@ class FPM:
 
         if (self.url == 'csv'):
             # Load data from CSV files
-            df_parts = pd.read_csv(self.root_path + 'test/df_parts.csv',dtype=str
-                # dtype={
-                #     'NAME':str,
-                #     'REVISION':str,
-                # }
-            )
-            df_specs = pd.read_csv(self.root_path + 'test/df_specs.csv',
+            parts_stream = get_blob('df_parts.csv')
+            df_parts = pd.read_csv(parts_stream, dtype=str)
+            # excel_df = excel_df.fillna('')
+            # return excel_df
+            # df_parts = pd.read_csv(self.root_path + 'test/df_parts.csv',dtype=str
+            #     # dtype={
+            #     #     'NAME':str,
+            #     #     'REVISION':str,
+            #     # }
+            # )
+            # df_specs = pd.read_csv(self.root_path + 'test/df_specs.csv',
+            specs_stream = get_blob('df_specs.csv')
+            df_specs = pd.read_csv(specs_stream,
                 dtype={
                     'NAME':str,
                     'REVISION':str,
@@ -574,8 +652,9 @@ class FPM:
                 }
             
             )
-
-            df_methods = pd.read_csv(self.root_path + 'test/df_methods.csv',
+            methods_stream = get_blob('df_methods.csv')
+            # df_methods = pd.read_csv(self.root_path + 'test/df_methods.csv',
+            df_methods = pd.read_csv(methods_stream,
                 dtype={
                     'NAME':str,
                     'REVISION':str,
@@ -583,8 +662,12 @@ class FPM:
                     'TEST_METHOD_REVISION':str,
                 }
             )
-            df_plants = pd.read_csv(self.root_path + 'test/df_plants.csv', dtype=str)
-            df_componentEquivalents = pd.read_csv(self.root_path + 'test/df_componentEquivalents.csv', dtype=str)
+            plants_stream = get_blob('df_plants.csv')
+            df_plants = pd.read_csv(plants_stream, dtype=str)
+            # df_plants = pd.read_csv(self.root_path + 'test/df_plants.csv', dtype=str)
+            componentEquivalents_stream = get_blob('df_componentEquivalents.csv')
+            df_componentEquivalents = pd.read_csv(componentEquivalents_stream, dtype=str)
+            # df_componentEquivalents = pd.read_csv(self.root_path + 'test/df_componentEquivalents.csv', dtype=str)
 
             # Replace NAN values with blanks.
             df_parts = df_parts.replace(np.nan, '', regex=True)
@@ -702,9 +785,9 @@ class FPM:
         # If flag is set to True, then save the data to csv in the respective folder based on the GCAS.
         if(self.save_csv):
             # Create's a temporary directory.
-            path = self.root_path + 'temp/' + str(name) + '/'
-            if not os.path.exists(path):
-                os.mkdir(path)
+            # path = self.root_path + 'temp/' + str(name) + '/'
+            # if not os.path.exists(path):
+            #     os.mkdir(path)
 
             # Drop COMPONENT_EQUIVALENTS from df_parts2 as it does not reload well in to excel.  This cretes a problem when loding the csv into Excel, where people often use this appraoch to verify data.
             df_parts3 = df_parts2.drop('COMPONENT_EQUIVALENTS',1)
@@ -715,8 +798,17 @@ class FPM:
             df_plants.to_csv(path + 'df_plants.csv',index=False)
             df_componentEquivalents.to_csv(path + 'df_componentEquivalents.csv',index=False)
 
+            update_blob('df_parts.csv', df_parts3)
+            update_blob('df_specs.csv', df_specs)
+            update_blob('df_methods.csv', df_methods)
+            update_blob('df_plants.csv', df_plants)
+            update_blob('df_componentEquivalents.csv', df_componentEquivalents)
+
             # Also saves at the root temp directory, for use with power bi.
-            path = self.root_path + 'temp/'
+            # path = self.root_path + 'temp/'
+            temp_dir = tempfile.gettempdir()
+            filename = 'your_temp_file_name_here.csv'  # Example filename, adjust as needed
+            path = f'{temp_dir}/{filename}/'
             df_parts2.to_csv(path + 'df_parts.csv',index=False)
             df_specs.to_csv(path + 'df_specs.csv',index=False)
             df_methods.to_csv(path + 'df_methods.csv',index=False)
@@ -740,34 +832,44 @@ class FPM:
     # Logging method
     def log(self,initiate=False,url='',name='',revision='',response=''):
         # Initialized Variables
-        path = self.root_path + 'logs'
+        # path = self.root_path + 'logs'
         filename = 'fpm.log'
-        pathfile = path + '/' + filename
+        # pathfile = path + '/' + filename
 
         # Log File Structure:
         cols = ['TIME_STAMP','USERNAME','API_CALL','NAME','REVISION','RESPONSE']
         df = pd.DataFrame(columns=cols)
-        
+
         # Initiate the log file.  1) Creates if it does not exists. 2) Removes any data that is older than 3 days.
         if initiate:
-            # Create path if it does not yet exist.
-            if not os.path.exists(path):
-                os.mkdir(path)
-            
-            if not os.path.exists(pathfile):
+            #     # Create path if it does not yet exist.
+            #     if not os.path.exists(path):
+            #         os.mkdir(path)
+
+            # if not os.path.exists(pathfile):
                 # Create ititial log file.
-                df.to_csv(pathfile,index=False)
+                # df.to_csv(pathfile,index=False)
+            if check_blob_exists(container_name='log', blob_name=filename):
+                update_blob(filename, df, container='log')
 
             # Remove entries past date threshold (days)
             dt = 30
-            df = pd.read_csv(pathfile,dtype=str)
+            # df = pd.read_csv(pathfile,dtype=str)
+            stream = get_blob(filename, container_name='log')
+            df = pd.read_csv(stream, dtype=str)
             retention_time = (datetime.datetime.now() - datetime.timedelta(days=dt)).strftime('%Y-%m-%d %H:%M:%S')
             df = df[df['TIME_STAMP'] > retention_time]
-            df.to_csv(pathfile,index=False)
+            # df.to_csv(pathfile,index=False)
+            update_blob(filename, df, container='log')
+
 
         else:
             # Create record for logging.
             timestamp = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
             data = [timestamp,str(self.__username),str(url),str(name),str(revision),str(response)]
             df = pd.DataFrame([data],columns=cols)
-            df.to_csv(pathfile,index=False,header=False,mode='a' )
+            stream = get_blob(filename, container_name='log')
+            base_df = pd.read_csv(stream, dtype=str)
+            result_df = pd.concat([base_df, df])
+            # df.to_csv(pathfile,index=False,header=False,mode='a' )
+            update_blob(filename, result_df, container='log')
