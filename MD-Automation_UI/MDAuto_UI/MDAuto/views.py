@@ -68,10 +68,15 @@ def counter_pull(changeRequestID):
     try:
         qs = ACounter.objects.all()
         counter_table = read_frame(qs)
+        print('counter_table' ,counter_table)
+        max_seq_value = 0
         if (counter_table.loc[counter_table['change_request_id'] == changeRequestID]['sequence'].isnull().max()):
+            print('counter1')
             max_seq_value = 0
         else:
+            print('counter2')
             max_seq_value = counter_table.loc[counter_table['change_request_id'] == changeRequestID]['sequence'].max()
+        print('max_seq_value' ,max_seq_value)
         return max_seq_value
     except Exception as e:
         print('Exception', str(e))
@@ -162,6 +167,7 @@ def homepage(request):
     help.write_pickle_dataframe(data, f"""{attributes['shortname']}_{attributes['T-number']}.saml_token""")
     help.write_pickle_dataframe(data, f"""{attributes['shortname']}_{attributes['shortname']}.saml_token""")
     return redirect(f"""{key.redirect_url}/home?shortname={result}""")
+    #return redirect(f"""https://127.0.0.1:8000/home?shortname={result}""")
 
 
 @csrf_exempt
@@ -253,6 +259,7 @@ def productapi(request):
             ['S_GCAS', 'OLD_TM_NAME', 'BAP_VERSION', 'BAP_TYPE', 'OLD_TM_NAME', 'BAP_DESCRIPTION', 'BAP_STATUS']]
         prod_frame = ps.prod_stage(result, new_arr, site_info.prod_version, help, site_info, key)
         # Inserts into dataload for Audit purpose
+
         print('changeRequestID', type(changeRequestID))
         rand = counter_pull(changeRequestID) + 1
         dataload = pd.DataFrame()
@@ -271,7 +278,7 @@ def productapi(request):
                          'createdt': datetime.now().strftime("%d-%b-%y"),
                          'autoseqnum': rand
                          }
-                dataload = dataload.append(dict1, ignore_index=True)
+                dataload = dataload._append(dict1, ignore_index=True)
                 store_data(dataload, 'a_dataload', key)
                 data1 = {'change_request_id': [changeRequestID], 'type': ['PKG'], 'sequence': [rand]}
                 if ACounter.objects.filter(change_request_id=changeRequestID, type='PKG').exists():
@@ -298,7 +305,7 @@ def productapi(request):
                          'createdt': datetime.now().strftime("%d-%b-%y"),
                          'autoseqnum': rand
                          }
-                dataload = dataload.append(dict2, ignore_index=True)
+                dataload = dataload._append(dict2, ignore_index=True)
                 store_data(dataload, 'a_dataload', key)
                 data2 = {'change_request_id': [changeRequestID], 'type': ['RM'], 'sequence': [rand]}
                 if ACounter.objects.filter(change_request_id=changeRequestID, type='RM').exists():
@@ -326,7 +333,7 @@ def productapi(request):
                          'createdt': datetime.now().strftime("%d-%b-%y"),
                          'autoseqnum': rand
                          }
-                dataload = dataload.append(dict3, ignore_index=True)
+                dataload = dataload._append(dict3, ignore_index=True)
                 order_by = ['dataload_id', 'dataload_type', 'dataload_status', 'dataload_desc', 'changerequestid',
                             'longdescription', 'department', 'createby', 'createdt', 'autoseqnum']
                 dataload = dataload.reindex(order_by, axis=1)
@@ -362,7 +369,7 @@ def productapi(request):
                     'createdt': datetime.now().strftime("%d-%b-%y"),
                     'autoseqnum': rand
                     }
-            dataload = dataload.append(dict, ignore_index=True)
+            dataload = dataload._append(dict, ignore_index=True)
             order_by = ['dataload_id', 'dataload_type', 'dataload_status', 'dataload_desc', 'changerequestid',
                         'longdescription', 'department', 'createby', 'createdt', 'autoseqnum']
             dataload = dataload.reindex(order_by, axis=1)
@@ -390,7 +397,7 @@ def productapi(request):
                         'a_dataload': dataload
                         }
 
-        product_load = product_load.append(product_dict, ignore_index=True)
+        product_load = product_load._append(product_dict, ignore_index=True)
         df_componentEquivalentsName = f"""{username}.df_componentEquivalents"""
         help.write_pickle_dataframe(df_componentEquivalents, df_componentEquivalentsName)
         help.write_pickle_dataframe(new_arr, f"""{username}.new_arr""")
@@ -1040,7 +1047,7 @@ def transformapi(request):
             reagent_frame_table = tms.reagents_stage(reagent_frame, help, site_info, key)
             attribute_frame_table = tms.attributes_stage(attribute_frame, help, site_info, key)
             # Add Report Group CoA Attributes to Parameter Lists
-            attribute_frame_table = attribute_frame_table.append(
+            attribute_frame_table = attribute_frame_table._append(
                 tms.sdi_attributes_stage(tm_frame, help, site_info, key), ignore_index=True)
 
             help.excel(workitem_table, 'TM-workitem_table')

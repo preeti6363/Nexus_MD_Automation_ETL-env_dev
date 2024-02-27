@@ -55,7 +55,7 @@ class FPM:
 
             # Queries
             self.api_key = 'Bearer ' + self.login(username, password)
-            
+            print(self.api_key)
              # Globar Variables for Class that are used in constructing data.
             self.headers = {'Content-Type':'application/json','Accept':'application/json','Authorization':self.api_key}
             self.verify = False
@@ -240,7 +240,7 @@ class FPM:
         df.reset_index(drop = True, inplace = True)
 
         # Add in parent information to build out dataframe.
-        df_parts = df_parts.append(df)
+        df_parts = df_parts._append(df)
         df_parts['PARENT_NAME'] = parent_name
         df_parts['PARENT_REVISION'] = parent_revision
         df_parts['PARENT_TYPE'] =parent_type
@@ -252,13 +252,13 @@ class FPM:
         for index, row in df_for_query.iterrows():
             # print(row['NAME'])
             df1 = self.get_formulas_bom(row['NAME'],str(row['REVISION']),row['TYPE'])
-            df_parts = df_parts.append(df1)
+            df_parts = df_parts._append(df1)
 
         df.drop_duplicates(keep = 'first', inplace = True)
         df = df.sort_values('NAME')
         df.reset_index(drop = True, inplace = True)
 
-        df_parts = df_parts.append(df)
+        df_parts = df_parts._append(df)
 
         df_parts.drop_duplicates(subset=['NAME','REVISION','TYPE'],keep = 'first', inplace = True)
         df_parts = df_parts.sort_values('NAME')
@@ -289,7 +289,7 @@ class FPM:
                     cols.append(key)
                     data.append(dictionary[key])
                 df1 = pd.DataFrame([data],columns=cols)
-                df = df.append(df1)
+                df = df._append(df1)
             df.reset_index(drop = True, inplace = True)
             return df
 
@@ -430,7 +430,7 @@ class FPM:
                             data = [name,revision,etype,component,equivalentName,equivalentCode,e_name,e_revision,e_state,pqr_name,pqr_state,pqr_plant_name,pqr_plant_code,pqr_plant_authorizedToProduce,pqr_plant_authorizedToUse,pqr_plant_authorized,pqr_plant_activated]
 
                             df1 = pd.DataFrame([data],columns=component_equivalents_headers)
-                            df_componentEquivalents = df_componentEquivalents.append(df1)
+                            df_componentEquivalents = df_componentEquivalents._append(df1)
 
         df_componentEquivalents.reset_index(drop = True, inplace = True)
 
@@ -438,11 +438,11 @@ class FPM:
         if alternates:  # NOTE: Empty Dictionaries return false, non-empth dictionaries return true.
             for alternate in alternates:
                 dictionary_alternates_df = self.get_populated_specification(alternate['name'],alternate['revision'],alternate['type'])
-                df_part = df_part.append(dictionary_alternates_df['df_part'])
-                df_specs = df_specs.append(dictionary_alternates_df['df_specs'])
-                df_plants = df_plants.append(dictionary_alternates_df['df_plants'])
-                df_methods = df_methods.append(dictionary_alternates_df['df_methods'])
-                df_componentEquivalents = df_componentEquivalents.append(dictionary_alternates_df['df_componentEquivalents'])
+                df_part = df_part._append(dictionary_alternates_df['df_part'])
+                df_specs = df_specs._append(dictionary_alternates_df['df_specs'])
+                df_plants = df_plants._append(dictionary_alternates_df['df_plants'])
+                df_methods = df_methods._append(dictionary_alternates_df['df_methods'])
+                df_componentEquivalents = df_componentEquivalents._append(dictionary_alternates_df['df_componentEquivalents'])
 
         # Fetches Defined Materials if it exists.  NOTE: A defined material is the recoding of a formulation parts as a raw material.
         # NOTE: dfinedMaterials dictionary key is not present in non-formulation part json repsones.  Therefore this is set up on a try accept.
@@ -450,11 +450,11 @@ class FPM:
             if defined_materials:
                 for defined_material in defined_materials:  # NOTE: Empty Lists return false, non-empth dictionaries return true.
                     dictionary_defined_materials_df = self.get_populated_specification(defined_material['identifier'],defined_material['revision'],defined_material['type'])
-                    df_part = df_part.append(dictionary_defined_materials_df['df_part'])
-                    df_specs = df_specs.append(dictionary_defined_materials_df['df_specs'])
-                    df_plants = df_plants.append(dictionary_defined_materials_df['df_plants'])
-                    df_methods = df_methods.append(dictionary_defined_materials_df['df_methods'])
-                    df_componentEquivalents = df_componentEquivalents.append(dictionary_defined_materials_df['df_componentEquivalents'])
+                    df_part = df_part._append(dictionary_defined_materials_df['df_part'])
+                    df_specs = df_specs._append(dictionary_defined_materials_df['df_specs'])
+                    df_plants = df_plants._append(dictionary_defined_materials_df['df_plants'])
+                    df_methods = df_methods._append(dictionary_defined_materials_df['df_methods'])
+                    df_componentEquivalents = df_componentEquivalents._append(dictionary_defined_materials_df['df_componentEquivalents'])
         except:
             pass
 
@@ -514,7 +514,7 @@ class FPM:
         # print(df)
 
         # Add in parent information to build out dataframe.
-        df_parts = df_parts.append(df)
+        df_parts = df_parts._append(df)
         df_parts['PARENT_NAME'] = parent_name
         df_parts['PARENT_REVISION'] = parent_revision
         df_parts['PARENT_TYPE'] = parent_type
@@ -530,7 +530,7 @@ class FPM:
                 df1 = self.get_formulas_bom(row['NAME'],str(row['REVISION']),row['TYPE'])
             else:
                 df1 = self.get_populated_specification_bom(row['NAME'],str(row['REVISION']),row['TYPE'])
-            df_parts = df_parts.append(df1)
+            df_parts = df_parts._append(df1)
 
         df_parts = df_parts[parts_headers]
 
@@ -641,11 +641,11 @@ class FPM:
         # Loop through parts, and build out the data.
         for index, row in df_parts.iterrows():
             d = self.get_populated_specification(row['NAME'],row['REVISION'],row['TYPE'])
-            df_parts2 = df_parts2.append(d['df_part']) # Adds in the mete data for the part.
-            df_specs = df_specs.append(d['df_specs'])
-            df_methods = df_methods.append(d['df_methods'])
-            df_plants = df_plants.append(d['df_plants'])
-            df_componentEquivalents = df_componentEquivalents.append(d['df_componentEquivalents'])
+            df_parts2 = df_parts2._append(d['df_part']) # Adds in the mete data for the part.
+            df_specs = df_specs._append(d['df_specs'])
+            df_methods = df_methods._append(d['df_methods'])
+            df_plants = df_plants._append(d['df_plants'])
+            df_componentEquivalents = df_componentEquivalents._append(d['df_componentEquivalents'])
 
         # # Debug Script NOTE: Losing 98684210 in the for loop above.
         # for index,row in df_parts2.iterrows():

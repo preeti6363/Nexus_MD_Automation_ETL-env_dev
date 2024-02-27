@@ -37,7 +37,7 @@ class Prod_Load_Staging:
         # Product Frame Field Assignments
         prod_frame['S_PRODUCTID'] = prod_version + new_arr['S_GCAS']
         prod_frame['PRODUCTDESC'] = new_arr['BAP_SAP_DESCRIPTION']
-        prod_frame['SAMPLETYPEID'] = new_arr.apply(lambda x: help.rawmats(x['BAP_SAP_TYPE']), axis=1)
+        prod_frame['SAMPLETYPEID'] = new_arr.apply(lambda x: help.rawmats(x['BAP_SAP_TYPE']), axis=1,result_type='reduce')
         prod_frame['CREATEDT'] = today.strftime("%d-%b-%Y")
         prod_frame['CREATEBY'] = 'MD_AUTOMATION'
         prod_frame['CREATETOOL'] = 'AddSDI'
@@ -143,7 +143,7 @@ class Prod_Load_Staging:
         pv_sp = pd.DataFrame(pv_frame_SamplingPlanID, columns=['SAMPLINGPLANID'])
         pv_frame['key'] = 1
         pv_sp['key'] = 1
-        pv_frame = pd.merge(pv_sp, pv_frame, on='key').drop("key", 1)
+        pv_frame = pd.merge(pv_sp, pv_frame, on='key').drop("key", axis=1)
         self.help.excel(pv_frame, 'pv_frame5.0')
         product_id, product_desc = help.get_product_id(new_arr, pv_frame['SAMPLINGPLANID'], finished_product_list,
                                                        product_api_call_list)
@@ -176,9 +176,9 @@ class Prod_Load_Staging:
         version_ce = version_ce.str.zfill(3)
         pv_frame_ce['U_REVISIONNUMBER'] = help.get_version(version_ce, finished_product_list)
         pv_frame_ce['SUPPLIERADDRESSID'] = new_arr_CE.apply(
-            lambda x: x['EQUIVALENT_CODE'] if x['COMPONENT_EQUIVALENT'] != '' else '', axis=1)
+            lambda x: x['EQUIVALENT_CODE'] if x['COMPONENT_EQUIVALENT'] != '' else '', axis=1,result_type='reduce')
         pv_frame_ce['SUPPLIERADDRESSTYPE'] = new_arr_CE.apply(
-            lambda x: 'Organization' if x['COMPONENT_EQUIVALENT'] != '' else '', axis=1)
+            lambda x: 'Organization' if x['COMPONENT_EQUIVALENT'] != '' else '', axis=1,result_type='reduce')
         pv_frame_ce['MANUFACTURERADDRESSID'] = ''
         pv_frame_ce['MANUFACTURERADDRESSTYPE'] = ''
         # pv_frame_ce['U_PROCESSNUM'] = help.get_U_PROCESSNUM(new_arr, finished_product_list)
@@ -195,7 +195,7 @@ class Prod_Load_Staging:
         pv_ce_sp = pd.DataFrame(pv_frame_ce_SamplingPlanID, columns=['SAMPLINGPLANID'])
         pv_frame_ce['key'] = 1
         pv_ce_sp['key'] = 1
-        pv_frame_ce = pd.merge(pv_ce_sp, pv_frame_ce, on='key').drop("key", 1)
+        pv_frame_ce = pd.merge(pv_ce_sp, pv_frame_ce, on='key').drop("key", axis=1)
         self.help.excel(pv_frame_ce, 'pv_afterdup1.0')
         pv_frame_ce['PRODVARIANTDESC'] = product_desc
         self.help.excel(pv_frame_ce, 'pv_frame_ce1.001')
@@ -384,10 +384,9 @@ class Prod_Load_Staging:
                         self.help.excel(new_arr,'new_arrtest')
                         spec = new_arr.apply(
                             lambda x: help.spec_id_mods(x['S_APPLICATION'], x['S_TEST_GROUP'], x['S_GCAS'],
-                                                        x['FP_SITECODE']),
-                            axis=1)
+                                                        x['FP_SITECODE']),axis=1,result_type='reduce')
                         spec = spec.drop_duplicates().reset_index(drop=True)
-                        print("spec aya" ,spec)
+
                         id.append(spec)
         else:
             for i in product_api_call_list:
@@ -396,8 +395,8 @@ class Prod_Load_Staging:
                 else:
                     spec = new_arr.apply(
                         lambda x: help.spec_id_mods(x['S_APPLICATION'], x['S_TEST_GROUP'], x['S_GCAS'],
-                                                    x['FP_SITECODE']),
-                        axis=1)
+
+                                                    x['FP_SITECODE']),axis=1,result_type='reduce')
                     spec = spec.drop_duplicates().reset_index(drop=True)
                     id.append(spec)
         return pd.DataFrame(id).reset_index(drop=True)

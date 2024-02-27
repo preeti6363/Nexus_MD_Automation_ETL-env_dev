@@ -1,15 +1,16 @@
 # Settings for Development environment
 
 from MDAuto_UI.settings.common import *
+
 import sys
 import os
 DEBUG = False
-
 ALLOWED_HOSTS = ['*']
 # print('In deve',MD_Load_Key.token_auth)
 etl_path = os.path.abspath('..\\..\\ /').rstrip(" ")
 fpm_path = os.path.abspath("{}nexus-fpm-Dev-0.0\\App".format(etl_path))
 django_path = os.path.abspath("{}MD-Automation_UI\\MDAuto_UI\\MDAuto".format(etl_path))
+
 sys.path = ['', etl_path, fpm_path, django_path] + sys.path
 
 MIDDLEWARE = [
@@ -28,30 +29,30 @@ SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 SECURE_SSL_REDIRECT=True
 ACCOUNT_DEFAULT_HTTP_PROTOCOL = "https"
 CORS_ALLOW_ALL_ORIGINS = True
-# Database
+
+# DB CREDENTIALS
+default = CONFIG.mssql_secret
+ora = CONFIG.nexus_secret
+
 # https://docs.djangoproject.com/en/3.1/ref/settings/#databases
 DATABASES = {
-    # 'default': {
-    #     'ENGINE': 'django.db.backends.sqlite3',
-    #     'NAME': BASE_DIR / 'db.sqlite3',
-    # }
     'default': {
-        'ENGINE': 'sql_server.pyodbc',
-        'NAME': 'azw-nxautowind',
-        'USER': 'nxautomd',
-        'PASSWORD': 'Hadoop21!Srv?',
-        'HOST': 'azw-nxautomwind.np-cloud-pg.com',
+        'ENGINE': 'mssql',
+        'NAME': default['database'],
+        'USER': default['user_azw'],
+        'PASSWORD': default['password_azw'],
+        'HOST': CONFIG.extract_hostname(default['redirect_url']),
         'PORT': '1433',
         'OPTIONS': {
             'driver': 'ODBC Driver 17 for SQL Server',
         }},
     'mdps': {
         'ENGINE': 'django.db.backends.oracle',
-        'NAME': 'GRDLQ301',
-        'USER': 'EA4643[LV_SENSORY_PROD]',
-        'PASSWORD': 'Y_musawwir7',
-        'HOST': 'azl-adlg3614d.np-cloud-pg.com',
-        'PORT': '1524',
+        'NAME': ora['sid'],
+        'USER': ora['user'],
+        'PASSWORD': ora['password'],
+        'HOST': ora['server'],
+        'PORT': ora['port'],
         # 'OPTIONS': {
         #     'lib_dir': "C:\\Users\\gm.s\\Documents\\GitHub\\nexus_cmt_checker\\instantclient_19_11"
         # }

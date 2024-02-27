@@ -8,6 +8,9 @@ import io
 import os
 from datetime import datetime
 # from .Site_Info import Site_Info
+import sqlalchemy as sa
+from sqlalchemy import exc
+from sqlalchemy import create_engine
 # from .MD_Load_Key import MD_Load_Key
 # from MDAutomation_ETL import Site_Info, MD_Load_Key
 from collections import Counter
@@ -760,7 +763,7 @@ class helper_functions:
                 col: np.repeat(df[col].values, df[lst_cols[0]].str.len())
                 for col in idx_cols
             }).assign(**{col: np.concatenate(df[col].values) for col in lst_cols}) \
-                       .append(df.loc[lens == 0, idx_cols]).fillna(fill_value) \
+                       ._append(df.loc[lens == 0, idx_cols]).fillna(fill_value) \
                        .loc[:, df.columns]
 
     # Inner merge on two columns containing Regex
@@ -773,7 +776,7 @@ class helper_functions:
         # check for no matches
         if len(idx) == 0:
             # return empty data frame
-            return pd.DataFrame(columns=df1.columns.append(df2.columns))
+            return pd.DataFrame(columns=df1.columns._append(df2.columns))
         # unpack tuple
         df1_idx, df2_idx = zip(*idx)
         # reset index and join dataframes
@@ -914,7 +917,7 @@ class helper_functions:
         # Join back those where none of the potential matches had a parameter match
         no_match = input_frame[~(input_frame['JoinIndex'].astype(str) + input_frame['JoinKey'].astype(str)).isin(
             matched_frame['JoinIndex'].astype(str) + matched_frame['JoinKey'].astype(str))]
-        return single_match_frame, multiple_match_frame.append(no_match)
+        return single_match_frame, multiple_match_frame._append(no_match)
 
     def param_matcher(self, single_match_frame):
         # returns values in dataframe where CHARACTERISTIC IN PARAMID
@@ -942,7 +945,7 @@ class helper_functions:
     def partners_finder(self, single_match_frame, param_match, multi_param_match, unique_source_keys,
                         unique_database_keys):
         # get all param matches together to compare
-        all_param_matches = param_match.append(multi_param_match)
+        all_param_matches = param_match._append(multi_param_match)
         # those test that aren't represented in the param_match frame OR multi_param_match
         non_param_matches = single_match_frame[~(
                 single_match_frame[unique_source_keys[0]].astype(str) + single_match_frame[
@@ -994,7 +997,7 @@ class helper_functions:
             unique_database_keys[0]].astype(str)).isin(
             param_match[unique_source_keys[0]].astype(str) + param_match[unique_database_keys[0]].astype(str))]
         # combine single options with the parameter matches and recognize them as parameter matches
-        param_match = param_match.append(one_param_option)
+        param_match = param_match._append(one_param_option)
 
         return param_match
 
@@ -1041,7 +1044,7 @@ class helper_functions:
                                    test_method_identifier, method_type):
         # formats and writes the excel file outputs in such a way that the data is easily read and decisions are made
         # this is the frame that is single matches but we're not sure which parameter is the reportable one
-        param_descision_frame = non_param_matches.append(multi_param_match)
+        param_descision_frame = non_param_matches._append(multi_param_match)
 
         # Order specific columns first that will be useful for offshore matching
         single = self.manage_column_ordering(single, test_method_identifier)
@@ -2520,17 +2523,21 @@ class helper_functions:
         id = []
         if finished_product_list != []:
             for fp in finished_product_list:
-                id.append(new_arr['FP_SITECODE'])
+                fp_code = new_arr['FP_SITECODE'].drop_duplicates()
+                id.append(fp_code)
         else:
-            id.append(new_arr['FP_SITECODE'])
+            fp_code = new_arr['FP_SITECODE'].drop_duplicates()
+            id.append(fp_code)
         return pd.DataFrame(id).reset_index(drop=True)
 #merge
     def get_version(self, version, finished_product_list):
         id = []
         if finished_product_list != []:
             for fp in finished_product_list:
+                version = version.drop_duplicates()
                 id.append(version)
         else:
+            version = version.drop_duplicates()
             id.append(version)
         return pd.DataFrame(id).reset_index(drop=True)
 
@@ -2543,9 +2550,11 @@ class helper_functions:
             print('check 4')
             for fp in finished_product_list:
                 print('check 5', new_arr['S_GCAS'])
-                id.append(new_arr['S_GCAS'])
+                gcas_code = new_arr['S_GCAS'].drop_duplicates()
+                id.append(gcas_code)
         else:
-            id.append(new_arr['S_GCAS'])
+            gcas_code = new_arr['S_GCAS'].drop_duplicates()
+            id.append(gcas_code)
         return pd.DataFrame(id).reset_index(drop=True)
 
     def get_product_id(self, new_arr, product_data, finished_product_list, product_api_call_list):
@@ -2682,13 +2691,21 @@ class helper_functions:
 
     def sql_query_utility(self, sql):
         # accepts a string to use as query from md_automation
-        dsn_tns = cx_Oracle.makedsn(self.key.ref_cred.makedsn1, self.key.ref_cred.makedsn2,
-                                    self.key.ref_cred.makedsn3)
-        pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
-        conn = pool.acquire(user=self.key.ref_cred.user, password=self.key.ref_cred.password)
+        # dsn_tns = cx_Oracle.makedsn(self.key.ref_cred.makedsn1, self.key.ref_cred.makedsn2,
+        #                             self.key.ref_cred.makedsn3)
+        # pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
+        # conn = pool.acquire(user=self.key.ref_cred.user, password=self.key.ref_cred.password)
+        #'oracle://' + self.user + ':' + self.password + '@' + self.makedsn1 + ':' + self.makedsn2 + '/' + self.makedsn3
+        oracle_db = sa.create_engine('oracle://' + self.key.ref_cred.user + ':' + self.key.ref_cred.password + '@' + self.key.ref_cred.makedsn1 + ':' + self.key.ref_cred.makedsn2 + '/' + self.key.ref_cred.makedsn3)
+        # engine = sa.create_engine("oracle+cx_oracle://usr:pswd@localhost/?service_name=orclpdb1",
+        #                                   arraysize=1000)
+
+        conn = oracle_db.connect()
         df = pd.read_sql(sql, con=conn)
+        df.columns = df.columns.str.upper()
         conn.close()
         return df.fillna('')
+
     def get_version_status_id(self, id_var):
         id_var = pd.DataFrame(id_var)
         id = []

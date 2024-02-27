@@ -15,7 +15,7 @@ def store_data(df, modelName, key):
 def store_data_append(df, modelName, key):
     try:
         connection = engine = sa.create_engine(
-        "mssql+pyodbc://"+key.user_azw+":"+ key.password_azw+"@"+key.server+"/"+key.database+"?driver=ODBC+Driver+17+for+SQL+Server",
+        "mssql+pyodbc://"+key.user_azw+":"+ key.password_azw+"@"+'azw-nxautomwind.np-cloud-pg.com'+"/"+key.database+"?driver=ODBC+Driver+17+for+SQL+Server",
                 echo=False)
         df.to_sql(modelName, con = connection, if_exists="append", index=False)
     except Exception as e:

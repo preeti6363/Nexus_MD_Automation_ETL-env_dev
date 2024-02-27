@@ -174,7 +174,8 @@ class TestMethod_Transformation:
         # Perform Test Method field transformations that are unique to PG test methods
         # Create a Test Method ID using the Test Method GCAS and Basic Attribute Description
         enov_frame['TestMethodID'] = enov.apply(
-            lambda x: help.enovia_naming(x['S_TM_NAME'], x['BAT_SAP_DESCRIPTION'], x['BAT_DESCRIPTION']), axis=1)
+            lambda x: help.enovia_naming(x['S_TM_NAME'], x['BAT_SAP_DESCRIPTION'], x['BAT_DESCRIPTION']), axis=1,
+            result_type='reduce')
         enov_frame['TestMethodDesc'] = enov['S_TM_NAME'] + ' (' + enov['S_OTHER_TEST_METHOD_NUMBER'] + ') ' + enov[
             'BAT_DESCRIPTION']
         # Parameter List is same as test method ID
@@ -197,7 +198,7 @@ class TestMethod_Transformation:
                                                                       x['LOWER_SPECIFICATION_LIMIT'],
                                                                       x['UNIT_OF_MEASURE'],
                                                                       x['REPORT_TO_NEAREST']),
-                                            axis=1)
+                                            axis=1, result_type='reduce')
         # Create the parameter name using primarily the characteristic and characteristic specifics
         # where necessary the test method specifics and release criteria are added as indicated by the the isCharacterDuplicate field
 
@@ -210,7 +211,7 @@ class TestMethod_Transformation:
         enov_frame['isCharacterDuplicate'] = enov['isCharacterDuplicate']
         enov_frame['Parameter_Consumable_Instrument'] = enov['S_CHARACTERISTIC'] + ' ' + enov[
             'S_CHARACTERISTIC_SPECIFICS']  # + (' ' + enov['S_TEST_METHOD_SPECIFICS'] )*enov['isCharacterDuplicate']
-        # enov_frame['Parameter_Consumable_Instrument'] = enov_frame.apply(lambda x: (x['Parameter_Consumable_Instrument']  + ' ' + x['S_TEST_METHOD_SPECIFICS']) if ((x['Parameter_Consumable_Instrument'] = 'Particle size' | x['Parameter_Consumable_Instrument'] = 'Sieve analysis') & x['isCharacterDuplicate'] == True) else x['Parameter_Consumable_Instrument'],axis=1)
+        # enov_frame['Parameter_Consumable_Instrument'] = enov_frame.apply(lambda x: (x['Parameter_Consumable_Instrument']  + ' ' + x['S_TEST_METHOD_SPECIFICS']) if ((x['Parameter_Consumable_Instrument'] = 'Particle size' | x['Parameter_Consumable_Instrument'] = 'Sieve analysis') & x['isCharacterDuplicate'] == True) else x['Parameter_Consumable_Instrument'],axis=1 ,result_type='reduce')
 
         # Only adds extra columns for duplicates
         enov_frame['ParamSequence'] = enov['S_NO']
@@ -219,7 +220,8 @@ class TestMethod_Transformation:
         # 1.0 converts to 0, .1 converts to 1, .01 converts to 2  etc.
         enov_frame['DecimalPlace'] = enov.apply(
             lambda x: '' if x['REPORT_TO_NEAREST'] == '' else 0 if x['REPORT_TO_NEAREST'] == '1.0' else 0 if
-            x['REPORT_TO_NEAREST'] == '1' else str(x['REPORT_TO_NEAREST'])[::-1].find('.'), axis=1)
+            x['REPORT_TO_NEAREST'] == '1' else str(x['REPORT_TO_NEAREST'])[::-1].find('.'), axis=1,
+            result_type='reduce')
         # Infers if the reftype should be set to PassFail using the spec information
         # This dropdown list is set for non-numeric parameters
         enov_frame['RefType'] = enov.apply(lambda x: help.spec_reftype(x['S_TARGET'],
@@ -231,7 +233,7 @@ class TestMethod_Transformation:
                                                                        x['LOWER_SPECIFICATION_LIMIT'],
                                                                        x['UNIT_OF_MEASURE'],
                                                                        x['REPORT_TO_NEAREST']),
-                                           axis=1)
+                                           axis=1, result_type='reduce')
         enov_frame['Department'] = enov['FP_SITECODE']
         enov_frame['JoinKey'] = enov['S_GCAS']
         # Unique Identifier used to indicate a unique record from Enovia
@@ -265,7 +267,7 @@ class TestMethod_Transformation:
                                                                               x['BAP_SAP_DESCRIPTION'],
                                                                               x['S_CHARACTERISTIC_SPECIFICS'],
                                                                               True),
-                                                axis=1)
+                                                axis=1, result_type='reduce')
         comp_frame['TestMethodDesc'] = comp.apply(lambda x: help.tm_comp_naming(x[tm_origin],
                                                                                 x['S_TEST_METHOD_SPECIFICS'],
                                                                                 x[other_tm_num],
@@ -273,7 +275,7 @@ class TestMethod_Transformation:
                                                                                 x['BAP_SAP_DESCRIPTION'],
                                                                                 x['S_CHARACTERISTIC_SPECIFICS'],
                                                                                 False),
-                                                  axis=1)
+                                                  axis=1, result_type='reduce')
         # Parameter List is same as test method ID
         comp_frame['ParameterListID'] = comp.apply(lambda x: help.tm_comp_naming(x[tm_origin],
                                                                                  x['S_TEST_METHOD_SPECIFICS'],
@@ -282,11 +284,11 @@ class TestMethod_Transformation:
                                                                                  x['BAP_SAP_DESCRIPTION'],
                                                                                  x['S_CHARACTERISTIC_SPECIFICS'],
                                                                                  True),
-                                                   axis=1)
+                                                   axis=1, result_type='reduce')
         comp_frame['PLVariant'] = 'Reportable'
         comp_frame['RefKey'] = comp.apply(
             lambda x: help.origin_number_combo(x[tm_origin], x[other_tm_num], x['S_TEST_METHOD_SPECIFICS'],
-                                               is_id=False), axis=1)
+                                               is_id=False), axis=1, result_type='reduce')
         comp_frame['Refsys'] = 'Compendia'
         comp_frame['DataType'] = comp.apply(lambda x: help.spec_check(x['S_TARGET'],
                                                                       x['LOWER_TARGET'],
@@ -297,7 +299,7 @@ class TestMethod_Transformation:
                                                                       x['LOWER_SPECIFICATION_LIMIT'],
                                                                       x['UNIT_OF_MEASURE'],
                                                                       x['REPORT_TO_NEAREST']),
-                                            axis=1)
+                                            axis=1, result_type='reduce')
 
         comp_frame['isCharacterDuplicate'] = comp['isCharacterDuplicate']
 
@@ -309,12 +311,13 @@ class TestMethod_Transformation:
             comp['S_CHARACTERISTIC'] + ' ' + comp['S_TEST_METHOD_SPECIFICS'],
             comp['S_CHARACTERISTIC'] + ' ' + comp['S_CHARACTERISTIC_SPECIFICS'])
 
-        # comp_frame['Parameter_Consumable_Instrument'] = comp_frame.apply(lambda x: x['Parameter_Consumable_Instrument'] + ' ' + x['S_TEST_METHOD_SPECIFICS'] if (x['isCharacterDuplicate'] == True & x['Parameter_Consumable_Instrument'] = 'Aflatoxin') else (x['Parameter_Consumable_Instrument']),axis=1)
+        # comp_frame['Parameter_Consumable_Instrument'] = comp_frame.apply(lambda x: x['Parameter_Consumable_Instrument'] + ' ' + x['S_TEST_METHOD_SPECIFICS'] if (x['isCharacterDuplicate'] == True & x['Parameter_Consumable_Instrument'] = 'Aflatoxin') else (x['Parameter_Consumable_Instrument']),axis=1 ,result_type='reduce')
         comp_frame['ParamSequence'] = comp['S_NO']
         comp_frame['Units'] = comp['UNIT_OF_MEASURE']
         comp_frame['DecimalPlace'] = comp.apply(
             lambda x: '' if x['REPORT_TO_NEAREST'] == '' else 0 if x['REPORT_TO_NEAREST'] == '1.0'
-            else 0 if x['REPORT_TO_NEAREST'] == '1' else str(x['REPORT_TO_NEAREST'])[::-1].find('.'), axis=1)
+            else 0 if x['REPORT_TO_NEAREST'] == '1' else str(x['REPORT_TO_NEAREST'])[::-1].find('.'), axis=1,
+            result_type='reduce')
         comp_frame['RefType'] = comp.apply(lambda x: help.spec_reftype(x['S_TARGET'],
                                                                        x['LOWER_TARGET'],
                                                                        x['UPPER_TARGET'],
@@ -324,7 +327,7 @@ class TestMethod_Transformation:
                                                                        x['LOWER_SPECIFICATION_LIMIT'],
                                                                        x['UNIT_OF_MEASURE'],
                                                                        x['REPORT_TO_NEAREST']),
-                                           axis=1)
+                                           axis=1, result_type='reduce')
         comp_frame['Department'] = comp['FP_SITECODE']
         comp_frame['JoinKey'] = comp['S_GCAS']
         comp_frame['JoinIndex'] = comp['index1']
@@ -350,7 +353,8 @@ class TestMethod_Transformation:
                                                                                               x['BAP_SAP_DESCRIPTION'],
                                                                                               x[
                                                                                                   'S_CHARACTERISTIC_SPECIFICS'],
-                                                                                              True), axis=1)
+                                                                                              True), axis=1,
+                                                                result_type='reduce')
         comp_special_frame['TestMethodDesc'] = comp_special.apply(lambda x: help.tm_comp_naming('USP',
                                                                                                 x[
                                                                                                     'S_TEST_METHOD_SPECIFICS'],
@@ -360,7 +364,8 @@ class TestMethod_Transformation:
                                                                                                     'BAP_SAP_DESCRIPTION'],
                                                                                                 x[
                                                                                                     'S_CHARACTERISTIC_SPECIFICS'],
-                                                                                                False), axis=1)
+                                                                                                False), axis=1,
+                                                                  result_type='reduce')
         comp_special_frame['ParameterListID'] = comp_special.apply(lambda x: help.tm_comp_naming('USP',
                                                                                                  x[
                                                                                                      'S_TEST_METHOD_SPECIFICS'],
@@ -370,7 +375,8 @@ class TestMethod_Transformation:
                                                                                                      'BAP_SAP_DESCRIPTION'],
                                                                                                  x[
                                                                                                      'S_CHARACTERISTIC_SPECIFICS'],
-                                                                                                 True), axis=1)
+                                                                                                 True), axis=1,
+                                                                   result_type='reduce')
         comp_special_frame['PLVariant'] = 'Reportable'
         # USP is the assumed arigin
         comp_special_frame['RefKey'] = 'USP' + ' ' + comp_special[other_tm_num]
@@ -384,18 +390,18 @@ class TestMethod_Transformation:
                                                                                       x['LOWER_SPECIFICATION_LIMIT'],
                                                                                       x['UNIT_OF_MEASURE'],
                                                                                       x['REPORT_TO_NEAREST']),
-                                                            axis=1)
+                                                            axis=1, result_type='reduce')
         comp_special_frame['isCharacterDuplicate'] = comp_special['isCharacterDuplicate']
         comp_special_frame['S_TEST_METHOD_SPECIFICS'] = comp_special['S_TEST_METHOD_SPECIFICS']
         comp_special_frame['Parameter_Consumable_Instrument'] = comp_special['S_CHARACTERISTIC'] + ' ' + comp_special[
             'S_CHARACTERISTIC_SPECIFICS']
-        # comp_special_frame['Parameter_Consumable_Instrument'] = comp_special_frame.apply(lambda x: x['Parameter_Consumable_Instrument'] if x['isCharacterDuplicate'] == False else (x['Parameter_Consumable_Instrument'] + ' ' + x['S_TEST_METHOD_SPECIFICS']),axis=1)
+        # comp_special_frame['Parameter_Consumable_Instrument'] = comp_special_frame.apply(lambda x: x['Parameter_Consumable_Instrument'] if x['isCharacterDuplicate'] == False else (x['Parameter_Consumable_Instrument'] + ' ' + x['S_TEST_METHOD_SPECIFICS']),axis=1 ,result_type='reduce')
         comp_special_frame['ParamSequence'] = comp_special['S_NO']
         comp_special_frame['Units'] = comp_special['UNIT_OF_MEASURE']
         comp_special_frame['DecimalPlace'] = comp_special.apply(
             lambda x: '' if x['REPORT_TO_NEAREST'] == '' else 0 if x['REPORT_TO_NEAREST'] == '1.0' else 0 if x[
                                                                                                                  'REPORT_TO_NEAREST'] == '1' else str(
-                x['REPORT_TO_NEAREST'])[::-1].find('.'), axis=1)
+                x['REPORT_TO_NEAREST'])[::-1].find('.'), axis=1, result_type='reduce')
         comp_special_frame['RefType'] = comp_special.apply(lambda x: help.spec_reftype(x['S_TARGET'],
                                                                                        x['LOWER_TARGET'],
                                                                                        x['UPPER_TARGET'],
@@ -405,7 +411,7 @@ class TestMethod_Transformation:
                                                                                        x['LOWER_SPECIFICATION_LIMIT'],
                                                                                        x['UNIT_OF_MEASURE'],
                                                                                        x['REPORT_TO_NEAREST']),
-                                                           axis=1)
+                                                           axis=1, result_type='reduce')
         comp_special_frame['Department'] = comp_special['FP_SITECODE']
         comp_special_frame['JoinKey'] = comp_special['S_GCAS']
         comp_special_frame['JoinIndex'] = comp_special['index1']
@@ -432,7 +438,8 @@ class TestMethod_Transformation:
         # Perform Test Method fields transformations specified for "other" methods
         other_frame['TestMethodID'] = other.apply(
             lambda x: help.other_tm_naming(x['S_CHARACTERISTIC'], x['S_CHARACTERISTIC_SPECIFICS'],
-                                           x['S_TEST_METHOD_SPECIFICS'], x['S_OTHER_TEST_METHOD_NUMBER']), axis=1)
+                                           x['S_TEST_METHOD_SPECIFICS'], x['S_OTHER_TEST_METHOD_NUMBER']), axis=1,
+            result_type='reduce')
         other_frame['TestMethodDesc'] = other_frame['TestMethodID']
         other_frame['ParameterListID'] = other_frame['TestMethodID']
         other_frame['PLVariant'] = 'Reportable'
@@ -447,7 +454,7 @@ class TestMethod_Transformation:
                                                                         x['LOWER_SPECIFICATION_LIMIT'],
                                                                         x['UNIT_OF_MEASURE'],
                                                                         x['REPORT_TO_NEAREST']),
-                                              axis=1)
+                                              axis=1, result_type='reduce')
         other_frame['Parameter_Consumable_Instrument'] = other['S_CHARACTERISTIC'] + ' ' + other[
             'S_CHARACTERISTIC_SPECIFICS']  # +(' ' + other['S_TEST_METHOD_SPECIFICS'])*other['isCharacterDuplicate'] # only applies to duplicate characteristics
         other_frame['ParamSequence'] = other['S_NO']
@@ -455,7 +462,7 @@ class TestMethod_Transformation:
         other_frame['DecimalPlace'] = other.apply(
             lambda x: '' if x['REPORT_TO_NEAREST'] == '' else 0 if x['REPORT_TO_NEAREST'] == '1.0' else 0 if x[
                                                                                                                  'REPORT_TO_NEAREST'] == '1' else str(
-                x['REPORT_TO_NEAREST'])[::-1].find('.'), axis=1)
+                x['REPORT_TO_NEAREST'])[::-1].find('.'), axis=1, result_type='reduce')
         other_frame['RefType'] = other.apply(lambda x: help.spec_reftype(x['S_TARGET'],
                                                                          x['LOWER_TARGET'],
                                                                          x['UPPER_TARGET'],
@@ -465,7 +472,7 @@ class TestMethod_Transformation:
                                                                          x['LOWER_SPECIFICATION_LIMIT'],
                                                                          x['UNIT_OF_MEASURE'],
                                                                          x['REPORT_TO_NEAREST']),
-                                             axis=1)
+                                             axis=1, result_type='reduce')
         other_frame['Department'] = other['FP_SITECODE']
         other_frame['JoinKey'] = other['S_GCAS']
         other_frame['JoinIndex'] = other['index1']
@@ -480,21 +487,21 @@ class TestMethod_Transformation:
         prefix = new_arr[((new_arr.TEST_METHOD_ORIGIN.isin(self.site_info.prefix_origin_list)) | \
                           (new_arr.S_OTHER_TEST_METHOD_NUMBER.isin(self.site_info.prefix_origin_list)))]
         prefix = prefix.assign(frame='prefix')
-        # Perform Test Method Field transformations that are unique to prefix (not compendia) methods 
+        # Perform Test Method Field transformations that are unique to prefix (not compendia) methods
         prefix_frame['TestMethodID'] = prefix.apply(lambda x: help.tm_prefix_naming(x[tm_origin],
                                                                                     x['S_TEST_METHOD_SPECIFICS'],
                                                                                     x[other_tm_num],
                                                                                     x['S_CHARACTERISTIC'],
                                                                                     x['S_CHARACTERISTIC_SPECIFICS'],
                                                                                     True),
-                                                    axis=1)
+                                                    axis=1, result_type='reduce')
         prefix_frame['TestMethodDesc'] = prefix.apply(lambda x: help.tm_prefix_naming(x[tm_origin],
                                                                                       x['S_TEST_METHOD_SPECIFICS'],
                                                                                       x[other_tm_num],
                                                                                       x['S_CHARACTERISTIC'],
                                                                                       x['S_CHARACTERISTIC_SPECIFICS'],
                                                                                       False),
-                                                      axis=1)
+                                                      axis=1, result_type='reduce')
         # Parameter List is same as test method ID
         prefix_frame['ParameterListID'] = prefix.apply(lambda x: help.tm_prefix_naming(x[tm_origin],
                                                                                        x['S_TEST_METHOD_SPECIFICS'],
@@ -502,12 +509,13 @@ class TestMethod_Transformation:
                                                                                        x['S_CHARACTERISTIC'],
                                                                                        x['S_CHARACTERISTIC_SPECIFICS'],
                                                                                        True),
-                                                       axis=1)
+                                                       axis=1, result_type='reduce')
         prefix_frame['PLVariant'] = 'Reportable'
         prefix_frame['RefKey'] = prefix.apply(
             lambda x: help.origin_number_combo(x[tm_origin], x[other_tm_num], x['S_TEST_METHOD_SPECIFICS'],
-                                               is_id=False), axis=1)
-        prefix_frame['Refsys'] = prefix.apply(lambda x: help.prefix_refsys(x[tm_origin], x[other_tm_num]), axis=1)
+                                               is_id=False), axis=1, result_type='reduce')
+        prefix_frame['Refsys'] = prefix.apply(lambda x: help.prefix_refsys(x[tm_origin], x[other_tm_num]), axis=1,
+                                              result_type='reduce')
         prefix_frame['DataType'] = prefix.apply(lambda x: help.spec_check(x['S_TARGET'],
                                                                           x['LOWER_TARGET'],
                                                                           x['UPPER_TARGET'],
@@ -517,7 +525,7 @@ class TestMethod_Transformation:
                                                                           x['LOWER_SPECIFICATION_LIMIT'],
                                                                           x['UNIT_OF_MEASURE'],
                                                                           x['REPORT_TO_NEAREST']),
-                                                axis=1)
+                                                axis=1, result_type='reduce')
         prefix_frame['Parameter_Consumable_Instrument'] = prefix['S_CHARACTERISTIC'] + ' ' + prefix[
             'S_CHARACTERISTIC_SPECIFICS']
         # (' ' + prefix['S_TEST_METHOD_SPECIFICS'])*prefix['isCharacterDuplicate']
@@ -527,7 +535,8 @@ class TestMethod_Transformation:
         prefix_frame['Units'] = prefix['UNIT_OF_MEASURE']
         prefix_frame['DecimalPlace'] = prefix.apply(
             lambda x: '' if x['REPORT_TO_NEAREST'] == '' else 0 if x['REPORT_TO_NEAREST'] == '1.0'
-            else 0 if x['REPORT_TO_NEAREST'] == '1' else str(x['REPORT_TO_NEAREST'])[::-1].find('.'), axis=1)
+            else 0 if x['REPORT_TO_NEAREST'] == '1' else str(x['REPORT_TO_NEAREST'])[::-1].find('.'), axis=1,
+            result_type='reduce')
         prefix_frame['RefType'] = prefix.apply(lambda x: help.spec_reftype(x['S_TARGET'],
                                                                            x['LOWER_TARGET'],
                                                                            x['UPPER_TARGET'],
@@ -537,7 +546,7 @@ class TestMethod_Transformation:
                                                                            x['LOWER_SPECIFICATION_LIMIT'],
                                                                            x['UNIT_OF_MEASURE'],
                                                                            x['REPORT_TO_NEAREST']),
-                                               axis=1)
+                                               axis=1, result_type='reduce')
         prefix_frame['Department'] = prefix['FP_SITECODE']
         prefix_frame['JoinKey'] = prefix['S_GCAS']
         prefix_frame['JoinIndex'] = prefix['index1']
@@ -547,9 +556,9 @@ class TestMethod_Transformation:
         prefix_frame['isCharacterStillDuplicate'] = prefix['isCharacterStillDuplicate']
         prefix_frame['frame'] = 'prefix'
 
-        # APPEND FRAMES TO CREATE TEST METHOD FRAME
-        tm_frame = tm_frame.append([enov_frame, comp_frame, comp_special_frame, other_frame, prefix_frame],
-                                   ignore_index=True)
+        # _append FRAMES TO CREATE TEST METHOD FRAME
+        tm_frame = tm_frame._append([enov_frame, comp_frame, comp_special_frame, other_frame, prefix_frame],
+                                    ignore_index=True)
         tm_frame = tm_frame.drop(['S_TEST_METHOD_SPECIFICS'], axis=1)
         tm_frame['orig_datatype'] = tm_frame['DataType']
 
@@ -576,12 +585,14 @@ class TestMethod_Transformation:
         max_desc_len = 80 - len(site_info.tm_version)
 
         # PERFORM TITLE CASING
-        tm_frame['TestMethodID'] = tm_frame.apply(lambda x: help.titleCase(x.TestMethodID, site_info, help), axis=1)
-        tm_frame['TestMethodDesc'] = tm_frame.apply(lambda x: help.titleCase(x.TestMethodDesc, site_info, help), axis=1)
+        tm_frame['TestMethodID'] = tm_frame.apply(lambda x: help.titleCase(x.TestMethodID, site_info, help), axis=1,
+                                                  result_type='reduce')
+        tm_frame['TestMethodDesc'] = tm_frame.apply(lambda x: help.titleCase(x.TestMethodDesc, site_info, help), axis=1,
+                                                    result_type='reduce')
         tm_frame['ParameterListID'] = tm_frame.apply(lambda x: help.titleCase(x.ParameterListID, site_info, help),
-                                                     axis=1)
+                                                     axis=1, result_type='reduce')
         tm_frame['Parameter_Consumable_Instrument'] = tm_frame.apply(
-            lambda x: help.titleCase(x.Parameter_Consumable_Instrument, site_info, help), axis=1)
+            lambda x: help.titleCase(x.Parameter_Consumable_Instrument, site_info, help), axis=1, result_type='reduce')
 
         # PERFORM COLUMN CLEANING
         tm_frame['TestMethodID'] = help.column_cleaner(site_info.cleaning, tm_frame, 'TestMethodID')
@@ -625,14 +636,14 @@ class TestMethod_Transformation:
     def decimal_max(self, tm_frame):
         # ---------------------------------------------------------------------------
         # DESCRIPTION: converts all decimal places for test method parameter list combos to the decimal place that is the highest
-        # INPUTS:  
+        # INPUTS:
         #     tm_frame - intermediate dataframe of enovia test methods
-        # OUTPUTS:   
+        # OUTPUTS:
         #     tm_frame - now with decimals updated
-        # NOTES: <any caveats to running of this script>  
-        # REVISION HISTORY  
-        # Name            Date         Reason    Github Commit  
-        # Patrick Bray    Jun- 2020   Created    UKN 
+        # NOTES: <any caveats to running of this script>
+        # REVISION HISTORY
+        # Name            Date         Reason    Github Commit
+        # Patrick Bray    Jun- 2020   Created    UKN
         # ---------------------------------------------------------------------------
         tm_frame_decimals = tm_frame[tm_frame['DecimalPlace'] != '']  # only target those decimals containing numbers
         tm_frame_no_decimals = tm_frame[tm_frame['DecimalPlace'] == '']  # opposite filter
@@ -690,7 +701,7 @@ class TestMethod_Transformation:
         '''
         Takes the input matching data for test methods and reformats it to align with
          the format of the not matched data.
-        This includes renaming fields as well as assigning method data from the destination db to 
+        This includes renaming fields as well as assigning method data from the destination db to
          values typically populated by the tool.
         NOTE: We do not use descriptions from the destination due to their irregularity.
         '''
@@ -766,7 +777,7 @@ class TestMethod_Transformation:
                 col: np.repeat(df[col].values, df[lst_cols[0]].str.len())
                 for col in idx_cols
             }).assign(**{col: np.concatenate(df[col].values) for col in lst_cols}) \
-                       .append(df.loc[lens == 0, idx_cols]).fillna(fill_value) \
+                       ._append(df.loc[lens == 0, idx_cols]).fillna(fill_value) \
                        .loc[:, df.columns]
 
     # Inner merge on two columns containing Regex
@@ -786,6 +797,7 @@ class TestMethod_Transformation:
         t1 = df2.iloc[list(df2_idx)].reset_index(drop=True)
         return pd.concat([t, t1], axis=1)
 
+
     def prime_key_prepper(self, source_data, model_methods):
         # PREPARE PRIME KEY MATCHING
         model_methods['WORKITEMDESCARRAY'] = model_methods['WORKITEMDESC'].str.split(',')
@@ -794,7 +806,7 @@ class TestMethod_Transformation:
         # make keyprime suitable for regex contains
         model_methods['KeyPrime'] = model_methods['KeyPrime'].str.strip()
         model_methods['regex'] = ".* " + model_methods['KeyPrime'] + " .*"
-        # concatenates all fields we will be searching for keywords in 
+        # concatenates all fields we will be searching for keywords in
         source_data['ID_Info'] = ' ' + source_data['BAT_SAP_DESCRIPTION'] + ' ' + source_data[
             'S_TEST_METHOD_SPECIFICS'] + ' ' + source_data['S_CHARACTERISTIC'] + ' '
         return source_data, model_methods
@@ -802,7 +814,7 @@ class TestMethod_Transformation:
     def remove_unwanted_key_words(self, input_frame):
         # removes (A) words and their commas from workitem desc in model methods
         input_frame['WORKITEMDESC'] = input_frame.apply(lambda x: re.sub(r'[\,] [\(]\D[\)]', '', x['WORKITEMDESC']),
-                                                        axis=1)
+                                                        axis=1, result_type='reduce')
         return input_frame
 
     def multi_word_matching(self, input_frame):
@@ -812,7 +824,7 @@ class TestMethod_Transformation:
         # creates necessary regex columns needed for match
         if len(input_frame) > 0:
             input_frame = self.secondary_keys_prepper(input_frame)
-            # define columns that consitute a unique tm or mm 
+            # define columns that consitute a unique tm or mm
             source_unique_cols = ['JoinIndex', 'JoinKey']
             model_unique_cols = ['WORKITEMID', 'WORKITEMDESC', 'PARAMID', 'ModelIndex']
             # group by with sum for re.match
@@ -894,7 +906,8 @@ class TestMethod_Transformation:
             # sepertes by count into single and multiple
             single_match_frame = dataframe[dataframe['unique_count'] <= 1]
             multiple_match_frame = dataframe[dataframe['unique_count'] > 1]
-            return single_match_frame.drop(['unique_count', 'unique'], axis=1), multiple_match_frame.drop(
+            return single_match_frame.drop(['unique_count', 'unique'], axis=1,
+                                           result_type='reduce'), multiple_match_frame.drop(
                 ['unique_count', 'unique'], axis=1)
 
     def secondary_keys_main(self, param_match):
@@ -929,7 +942,7 @@ class TestMethod_Transformation:
         # multiple_match_frame['PriorityPoints'] = multiple_match_frame.apply(lambda x: list(reversed(range(1,len(x['WORKITEMDESCARRAY'])+1))) , axis =1 )
         # ASSIGN PRIORITY LIST integers from 100 down that give priority to earlier words
         multiple_match_frame['PriorityPoints'] = multiple_match_frame.apply(
-            lambda x: list(reversed(range(100 - len(x['WORKITEMDESCARRAY']), 100))), axis=1)
+            lambda x: list(reversed(range(100 - len(x['WORKITEMDESCARRAY']), 100))), axis=1, result_type='reduce')
         # Input custom built explode (explodes off two columns simultaneously)
         multiple_match_frame = self.explode(multiple_match_frame, ['WORKITEMDESCARRAY_REGEX', 'PriorityPoints'],
                                             fill_value='')
@@ -938,7 +951,8 @@ class TestMethod_Transformation:
             'WORKITEMDESCARRAY_REGEX'].str.strip() + ' .*'
         # add column as re.match
         multiple_match_frame['WORKITEMDESCARRAY_REGEX_MATCH'] = multiple_match_frame.apply(
-            lambda x: bool(re.match(x['WORKITEMDESCARRAY_REGEX'].strip(), x['ID_Info'], re.IGNORECASE)), axis=1)
+            lambda x: bool(re.match(x['WORKITEMDESCARRAY_REGEX'].strip(), x['ID_Info'], re.IGNORECASE)), axis=1,
+            result_type='reduce')
         return multiple_match_frame
 
     def secondary_keys_matcher(self, multiple_match_frame):
@@ -968,7 +982,7 @@ class TestMethod_Transformation:
         multiple_match_frame = multiple_match_frame.drop(
             ['WORKITEMDESCARRAY_REGEX_MATCH_gb', 'WORKITEMDESCARRAY_REGEX', 'PriorityPoints',
              'WORKITEMDESCARRAY_REGEX_MATCH', 'WORKITEMDESCARRAY_REGEX_MATCH_gb', 'PriorityPointsTrue',
-             'PriorityPointsTrue_gb'], axis=1)
+             'PriorityPointsTrue_gb'], axis=1, result_type='reduce')
         multiple_match_frame = self.drop_duplicates_ignore_lists(multiple_match_frame)
 
         return multiple_match_frame
@@ -1115,7 +1129,7 @@ class TestMethod_Transformation:
         # multi_param_match = self.no_null_column_mapper(multi_param_match, enov_combine_columns, mm_combine_columns)
         # multi_param_match = self.units_mapper(multi_param_match)
 
-        # CREATES ROWS FOR MULTIPLE ENOVIA REPORTABLE PARAMETERS 
+        # CREATES ROWS FOR MULTIPLE ENOVIA REPORTABLE PARAMETERS
         # multi_enovia_add_frame = multi_param_match.drop_duplicates(['JoinIndex','JoinKey'])
         # multi_enovia_add_frame = self.modelDataDeleter(multi_enovia_add_frame, model_methods)
 
@@ -1128,7 +1142,7 @@ class TestMethod_Transformation:
 
     # 30APR2021 The query to search for suggested model methods will retun no rows.
     # Suggests Matches from Rows already existing in Sandbox
-    # requires the characteristic within the WORKITEMID And DESC 
+    # requires the characteristic within the WORKITEMID And DESC
     # also requires a paramID to Characterisitic Match
 
     def suggested_model_matcher(self, source_data, sbx_methods):
@@ -1172,14 +1186,14 @@ class TestMethod_Transformation:
         param_match['MM_MatchID'] = 'Suggested'
         # add together the partners and param match frames
         # NOTE multi param matches are not considered for suggested matches
-        suggested_partners_and_param = partners.append(param_match)
+        suggested_partners_and_param = partners._append(param_match)
 
         # splits out suggestions where one is found vs multiple
         single_match, multi_match = self.single_match_finder(suggested_partners_and_param,
                                                              ['JoinIndex', 'JoinKey', 'BAT_SAP_DESCRIPTION',
                                                               'S_TEST_METHOD_SPECIFICS', 'S_CHARACTERISTIC'],
                                                              'WORKITEMID')
-        # perform carry over of sandbox data       
+        # perform carry over of sandbox data
         mm_combine_columns_param = ['VARIANTID', 'WORKITEM_SEQUENCE', 'S_INSTRUMENTTYPE', 'USERSEQUENCE', 'PARAMID',
                                     'PARAMTYPE', 'NUMREPLICATES', 'ENTRYREFTYPEID', 'REPORTFLAG', 'MANDATORYFLAG',
                                     'CALCRULE', 'M_INSTRUMENTFIELDID', 'DATATYPES', 'M_DEFAULTVALUE']
@@ -1240,7 +1254,7 @@ class TestMethod_Transformation:
         no_param_match = multiple_match_frame[
             ~(multiple_match_frame['JoinIndex'].astype(str) + multiple_match_frame['JoinKey'].astype(str)).isin(
                 matched_on_params['JoinIndex'].astype(str) + matched_on_params['JoinKey'].astype(str))]
-        return single_match_frame_param, multiple_match_frame_param.append(no_param_match)
+        return single_match_frame_param, multiple_match_frame_param._append(no_param_match)
 
     def allPotentialMatchFinder(self, source_data, model_methods):
         # PRIME KEY PREPARATION
@@ -1268,7 +1282,7 @@ class TestMethod_Transformation:
         print('Multiple Matches after Param Preferencer: ',
               len(multiple_match_frame.drop_duplicates(['JoinIndex', 'JoinKey'])))
         # Join together single matches found in secondary keys to those found in parameters
-        single_match_frame = single_param_match_frame.append(single_key_match_frame)
+        single_match_frame = single_param_match_frame._append(single_key_match_frame)
         return single_match_frame, multiple_match_frame
 
     def model_matching_main(self, source_data, ev, help, wi_list, ui=False):
@@ -1286,13 +1300,13 @@ class TestMethod_Transformation:
         w.workitemid as workitemid,
         w.workitemdesc,
         pi.paramid
-        
+
         from workitem w
         join workitemitem wi on w.workitemid = wi.workitemid and w.workitemversionid = wi.workitemversionid
         join paramlist p on p.paramlistid = wi.keyid1 and p.variantid = wi.keyid3
         join paramlistitem pi on pi.paramlistid = p.paramlistid and p.variantid = pi.variantid
         where w.versionstatus not in ('E','A') and p.versionstatus not in ('E','A') and w.activeflag = 'Y' and p.activeflag = 'Y' and w.workitemid LIKE 'MODM%' and w.workitemid not like '%MODM_GENERAL%' and p.variantid like 'Reportable%'  
-    
+
         '''
         model_methods = self.help.sql_query_utility(sql)
         model_methods['ModelIndex'] = model_methods.index.astype(str)
@@ -1342,12 +1356,12 @@ class TestMethod_Transformation:
         return tm_frame
 
     def label_bonus_parameters(self, tm_frame):
-        # DESCRIPTION: Adds a label of 'Bonus Enovia Parameter' to each enovia parameter 
+        # DESCRIPTION: Adds a label of 'Bonus Enovia Parameter' to each enovia parameter
         # that was on the same method as a parameter that matched with a model
         # INPUT: tm_frame
         # OUTPUT:  tm_frame with 'Bonus Enovia Parameter' label added to MM_MatchID
-        # REVISION HISTORY  
-        # Name            Date         Reason    Github Commit  
+        # REVISION HISTORY
+        # Name            Date         Reason    Github Commit
         # Patrick Bray   7-Jan-2020    Created   Resolve defect ELE-61719
 
         # methods that have at least one match on a model
@@ -1361,14 +1375,14 @@ class TestMethod_Transformation:
         # ---------------------------------------------------------------------------
         # DESCRIPTION: creates a test method frame of all test methods that are eligible for model method pairing
         #               also merges in new_arr data encessary for model matching
-        # INPUTS:  
+        # INPUTS:
         #     tm_frame_merged - test method frame with all data, existing and new methods
         #     new_arr - enovia raw dataframe
-        # OUTPUTS:   
+        # OUTPUTS:
         #     tm_frame_merged - test method frame with vendor methods, existing methods, supplier methods and not_for_model_tm_ids removed
         # NOTES: this process has room for improvement
-        # REVISION HISTORY  
-        # Name            Date         Reason    Github Commit  
+        # REVISION HISTORY
+        # Name            Date         Reason    Github Commit
         # Patrick Bray   16-Sep-2020  Created    Clean Main Function
         # ---------------------------------------------------------------------------
 
@@ -1386,19 +1400,19 @@ class TestMethod_Transformation:
     def model_match_method_recovery(self, tm_frame_model_matched, tm_frame_merged):
         # ---------------------------------------------------------------------------
         # DESCRIPTION: recovers test methods that were filtered out in model_match_prepper function
-        # INPUTS:  
+        # INPUTS:
         #     tm_frame_model_matched - dataframe of test methods that were eligible for model methods, some with model methods attached
         #     tm_frame_merged - dataframe of all test methods that were present prior to filtering for model methods
-        # OUTPUTS:   
+        # OUTPUTS:
         #     tm_frame - input frame with filtered out methods appended
         # NOTES: this process has room for improvement
-        # REVISION HISTORY  
-        # Name            Date         Reason    Github Commit  
+        # REVISION HISTORY
+        # Name            Date         Reason    Github Commit
         # Patrick Bray   16-Sep-2020  Created    Clean Main Function
         # ---------------------------------------------------------------------------
         # not_for_model_tm_ids = ['Print Quality']
         # NOTE this logic must be reflected above in the function labeled model_match_prepper
-        tm_frame = tm_frame_model_matched.append(tm_frame_merged[(tm_frame_merged['match_bool'] == 'T')])
+        tm_frame = tm_frame_model_matched._append(tm_frame_merged[(tm_frame_merged['match_bool'] == 'T')])
 
         return tm_frame
 
@@ -1425,33 +1439,34 @@ class TestMethod_Transformation:
         tm_frame['TestMethodID'] = tm_frame['TestMethodID'].astype(str)
 
         tm_frame['QCB_PARAMLISTID'] = tm_frame.apply(lambda x: x['TestMethodID'] if (x['QCB_VARIANTID'] != '') else '',
-                                                     axis=1)
+                                                     axis=1, result_type='reduce')
 
         # Remove -V if the method does not match and isVendorMethod is true
-        # tm_frame['TestMethodID'] = tm_frame.apply(lambda x: x['TestMethodID'].replace('-V','') if ((x['match_bool'] != 'T') & (x['isVendorMethod'] == True) & (x['TestMethodID'].endswith('-V')) ) else x['TestMethodID'],axis=1)
-        # tm_frame['ParameterListID'] = tm_frame.apply(lambda x: x['ParameterListID'].replace('-V','') if ((x['match_bool'] != 'T') & (x['isVendorMethod'] == True) & (x['TestMethodID'].endswith('-V'))) else x['TestMethodID'],axis=1)
+        # tm_frame['TestMethodID'] = tm_frame.apply(lambda x: x['TestMethodID'].replace('-V','') if ((x['match_bool'] != 'T') & (x['isVendorMethod'] == True) & (x['TestMethodID'].endswith('-V')) ) else x['TestMethodID'],axis=1 ,result_type='reduce')
+        # tm_frame['ParameterListID'] = tm_frame.apply(lambda x: x['ParameterListID'].replace('-V','') if ((x['match_bool'] != 'T') & (x['isVendorMethod'] == True) & (x['TestMethodID'].endswith('-V'))) else x['TestMethodID'],axis=1 ,result_type='reduce')
         tm_frame['ParameterListID'] = tm_frame.apply(
             lambda x: x['TestMethodID'] if (x['TestMethodID'] != x['ParameterListID']) & (x['match_bool'] != 'T') else
-            x['ParameterListID'], axis=1)
-        # FIND AND REPLACE WORKITEMID in Calculations and Reflex Rules 
+            x['ParameterListID'], axis=1, result_type='reduce')
+        # FIND AND REPLACE WORKITEMID in Calculations and Reflex Rules
         tm_frame['WORKITEMITEMRULE'] = tm_frame.apply(
             lambda x: x['WORKITEMITEMRULE'].replace(x['WORKITEMID'], x['TestMethodID']) if (
                     (x['WORKITEMID'] != '') & (x['WORKITEMID'] in x['WORKITEMITEMRULE'])) else x[
-                'WORKITEMITEMRULE'], axis=1)
+                'WORKITEMITEMRULE'], axis=1, result_type='reduce')
         tm_frame['Calculation'] = tm_frame.apply(
             lambda x: x['Calculation'].replace(x['WORKITEMID'], x['TestMethodID']) if (
                     (x['WORKITEMID'] != '') & (x['WORKITEMID'] in x['Calculation'])) else x['Calculation'],
-            axis=1)  # TODO BANDAID SOLUTION # replaces those that are repeated a bunch of times with the default workitemrule
+            axis=1,
+            result_type='reduce')  # TODO BANDAID SOLUTION # replaces those that are repeated a bunch of times with the default workitemrule
         # tm_frame.loc[tm_frame['WORKITEMITEMRULE'].str.len() > 2000, 'WORKITEMITEMRULE'] = '''{"includerule":[{"includetimepoint":"includealways"}],"includerule(text)":" {{This Rule applies Always}}","reflexrule":[{"reflexruletype":"available","timepoint":"initially"}],"reflexrule(text)":" {{Make Available}} {{Initially}}"}'''
 
         # FIND AND REPLACE PARAMID PLACEHOLDER ON GENERIC MODEL in Reflex Rules and Calculations
         tm_frame['WORKITEMITEMRULE'] = tm_frame.apply(
             lambda x: x['WORKITEMITEMRULE'].replace('PLACEHOLDER', x['Parameter_Consumable_Instrument']) if (
                     (x['WORKITEMID'] == 'MODM_GENERAL_Interal/External') & (
-                    'PLACEHOLDER' in x['WORKITEMITEMRULE'])) else x['WORKITEMITEMRULE'], axis=1)
+                    'PLACEHOLDER' in x['WORKITEMITEMRULE'])) else x['WORKITEMITEMRULE'], axis=1, result_type='reduce')
         tm_frame['Calculation'] = tm_frame.apply(
             lambda x: x['Calculation'].replace('PLACEHOLDER', x['Parameter_Consumable_Instrument']) if (
-                    'PLACEHOLDER' in x['Calculation']) else x['Calculation'], axis=1)
+                    'PLACEHOLDER' in x['Calculation']) else x['Calculation'], axis=1, result_type='reduce')
 
         # Addressing the problem on RefType with TEKO source data
         tm_frame.loc[(tm_frame['DataType'] == 'V') & (tm_frame['frame'] == 'TEKO'), 'RefType'] = 'PassFail'
@@ -1462,9 +1477,10 @@ class TestMethod_Transformation:
 
         # Replacing "Reportable" hardcode part from ParamList and replace it with the value of PLVariant
         tm_frame['ParameterListDesc'] = tm_frame.apply(lambda x: x['ParameterListDesc'].replace('Reportable', ''),
-                                                       axis=1)
-        tm_frame['ParameterListDesc'] = tm_frame.apply(lambda x: x['ParameterListDesc'] + x['PLVariant'], axis=1)
-        # Trim length of parameter 
+                                                       axis=1, result_type='reduce')
+        tm_frame['ParameterListDesc'] = tm_frame.apply(lambda x: x['ParameterListDesc'] + x['PLVariant'], axis=1,
+                                                       result_type='reduce')
+        # Trim length of parameter
         tm_frame.loc[:, 'Parameter_Consumable_Instrument'] = tm_frame.Parameter_Consumable_Instrument.str.slice(0,
                                                                                                                 40 - len(
                                                                                                                     self.site_info.tm_version))
@@ -1488,7 +1504,7 @@ class TestMethod_Transformation:
         tm_frame.loc[:, 'Units'] = \
             tm_frame.groupby(['TestMethodID', 'ParameterListID', 'Parameter_Consumable_Instrument'])['Units'].transform(
                 lambda x: x.value_counts().index[0])
-        tm_frame = tm_frame.append(tm_frame_v)
+        tm_frame = tm_frame._append(tm_frame_v)
         return tm_frame
 
         # updates the versions of all refKeys in tm_frame to the latest version
@@ -1505,13 +1521,13 @@ class TestMethod_Transformation:
             tm_frame.loc[:, 'version'] = tm_frame.groupby(['TestMethodID'])['version'].transform('max')
             tm_frame.loc[:, 'RefKey'] = version_arrs[0] + '.' + tm_frame['version']
 
-        tm_frame_out = tm_frame.append(tm_frame_no_dot)
+        tm_frame_out = tm_frame._append(tm_frame_no_dot)
         tm_frame_out = tm_frame_out.fillna('')
 
         tm_frame_out['originalRefKey'] = tm_frame_in['RefKey']
         # TODO BANDAID SOLUTION
         tm_frame_out['RefKey'] = tm_frame_out.apply(lambda x: x['originalRefKey'] if x['RefKey'] == '' else x['RefKey'],
-                                                    axis=1)
+                                                    axis=1, result_type='reduce')
         return tm_frame_out
 
         # adds instrument and reagent information
@@ -1809,7 +1825,8 @@ class TestMethod_Transformation:
             tm_frame = tm_frame.reset_index(drop=True)
 
             tm_frame['match_bool'] = tm_frame.apply(lambda x: 'T' if ((x['_2ChangeExistingMethod_'] != 'N') and (
-                    x['_2ChangeExistingMethod_'] != '' or x['ExistingMethod(s)'] != '')) else '', axis=1)
+                    x['_2ChangeExistingMethod_'] != '' or x['ExistingMethod(s)'] != '')) else '', axis=1,
+                                                    result_type='reduce')
 
             tm_frame['_3Change Test Method ID_'] = tm_frame['_3Change Test Method ID_'].astype(str)
 
@@ -1817,14 +1834,15 @@ class TestMethod_Transformation:
             tm_frame['_2ChangeExistingMethod_'] = tm_frame.apply(lambda x: 'N' if (
                     (x['_3Change Test Method ID_'] != '') and (x['ExistingMethod(s)'] != '') and (
                     x['_2ChangeExistingMethod_'] != 'N') and (x['_2ChangeExistingMethod_'] != '')) else x[
-                '_2ChangeExistingMethod_'], axis=1)
+                '_2ChangeExistingMethod_'], axis=1, result_type='reduce')
 
             # THIS WILL BE USED TO MAKE NEW MATCH FRAME
             tm_frame['ExistingMethod(s)'] = tm_frame.apply(
                 lambda x: x['_2ChangeExistingMethod_'] if (x['_2ChangeExistingMethod_'] != '') & (
-                        x['_2ChangeExistingMethod_'] != 'N') else x['ExistingMethod(s)'], axis=1)
+                        x['_2ChangeExistingMethod_'] != 'N') else x['ExistingMethod(s)'], axis=1, result_type='reduce')
             tm_frame['ExistingMethod(s)'] = tm_frame.apply(
-                lambda x: '' if (x['_2ChangeExistingMethod_'] == 'N') else x['ExistingMethod(s)'], axis=1)
+                lambda x: '' if (x['_2ChangeExistingMethod_'] == 'N') else x['ExistingMethod(s)'], axis=1,
+                result_type='reduce')
 
             # Find methods that may have been created by the tool in previous loads but the match sheet had not rematched
             rematch_list = tm_frame.copy()
@@ -1834,10 +1852,10 @@ class TestMethod_Transformation:
             if not rematch_list.empty:
                 rematch_list['newtm'] = rematch_list.apply(
                     lambda x: x['TestMethodID'] if (x['_3Change Test Method ID_'] == '') else x[
-                        '_3Change Test Method ID_'], axis=1)
+                        '_3Change Test Method ID_'], axis=1, result_type='reduce')
                 rematch_list = rematch_list.fillna('')
 
-                tmIDSeries = rematch_list.apply(lambda x: x['newtm'], axis=1)
+                tmIDSeries = rematch_list.apply(lambda x: x['newtm'], axis=1, result_type='reduce')
                 tmID = self.help.generate_unique_sql_string(tmIDSeries, sep=',', are_strings=True)
                 tmID_sql = 'select distinct workitemid as newtm from workitem where workitemid IN ({0})'.format(tmID)
 
@@ -1852,7 +1870,7 @@ class TestMethod_Transformation:
                 # make match_bool = 'T'
                 tm_frame['temp_tm'] = tm_frame.apply(
                     lambda x: x['TestMethodID'] if (x['_3Change Test Method ID_'] == '') else x[
-                        '_3Change Test Method ID_'], axis=1)
+                        '_3Change Test Method ID_'], axis=1, result_type='reduce')
 
                 newmatch_tm = tm_frame.merge(tmID_drop, left_on=['temp_tm'], right_on=['NEWTM'], how='inner')
                 newmatch_tm['match_bool'] = 'T'
@@ -1866,9 +1884,9 @@ class TestMethod_Transformation:
                 tm_frame = pd.concat(frames)
                 tm_frame = tm_frame.reset_index(drop=True)
 
-                # tm_frame['match_bool'] = tm_frame.apply(lambda x: 'T' if ((x['match_bool'] != 'T') and ((x['_3Change Test Method ID_'] in (tmID_drop['WORKITEMID'])) or (x['TestMethodID'] in (tmID_drop['WORKITEMID'])))) else x['match_bool'],axis=1)
-                # tm_frame['ExistingMethod(s)'] = tm_frame.apply(lambda x: x['_3Change Test Method ID_'] if (x['match_bool'] == 'T') and (x['ExistingMethod(s)'] == '') and (x['_3Change Test Method ID_'] in (tmID_drop['WORKITEMID'])) else x['ExistingMethod(s)'],axis=1)
-                # tm_frame['ExistingMethod(s)'] = tm_frame.apply(lambda x: x['TestMethodID'] if (x['match_bool'] == 'T') and (x['ExistingMethod(s)'] == '') and (x['TestMethodID'] in (tmID_drop['WORKITEMID'])) else x['ExistingMethod(s)'],axis=1)
+                # tm_frame['match_bool'] = tm_frame.apply(lambda x: 'T' if ((x['match_bool'] != 'T') and ((x['_3Change Test Method ID_'] in (tmID_drop['WORKITEMID'])) or (x['TestMethodID'] in (tmID_drop['WORKITEMID'])))) else x['match_bool'],axis=1 ,result_type='reduce')
+                # tm_frame['ExistingMethod(s)'] = tm_frame.apply(lambda x: x['_3Change Test Method ID_'] if (x['match_bool'] == 'T') and (x['ExistingMethod(s)'] == '') and (x['_3Change Test Method ID_'] in (tmID_drop['WORKITEMID'])) else x['ExistingMethod(s)'],axis=1 ,result_type='reduce')
+                # tm_frame['ExistingMethod(s)'] = tm_frame.apply(lambda x: x['TestMethodID'] if (x['match_bool'] == 'T') and (x['ExistingMethod(s)'] == '') and (x['TestMethodID'] in (tmID_drop['WORKITEMID'])) else x['ExistingMethod(s)'],axis=1 ,result_type='reduce')
 
             # TM Frame output with new match_bool filled in
             tm_frame = tm_frame.fillna('')
@@ -1882,7 +1900,7 @@ class TestMethod_Transformation:
             tm_mod = arr.reset_index(drop=True)
             tm_mod = tm_mod.fillna('')
 
-            # #Prepare Data Frame to append to pickle file
+            # #Prepare Data Frame to _append to pickle file
             # df = tm_mod.drop_duplicates(['TestMethodID','Parameter_Consumable_Instrument','ExistingMethod(s)'])[['TestMethodID','Parameter_Consumable_Instrument','ExistingMethod(s)']]
             # df = df.fillna('')
             # df = df[df['ExistingMethod(s)' != '']]
@@ -1938,7 +1956,7 @@ class TestMethod_Transformation:
                         'DestructiveTest', 'ContainerReuseTest', 'Refsys', 'frame', 'match_bool', 'JoinIndex',
                         'JoinKey', 'ExistingMethod(s)', 'GeneratedTMID', 'GeneratedTMID2', 'InputTMID']
             print('order pass', order_tm['TestMethodVersionID'])
-            tm_mod = tm_mod.reindex(order_tm, axis=1)
+            tm_mod = tm_mod.reindex(order_tm, axis=1, result_type='reduce')
 
             wi_id_str = self.help.generate_unique_sql_string(match_ids['ExistingMethod(s)'], sep=',', are_strings=True)
             sql = '''
@@ -2032,38 +2050,38 @@ class TestMethod_Transformation:
             # FIND AND REPLACE TestMethodID in Calculations and Reflex Rules with new ID
             tm_frame['WORKITEMITEMRULE'] = tm_frame.apply(
                 lambda x: x['WORKITEMITEMRULE'].replace(x['TestMethodID'], x['_3Change Test Method ID_']) if (
-                        x['_3Change Test Method ID_'] != '') else x['WORKITEMITEMRULE'], axis=1)
+                        x['_3Change Test Method ID_'] != '') else x['WORKITEMITEMRULE'], axis=1, result_type='reduce')
             tm_frame['Calculation'] = tm_frame.apply(
                 lambda x: x['Calculation'].replace(x['TestMethodID'], x['_3Change Test Method ID_']) if (
-                        x['_3Change Test Method ID_'] != '') else x['Calculation'], axis=1)
+                        x['_3Change Test Method ID_'] != '') else x['Calculation'], axis=1, result_type='reduce')
 
             # # FIND AND REPLACE PARAMETER_CONSUMABLE_INSTRUMENTL in Reflex Rules and Calculations with new Param
             # tm_frame['paramrule'] = "}" + tm_frame['Parameter_Consumable_Instrument'] + "("
-            # tm_frame['WORKITEMITEMRULE'] = tm_frame.apply(lambda x: x['WORKITEMITEMRULE'].replace(x['Parameter_Consumable_Instrument'],x['_4Change Parameter ID_']) if ((x['_4Change Parameter ID_'] != '') & (x['paramrule'] in x['WORKITEMITEMRULE'])) else x['WORKITEMITEMRULE'],axis=1)
+            # tm_frame['WORKITEMITEMRULE'] = tm_frame.apply(lambda x: x['WORKITEMITEMRULE'].replace(x['Parameter_Consumable_Instrument'],x['_4Change Parameter ID_']) if ((x['_4Change Parameter ID_'] != '') & (x['paramrule'] in x['WORKITEMITEMRULE'])) else x['WORKITEMITEMRULE'],axis=1 ,result_type='reduce')
             # tm_frame['paramcalc'] = "[" + tm_frame['Parameter_Consumable_Instrument'] + ";"
             # tm_frame['paramcalc2'] = "|" + tm_frame['Parameter_Consumable_Instrument'] + ";"
-            # tm_frame['Calculation'] = tm_frame.apply(lambda x: x['Calculation'].replace(x['Parameter_Consumable_Instrument'],x['_4Change Parameter ID_']) if (x['_4Change Parameter ID_'] != '') & ((x['paramcalc'] in x['Calculation']) | (x['paramcalc2'] in x['Calculation'])) else x['Calculation'],axis=1)
+            # tm_frame['Calculation'] = tm_frame.apply(lambda x: x['Calculation'].replace(x['Parameter_Consumable_Instrument'],x['_4Change Parameter ID_']) if (x['_4Change Parameter ID_'] != '') & ((x['paramcalc'] in x['Calculation']) | (x['paramcalc2'] in x['Calculation'])) else x['Calculation'],axis=1 ,result_type='reduce')
 
             # Replace Test Method ID and Parameter ID
             tm_frame['TestMethodID'] = tm_frame.apply(
                 lambda x: x['_3Change Test Method ID_'] if (x['_3Change Test Method ID_'] != '') & (
-                        x['match_bool'] != 'T') else x['TestMethodID'], axis=1)
+                        x['match_bool'] != 'T') else x['TestMethodID'], axis=1, result_type='reduce')
             tm_frame['ParameterListID'] = tm_frame.apply(
                 lambda x: x['_3Change Test Method ID_'] if (x['_3Change Test Method ID_'] != '') & (
-                        x['match_bool'] != 'T') else x['ParameterListID'], axis=1)
+                        x['match_bool'] != 'T') else x['ParameterListID'], axis=1, result_type='reduce')
             tm_frame['Parameter_Consumable_Instrument'] = tm_frame.apply(
                 lambda x: x['_4Change Parameter ID_'] if (x['_4Change Parameter ID_'] != '') & (
-                        x['match_bool'] != 'T') else x['Parameter_Consumable_Instrument'], axis=1)
+                        x['match_bool'] != 'T') else x['Parameter_Consumable_Instrument'], axis=1, result_type='reduce')
 
             # replace tm desc, refkey, refsys
             tm_frame['TestMethodDesc'] = tm_frame.apply(
                 lambda x: x['NewTMDesc'] if (x['NewTMDesc'] != x['TestMethodDesc'] and x['NewTMDesc'] != '') else x[
-                    'TestMethodDesc'], axis=1)
-            # tm_frame['TestMethodDesc'] = tm_frame.apply(lambda x: x['TestMethodID'] if (x['_3Change Test Method ID_'] != '') & (x['NewTMDesc'] == x['TestMethodDesc']) else x['TestMethodDesc'], axis=1)
+                    'TestMethodDesc'], axis=1, result_type='reduce')
+            # tm_frame['TestMethodDesc'] = tm_frame.apply(lambda x: x['TestMethodID'] if (x['_3Change Test Method ID_'] != '') & (x['NewTMDesc'] == x['TestMethodDesc']) else x['TestMethodDesc'], axis=1 ,result_type='reduce')
             tm_frame['Refsys'] = tm_frame.apply(lambda x: x['Procedure Source'] if (x['frame'] != 'enov') and (
-                    x['RefKey'] != x['Procedure Source']) else x['RefKey'], axis=1)
+                    x['RefKey'] != x['Procedure Source']) else x['RefKey'], axis=1, result_type='reduce')
             tm_frame['RefKey'] = tm_frame.apply(lambda x: x['Procedure Number'] if (x['frame'] != 'enov') and (
-                    x['Refsys'] != x['Procedure Number']) else x['Refsys'], axis=1)
+                    x['Refsys'] != x['Procedure Number']) else x['Refsys'], axis=1, result_type='reduce')
 
             # tm_frame = tm_frame.drop(columns = ['_3Change Test Method ID_','NewTMDesc','Procedure Source','Procedure Number','ExistingMethod(s)','_2ChangeExistingMethod_'])
             tm_frame = self.parameterlistdesc_uniformity(tm_frame)
@@ -2124,7 +2142,7 @@ class TestMethod_Transformation:
                                                                 qcmethod)
             approved_mm_match_out['DataType'] = approved_mm_match_out.apply(
                 lambda x: 'A' if ((x['WORKITEMID'] != '') and (x['MM_MatchID'] == 'Param Match')) else x['DataType'],
-                axis=1)
+                axis=1, result_type='reduce')
 
             # Generic Model Matching "MODM_GENERAL_Internal/External"
             tm_frame_PO = tm_generic_models[(tm_generic_models['VARIANTID'] == 'Performance Options')]
@@ -2164,7 +2182,7 @@ class TestMethod_Transformation:
             tm_frame_R = tm_frame_R.fillna('')
             model_generic_frame = pd.concat([tm_frame_PO, tm_frame_ROI, tm_frame_R], ignore_index=True)
 
-            # Append Generic, approved, and Matched methods
+            # _append Generic, approved, and Matched methods
             frames = [model_generic_frame, approved_mm_match_out, tm_frame_not_touched]
             tm_frame = pd.concat(frames)
             tm_frame = self.label_bonus_parameters(tm_frame)
@@ -2172,7 +2190,8 @@ class TestMethod_Transformation:
                 columns=['VARIANTID', 'BAT_SAP_DESCRIPTION', 'S_TEST_METHOD_SPECIFICS', 'S_CHARACTERISTIC', 'index1',
                          'S_GCAS'])  # tm_frame = self.create_PLSequence(tm_frame)
 
-        tm_frame['ParameterListDesc'] = tm_frame.apply(lambda x: x['TestMethodID'] + x['PLVariant'], axis=1)
+        tm_frame['ParameterListDesc'] = tm_frame.apply(lambda x: x['TestMethodID'] + x['PLVariant'], axis=1,
+                                                       result_type='reduce')
         print('Model Choice Done')
         return tm_frame.fillna('')
 
@@ -2208,7 +2227,7 @@ class TestMethod_Transformation:
             tm_match_rev.loc[tm_match_rev['Approve Match'] != 'Y', 'Approve Match'] = 'N'
             tm_match_app = tm_match_rev[tm_match_rev['Approve Match'] == 'Y']
         order_tm_match = ['Incoming Method ID', 'Incoming Reportable Parameter', 'Existing Method ID']
-        tm_match_app = tm_match_app.reindex(order_tm_match, axis=1)
+        tm_match_app = tm_match_app.reindex(order_tm_match, axis=1, result_type='reduce')
 
         # Group by methods matched
         tm_match_app = tm_match_app.groupby(['Incoming Method ID', 'Incoming Reportable Parameter'])[
@@ -2242,7 +2261,7 @@ class TestMethod_Transformation:
                         'UPPER TARGET', 'UPPER RRL', 'UPPER SPECIFICATION LIMIT', 'UNIT_OF_MEASURE',
                         'REPORT_TO_NEAREST', 'PLANT TESTING LEVEL', 'PLANT TESTING RETESTING',
                         'REPORT TYPE', 'ACTION REQUIRED', 'CRITICALITY FACTOR', 'BASIS', 'JoinIndex', 'JoinKey']
-        review_output = review_output.reindex(order_tm_rev, axis=1)
+        review_output = review_output.reindex(order_tm_rev, axis=1, result_type='reduce')
 
         review_output = review_output.drop_duplicates(
             ['FP GCAS', 'PART GCAS', 'PART TYPE', 'PART DESCRIPTION', 'Source Label(s)', 'isVendorMethod(0No,1Yes)',
@@ -2333,7 +2352,7 @@ class TestMethod_Transformation:
         review_frame['Parameter ID'] = review_frame['Parameter ID'].str.strip()
         tm_frame['Parameter_Consumable_Instrument'] = tm_frame['Parameter_Consumable_Instrument'].str.strip()
         tm_frame['match_bool'] = tm_frame.apply(lambda x: 'T' if (x['Test Method ID'] != x['TestMethodID']) else '',
-                                                axis=1)
+                                                axis=1, result_type='reduce')
         # help.excel(tm_frame,'CHOICE_tmframe_newMatchBool')
 
         # multiple matches splitting on |
@@ -2385,7 +2404,7 @@ class TestMethod_Transformation:
                     'SeparateContainersperRepeat', 'DefaultofRepeats', 'DestructiveTest', 'ContainerReuseTest',
                     'Refsys', 'frame', 'match_bool', 'JoinIndex', 'JoinKey', 'Test Method ID', 'TestMethod Desc',
                     'Model Assigned', 'Procedure Source', 'Procedure Number', 'Parameter ID']
-        tm_mod = tm_mod.reindex(order_tm, axis=1)
+        tm_mod = tm_mod.reindex(order_tm, axis=1, result_type='reduce')
 
         wi_id_str = help.generate_unique_sql_string(match_ids['Test Method ID'], sep=',', are_strings=True)
         sql = '''
@@ -2448,40 +2467,42 @@ class TestMethod_Transformation:
         # FIND AND REPLACE TestMethodID in Calculations and Reflex Rules with new ID
         tm_frame['WORKITEMITEMRULE'] = tm_frame.apply(
             lambda x: x['WORKITEMITEMRULE'].replace(x['TestMethodID'], x['Test Method ID']) if (
-                    x['Test Method ID'] != x['TestMethodID']) else x['WORKITEMITEMRULE'], axis=1)
+                    x['Test Method ID'] != x['TestMethodID']) else x['WORKITEMITEMRULE'], axis=1, result_type='reduce')
         tm_frame['Calculation'] = tm_frame.apply(
             lambda x: x['Calculation'].replace(x['TestMethodID'], x['Test Method ID']) if (
-                    x['Test Method ID'] != x['TestMethodID']) else x['Calculation'], axis=1)
+                    x['Test Method ID'] != x['TestMethodID']) else x['Calculation'], axis=1, result_type='reduce')
         # FIND AND REPLACE PARAMETER_CONSUMABLE_INSTRUMENTL in Reflex Rules and Calculations with new Param
         tm_frame['WORKITEMITEMRULE'] = tm_frame.apply(
             lambda x: x['WORKITEMITEMRULE'].replace(x['Parameter_Consumable_Instrument'], x['Parameter ID']) if (
                     (x['Parameter ID'] != x['Parameter_Consumable_Instrument']) & (
-                    x['Parameter ID'] in x['WORKITEMITEMRULE'])) else x['WORKITEMITEMRULE'], axis=1)
+                    x['Parameter ID'] in x['WORKITEMITEMRULE'])) else x['WORKITEMITEMRULE'], axis=1,
+            result_type='reduce')
         tm_frame['Calculation'] = tm_frame.apply(
             lambda x: x['Calculation'].replace(x['Parameter_Consumable_Instrument'], x['Parameter ID']) if (
-                    x['Parameter ID'] in x['Calculation']) else x['Calculation'], axis=1)
+                    x['Parameter ID'] in x['Calculation']) else x['Calculation'], axis=1, result_type='reduce')
         tm_frame['RefKey'] = tm_frame.apply(
             lambda x: x['Procedure Source'] if (x['frame'] != 'enov') and (x['RefKey'] != x['Procedure Source']) else x[
-                'RefKey'], axis=1)
+                'RefKey'], axis=1, result_type='reduce')
         tm_frame['Refsys'] = tm_frame.apply(
             lambda x: x['Procedure Number'] if (x['frame'] != 'enov') and (x['Refsys'] != x['Procedure Number']) else x[
-                'Refsys'], axis=1)
+                'Refsys'], axis=1, result_type='reduce')
 
         # tm_frame = tm_frame.drop('TestMethodID', 'TestMethodDesc', '')
         tm_frame['TestMethodID'] = tm_frame.apply(
-            lambda x: x['Test Method ID'] if x['TestMethodID'] != x['Test Method ID'] else x['TestMethodID'], axis=1)
+            lambda x: x['Test Method ID'] if x['TestMethodID'] != x['Test Method ID'] else x['TestMethodID'], axis=1,
+            result_type='reduce')
         tm_frame['TestMethodDesc'] = tm_frame.apply(
             lambda x: x['TestMethod Desc'] if x['TestMethodDesc'] != x['TestMethod Desc'] else x['TestMethodDesc'],
-            axis=1)
+            axis=1, result_type='reduce')
         tm_frame = self.parameterlistdesc_uniformity(tm_frame)
         # help.excel(tm_frame,"tm_frame_check")
         print("** Just completed replacing TM, ParamID **")
-        # tm_frame, match_frame = self.choice_rematch_ex(tm_frame, match_frame, new_arr)     
+        # tm_frame, match_frame = self.choice_rematch_ex(tm_frame, match_frame, new_arr)
         # Renames test methods, refkey, tmdescription
         # tm_frame = self.choice_tmparamid_ex(tm_frame)
         # Assigns New Models
         model = tm_frame[tm_frame['Model Assigned'] != '']
-        # Prepare tm_frame + matches 
+        # Prepare tm_frame + matches
         # Remove Model Rows
         tm_frame = tm_frame[(tm_frame['MM_MatchID'] != 'Partners') & \
                             (tm_frame['MM_MatchID'] != 'Non Partner') & \
@@ -2522,7 +2543,7 @@ class TestMethod_Transformation:
                         'JoinIndex', 'JoinKey', 'isCharacterStillDuplicate', 'isMatchModel', 'orig_datatype',
                         'orig_TestMethodID', 'orig_Param_Cons_ins', 'orig_TestMethodDesc', 'orig_RefKey', 'orig_RefSys',
                         'Model Assigned']
-        tm_frame = tm_frame.reindex(order_tm_mod, axis=1)
+        tm_frame = tm_frame.reindex(order_tm_mod, axis=1, result_type='reduce')
         # ch_mod = review_frame.fillna('')
         # help.excel(tm_frame,"tm_frame_chcek0")
 
@@ -2535,10 +2556,11 @@ class TestMethod_Transformation:
         # replace workitemid with value in change model assigned
         tm_frame['WORKITEMID'] = tm_frame.apply(
             lambda x: x['Model Assigned'] if ((x['Model Assigned'] != '') and (x['Model Assigned'] != 'nan')) else x[
-                'WORKITEMID'], axis=1)
-        # tm_frame['WORKITEMID'] = tm_frame.apply(lambda x: x['_5Change Model Assigned_'] if ((x['_5Change Model Assigned_'] != '') and (x['_5Change Model Assigned_'] != 'nan')) else x['WORKITEMID'],axis=1)
+                'WORKITEMID'], axis=1, result_type='reduce')
+        # tm_frame['WORKITEMID'] = tm_frame.apply(lambda x: x['_5Change Model Assigned_'] if ((x['_5Change Model Assigned_'] != '') and (x['_5Change Model Assigned_'] != 'nan')) else x['WORKITEMID'],axis=1 ,result_type='reduce')
         tm_frame['WORKITEMID'] = tm_frame.apply(
-            lambda x: 'MODM_GENERAL_Internal/External' if (x['WORKITEMID'] == '') else x['WORKITEMID'], axis=1)
+            lambda x: 'MODM_GENERAL_Internal/External' if (x['WORKITEMID'] == '') else x['WORKITEMID'], axis=1,
+            result_type='reduce')
         # help.excel(tm_frame,"tm_frame_chcek1")
         # MODEL MATCHING MAIN
         tm_frame = self.model_match_prepper(tm_frame, new_arr)
@@ -2554,7 +2576,7 @@ class TestMethod_Transformation:
         new_model_met = self.ev.sandbox_pull_no_trn(id_str)
         new_model_met['ModelIndex'] = new_model_met.index.astype(str)
 
-        # MERGE PULLED SOURCE DATA WITH TM_FRAME 
+        # MERGE PULLED SOURCE DATA WITH TM_FRAME
         new_model_met = pd.merge(tm_frame, new_model_met, left_on=['WORKITEMID'], right_on=['WORKITEMID'], how='inner')
 
         # SPLIT INTO GENERIC AND NON-GENERIC
@@ -2580,7 +2602,7 @@ class TestMethod_Transformation:
                                                             qcmethod)
         approved_mm_match_out['DataType'] = approved_mm_match_out.apply(
             lambda x: 'A' if ((x['WORKITEMID'] != '') and (x['MM_MatchID'] == 'Param Match')) else x['DataType'],
-            axis=1)
+            axis=1, result_type='reduce')
 
         # Generic Model Matching "MODM_GENERAL_Internal/External"
         tm_frame_PO = tm_generic_models[(tm_generic_models['VARIANTID'] == 'Performance Options')]
@@ -2617,7 +2639,7 @@ class TestMethod_Transformation:
         tm_frame_R = tm_frame_R.fillna('')
         model_generic_frame = pd.concat([tm_frame_PO, tm_frame_ROI, tm_frame_R], ignore_index=True)
 
-        # Append Generic, approved, and Matched methods
+        # _append Generic, approved, and Matched methods
         # help.excel(approved_mm_match_out,'MOD_approved_mm_match_out')
         frames = [model_generic_frame, approved_mm_match_out, tm_frame_not_touched]
         tm_frame = pd.concat(frames)
@@ -2647,7 +2669,7 @@ class TestMethod_Transformation:
         master_frame = master_frame.drop(
             columns=['PART_DESC', 'PART_TYPE', 'JoinKey', 'JoinIndex', 'index1', 'S_GCAS', 'isCharacterDuplicate',
                      'isVendorMethod', 'isInternalMethod', 'isCharacterStillDuplicate'],
-            axis=1)  # ,'NAME','REVISION','BAP_VERSION','BAP_TYPE','BAP_DESCRIPTION','BAP_SAP_DESCRIPTION','PRODUCT_CATEGORY_PLATFORM','SEGMENT','BAP_SAP_TYPE','BAP_STATUS','BRAND','AUTHORIZED_TO_PRODUCE','AUTHORIZED_TO_USE','AUTHORIZED','ACTIVATED',],axis=1)
+            axis=1)  # ,'NAME','REVISION','BAP_VERSION','BAP_TYPE','BAP_DESCRIPTION','BAP_SAP_DESCRIPTION','PRODUCT_CATEGORY_PLATFORM','SEGMENT','BAP_SAP_TYPE','BAP_STATUS','BRAND','AUTHORIZED_TO_PRODUCE','AUTHORIZED_TO_USE','AUTHORIZED','ACTIVATED',],axis=1 ,result_type='reduce')
         master_frame = master_frame.drop_duplicates().fillna('')
         # Future Release pull from saved masters and provide "defaults"
         # sql = 'select * from a_master_remove where MASTER_GCAS,MASTER_VERSION IN ({})'.format_sql
@@ -2734,7 +2756,7 @@ class TestMethod_Transformation:
 
     def main_tmrev_stage(self, tm_frame):
         # Prepare Output for Main Review Page (No Matches, No Masters)
-        # drops columns and duplicates removes matches 
+        # drops columns and duplicates removes matches
         main_tmrev = tm_frame[(tm_frame['match_bool'] != 'T') & (tm_frame['MASTER_GCAS'] == '')]
         main_tmrev = main_tmrev[['PART_TYPE', 'JoinKey', 'PART_DESC', 'TestMethodID', 'Parameter_Consumable_Instrument',
                                  'source_label_s_field', 'TestMethodDesc', 'RefKey', 'Refsys', 'GeneratedTMID',
@@ -2749,7 +2771,7 @@ class TestMethod_Transformation:
         # set tm_a to merge with master frame to reassign join keys
         tm_frame_a = tm_frame[(tm_frame['MASTER_GCAS'] != '') & (tm_frame['match_bool'] != 'T')]
 
-        # Matches to append at the end
+        # Matches to _append at the end
         tm_frame_c = tm_frame[(tm_frame['match_bool'] == 'T')]
 
         # Main merge
@@ -2792,7 +2814,7 @@ class TestMethod_Transformation:
 
     def tmid_verify(self, tm_frame):
         # Prevents user from exiting the test method review page until the issues are resolved
-        # # Verify that the tm_id is 40characters, does not already exist in target env, ParamID is under 40 characters
+        # # Verify that the tm_id is 40characters, does not already exist in target .env, ParamID is under 40 characters
         pl_id_str = self.help.generate_unique_sql_string(tm_frame.TestMethodID, sep=',', are_strings=True)
         sqlpl = ''' select distinct PARAMLISTID as ID, ACTIVEFLAG as MD_ACTIVEFLAG, 'PARAMLIST' 
                     from paramlist where PARAMLISTID in ({0})

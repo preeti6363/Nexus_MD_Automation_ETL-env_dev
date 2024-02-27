@@ -65,7 +65,7 @@ class TM_Template_Verification:
 
     def parent_field_verify(self, df, violations_frame, table_name, field_name, column_name):
         #---------------------------------------------------------------------------
-        # DESCRIPTION: append to the violations dataframe the rows in df that don't have a parent key (column_name, field_name) in the destination (table_name)
+        # DESCRIPTION: _append to the violations dataframe the rows in df that don't have a parent key (column_name, field_name) in the destination (table_name)
         # INPUTS:
         #       df - template dataframe
         #       violations_frame - dataframe of violations in df so far
@@ -87,12 +87,12 @@ class TM_Template_Verification:
         #new_violators = df[~df[column_name].isin(id_series[field_name])]
         # label the violations with the violation found
         new_violators['ViolationID'] = 'Parent key does not exist in ' + table_name + ' table.\n ' + column_name + ' should match an existing item in the ' + field_name + ' field'
-        # append the new violations to the violations frame
-        violations_frame = violations_frame.append(new_violators)
+        # _append the new violations to the violations frame
+        violations_frame = violations_frame._append(new_violators)
         return violations_frame
 
     def active_parent_field_verify(self, df, violations_frame, table_name, field_name, column_name, inactive_where_clause, active_where_clause):
-        # DESCRIPTION: append to the violations dataframe the rows in df that don't have a parent key (column_name, field_name) ACTIVE in the destination (table_name)
+        # DESCRIPTION: _append to the violations dataframe the rows in df that don't have a parent key (column_name, field_name) ACTIVE in the destination (table_name)
         # INPUTS:
         #       df - template dataframe
         #       violations_frame - dataframe of violations in df so far
@@ -122,8 +122,8 @@ class TM_Template_Verification:
         new_violators = df[df[column_name].isin(id_series)]
         # label the violations with the violation found
         new_violators['ViolationID'] = 'Parent key in ' + table_name + ' table is inactive.\n ' + column_name + ' must match an active item in ' + field_name + ' field'
-        # append the new violations to the violations frame
-        violations_frame = violations_frame.append(new_violators)
+        # _append the new violations to the violations frame
+        violations_frame = violations_frame._append(new_violators)
         return violations_frame
 
     def parent_field_verify_driver(self, df, violations_frame):
@@ -173,7 +173,7 @@ class TM_Template_Verification:
     def existing_field_verify(self, df, violations_frame, table_name, field_name, column_name, column_version, md_type):
         # Unused as of 10/28/2020
         #---------------------------------------------------------------------------
-        # DESCRIPTION: append to the violations dataframe the rows in df that already exist in destination db
+        # DESCRIPTION: _append to the violations dataframe the rows in df that already exist in destination db
         # INPUTS:
         #       df - template dataframe
         #       violations_frame - dataframe of violations in df so far
@@ -198,12 +198,12 @@ class TM_Template_Verification:
         new_violators = df[df[column_name].isin(id_series[field_name])]
         # label the violations with the violation found
         new_violators['ViolationID'] = md_type + ' to load exists in the ' + table_name + ' table.\n ' + column_name + ' should not add to any ' + md_type + ' in the ' + field_name + ' field'
-        # append the new violations to the violations frame
-        violations_frame = violations_frame.append(new_violators)
+        # _append the new violations to the violations frame
+        violations_frame = violations_frame._append(new_violators)
         return violations_frame
 
     def model_method_verify(self, df, violations_frame):
-        # DESCRIPTION: append to the violations dataframe the rows in df that contain a model method that is not valid
+        # DESCRIPTION: _append to the violations dataframe the rows in df that contain a model method that is not valid
         # INPUTS:
         #       df - template dataframe
         #       violations_frame - dataframe of violations in df so far
@@ -222,8 +222,8 @@ class TM_Template_Verification:
         new_violators = df[~df['Model Method ID'].isin(model_methods['WORKITEMID'])]
         # write error message
         new_violators['ViolationID'] = new_violators['Model Method ID'] + ' is not a valid model method'
-        # append to violations dataframe
-        violations_frame = violations_frame.append(new_violators)
+        # _append to violations dataframe
+        violations_frame = violations_frame._append(new_violators)
         return violations_frame
 
     def load_template_verify(self, tm_template_frame):

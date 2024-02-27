@@ -111,13 +111,17 @@ class Matching_Engine:
         '''.format(applysql)
         # dsn_tns = cx_Oracle.makedsn(self.key.source_cred.makedsn1, self.key.source_cred.makedsn2, self.key.source_cred.makedsn3)
         # conn = cx_Oracle.connect(user=self.key.source_cred.user, password=self.key.source_cred.password, dsn=dsn_tns)
-        #conn = pyodbc.connect(r'DRIVER={ODBC Driver 13 for SQL Server};Server=azw-nxautomwind;Database=azw-nxautowind;Trusted_Connection=yes;')
-        driver = (r'DRIVER={ODBC Driver 13 for SQL Server};Server=%s;Database=%s;Trusted_Connection=yes;' % (
-            self.key.server, self.key.database))
-        conn = pyodbc.connect(r'%s' % driver)
+        conn = pyodbc.connect('DRIVER={ODBC Driver 13 for SQL Server};SERVER=azw-nxautomwind.np-cloud-pg.com;DATABASE=azw-nxautowind;UID=nxautomd;PWD=Hadoop21!Srv?;')
+        # driver = (r'DRIVER={ODBC Driver 13 for SQL Server};Server=%s;Database=%s;Trusted_Connection=yes;' % (
+        #     self.key.server, self.key.database))
+        # conn = pyodbc.connect(r'%s' % driver)
+        print('values matching', self.key.user_azw, self.key.password_azw)
+        connection = engine = sa.create_engine(
+        "mssql+pyodbc://" + self.key.user_azw + ":" + self.key.password_azw + "@" + 'azw-nxautomwind.np-cloud-pg.com' + "/" + self.key.database + "?driver=ODBC+Driver+17+for+SQL+Server",
+        echo = False)
         print('values matching', self.key.server, self.key.database)
 
-        df = pd.read_sql(sql, con = conn)
+        df = pd.read_sql(sql, con = connection)
         conn.close()
 
         df = df.fillna('')
@@ -698,7 +702,7 @@ class Matching_Engine:
 
 
         self.help.excel(tm_match_keys, 'tm_match_keys.0')
-        # append frames to make new tm_match_keys to be output on the main match choices
+        # _append frames to make new tm_match_keys to be output on the main match choices
         tm_match_keys = pd.concat([tm_match_keys,master_match], ignore_index=True)
         tm_match_keys = tm_match_keys.drop_duplicates(['Part GCAS','Incoming Method ID','Incoming Reportable Parameter','MASTER_GCAS','MASTER_VERSION','Existing Method ID','Existing Reportable Parameter'])
 

@@ -15,7 +15,7 @@ class jParser:
                 cols.append(key)
                 data.append(dictionary[key])
             df1 = pd.DataFrame([data],columns=cols)
-            df = df.append(df1)
+            df = df._append(df1)
         return df
 
     # Parse Baseic Elements NOTE: data needs to be a list.
@@ -44,7 +44,7 @@ class jParser:
             data = [[name,revision,etype,description,sap_description,'']]
 
             df_part = pd.DataFrame(data,columns=headers)
-            df_parts = df_parts.append(df_part)
+            df_parts = df_parts._append(df_part)
         print('df_parts\n',df_parts)
 
         return {
@@ -112,17 +112,17 @@ class jBomParser:
         if(type(j)==dict):
             
             # Fetch Data at level.
-            df = df.append(self.get_part(j))
+            df = df._append(self.get_part(j))
 
             # Recursive Loop for lower level explosion.
             keys = ['customerUnit','innerPack','consumerUnits','assemblies','parts','substitutes','substitute','formulations','phases','phase','material','ingredients','ingredientSubstitutes']
             for key in keys:
                 if key in j.keys():
-                    df = df.append(self.explode_bom(j[key]))
+                    df = df._append(self.explode_bom(j[key]))
 
         elif(type(j)==list):
             for each in j:
-                df = df.append(self.explode_bom(each))
+                df = df._append(self.explode_bom(each))
         else:
             print('Error, j is not a list or a dictionary')
         
@@ -228,7 +228,7 @@ class jSpecParser:
                 if d['testMethods']['methods'] is not None:
                     for method in d['testMethods']['methods']:
                         test_method_name.append(str(method['name']) + '.' + str(method['revision']))
-                        df_methods = df_methods.append(
+                        df_methods = df_methods._append(
                             pd.DataFrame([[name, revision, etype, method['name'], method['revision']]],
                                          columns=method_headers))
                 test_method_logic = d['testMethods']['logic'] # Verified against 10047972
@@ -328,7 +328,7 @@ class jSpecParser:
                 ]
 
                 df1 =pd.DataFrame([data],columns=cols)
-                df = df.append(df1)
+                df = df._append(df1)
             
             df_methods
             
@@ -340,8 +340,8 @@ class jSpecParser:
         d1 = parse(jdata['performanceSpecificationsReference'],reference=True)
         d2 = parse(jdata['performanceSpecifications'])
 
-        df_specs = d1['df_specs'].append(d2['df_specs'])
-        df_methods = d1['df_methods'].append(d2['df_methods'])
+        df_specs = d1['df_specs']._append(d2['df_specs'])
+        df_methods = d1['df_methods']._append(d2['df_methods'])
 
         df_specs.fillna('',inplace=True)
         df_specs.reset_index(drop = True, inplace = True)

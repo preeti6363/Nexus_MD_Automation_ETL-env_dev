@@ -478,7 +478,7 @@ class TM_Load_Staging:
         # filter to only reportable or performance options
         paramlist_attributes = paramlist_attributes[(paramlist_attributes['KEYID3'] == 'Reportable')]
 
-        # append the two dataframes
+        # _append the two dataframes
         sdi_attributes = pd.concat([workitem_attributes, paramlist_attributes], ignore_index=True)
         # create attribute dataframe with shared transformations across workitems and parameter lists
         sdi_attributes['ATTRIBUTEINSTANCE'] = '1'

@@ -3,6 +3,7 @@ import numpy as np
 import re
 import os
 import cx_Oracle
+import warnings
 from datetime import date
 import sqlalchemy as sa
 from sqlalchemy import exc
@@ -22,7 +23,7 @@ import itertools
 #from MDAutomation_ETL.Testing import Testing
 from MDAutomation_ETL.Site_Info import Site_Info
 from MDAutomation_ETL.MD_Load_Key import MD_Load_Key
-
+warnings.simplefilter(action='ignore', category=FutureWarning)
 site_info = Site_Info()
 key = MD_Load_Key()  # add to security and path
 
@@ -213,19 +214,16 @@ class Extraction_Verification:
         # oracle_db = sa.create_engine("oracle://nx_migrate:Fri06_Mar@am-use1-db-or-lims-dev-1.chttpy0ujv2p.us-east-1.rds.amazonaws.com:1521/limsdb", encoding="utf8")
         # connection = oracle_db.connect()
         # connection = pyodbc.connect(
-        #     r'DRIVER={ODBC Driver 13 for SQL Server};Server=azw-nxautomwind;Database=azw-nxautowind;Trusted_Connection=yes;')
-        driver = (r'DRIVER={ODBC Driver 13 for SQL Server};Server=%s;Database=%s;Trusted_Connection=yes;' % (
-            self.key.server, self.key.database))
-        print('driver details', driver)
-        connection = pyodbc.connect(r'%s' % driver)
-        # connection = pyodbc.connect(
         #     r'DRIVER={ODBC Driver 13 for SQL Server};Server=%s;Database=%s;Trusted_Connection=yes;') %(self.key.server ,self.key.database)
 
         # qs = TrnUnits.objects.all()
         # units_table = read_frame(qs)
         # units_table = units_table.rename(columns={"ENOVIA_UNIT": "enovia_unit", "LVS_UNIT":"lvs_unit"})
-
+        connection = engine = sa.create_engine(
+            "mssql+pyodbc://" + self.key.user_azw + ":" + self.key.password_azw + "@" + 'azw-nxautomwind.np-cloud-pg.com' + "/" + self.key.database + "?driver=ODBC+Driver+17+for+SQL+Server",
+            echo=False)
         sql = '''select * from TRN_UNITS'''
+
         units_table = pd.read_sql(sql, con=connection)
         units_table.set_index('ENOVIA_UNIT', inplace=True)
         units_dict = units_table.to_dict()['LVS_UNIT']
@@ -559,7 +557,7 @@ class Extraction_Verification:
         arr3 = y.explode('S_OTHER_TEST_METHOD_NUMBER')
 
         # appends back those not eligible to split
-        arr3 = arr3.append(not_to_be_split_frame)
+        arr3 = arr3._append(not_to_be_split_frame)
 
         new_arr = arr3.reset_index(drop=True)
         new_arr.fillna('', inplace=True)
@@ -635,7 +633,7 @@ class Extraction_Verification:
                           (new_arr['S_TM_NAME'] == 'None') | (new_arr['S_TM_NAME'] != '64018297') | \
                           (new_arr['S_TM_NAME'] != '64018298')]
 
-        new_arr = new_arr.append([filtered_arr1, filtered_arr2], ignore_index=True)
+        new_arr = new_arr._append([filtered_arr1, filtered_arr2], ignore_index=True)
         new_arr = new_arr.reset_index(drop=True)
         new_arr['index1'] = new_arr.index
         return new_arr
@@ -1014,12 +1012,7 @@ class Extraction_Verification:
         return cat_match_result, cr_frame
 
     def check_login(self, username):
-        # dsn_tns = cx_Oracle.makedsn(self.key.def_cred.makedsn1, self.key.def_cred.makedsn2, self.key.def_cred.makedsn3)
-        # pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
-        # # pool.close(force=True)
-        # conn = pool.acquire(user=self.key.def_cred.user, password=self.key.def_cred.password)
-
-        sql = '''select su.sysuserid, su.logonname from sysuser su
+        sql = '''select su.sysuserid as  SYSUSERID, su.logonname as LOGONNAME from sysuser su
                 join sysuserjobtype sj on su.sysuserid = sj.sysuserid
                 where jobtypeid in ('GlobalMasterData','SysAdmin','NonProd_GlobalMD','LocalMasterData','NonProd_LocalMD') '''
         user_data = self.help.sql_query_utility(sql)

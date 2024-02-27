@@ -4,8 +4,9 @@
 
 export const environment = {
   production: false,
-  apiUrl: 'http://127.0.0.1:8874/',
+  apiUrl: 'http://127.0.0.1:8000/',
   redirectUrl: 'https://fedauthtst.pg.com/idp/startSSO.ping?PartnerSpId=FPDLA4'
+  skipSSO: false
 };
 
 /*

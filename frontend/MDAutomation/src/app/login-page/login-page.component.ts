@@ -1,8 +1,6 @@
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit, Inject, NgModule } from '@angular/core';
 import { ProductService } from '../services/product.service';
-import { FormsModule, FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { NgModule } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, FormGroup, FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Routes, RouterModule, Router } from '@angular/router';
 import {throwError} from 'rxjs';
 import { AuditTrailService } from '../services/audit-trail.service';
@@ -110,7 +108,10 @@ export class LoginPageComponent implements OnInit {
     // console.log(this.res)
     this.login.disable();
     this.loading = true;
-
+    if(environment.skipSSO){
+      console.log("skipping SSO")
+      this.document.location.href = '/home';
+    }
     this.productservice.postLogin(this.res)
       .subscribe(
         data => {

@@ -43,7 +43,7 @@ class Category_Load_Staging:
             category_item_temp['CREATEDT'] = today.strftime("%d-%b-%Y")
             category_item_temp['CREATEBY'] = 'MD_AUTOMATION'
             category_item_temp['CREATETOOL'] = 'AddSDI'
-            # append the new datatype to the existing table
+            # _append the new datatype to the existing table
             category_item_table = pd.concat([category_item_table, category_item_temp], ignore_index = True)
         category_item_table = self.help.cleanup_dataframe(category_item_table)
         return category_item_table
@@ -65,7 +65,7 @@ class Category_Load_Staging:
         # REVISION HISTORY  
         # Name            Date         Reason         Github Commit  
         # Siraz           Nov-2020     created        None
-        # Patrick         Dec-4-2020    Add env tag   (NEW MD LOAD KEY) implemented env tag for categories, requests env from user 
+        # Patrick         Dec-4-2020    Add .env tag   (NEW MD LOAD KEY) implemented .env tag for categories, requests .env from user
         # Raviteja        Dec-9-2020    Add EST Time    
         #---------------------------------------------------  ------------------------
         assign_tag = "Auto-" + self.key.ref_cred.category_tag + '_' + datetime.now(timezone('EST')).strftime("%d-%b-%Y_%H:%M")

@@ -58,7 +58,7 @@ class Test:
         def add_to_results_df(result,df_results):
             data = [row['ID'],row['Description of Action'],row['Expected Result'],result,row['Comments']]
             df1 = pd.DataFrame([data],columns=cols)
-            df_results = df_results.append(df1)
+            df_results = df_results._append(df1)
             return df_results
 
         def test_r3(value,expectd_result,name,no):
@@ -224,7 +224,7 @@ class Test:
                                 v = s
                             print('v',v)
                             print('expected_names',type(expected_names),expected_names)
-                            expected_names.append(v)
+                            expected_names._append(v)
                         expected_names.sort()
                         expected_result = expected_names
                         print('value',type(value),value)

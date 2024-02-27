@@ -135,14 +135,14 @@ class SamplingPlan_Transformation:
         sampling_plan_frame_tm['SapType'] = new_arr['BAP_SAP_TYPE']
         sampling_plan_frame_tm['SiteCode'] = new_arr['FP_SITECODE']
         sampling_plan_frame_tm['SP_ProcessStage'] = new_arr.apply(
-            lambda x: help.process_stage(x['BAP_SAP_TYPE'], x['S_TEST_GROUP'], x['S_APPLICATION']), axis=1)
+            lambda x: help.process_stage(x['BAP_SAP_TYPE'], x['S_TEST_GROUP'], x['S_APPLICATION']), axis=1 ,result_type='reduce')
         # Labels aged product samplings as 'Recontrol'
         sampling_plan_frame_tm['Recon_Level'] = new_arr.apply(
-            lambda x: help.Level_Recon(x['PLANT_TESTING_RETESTING'], x['S_APPLICATION'], x['isVendorMethod']), axis=1)
+            lambda x: help.Level_Recon(x['PLANT_TESTING_RETESTING'], x['S_APPLICATION'], x['isVendorMethod']), axis=1 ,result_type='reduce')
         # Translates level from enovia into NEXUS Level
         sampling_plan_frame_tm['SP_Level'] = new_arr.apply(
             lambda x: help.SP_Level_check(x['PLANT_TESTING_LEVEL'], x['isVendorMethod'], sampling_plan_frame_tm, x),
-            axis=1)
+            axis=1 ,result_type='reduce')
         sampling_plan_frame_SamplingPlanID = self.checkSamplingPlanId(product_api_call_list, new_arr,
                                                                       finished_product_list)
         print('SP name in sample transform' ,sampling_plan_frame_SamplingPlanID )
@@ -150,7 +150,7 @@ class SamplingPlan_Transformation:
         print('SP name in sample transform 1', sm_tm)
         sampling_plan_frame_tm['key'] = 1
         sm_tm['key'] = 1
-        sampling_plan_frame_tm = pd.merge(sm_tm, sampling_plan_frame_tm, on='key').drop("key", 1)
+        sampling_plan_frame_tm = pd.merge(sm_tm, sampling_plan_frame_tm, on='key').drop('key',axis=1)
         self.help.excel(sampling_plan_frame_tm, 'sampling_plan_frame_tm_1')
         sampling_plan_frame_tm['SamplingPlanDescription'] = sampling_plan_frame_tm['SamplingPlanID']
         sampling_plan_frame_tm['SamplingPlanDescription'] = sampling_plan_frame_tm['SamplingPlanDescription'].astype(
@@ -179,7 +179,7 @@ class SamplingPlan_Transformation:
 
         # create these various fields using functions
         # Add the rows with the extra levels to the test method sampling plans
-        sampling_plan_frame_tm = sampling_plan_frame_tm.append(smp_df, ignore_index=True)
+        sampling_plan_frame_tm = sampling_plan_frame_tm._append(smp_df, ignore_index=True)
         # Drop all null rows?
         sampling_plan_frame_tm = sampling_plan_frame_tm.dropna(how='all')
         sampling_plan_frame_tm = sampling_plan_frame_tm.reset_index(drop=True)
@@ -202,12 +202,12 @@ class SamplingPlan_Transformation:
         sampling_plan_frame_spec['SapType'] = new_arr['BAP_SAP_TYPE']
         sampling_plan_frame_spec['SiteCode'] = new_arr['FP_SITECODE']
         sampling_plan_frame_spec['SP_ProcessStage'] = new_arr.apply(
-            lambda x: help.process_stage(x['BAP_SAP_TYPE'], x['S_TEST_GROUP'], x['S_APPLICATION']), axis=1)
+            lambda x: help.process_stage(x['BAP_SAP_TYPE'], x['S_TEST_GROUP'], x['S_APPLICATION']), axis=1 ,result_type='reduce')
         sampling_plan_frame_spec['Recon_Level'] = new_arr.apply(
-            lambda x: help.Level_Recon(x['PLANT_TESTING_RETESTING'], x['S_APPLICATION'], x['isVendorMethod']), axis=1)
+            lambda x: help.Level_Recon(x['PLANT_TESTING_RETESTING'], x['S_APPLICATION'], x['isVendorMethod']), axis=1 ,result_type='reduce')
         sampling_plan_frame_spec['SP_Level'] = new_arr.apply(
             lambda x: help.SP_Level_check(x['PLANT_TESTING_LEVEL'], x['isVendorMethod'], sampling_plan_frame_spec, x),
-            axis=1)
+            axis=1 ,result_type='reduce')
         # Merge in specification linking data to sampling plan rows
         sampling_plan_frame_SamplingPlanID = self.checkSamplingPlanId(product_api_call_list, new_arr,
                                                                       finished_product_list)
@@ -215,7 +215,7 @@ class SamplingPlan_Transformation:
         sm_tm_spec = pd.DataFrame(sampling_plan_frame_SamplingPlanID, columns=['SamplingPlanID_spec'])
         sampling_plan_frame_spec['key'] = 1
         sm_tm_spec['key'] = 1
-        sampling_plan_frame_spec = pd.merge(sm_tm_spec, sampling_plan_frame_spec, on='key').drop("key", 1)
+        sampling_plan_frame_spec = pd.merge(sm_tm_spec, sampling_plan_frame_spec, on='key').drop('key',axis=1)
         self.help.excel(sampling_plan_frame_spec, 'ssampling_plan_frame_specme_tm_1')
         list = sampling_plan_frame_spec['SamplingPlanID_spec'].to_frame(name='SamplingPlanID_spec')
         list = list['SamplingPlanID_spec'].tolist()
@@ -251,22 +251,22 @@ class SamplingPlan_Transformation:
         # Assign a 'full' testing counterpart to each spec that undergoes 'Reduced' testing
         smp_df = sampling_plan_frame_spec.loc[sampling_plan_frame_spec['SP_Level'] == 'Reduced']
         smp_df['SP_Level'] = 'Full'
-        sampling_plan_frame_spec = sampling_plan_frame_spec.append(smp_df, ignore_index=True)
+        sampling_plan_frame_spec = sampling_plan_frame_spec._append(smp_df, ignore_index=True)
         # This field has already been mapped to SP_Linked_Item_ID
         sampling_plan_frame_spec = sampling_plan_frame_spec.drop(columns=['SpecID'])
         sampling_plan_frame_spec = sampling_plan_frame_spec.dropna(how='all')
         sampling_plan_frame_spec = sampling_plan_frame_spec.reset_index(drop=True)
-        # Append together spec and test method sampling plan rows into one singular dataframe
-        sampling_plan_frame1 = sampling_plan_frame.append([sampling_plan_frame_spec], ignore_index=True)
+        # _append together spec and test method sampling plan rows into one singular dataframe
+        sampling_plan_frame1 = sampling_plan_frame._append([sampling_plan_frame_spec], ignore_index=True)
         self.help.excel(sampling_plan_frame1, 'sampling_plan_frame1')
-        sampling_plan_frame2 = sampling_plan_frame.append([sampling_plan_frame_tm], ignore_index=True)
+        sampling_plan_frame2 = sampling_plan_frame._append([sampling_plan_frame_tm], ignore_index=True)
         self.help.excel(sampling_plan_frame2, 'sampling_plan_frame2')
-        sampling_plan_frame = sampling_plan_frame1.append([sampling_plan_frame2], ignore_index=True)
+        sampling_plan_frame = sampling_plan_frame1._append([sampling_plan_frame2], ignore_index=True)
         self.help.excel(sampling_plan_frame, 'sampling_plan_frame_3')
         # Add new rows for recontrol / aged product
         recon = sampling_plan_frame.loc[sampling_plan_frame['Recon_Level'] == 'Recontrol']
         recon['SP_ProcessStage'] = 'Aged Product'
-        sampling_plan_frame = sampling_plan_frame.append(recon, ignore_index=True)
+        sampling_plan_frame = sampling_plan_frame._append(recon, ignore_index=True)
         # Fill blank source labels with the 'Analytical' Tag
         # Split Source Label by commas
         sampling_plan_frame['SP_SourceLabel'] = sampling_plan_frame['source_label_s_field']
@@ -294,7 +294,7 @@ class SamplingPlan_Transformation:
 
         # PERFORM TITLE CASING
         sampling_plan_frame['SP_ProcessStage'] = sampling_plan_frame.apply(
-            lambda x: help.titleCase(x.SP_ProcessStage, site_info, help), axis=1)
+            lambda x: help.titleCase(x.SP_ProcessStage, site_info, help), axis=1 ,result_type='reduce')
         self.help.excel(sampling_plan_frame, 'sampling_plan_frame_version12')
         # REORDER PROCESS STAGE
         sampling_plan_frame = self.orderProcessStages(sampling_plan_frame)

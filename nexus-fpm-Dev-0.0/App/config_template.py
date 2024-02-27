@@ -4,7 +4,7 @@
 # There are 3 functions that need to be present.  
 #   1) def un() which returns a non-encrypted username.
 #   2) def pw() which returns a non-encyprted password.
-#   3) def env() which will return the environment that you want to run against.  Valid options include, a) 'TEST', 'PROD'.  NOTE: The urls for each of these will be encoded in the class FPM in the fpm.py file.
+#   3) def .env() which will return the environment that you want to run against.  Valid options include, a) 'TEST', 'PROD'.  NOTE: The urls for each of these will be encoded in the class FPM in the fpm.py file.
 
 from cryptography.fernet import Fernet
 import getpass
@@ -41,7 +41,9 @@ def encrypt_new_pw():
 
 # Required method for returing the envrionment you want to run against.
 def env():
-    return 'TEST'
+    return 'DEV'
+
+
 
 # Required method which will return a non-encrypted password.  This method leverages a encryption key stored as an environmenal variable, which is used to decrypt the password.
 def pw():
