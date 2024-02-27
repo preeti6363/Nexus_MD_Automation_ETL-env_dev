@@ -35,8 +35,7 @@ class Config():
     }
 
     def __init__(self, environment=get_env()):
-
-       # print('Fetching configs...')
+        print('Fetching configs...')
         self.environment = environment
         self.config = self.config_map[environment]
 
@@ -53,7 +52,7 @@ class Config():
         self.mssql_secret = json.loads(self.get_keyvault_secret(mssql_secret_name))
         self.nexus_secret = json.loads(self.get_keyvault_secret(nexus_secret_name))
 
-        #print('done.')
+        print('done.')
 
     def get_keyvault_secret(self, secret_name):
         key_vault_url = "https://kv-{key_vault_name}.vault.azure.net".format(key_vault_name=self.__keyvault_name)
