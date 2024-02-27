@@ -1,6 +1,7 @@
 import sys
 import json
 import os
+import tempfile
 
 from dotenv import dotenv_values
 import cx_Oracle
@@ -34,45 +35,53 @@ class MD_Load_Key():
     'Creating correct MDLoadKey'
 
     md_folder_path = os.path.abspath('..\\..\\MD_ETL\\')
-    path = os.path.abspath("{}\\output\\ /".format(md_folder_path)).rstrip(" ")
-    cDrive = os.path.abspath("{}\\cmtInput\\ /".format(md_folder_path)).rstrip(" ")
-    log_path = os.path.abspath("{}\\log\\ /".format(md_folder_path)).rstrip(" ")
-    test_path = os.path.abspath("{}\\test\\ /".format(md_folder_path)).rstrip(" ")
-    input_path = os.path.abspath("{}\\input\\ /".format(md_folder_path)).rstrip(" ")
-    load_template_path = os.path.abspath("{}\\loadTemplates\\ /".format(md_folder_path)).rstrip(" ")
+    # path = os.path.abspath("{}\\output\\ /".format(md_folder_path)).rstrip(" ")
+    path = str(tempfile.gettempdir()) + '\\'
+    az_path = 'output'
+    # cDrive = os.path.abspath("{}\\cmtInput\\ /".format(md_folder_path)).rstrip(" ")
+    # log_path = os.path.abspath("{}\\log\\ /".format(md_folder_path)).rstrip(" ")
+    az_log = 'log'
+    # test_path = os.path.abspath("{}\\test\\ /".format(md_folder_path)).rstrip(" ")
+    az_test = 'test'
+    # input_path = os.path.abspath("{}\\input\\ /".format(md_folder_path)).rstrip(" ")
+    az_input = 'input'
+    # load_template_path = os.path.abspath("{}\\loadTemplates\\ /".format(md_folder_path)).rstrip(" ")
 
     cx_Oracle.init_oracle_client(lib_dir=r"{}\instantclient_21_9".format(md_folder_path))
 
     # Load Template Inputs
-    load_template_input = 'TestMethods_BJIC_BabyFem_LoadTemplate_wave2 (2)' + '.xlsx'
-    load_template_tab_TM = 'BJIC_BabyFem_TESTMETHOD_New'
-    load_template_tab_SPEC = ''
-    load_template_tab_SP = ''
-    load_template_tab_PRD = ''
-    load_template_tab_PRDV = ''
+    # load_template_input = 'TestMethods_BJIC_BabyFem_LoadTemplate_wave2 (2)' + '.xlsx'
+    # load_template_tab_TM = 'BJIC_BabyFem_TESTMETHOD_New'
+    # load_template_tab_SPEC = ''
+    # load_template_tab_SP = ''
+    # load_template_tab_PRD = ''
+    # load_template_tab_PRDV = ''
 
     # import function paths
-    etl_path = 'C:\\FPDLA\\Nexus_MD_Automation_ETL\\'
-    fpm_path = 'C:\\FPDLA\\Nexus_MD_Automation_ETL\\nexus-fpm-Dev-0.0\\App'
-    cmt_path = 'C:\\FPDLA\\Nexus_MD_Automation_ETL\\NEXUS_CMT_CHECKER\\'
-    sys.path = ['', etl_path, fpm_path, cmt_path] + sys.path
+    # etl_path = 'C:\\FPDLA\\Nexus_MD_Automation_ETL\\'
+    # fpm_path = 'C:\\FPDLA\\Nexus_MD_Automation_ETL\\nexus-fpm-Dev-0.0\\App'
+    # cmt_path = 'C:\\FPDLA\\Nexus_MD_Automation_ETL\\NEXUS_CMT_CHECKER\\'
+    # sys.path = ['', etl_path, fpm_path, cmt_path] + sys.path
 
     # config map
     config_map = {
         'nx-d.pg.com': {
             'nx': 'NX-CREDS',
             'mssql': 'MSSQL-DEV',
-            'nexus': 'NEXUS-D'
+            'nexus': 'NEXUS-D',
+            'storage': 'fpdlasadev'
         },
         'nx-q.pg.com': {
             'nx': 'NX-CREDS',
             'mssql': 'MSSQL-Q',
-            'nexus': 'NEXUS-QA'
+            'nexus': 'NEXUS-QA',
+            'storage': 'fpdlasadev'
         },
         'nx-m.pg.com': {
             'nx': 'NX-CREDS',
             'mssql': 'MSSQL-MDPS',
-            'nexus': 'NEXUS-MDPS'
+            'nexus': 'NEXUS-MDPS',
+            'storage': 'fpdlasadev'
         }
     }
 
@@ -81,9 +90,11 @@ class MD_Load_Key():
         print('Instantitiating MD Load Key Class...')
         self.environment = environment
         self.config = self.config_map[environment]
+        # self.sas_token = self.get_credential('SAS_TOKEN')
 
         # keyvault name
         self.__keyvault_name = 'mdauto'
+        self.__storage_account = self.config['storage']
 
         # secret names
         nx_secret_name = self.config['nx']
@@ -94,6 +105,12 @@ class MD_Load_Key():
         nx_secret = json.loads(self.get_keyvault_secret(nx_secret_name))
         mssql_secret = json.loads(self.get_keyvault_secret(mssql_secret_name))
         nexus_secret = json.loads(self.get_keyvault_secret(nexus_secret_name))
+
+        # API_Load
+        sa_secret = json.loads(self.get_keyvault_secret('storage'))
+        self.sa_account = sa_secret.get('sa_account')
+        self.sa_account_key = sa_secret.get('sa_account_key')
+        # self.azure_container_name = 'output'
 
         # set connections
         self._set_connection_nx(nx_secret)
@@ -134,7 +151,7 @@ class MD_Load_Key():
         self.dest_cred = envir
         self.def_cred = envir
         self.cmt_cred = envir
-        self.Token_id = 'Token ' + creds.get('token')
+        self.Token_id = creds.get('token') if 'Token' in creds.get('token') else 'Token ' + creds.get('token')
         dsn_tns = cx_Oracle.makedsn(server, port, sid)
         self.conn = cx_Oracle.connect(user=user, password=password, dsn=dsn_tns, encoding='UTF-8')
 
@@ -194,33 +211,34 @@ class MD_Load_Key():
 
 
 if __name__ == '__main__':
-    key = MD_Load_Key()
+    pass
+    # key = MD_Load_Key()
 
-    nx = {
-        'server': key.makedsn1_nexus,
-        'port': key.makedsn2_nexus,
-        'sid': key.makedsn3_nexus,
-        'password': key.password_nexus,
-        'login_password': key.login_password
-    }
-    print(nx)
-
-    print(key.server)
-    print(key.database)
-    print(key.user_azw)
-    print(key.password_azw)
-    print(key.redirect_url)
-
-    mssql = {
-        'server': key.server,
-        'database': key.database,
-        'user_azw': key.user_azw,
-        'password_azw': key.password_azw,
-        'redirect_url': key.redirect_url
-    }
-    print(mssql)
-
-    # test conn
-    print(key.conn)
-    result = 'Connection' in str(key.conn)
-    print(result)
+    # nx = {
+    #     'server': key.makedsn1_nexus,
+    #     'port': key.makedsn2_nexus,
+    #     'sid': key.makedsn3_nexus,
+    #     'password': key.password_nexus,
+    #     'login_password': key.login_password
+    # }
+    # print(nx)
+    #
+    # print(key.server)
+    # print(key.database)
+    # print(key.user_azw)
+    # print(key.password_azw)
+    # print(key.redirect_url)
+    #
+    # mssql = {
+    #     'server': key.server,
+    #     'database': key.database,
+    #     'user_azw': key.user_azw,
+    #     'password_azw': key.password_azw,
+    #     'redirect_url': key.redirect_url
+    # }
+    # print(mssql)
+    #
+    # # test conn
+    # print(key.conn)
+    # result = 'Connection' in str(key.conn)
+    # print(result)

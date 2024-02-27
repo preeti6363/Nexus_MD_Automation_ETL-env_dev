@@ -13,7 +13,8 @@ import traceback
 import time
 from datetime import datetime
 import sys
-import fpm
+# import fpm
+from .fpm import *
 from MDAutomation_ETL.Config_FPM import Config_FPM
 from MDAutomation_ETL.SamplingPlan_Transformation import SamplingPlan_Transformation
 import pyodbc
@@ -728,7 +729,8 @@ class Extraction_Verification:
         # Extract from FPM
         # Fpm = fpm.FPM('CSV','','')
         # FPM Connection
-        Fpm = fpm.FPM(cf.env(), cf.un(), cf.pw())
+        # Fpm = fpm.FPM(cf.env(), cf.un(), cf.pw())
+        Fpm = FPM(cf.env(), cf.un(), cf.pw())
         # FPM extraction
         # ddf = Fpm.query(gcas_str, '002', 'Finished Product Part')
         # ddf = Fpm.query(gcas_str, gcasversion_str, fptype_str)

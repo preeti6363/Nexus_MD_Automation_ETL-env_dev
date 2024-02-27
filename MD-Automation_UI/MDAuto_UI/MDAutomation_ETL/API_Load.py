@@ -3,13 +3,15 @@ import math
 import os
 import sys
 from datetime import date
-
+import tempfile
 # from json.decoder import JSONDecodeError
 import pandas as pd
 import requests
 import numpy as np
 
+from azure.storage.blob import BlobServiceClient
 today = date.today()
+from MDAutomation_ETL.azure_logging_handler import AzureLoggingHandler
 CURRENT_PATH = os.path.dirname(os.path.realpath(__file__))
 
 prodvariantid_list_cl = []
@@ -22,7 +24,37 @@ class API_Load:
         self.site_info = site_info
         self.key = key
         self.logger = logger
-        self.verify = CURRENT_PATH + '\dev.cert'
+        # self.verify = CURRENT_PATH + '\dev.cert'
+        self.account = self.key.sa_account
+        self.account_key = self.key.sa_account_key
+        self.verify = self.download_blob_from_sa('certs', 'dev.cert')
+
+        # DEBUG. DON'T USE IN PRODUCTION.
+        # with open(self.verify, 'r') as cert_file:
+        #     cert_contents = cert_file.read()
+        #     print(cert_contents)
+
+    def download_blob_from_sa(self, container, blob):
+        """
+        This function is designed to pick a blob from specified container by name and save it in a temp file.
+        """
+        account_url = f'https://{self.account}.blob.core.windows.net'
+        blob_service_client = BlobServiceClient(account_url=account_url,
+                                                credential={"account_name": self.account, "account_key": self.account_key})
+        blob_client = blob_service_client.get_blob_client(container=container, blob=blob)
+        print(f'Blob Client created...')
+        try:
+            blob_data = blob_client.download_blob().readall()
+            print('Blob downloaded...')
+            temp_dir = tempfile.gettempdir()  # sys temp
+            temp_file_path = os.path.join(temp_dir, blob)
+            with open(temp_file_path, 'wb') as temp_file:
+                print(f'Writing {blob} to {temp_file_path}...')
+                temp_file.write(blob_data)
+                print(f'Certification from blob {blob} saved in {temp_file_path}!')
+            return temp_file_path
+        except Exception as e:
+            print(f'Failed to load blob {blob}: ' + str(e))
 
     def qcmethod_load(self, workitem_table, help, key, logger):
         # ---------------------------------------------------------------------------
@@ -49,11 +81,20 @@ class API_Load:
             ['WORKITEMID', 'WORKITEMDESC', 'WORKITEMVERSIONID', 'QCB_PARAMLISTID', 'QCB_VARIANTID']]
         workitem_list = df_tmp_wi.values.tolist()
 
-        handler = logging.FileHandler(key.log_path + 'QCMethod_main.log')
+        # handler = logging.FileHandler(key.log_path + 'QCMethod_main.log')
+        # logger.addHandler(handler)
+        handler = AzureLoggingHandler(
+            account_name=self.account, account_key=self.account_key, container_name='log', blob_name='QCMethod_main.log'
+        )
         logger.addHandler(handler)
         try:
             # QCMETHOD AddSDI load
-            handler = logging.FileHandler(key.log_path + 'AddSDI.log')
+            # handler = logging.FileHandler(key.log_path + 'AddSDI.log')
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log',
+                blob_name='AddSDI.log'
+            )
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_addsdi = help.qcmethod_addSDI_api_call(workitem_list, key_qcmethod_addsdi)
@@ -82,7 +123,12 @@ class API_Load:
                     logger.error("Error Found", exc_info=True)
 
             # S_QCMETHOD_WORKITEM Table AddSDIDetail load
-            handler = logging.FileHandler(key.log_path + "AddSDIDetail.log")
+            # handler = logging.FileHandler(key.log_path + "AddSDIDetail.log")
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log',
+                blob_name='AddSDIDetail.log'
+            )
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_addsdiDetail = help.qcmethod_addSDIDetail_api_call(workitem_list, key_qcmethod_addsdiDetail)
@@ -132,7 +178,11 @@ class API_Load:
         key_changeRequest_AddSDI = ['sdcid', 'longdescription', 'changerequeststatus', 'assigneddepartmentid',
                                     'securitydepartment']
         # Change request ID Creation
-        handler = logging.FileHandler(key.log_path + 'CMT_ChangeRequest.log')
+        # handler = logging.FileHandler(key.log_path + 'CMT_ChangeRequest.log')
+        # logger.addHandler(handler)
+        handler = AzureLoggingHandler(
+            account_name=self.account, account_key=self.account_key, container_name='log', blob_name='CMT_ChangeRequest.log'
+        )
         logger.addHandler(handler)
         # creates required dictionary to post Change request API
         value_ChangeRequest_AddSDI = list(
@@ -207,10 +257,18 @@ class API_Load:
         test_df_tmp_pv_update = pv_frame.drop_duplicates(['S_PRODVARIANTID', 'SAMPLINGPLANID'])[
             ['S_PRODVARIANTID', 'SAMPLINGPLANID']]
         test_unique_update_prodVariantID = test_df_tmp_pv_update.values.tolist()
-        handler = logging.FileHandler(key.log_path + 'CMT_Main.log')
+        # handler = logging.FileHandler(key.log_path + 'CMT_Main.log')
+        # logger.addHandler(handler)
+        handler = AzureLoggingHandler(
+            account_name=self.account, account_key=self.account_key, container_name='log', blob_name='CMT_Main.log'
+        )
         logger.addHandler(handler)
         try:
-            handler = logging.FileHandler(key.log_path + 'pv_update_changeLog.log')
+            # handler = logging.FileHandler(key.log_path + 'pv_update_changeLog.log')
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log', blob_name='pv_update_changeLog.log'
+            )
             logger.addHandler(handler)
             print("site_code_str", site_code_str)
             dict_pv_update_changeLog = help.changeLog_AddCheckOutSDI_main(prodvariantid_list_cl,
@@ -240,7 +298,11 @@ class API_Load:
                 pv_update_changeLog_post.close()
 
             # Changelog Product load
-            handler = logging.FileHandler(key.log_path + 'Product_changeLog.log')
+            # handler = logging.FileHandler(key.log_path + 'Product_changeLog.log')
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log', blob_name='Product_changeLog.log'
+            )
             logger.addHandler(handler)
             dict_product_changeLog = help.changeLog_AddCheckOutSDI_main(unique_productID, key_changeLog_checkOutSDI,
                                                                         'Product', site_code_str, assign_tag,
@@ -263,7 +325,11 @@ class API_Load:
                 product_changeLog_post.close()
 
             # Changelog Sampling Plan load
-            handler = logging.FileHandler(key.log_path + 'sp_changeLog.log')
+            # handler = logging.FileHandler(key.log_path + 'sp_changeLog.log')
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log', blob_name='sp_changeLog.log'
+            )
             logger.addHandler(handler)
             dict_sp_changeLog = help.changeLog_AddCheckOutSDI_main(unique_samplingID, key_changeLog_checkOutSDI,
                                                                    'LV_SamplingPlan', site_code_str, assign_tag,
@@ -285,7 +351,11 @@ class API_Load:
                 sp_changeLog_post.close()
 
             # Changelog Spec load
-            handler = logging.FileHandler(key.log_path + 'Spec_changeLog.log')
+            # handler = logging.FileHandler(key.log_path + 'Spec_changeLog.log')
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log', blob_name='Spec_changeLog.log'
+            )
             logger.addHandler(handler)
             dict_spec_changeLog = help.changeLog_AddCheckOutSDI_main(unique_specID, key_changeLog_checkOutSDI,
                                                                      'SpecSDC', site_code_str, assign_tag,
@@ -308,7 +378,11 @@ class API_Load:
                 spec_changeLog_post.close()
 
             # Changelog QCMethod load
-            handler = logging.FileHandler(key.log_path + 'qcMethod_changeLog.log')
+            # handler = logging.FileHandler(key.log_path + 'qcMethod_changeLog.log')
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log', blob_name='qcMethod_changeLog.log'
+            )
             logger.addHandler(handler)
             dict_qcMethod_changeLog = help.changeLog_AddCheckOutSDI_main(unique_testMethodID, key_changeLog_checkOutSDI,
                                                                          'QCMethod', site_code_str, assign_tag,
@@ -331,7 +405,11 @@ class API_Load:
                 qcMethod_changeLog_post.close()
 
             # Changelog WorkItem load
-            handler = logging.FileHandler(key.log_path + 'workItem_changeLog.log')
+            # handler = logging.FileHandler(key.log_path + 'workItem_changeLog.log')
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log', blob_name='workItem_changeLog.log'
+            )
             logger.addHandler(handler)
             dict_workItem_changeLog = help.changeLog_AddCheckOutSDI_main(unique_testMethodID, key_changeLog_checkOutSDI,
                                                                          'WorkItem', site_code_str, assign_tag,
@@ -355,7 +433,11 @@ class API_Load:
                 workItem_changeLog_post.close()
 
             # Changelog ParamList load
-            handler = logging.FileHandler(key.log_path + 'ParamList_changeLog.log')
+            # handler = logging.FileHandler(key.log_path + 'ParamList_changeLog.log')
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log', blob_name='ParamList_changeLog.log'
+            )
             logger.addHandler(handler)
             dict_paramList_changeLog = help.changeLog_AddCheckOutSDI_main(unique_paramlist, key_changeLog_checkOutSDI,
                                                                           'ParamList', site_code_str, assign_tag,
@@ -436,11 +518,21 @@ class API_Load:
             ['S_SAMPLINGPLANID', 'S_SAMPLINGPLANVERSIONID', 'S_SAMPLINGPLANDETAILNO', 'S_SAMPLINGPLANITEMNO']]
         spdetailitem_list = df_tmp_spdi.values.tolist()
 
-        handler = logging.FileHandler(key.log_path + 'SamplingPlan_main.log')
+        # handler = logging.FileHandler(key.log_path + 'SamplingPlan_main.log')
+        # logger.addHandler(handler)
+        handler = AzureLoggingHandler(
+            account_name=self.account, account_key=self.account_key, container_name='log',
+            blob_name='SamplingPlan_main.log'
+        )
         logger.addHandler(handler)
         try:
             # SAMPLINGPLAN TABLE AddSDI load
-            handler = logging.FileHandler(key.log_path + 'SAMPLINGPLAN_AddSDI.log')
+            # handler = logging.FileHandler(key.log_path + 'SAMPLINGPLAN_AddSDI.log')
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log',
+                blob_name='SAMPLINGPLAN_AddSDI.log'
+            )
             logger.addHandler(handler)
             # creates required dictionary to post through API
             dict_sp_addsdi = help.samplingplan_addSDI_api_call(samplingplan_list, key_samplingplan_addsdi)
@@ -472,7 +564,12 @@ class API_Load:
 
             # S_PROCESSSTAGE - AddSDIDetail load
             # logger.removeHandler(handler)
-            handler = logging.FileHandler(key.log_path + "PROCESSSTAGE_AddSDIDetail.log")
+            # handler = logging.FileHandler(key.log_path + "PROCESSSTAGE_AddSDIDetail.log")
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log',
+                blob_name='PROCESSSTAGE_AddSDIDetail.log'
+            )
             logger.addHandler(handler)
             # creates required dictionary to post through API
             dict_processStage_addsdi = help.processstage_addSDIDetail_api_call(processstage_list,
@@ -505,7 +602,12 @@ class API_Load:
 
             # S_SPDETAIL AddSDIDetail load
             # logger.removeHandler(handler)
-            handler = logging.FileHandler(key.log_path + "SPDETAIL_AddSDIDetail.log")
+            # handler = logging.FileHandler(key.log_path + "SPDETAIL_AddSDIDetail.log")
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log',
+                blob_name='SPDETAIL_AddSDIDetail.log'
+            )
             logger.addHandler(handler)
             # creates required dictionary to post through API
             dict_spDetail_addsdi = help.spdetail_addSDIDetail_api_call(spdetail_list, key_spdetail_addsdiDetail)
@@ -536,7 +638,12 @@ class API_Load:
 
             # S_SPITEM - AddSDIDetail load
             # logger.removeHandler(handler)
-            handler = logging.FileHandler(key.log_path + "SPITEM_AddSDIDetail.log")
+            # handler = logging.FileHandler(key.log_path + "SPITEM_AddSDIDetail.log")
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log',
+                blob_name='SPITEM_AddSDIDetail.log'
+            )
             logger.addHandler(handler)
             # creates required dictionary to post through API
             dict_spItem_addsdi = help.spitem_addSDIDetail_api_call(spitem_list, key_spitem_addsdiDetail)
@@ -567,7 +674,12 @@ class API_Load:
 
             # S_SPDETAILITEM - AddSDIDetail load
             # logger.removeHandler(handler)
-            handler = logging.FileHandler(key.log_path + "SPDETAILITEM_AddSDIDetail.log")
+            # handler = logging.FileHandler(key.log_path + "SPDETAILITEM_AddSDIDetail.log")
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log',
+                blob_name='SPDETAILITEM_AddSDIDetail.log'
+            )
             logger.addHandler(handler)
             # creates required dictionary to post through API
             dict_spDetailItem_addsdi = help.spdetailitem_addSDIDetail_api_call(spdetailitem_list,
@@ -643,11 +755,21 @@ class API_Load:
 
         global prodvariantid_list_cl
         prodvariantid_list = []
-        handler = logging.FileHandler(key.log_path + 'ProdVariant_main.log')
+        # handler = logging.FileHandler(key.log_path + 'ProdVariant_main.log')
+        # logger.addHandler(handler)
+        handler = AzureLoggingHandler(
+            account_name=self.account, account_key=self.account_key, container_name='log',
+            blob_name='ProdVariant_main.log'
+        )
         logger.addHandler(handler)
         try:
             # AddSDI load
-            handler = logging.FileHandler(key.log_path + 'PV_AddSDI.log')
+            # handler = logging.FileHandler(key.log_path + 'PV_AddSDI.log')
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log',
+                blob_name='PV_AddSDI.log'
+            )
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_addsdi = help.prodvariant_addSDI_api_call(prodvariant_list, key_prodvariant_addsdi)
@@ -678,7 +800,12 @@ class API_Load:
                 prodvariant_addSDI_post.close()
 
             # EditSDI load
-            handler = logging.FileHandler(key.log_path + 'PV_EditSDI.log')
+            # handler = logging.FileHandler(key.log_path + 'PV_EditSDI.log')
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log',
+                blob_name='PV_EditSDI.log'
+            )
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_editsdi = help.prodvariant_editSDI_api_call(update_prodvariant_list, key_prodvariant_editsdi)
@@ -697,7 +824,12 @@ class API_Load:
                 prodvariant_editSDI_post.close()
 
             # AddCategoryItem load
-            handler = logging.FileHandler(key.log_path + 'PV_AddCategoryItem.log')
+            # handler = logging.FileHandler(key.log_path + 'PV_AddCategoryItem.log')
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log',
+                blob_name='PV_AddCategoryItem.log'
+            )
             logger.addHandler(handler)
             # adding edited product variant IDsfor category tagging
             for i in update_pv_frame.index:
@@ -733,9 +865,13 @@ class API_Load:
                     logger.error("Error Found", exc_info=True)
                 prodvariant_addCategoryItem_post.close()
             # Add additional spec
-            handler = logging.FileHandler(key.log_path + 'PV_AdditionalSpec.log')
+            # handler = logging.FileHandler(key.log_path + 'PV_AdditionalSpec.log')
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log',
+                blob_name='PV_AdditionalSpec.log'
+            )
             logger.addHandler(handler)
-
             prodvariant_addspec_list = prodvariant_list + update_prodvariant_list
 
             nested_dict_addsdispec = help.prodvariant_addSDISpec_api_call(prodvariantid_list, prodvariant_addspec_list,
@@ -824,11 +960,21 @@ class API_Load:
              'LIMITFAILEDACTIONID', 'MANAGEDFLAG', 'OPERATOR', 'UNITSID', 'USERSEQUENCE', 'VALUE1', 'VALUE2']]
         paramlimits_list = df_tmp_plim.values.tolist()
 
-        handler = logging.FileHandler(key.log_path + 'ParamList_main.log')
+        # handler = logging.FileHandler(key.log_path + 'ParamList_main.log')
+        # logger.addHandler(handler)
+        handler = AzureLoggingHandler(
+            account_name=self.account, account_key=self.account_key, container_name='log',
+            blob_name='ParamList_main.log'
+        )
         logger.addHandler(handler)
         try:
             # PARAMLIST TABLE AddSDI load
-            handler = logging.FileHandler(key.log_path + 'ParamList_AddSDI.log')
+            # handler = logging.FileHandler(key.log_path + 'ParamList_AddSDI.log')
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log',
+                blob_name='ParamList_AddSDI.log'
+            )
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_addsdi = help.paramlist_addSDI_api_call(paramlist_list, key_paramlist_addsdi)
@@ -859,7 +1005,12 @@ class API_Load:
 
             # PARAM - AddSDI load
             # logger.removeHandler(handler)
-            handler = logging.FileHandler(key.log_path + 'param_AddSDI.log')
+            # handler = logging.FileHandler(key.log_path + 'param_AddSDI.log')
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log',
+                blob_name='param_AddSDI.log'
+            )
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_addsdi = help.param_addSDI_api_call(param_list, key_param_addsdi)
@@ -886,7 +1037,12 @@ class API_Load:
                 param_addSDI_post.close()
 
             # paramlistitem AddSDIDetail load
-            handler = logging.FileHandler(key.log_path + "paramlistitem_AddSDIDetail.log")
+            # handler = logging.FileHandler(key.log_path + "paramlistitem_AddSDIDetail.log")
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log',
+                blob_name='paramlistitem_AddSDIDetail.log'
+            )
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_addsdiDetail = help.paramlistitem_addSDIDetail_api_call(paramlistitem_list,
@@ -915,7 +1071,12 @@ class API_Load:
                 paramlistitem_addSDIDetail_post.close()
 
             # PARAMLIMITS - AddSDIDetail load
-            handler = logging.FileHandler(key.log_path + "paramlimits_AddSDIDetail.log")
+            # handler = logging.FileHandler(key.log_path + "paramlimits_AddSDIDetail.log")
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log',
+                blob_name='paramlimits_AddSDIDetail.log'
+            )
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_addsdiDetail = help.paramlimits_addSDIDetail_api_call(paramlimits_list,
@@ -971,11 +1132,21 @@ class API_Load:
             ['WORKITEMID', 'WORKITEMVERSIONID', 'CONTAINERSPERTESTFLAG']]
         workitem_list = df_tmp_wi.values.tolist()
 
-        handler = logging.FileHandler(key.log_path + 'LESWorksheet_main.log')
+        # handler = logging.FileHandler(key.log_path + 'LESWorksheet_main.log')
+        # logger.addHandler(handler)
+        handler = AzureLoggingHandler(
+            account_name=self.account, account_key=self.account_key, container_name='log',
+            blob_name='LESWorksheet_main.log'
+        )
         logger.addHandler(handler)
         try:
             # QCMETHOD SDIWorksheetRule load
-            handler = logging.FileHandler(key.log_path + "AddSDIWorksheetRule.log")
+            # handler = logging.FileHandler(key.log_path + "AddSDIWorksheetRule.log")
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log',
+                blob_name='AddSDIWorksheetRule.log'
+            )
             logger.addHandler(handler)
             # creates required dictionary to post through API - AddSDIWorksheetRule
             nested_dict_addSDIWorksheetRule = help.qcmethod_addSDIWorksheetRule_api_call(workitem_list,
@@ -1009,9 +1180,13 @@ class API_Load:
 
             # WORKITEM SDIWorksheetRule load
             logger.removeHandler(handler)
-            handler = logging.FileHandler(key.log_path + "AddSDIWorksheetRule.log")
+            # handler = logging.FileHandler(key.log_path + "AddSDIWorksheetRule.log")
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log',
+                blob_name='AddSDIWorksheetRule.log'
+            )
             logger.addHandler(handler)
-
             # creates required dictionary to post through API - AddSDIWorksheetRule
             nested_dict_addSDIWorksheetRuleWI = help.workitem_addSDIWorksheetRule_api_call(workitem_list,
                                                                                            key_addsdiWorksheetRule_WI)
@@ -1074,11 +1249,21 @@ class API_Load:
             ['WORKITEMID', 'WORKITEMVERSIONID', 'Category', 'CRDepartment']]
         unique_testMethodID = df_workitem_tmp.values.tolist()
 
-        handler = logging.FileHandler(key.log_path + 'CMT_Main.log')
+        # handler = logging.FileHandler(key.log_path + 'CMT_Main.log')
+        # logger.addHandler(handler)
+        handler = AzureLoggingHandler(
+            account_name=self.account, account_key=self.account_key, container_name='log',
+            blob_name='CMT_Main.log'
+        )
         logger.addHandler(handler)
         try:
             # Changelog WorkItem load
-            handler = logging.FileHandler(key.log_path + 'workItem_changeLog.log')
+            # handler = logging.FileHandler(key.log_path + 'workItem_changeLog.log')
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log',
+                blob_name='workItem_changeLog.log'
+            )
             logger.addHandler(handler)
             dict_workItem_changeLog = help.changeLogTemp_AddCheckOutSDI_main(unique_testMethodID,
                                                                              key_changeLog_checkOutSDI, 'WorkItem',
@@ -1098,7 +1283,12 @@ class API_Load:
                 workItem_changeLogTemp_post.close()
 
             # Changelog ParamList load
-            handler = logging.FileHandler(key.log_path + 'ParamList_changeLog.log')
+            # handler = logging.FileHandler(key.log_path + 'ParamList_changeLog.log')
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log',
+                blob_name='ParamList_changeLog.log'
+            )
             logger.addHandler(handler)
             dict_paramList_changeLog = help.changeLogTemp_AddCheckOutSDI_main(unique_paramlist,
                                                                               key_changeLog_checkOutSDI, 'ParamList',
@@ -1120,7 +1310,12 @@ class API_Load:
                 paramList_changeLog_post.close()
 
             # Changelog QCMethod load
-            handler = logging.FileHandler(key.log_path + 'qcMethod_changeLog.log')
+            # handler = logging.FileHandler(key.log_path + 'qcMethod_changeLog.log')
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log',
+                blob_name='qcMethod_changeLog.log'
+            )
             logger.addHandler(handler)
             dict_qcMethod_changeLog = help.changeLogTemp_AddCheckOutSDI_main(unique_testMethodID,
                                                                              key_changeLog_checkOutSDI, 'QCMethod',
@@ -1198,11 +1393,21 @@ class API_Load:
              'MANDATORYFLAG', 'USERSEQUENCE', 'DEFAULTTEXTVALUE', 'UPDATEABLEFLAG', 'HIDDENFLAG', 'INSTRUCTIONFLAG']]
         attribute_list = df_tmp_ta.values.tolist()
 
-        handler = logging.FileHandler(key.log_path + 'WorkItem_main.log')
+        # handler = logging.FileHandler(key.log_path + 'WorkItem_main.log')
+        # logger.addHandler(handler)
+        handler = AzureLoggingHandler(
+            account_name=self.account, account_key=self.account_key, container_name='log',
+            blob_name='WorkItem_main.log'
+        )
         logger.addHandler(handler)
         try:
             # WORKITEM TABLE AddSDI load
-            handler = logging.FileHandler(key.log_path + 'WorkItem_AddSDI.log')
+            # handler = logging.FileHandler(key.log_path + 'WorkItem_AddSDI.log')
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log',
+                blob_name='WorkItem_AddSDI.log'
+            )
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_addsdi = help.workitem_addSDI_api_call(workitem_list, key_workitem_addsdi)
@@ -1233,7 +1438,12 @@ class API_Load:
 
             # WORKITEMITEM - AddSDIDetail load
             # logger.removeHandler(handler)
-            handler = logging.FileHandler(key.log_path + 'workitemitem_AddSDIDetail.log')
+            # handler = logging.FileHandler(key.log_path + 'workitemitem_AddSDIDetail.log')
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log',
+                blob_name='workitemitem_AddSDIDetail.log'
+            )
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_addsdiDetail = help.workitemitem_addSDIDetail_api_call(workitemitem_list,
@@ -1262,7 +1472,12 @@ class API_Load:
                 workitemitem_addSDIDetail_post.close()
 
             # WORKITEMINSTRUMENT - AddSDIDetail load
-            handler = logging.FileHandler(key.log_path + 'workiteminstrument_AddSDIDetail.log')
+            # handler = logging.FileHandler(key.log_path + 'workiteminstrument_AddSDIDetail.log')
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log',
+                blob_name='workiteminstrument_AddSDIDetail.log'
+            )
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_addsdiDetail = help.workiteminstrument_addSDIDetail_api_call(workiteminstrument_list,
@@ -1291,7 +1506,12 @@ class API_Load:
                 workiteminstrument_addSDIDetail_post.close()
 
             # WORKITEMREAGENTTYPE - AddSDIDetail load
-            handler = logging.FileHandler(key.log_path + 'workitemreagenttype_AddSDIDetail.log')
+            # handler = logging.FileHandler(key.log_path + 'workitemreagenttype_AddSDIDetail.log')
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log',
+                blob_name='workitemreagenttype_AddSDIDetail.log'
+            )
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_addsdiDetail = help.workitemreagenttype_addSDIDetail_api_call(workitemreagenttype_list,
@@ -1321,7 +1541,12 @@ class API_Load:
                 workitemreagenttype_addSDIDetail_post.close()
 
             # TEST Attributes - AddSDIAttribute load
-            handler = logging.FileHandler(key.log_path + 'sdiattribute_AddSDIAttribute.log')
+            # handler = logging.FileHandler(key.log_path + 'sdiattribute_AddSDIAttribute.log')
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log',
+                blob_name='sdiattribute_AddSDIAttribute.log'
+            )
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_addsdiAttribute = help.attribute_addSDIAttribute_api_call(attribute_list,
@@ -1401,11 +1626,21 @@ class API_Load:
              'LIMITTYPESEQUENCE', 'OPERATOR1', 'OPERATOR2', 'VALUE1', 'VALUE2']]
         specparamlimits_list = df_tmp_spl.values.tolist()
 
-        handler = logging.FileHandler(key.log_path + 'Spec_main.log')
+        # handler = logging.FileHandler(key.log_path + 'Spec_main.log')
+        # logger.addHandler(handler)
+        handler = AzureLoggingHandler(
+            account_name=self.account, account_key=self.account_key, container_name='log',
+            blob_name='Spec_main.log'
+        )
         logger.addHandler(handler)
         try:
             # SPEC TABLE AddSDI load
-            handler = logging.FileHandler(key.log_path + 'Spec_AddSDI.log')
+            # handler = logging.FileHandler(key.log_path + 'Spec_AddSDI.log')
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log',
+                blob_name='Spec_AddSDI.log'
+            )
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_addsdi = help.spec_addSDI_api_call(spec_list, key_spec_addsdi)
@@ -1432,7 +1667,12 @@ class API_Load:
                 spec_addSDI_post.close()
 
             # SPECLIMITTYPE - AddSDIDetail load
-            handler = logging.FileHandler(key.log_path + 'speclimittype_AddSDIDetail.log')
+            # handler = logging.FileHandler(key.log_path + 'speclimittype_AddSDIDetail.log')
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log',
+                blob_name='speclimittype_AddSDIDetail.log'
+            )
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_addsdiDetail = help.speclimittype_addSDIDetail_api_call(speclimittype_list,
@@ -1461,7 +1701,12 @@ class API_Load:
                 speclimittype_addSDIDetail_post.close()
 
             # SPECPARAMITEMS - AddSDIDetail load
-            handler = logging.FileHandler(key.log_path + 'specparamitems_AddSDIDetail.log')
+            # handler = logging.FileHandler(key.log_path + 'specparamitems_AddSDIDetail.log')
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log',
+                blob_name='specparamitems_AddSDIDetail.log'
+            )
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_addsdiDetail = help.specparamitems_addSDIDetail_api_call(specparamitems_list,
@@ -1490,7 +1735,12 @@ class API_Load:
                 specparamitems_addSDIDetail_post.close()
 
             # SPECPARAMLIMITS - AddSDIDetail load
-            handler = logging.FileHandler(key.log_path + 'specparamlimits_AddSDIDetail.log')
+            # handler = logging.FileHandler(key.log_path + 'specparamlimits_AddSDIDetail.log')
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log',
+                blob_name='specparamlimits_AddSDIDetail.log'
+            )
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_addsdiDetail = help.specparamlimits_addSDIDetail_api_call(specparamlimits_list,
@@ -1520,7 +1770,12 @@ class API_Load:
 
             # SPECRULE - AddSDIDetail load
             # logger.removeHandler(handler)
-            handler = logging.FileHandler(key.log_path + 'specrule_AddSDIDetail.log')
+            # handler = logging.FileHandler(key.log_path + 'specrule_AddSDIDetail.log')
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log',
+                blob_name='specrule_AddSDIDetail.log'
+            )
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_addsdiDetail = help.specrule_addSDIDetail_api_call(specrule_list, key_specrule_addsdiDetail)
@@ -1563,11 +1818,21 @@ class API_Load:
 
         # Initializing key columns required for api post method
         key_category_addsdi = ['sdcid', 'keyid1', 'keyid2']
-        handler = logging.FileHandler(key.log_path + 'Category.log')
+        # handler = logging.FileHandler(key.log_path + 'Category.log')
+        # logger.addHandler(handler)
+        handler = AzureLoggingHandler(
+            account_name=self.account, account_key=self.account_key, container_name='log',
+            blob_name='Category.log'
+        )
         logger.addHandler(handler)
         try:
             # CATEGORY TABLE AddSDI load
-            handler = logging.FileHandler(key.log_path + 'Category_AddSDI.log')
+            # handler = logging.FileHandler(key.log_path + 'Category_AddSDI.log')
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log',
+                blob_name='Category_AddSDI.log'
+            )
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_addsdi = help.category_addSDI_api_call(categoryid, key_category_addsdi)
@@ -1586,6 +1851,7 @@ class API_Load:
                     category_addSDI_post = requests.post(key.ref_cred.url + '/' + 'actions', json=dict_addsdi,
                                                          headers={'Authorization': key.Token_id},
                                                          verify=self.verify)
+
                     cat_res = category_addSDI_post.json()
                     print(cat_res)
                 except:
@@ -1626,11 +1892,21 @@ class API_Load:
              'U_ENOVIAPRODSTATUS', 'U_CP3TARGETUSE']]
         prod_list = df_tmp_p.values.tolist()
 
-        handler = logging.FileHandler(key.log_path + 'Prod_main.log')
+        # handler = logging.FileHandler(key.log_path + 'Prod_main.log')
+        # logger.addHandler(handler)
+        handler = AzureLoggingHandler(
+            account_name=self.account, account_key=self.account_key, container_name='log',
+            blob_name='Prod_main.log'
+        )
         logger.addHandler(handler)
         try:
             # AddSDI load
-            handler = logging.FileHandler(key.log_path + 'Prod_AddSDI.log')
+            # handler = logging.FileHandler(key.log_path + 'Prod_AddSDI.log')
+            # logger.addHandler(handler)
+            handler = AzureLoggingHandler(
+                account_name=self.account, account_key=self.account_key, container_name='log',
+                blob_name='Prod_AddSDI.log'
+            )
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_addsdi = help.prod_addSDI_api_call(prod_list, key_prod_addsdi)
@@ -1648,9 +1924,20 @@ class API_Load:
                     dict_addsdi['actionblock'][0]['action']['name'] = 'action{}'.format(help.my_random_string(3))
                     dict_addsdi['actionblock'][0]['action']['property'] = nested_dict_addsdi[i]
                     print('product data', dict_addsdi)
+                    print(key.Token_id)
+                    ## new
+                    # conn = requests.get(key.ref_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
+                    #                     verify=self.verify)
+                    # connID = conn.json()['connections']['connectionid']
+                    # product_addSDI_post = requests.post(key.ref_cred.url + '/' + 'actions', json=dict_addsdi,
+                    #                                     headers={'Authorization':  'Token {}'.format(connID)},
+                    #                                     verify=self.verify)
+                    ## end new
+                    ## old
                     product_addSDI_post = requests.post(key.ref_cred.url + '/' + 'actions', json=dict_addsdi,
-                                                        headers={'Authorization': key.Token_id},
+                                                        headers={'Authorization':  key.Token_id},
                                                         verify=self.verify)
+                    ## end old
                     p_res = product_addSDI_post.json()
                     print(p_res)
 

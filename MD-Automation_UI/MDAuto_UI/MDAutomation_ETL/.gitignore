@@ -1,6 +1,4 @@
 #ignore Key files
-Config_FPM.py
-MD_Load_Key.py
 dev_sbx.ipynb
 *.pyc
 __pycache__/Extraction_Verification.cpython-38.pyc

@@ -251,6 +251,7 @@ class TM_Template_Transformation:
 
 
     def load_template_read(self):
+        # DEAD CODE
         #---------------------------------------------------------------------------
         # DESCRIPTION: Read and load data for loading template
         #              filename and path location are defined in Key file

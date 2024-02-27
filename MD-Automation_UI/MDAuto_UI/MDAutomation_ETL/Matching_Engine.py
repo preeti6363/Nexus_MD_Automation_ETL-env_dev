@@ -15,7 +15,8 @@ from sqlalchemy.dialects.oracle import \
             NUMBER, NVARCHAR, NVARCHAR2, RAW, TIMESTAMP, VARCHAR, \
             VARCHAR2
 from datetime import datetime
-import utils
+# import utils
+from .utils import *
 import pyodbc
 
 class Matching_Engine:
@@ -582,7 +583,8 @@ class Matching_Engine:
 
                 if len(df) > 0:
                     print('Saving Matches to DB')
-                    utils.store_data_append(df[['incoming_method_id','incoming_reportable_parameter', 'existing_method_id', 'existing_reportable_parameter', 'tm_gcas']], 'a_trn_method_approved', self.key)
+                    # utils.store_data_append(df[['incoming_method_id','incoming_reportable_parameter', 'existing_method_id', 'existing_reportable_parameter', 'tm_gcas']], 'a_trn_method_approved', self.key)
+                    store_data_append(df[['incoming_method_id','incoming_reportable_parameter', 'existing_method_id', 'existing_reportable_parameter', 'tm_gcas']], 'a_trn_method_approved', self.key)
                     match_df = self.return_df_format(match_df)
                     match_app = self.return_df_format(match_app)
                 else:
@@ -607,11 +609,13 @@ class Matching_Engine:
         # Read New Match File
         try:
             #Check if there is a file and if that file has the same incoming method IDs
-            input_matches = pd.read_excel(self.key.input_path + self.key.method_match_approval).fillna('')
+            # input_matches = pd.read_excel(self.key.input_path + self.key.method_match_approval).fillna('')
+            input_matches = self.help.read_excel(self.key.az_input + self.key.method_match_approval).fillna('')
             input_matches['Approve Match'] = input_matches['Approve Match'].str.upper()
         except:
             # Output New Match File
-            new_matches.to_excel(self.key.path + self.match_store_name+datetime.now().strftime(" %m_%d %H_%M_%S")+ '.xlsx', encoding='utf-8')
+            # new_matches.to_excel(self.key.path + self.match_store_name+datetime.now().strftime(" %m_%d %H_%M_%S")+ '.xlsx', encoding='utf-8')
+            self.help.excel(table=new_matches, tag=self.match_store_name, extension='xlsx')
             print('''No match approval found.\n
             Please add a completed match file to the 'Input' folder\n
             and/or update the 'method_match_approval' variable name in the 'MD_Load_Key.py' file\n
@@ -630,7 +634,8 @@ class Matching_Engine:
             matches = input_matches.copy()
         else:
             # Output New Match File
-            new_matches.to_excel(self.key.path + self.match_store_name+datetime.now().strftime(" %m_%d %H_%M_%S")+ '.xlsx', encoding='utf-8')
+            # new_matches.to_excel(self.key.path + self.match_store_name+datetime.now().strftime(" %m_%d %H_%M_%S")+ '.xlsx', encoding='utf-8')
+            self.help.excel(table=new_matches, tag=self.match_store_name, extension='xlsx')
             print('''New Matching Decisions are Needed\n
             please review and update input excel file ''' + self.match_store_name)
             sys.exit()
