@@ -259,7 +259,6 @@ def productapi(request):
             ['S_GCAS', 'OLD_TM_NAME', 'BAP_VERSION', 'BAP_TYPE', 'OLD_TM_NAME', 'BAP_DESCRIPTION', 'BAP_STATUS']]
         prod_frame = ps.prod_stage(result, new_arr, site_info.prod_version, help, site_info, key)
         # Inserts into dataload for Audit purpose
-
         print('changeRequestID', type(changeRequestID))
         rand = counter_pull(changeRequestID) + 1
         dataload = pd.DataFrame()
@@ -436,11 +435,9 @@ def masterframeapi(request):
     try:
         print('*** BEGIN Master Frame Transformation ***')
         result = json.loads(request.body)
-        print("result of call", result)
         new_arr = help.read_pickle_dataframe(f"""{result["product_load"][0]['username']}.new_arr""")
         finished_product_list = help.get_finished_product(result["product"])
         product_api_call_list = [result["product_api_call"]]
-        print("result of api call product data list", product_api_call_list)
         product_list = [x['U_REFERENCEKEY'] for x in result["product"] if type(x) == dict]
         fp_product_list = help.get_product_list(result["product"], finished_product_list)
         typeApprove = result["product_load"][0]['typeApprove']
@@ -453,7 +450,6 @@ def masterframeapi(request):
         new_arr = new_arr[new_arr['S_GCAS'].isin(product_list)]
         new_arr = new_arr[new_arr["BAP_SAP_TYPE"] != 'FERT']
         samples = spt.checkSamplingPlanId(product_api_call_list, new_arr, finished_product_list, )
-        print("samleing plan name ", samples)
         prod_frame = prod_frame[prod_frame['U_REFERENCEKEY'].isin(fp_product_list)]
         tm_frame = tmt.tm_transform(new_arr, help, site_info, key, units_dict)
         master_frame, tm_new_arr = tmt.master_remove_stage(tm_frame, new_arr)

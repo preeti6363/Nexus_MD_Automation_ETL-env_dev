@@ -386,7 +386,6 @@ class Prod_Load_Staging:
                             lambda x: help.spec_id_mods(x['S_APPLICATION'], x['S_TEST_GROUP'], x['S_GCAS'],
                                                         x['FP_SITECODE']),axis=1,result_type='reduce')
                         spec = spec.drop_duplicates().reset_index(drop=True)
-
                         id.append(spec)
         else:
             for i in product_api_call_list:
@@ -395,8 +394,8 @@ class Prod_Load_Staging:
                 else:
                     spec = new_arr.apply(
                         lambda x: help.spec_id_mods(x['S_APPLICATION'], x['S_TEST_GROUP'], x['S_GCAS'],
-
                                                     x['FP_SITECODE']),axis=1,result_type='reduce')
                     spec = spec.drop_duplicates().reset_index(drop=True)
+
                     id.append(spec)
         return pd.DataFrame(id).reset_index(drop=True)
