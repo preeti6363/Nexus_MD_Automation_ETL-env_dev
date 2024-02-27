@@ -7,7 +7,8 @@ export const environment = {
   apiUrl: 'https://localhost:8082/',
   //apiUrl: 'https://azw-nxautomwind.np-cloud-pg.com:8082/',
   redirectUrl: 'https://fedauthtst.pg.com/idp/startSSO.ping?PartnerSpId=FPDLA',
-  logoutUrl: 'https://fedauthtst.pg.com/idp/startSLO.ping?TargetResource=https://fedauthtst.pg.com/ext/logout'
+  logoutUrl: 'https://fedauthtst.pg.com/idp/startSLO.ping?TargetResource=https://fedauthtst.pg.com/ext/logout',
+  skipSSO: true
 };
 
 /*

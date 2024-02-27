@@ -4,6 +4,7 @@ import { AuditTrailService } from '../services/audit-trail.service';
 import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 import { AgGridAngular } from 'ag-grid-angular';
 import { ParamMap, Router, ActivatedRoute } from '@angular/router';
+import {environment} from '../../environments/environment';
 @Component({
   selector: 'app-welcome-detail',
   templateUrl: './welcome-detail.component.html',
@@ -22,7 +23,13 @@ export class WelcomeDetailComponent implements OnInit {
      this.username=this.storage.get('userid');
      this.body="{ \"shortname\": \""+this.route.snapshot.queryParamMap.get('shortname')+"\", \"userid\": \""+this.storage.get('userid')+"\"}";
      //this.AuditTrailService.storeOnLocalStorage('userid',this.username);
-     if(!this.productservice.username){
+    if(environment.skipSSO){
+      this.AuditTrailService.storeOnLocalStorage('samltoken','saml_response');
+      this.productservice.username='TestUser';
+      this.productservice.token = 'TestUser';
+      return;
+    }
+    if(!this.productservice.username){
        //get saml token from backend api
        this.productservice.getsamlresponseapi(this.body)
         .subscribe(

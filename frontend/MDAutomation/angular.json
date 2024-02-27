@@ -82,7 +82,7 @@
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
           "options": {
-            "browserTarget": "MDAutomation:build",
+            "buildTarget": "MDAutomation:build",
             "proxyConfig": "proxy.conf.json",
             "ssl": true,
             "sslKey": "masterdata.key",
@@ -90,20 +90,20 @@
           },
           "configurations": {
             "production": {
-              "browserTarget": "MDAutomation:build:production"
+              "buildTarget": "MDAutomation:build:production"
             },
             "qa": {
-              "browserTarget": "MDAutomation:build:qa"
+              "buildTarget": "MDAutomation:build:qa"
             },
             "dev": {
-              "browserTarget": "MDAutomation:build:dev"
+              "buildTarget": "MDAutomation:build:dev"
             }
           }
         },
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "browserTarget": "MDAutomation:build"
+            "buildTarget": "MDAutomation:build"
           }
         },
         "test": {
@@ -151,7 +151,6 @@
       }
     }
   },
-  "defaultProject": "MDAutomation",
   "cli": {
     "analytics": "948cd6c3-7d53-4702-8a31-a2049b03b5f4"
   }

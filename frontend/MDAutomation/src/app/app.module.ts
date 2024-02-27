@@ -2,6 +2,7 @@ import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AppRoutingModule } from './app-routing.module';
+import { RouterModule } from '@angular/router';
 import { AppComponent } from './app.component';
 import { ProductComponent } from './product/product.component';
 import { HttpClientModule } from '@angular/common/http';
@@ -20,7 +21,7 @@ import { ProductService } from './services/product.service';
 import { CmtInputPageComponent } from './cmt-input-page/cmt-input-page.component';
 import { CmtOutputPageComponent } from './cmt-output-page/cmt-output-page.component';
 import { AuditDataLoadComponent } from './audit-data-load/audit-data-load.component';
-import { StorageServiceModule} from 'angular-webstorage-service';
+import { StorageServiceModule} from 'ngx-webstorage-service';
 import { MasterFrameComponent } from './master-frame/master-frame.component';
 import { MasterMethodMatchComponent } from './master-method-match/master-method-match.component';
 import { MasterSmeReviewComponent } from './master-sme-review/master-sme-review.component';
@@ -51,10 +52,11 @@ import { MatSelectModule } from '@angular/material/select';
     HttpClientModule,
     ReactiveFormsModule,
     FormsModule,
-    AgGridModule.withComponents([]),
+    AgGridModule,
     BrowserAnimationsModule,
     StorageServiceModule,
-    MatSelectModule
+    MatSelectModule,
+    RouterModule
   ],
   providers: [ProductService],
   bootstrap: [AppComponent]

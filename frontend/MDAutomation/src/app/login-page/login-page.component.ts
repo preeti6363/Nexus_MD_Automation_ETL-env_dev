@@ -14,14 +14,14 @@ import { environment } from 'src/environments/environment';
   styleUrls: ['./login-page.component.css']
 })
 
-@NgModule({
+/*@NgModule({
   imports: [
     FormsModule,
     ReactiveFormsModule
   ],
   declarations: []
   }
-)
+)*/
 export class LoginPageComponent implements OnInit {
   public login: FormGroup;
   isButtonVisible = false;

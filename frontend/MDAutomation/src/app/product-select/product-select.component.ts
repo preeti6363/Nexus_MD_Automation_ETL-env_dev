@@ -3,10 +3,6 @@ import { FormControl, FormGroup, FormBuilder, Validators, FormArray } from '@ang
 import { ProductService } from '../services/product.service';
 import { Routes, RouterModule, Router } from '@angular/router';
 import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
-import { Body, SiteCode } from '../model/body';
-import { catchError } from 'rxjs/operators';
-import { of } from 'rxjs';
-import { ThrowStmt } from '@angular/compiler';
 import { AuditTrailService } from '../services/audit-trail.service';
 
 @Component({

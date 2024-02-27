@@ -61,7 +61,7 @@
           <td align="center">
                 <p><input type="text" formControlName="username" placeholder="UserName"></p>
                 <div *ngIf="login.controls['username'].invalid && login.controls['username'].touched " class="alert alert-danger">
-                  <div *ngIf="login.controls['username'].errors.required">username is required</div>
+                  <div *ngIf="login.controls['username'].errors!.required">username is required</div>
                 </div>
           </td>
         </tr>

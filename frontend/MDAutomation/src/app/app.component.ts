@@ -11,7 +11,7 @@ import { environment } from 'src/environments/environment';
   styleUrls: ['./app.component.css']
 })
 export class AppComponent {
-  private isButtonVisible = true;
+  public isButtonVisible = true;
   title = 'MDAutomation';
   public Productdetails: FormGroup;
   constructor(public productservice: ProductService, private router: Router,@Inject(DOCUMENT) private document: Document){

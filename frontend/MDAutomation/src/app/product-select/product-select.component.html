@@ -12,7 +12,7 @@
             <td>
               <input class="form-control" name="SiteCode" formControlName="SiteCode" placeholder="SiteCode">
               <div *ngIf="ProductDetails.controls['SiteCode'].invalid && ProductDetails.controls['SiteCode'].touched " class="alert alert-danger">
-                <div *ngIf="ProductDetails.controls['SiteCode'].errors.required">
+                <div *ngIf="ProductDetails.controls['SiteCode'].errors!.required">
                   <Label>SiteCode is required. </Label>
                 </div>
               </div>
@@ -23,7 +23,7 @@
             <td>
               <input class="form-control" formControlName="GCAS" placeholder="Finished Product GCAS">
               <div *ngIf="ProductDetails.controls['GCAS'].invalid && ProductDetails.controls['GCAS'].touched " class="alert alert-danger">
-                <div *ngIf="ProductDetails.controls['GCAS'].errors.required">
+                <div *ngIf="ProductDetails.controls['GCAS'].errors!.required">
                   <p>FPGCAS is required.</p>
                 </div>
               </div>
@@ -44,7 +44,7 @@
                 <mat-form-field class="form-control">
                   <mat-select placeholder = "" formControlName="typeOfWorks"
                      [(ngModel)] = "selected" name = "typeOfWorks">
-                     <mat-option *ngFor = "let catalog of typeOfWorks"
+                     <mat-option *ngFor = "let catalog of typeOfWorks"  style="background-color:white"
                      [value] = "catalog.catalogname">
                      {{catalog.value}}
                      </mat-option>
@@ -62,7 +62,7 @@
               <mat-form-field class="form-control">
                 <mat-select placeholder = "" formControlName="SourceLabel"
                    [(ngModel)] = "selectedSourceLabel" name = "SourceLabel">
-                   <mat-option *ngFor = "let catalog of SourceLabel"
+                   <mat-option *ngFor = "let catalog of SourceLabel" style="background-color:white"
                    [value] = "catalog.catalogname">
                    {{catalog.value}}
                    </mat-option>
@@ -78,7 +78,7 @@
                 <mat-form-field class="form-control">
                   <mat-select placeholder = "" formControlName="templates"
                      [(ngModel)] = "selectedTemplate" name = "templates" [disabled]="isEnabled">
-                     <mat-option *ngFor = "let catalog of templates"
+                     <mat-option *ngFor = "let catalog of templates"  style="background-color:white"
                      [value] = "catalog.value">
                      {{catalog.catalogname}}
                      </mat-option>
@@ -96,7 +96,7 @@
             <td>
               <div>
                 <label class="switch">
-                  <input class="form-control" formControlName="curTstMethodVersion" type="checkbox" (change)="toggleCurTstMethodVersion($event)" id = "curTstMethodVersion" [disabled]="loading">
+                  <input class="form-control" formControlName="curTstMethodVersion" type="checkbox" (change)="toggleCurTstMethodVersion($any($event))" id = "curTstMethodVersion" [disabled]="loading">
                   <span class="slider round"></span>
                 </label>
               </div>
@@ -109,7 +109,7 @@
             <td>
               <div>
                 <label class="switch">
-                  <input class="form-control" formControlName="autoBatchApproval" type="checkbox" (change)="toggleAutoBatchApproval($event)" id = "autoBatchApproval" [disabled]="loading">
+                  <input class="form-control" formControlName="autoBatchApproval" type="checkbox" (change)="toggleAutoBatchApproval($any($event))" id = "autoBatchApproval" [disabled]="loading">
                   <span class="slider round"></span>
                 </label>
               </div>
@@ -155,7 +155,7 @@
                 <input class="form-control" formControlName="CRExist" placeholder="Change Request ID"  (keyup)="disableButton()">
                 <div *ngIf="ProductDetails.controls['CRExist'].invalid && ProductDetails.controls['CRExist'].touched
                   && !ProductDetails.controls['CRCreate'].value" class="alert alert-danger">
-                  <div *ngIf="ProductDetails.controls['CRExist'].errors.required">
+                  <div *ngIf="ProductDetails.controls['CRExist'].errors!.required">
                     Change Request ID is required.
                   </div></div>
               </div>
@@ -167,7 +167,7 @@
                 <input class="form-control" formControlName="CRCreate" placeholder="Max length 255 Char" (keyup)="disableButton()">
                 <div *ngIf="ProductDetails.controls['CRCreate'].invalid && ProductDetails.controls['CRCreate'].touched
                   && !ProductDetails.controls['CRExist'].value" class="alert alert-danger">
-                  <div *ngIf="ProductDetails.controls['CRCreate'].errors.required">
+                  <div *ngIf="ProductDetails.controls['CRCreate'].errors!.required">
                     Change Request ID is required.
                   </div></div>
               </div>
