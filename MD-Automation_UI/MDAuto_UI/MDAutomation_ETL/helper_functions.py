@@ -196,33 +196,43 @@ class helper_functions:
     def datetime(self):
         return datetime.now().strftime(" %m_%d %H_%M_%S")
 
-    def excel(self, table, tag):
+    def excel(self, table, tag, extension='csv'):
         # TO AZURE STORAGE
+        print(f'Creating in-memory file with extension {extension}...')
         csv_buffer = StringIO()
-        table.to_csv(csv_buffer)
+        if extension == 'csv':
+            table.to_csv(csv_buffer)
+        else:
+            table.to_excel(csv_buffer, encoding='utf-8')
         container_name = key.az_path
-        blob_name = f"{tag}{datetime.now().strftime('%m_%d_%H_%M_%S')}.csv"
+        blob_name = f"{tag}{datetime.now().strftime('%m_%d_%H_%M_%S')}.{extension}"
+        print(f'Fetching blob {blob_name} from container {container_name} to update it...')
         account_url = f'https://{key.sa_account}.blob.core.windows.net'
         blob_service_client = BlobServiceClient(account_url=account_url,
                                                 credential={"account_name": key.sa_account, "account_key": key.sa_account_key})
         blob_client = blob_service_client.get_blob_client(container=container_name, blob=blob_name)
         csv_buffer.seek(0)  # Rewind the buffer
+        print('Appending...')
         blob_client.upload_blob(csv_buffer.getvalue(), overwrite=True)
+        print('Done.')
         # table.to_csv(key.path + tag + datetime.now().strftime(" %m_%d %H_%M_%S") + '.csv')
 
     def create_review_file(self, pv_frame, prod_frame, tm_frame, new_arr, spec_frame_new_arr,
                            sampling_plan_frame_new_arr):
         # TO AZURE STORAGE
         file_name = 'Review Data before Load ' + datetime.now().strftime(" %m_%d %H_%M_%S") + '.xlsx'
+        temp_dir = tempfile.gettempdir()  # sys temp
+        temp_file_path = os.path.join(temp_dir, file_name)
         with pd.ExcelWriter(
-                key.path + file_name) as writer:
+                temp_file_path) as writer:
             pv_frame.drop(columns='S_PRODVARIANTID').to_excel(writer, sheet_name='Product Variant')
             prod_frame.to_excel(writer, sheet_name='Product')
             pd.merge(tm_frame, new_arr, left_on=['JoinIndex', 'JoinKey'], right_on=['index1', 'S_GCAS'],
                      how='left').to_excel(writer, sheet_name='Test Method')
             spec_frame_new_arr.to_excel(writer, sheet_name='Specification')
             sampling_plan_frame_new_arr.to_excel(writer, sheet_name='Sampling Plan')
-        self.upload_review_file_to_azure_blob_with_sas(key.path, file_name)
+        # self.upload_review_file_to_azure_blob_with_sas(key.path, file_name)
+        self.upload_review_file_to_azure_blob_with_sas(temp_dir, file_name)
 
     # Write CSV files to PG SharePoint drive and also add path in md_load_key file.
     def excel_PGDir(self, table, tag):
@@ -683,7 +693,10 @@ class helper_functions:
         blob_stream = BytesIO()
         blob_data.readinto(blob_stream)
         blob_stream.seek(0)
-        excel_df = pd.read_csv(blob_stream, encoding='latin-1')
+        if 'csv' in input_filename:
+            excel_df = pd.read_csv(blob_stream, encoding='latin-1')
+        else:
+            excel_df = pd.read_excel(blob_stream, engine="openpyxl")
         # excel_df = pd.read_csv(input_filename, encoding='latin-1')
         return excel_df
 
@@ -2708,7 +2721,7 @@ class helper_functions:
             file_data = azure_blob_data.to_csv(None, sep=",")
             container_name = key.az_path
             blob_name = file_name
-            account_url = f"https://{key.azure_storage_account}.blob.core.windows.net"
+            account_url = f"https://{key.sa_account}.blob.core.windows.net"
             blob_service_client = BlobServiceClient(account_url=account_url,
                                                     credential={"account_name": key.sa_account,
                                                                 "account_key": key.sa_account_key})
@@ -2736,12 +2749,12 @@ class helper_functions:
         try:
             container_name = key.az_path
             blob_name = file_name
-            account_url = f"https://{key.azure_storage_account}.blob.core.windows.net"
+            account_url = f"https://{key.sa_account}.blob.core.windows.net"
             blob_service_client = BlobServiceClient(account_url=account_url,
                                                     credential={"account_name": key.sa_account,
                                                                 "account_key": key.sa_account_key})
             blob_client = blob_service_client.get_blob_client(container=container_name, blob=blob_name)
-            with open(file_path + file_name, "rb") as data:
+            with open(file_path + '\\' + file_name, "rb") as data:
                 blob_client.upload_blob(data, overwrite=True)
             return True  # Successful upload
 

@@ -1517,6 +1517,7 @@ class TestMethod_Transformation:
         # CURRENTLY UNUSED REPLACED BY FUNCTION BELOW
 
     def instrument_and_reagent_transformation(self, ev, tm_frame):
+        # DEAD CODE
         print('length in adder: ', len(tm_frame))
         # ONLY PULLS INSTRUMENTS AND REAGENTS WITH MATCHING WORKITEMIDS
         # creates string to add to sql query
@@ -1687,6 +1688,7 @@ class TestMethod_Transformation:
     ####################################################################################################################################################
     ## Choose to remove rows from tm_frame
     def choice_remove_ex(self, tm_frame, new_arr, match_frame, gcas_str):
+        # DEAD CODE
         review_file_path = Path(key.input_path + 'input_frame' + '.csv')
         if review_file_path.is_file():
             # Read file from excel
@@ -1767,6 +1769,7 @@ class TestMethod_Transformation:
 
     ## Choose Different Matches for the test methods
     def choice_rematch_ex(self, tm_frame, match_frame, new_arr):
+        # DEAD CODE
         review_file_path = Path(key.input_path + 'input_frame' + '.csv')
         if review_file_path.is_file():
             # Read file from excel
@@ -1987,6 +1990,7 @@ class TestMethod_Transformation:
 
     ## Choose Different IDs for the test methods and params
     def choice_tmparamid_ex(self, tm_frame):
+        # DEAD CODE
         review_file_path = Path(key.input_path + 'input_frame' + '.csv')
         if review_file_path.is_file():
             # Read file from excel

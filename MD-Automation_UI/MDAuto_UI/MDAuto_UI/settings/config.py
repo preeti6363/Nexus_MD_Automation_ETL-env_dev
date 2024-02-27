@@ -44,12 +44,12 @@ class Config():
         self.__keyvault_name = 'mdauto'
 
         # secret names
-        nx_secret_name = self.config['nx']
+        # nx_secret_name = self.config['nx']
         mssql_secret_name = self.config['mssql']
         nexus_secret_name = self.config['nexus']
 
         # secrets
-        self.nx_secret = json.loads(self.get_keyvault_secret(nx_secret_name))
+        # self.nx_secret = json.loads(self.get_keyvault_secret(nx_secret_name))
         self.mssql_secret = json.loads(self.get_keyvault_secret(mssql_secret_name))
         self.nexus_secret = json.loads(self.get_keyvault_secret(nexus_secret_name))
 
@@ -73,10 +73,9 @@ class Config():
 
     @staticmethod
     def get_credential(name):
-        credential = None
         if RUN_LOCAL:
             config = dotenv_values(".env")
-            credential = config[name]
+            credential = config.get(name)
         else:
             credential = os.environ.get(name)
         return credential
@@ -84,12 +83,6 @@ class Config():
     def get_credentials(self, *args):
         creds = [self.get_credential(arg) for arg in args]
         return creds
-
-    @staticmethod
-    def get_credential(name):
-        config = dotenv_values(".env")
-        credential = config[name]
-        return credential
 
     @staticmethod
     def extract_hostname(server):

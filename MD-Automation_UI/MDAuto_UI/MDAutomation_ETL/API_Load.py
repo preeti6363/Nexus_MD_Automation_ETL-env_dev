@@ -28,6 +28,11 @@ class API_Load:
         self.account_key = self.key.sa_account_key
         self.verify = self.download_blob_from_sa('certs', 'dev.cert')
 
+        # DEBUG. DON'T USE IN PRODUCTION.
+        # with open(self.verify, 'r') as cert_file:
+        #     cert_contents = cert_file.read()
+        #     print(cert_contents)
+
     def download_blob_from_sa(self, container, blob):
         """
         This function is designed to pick a blob from specified container by name and save it in a temp file.
@@ -40,8 +45,8 @@ class API_Load:
         try:
             blob_data = blob_client.download_blob().readall()
             print('Blob downloaded...')
-            temp_dir = tempfile.gettempdir() # sys temp
-            temp_file_path = os.path.join(temp_dir, f"{blob}.temp")
+            temp_dir = tempfile.gettempdir()  # sys temp
+            temp_file_path = os.path.join(temp_dir, blob)
             with open(temp_file_path, 'wb') as temp_file:
                 print(f'Writing {blob} to {temp_file_path}...')
                 temp_file.write(blob_data)
