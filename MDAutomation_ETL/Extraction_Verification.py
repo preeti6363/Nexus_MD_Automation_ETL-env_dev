@@ -216,6 +216,7 @@ class Extraction_Verification:
         #     r'DRIVER={ODBC Driver 13 for SQL Server};Server=azw-nxautomwind;Database=azw-nxautowind;Trusted_Connection=yes;')
         driver = (r'DRIVER={ODBC Driver 13 for SQL Server};Server=%s;Database=%s;Trusted_Connection=yes;' % (
             self.key.server, self.key.database))
+        print('driver details', driver)
         connection = pyodbc.connect(r'%s' % driver)
         # connection = pyodbc.connect(
         #     r'DRIVER={ODBC Driver 13 for SQL Server};Server=%s;Database=%s;Trusted_Connection=yes;') %(self.key.server ,self.key.database)
@@ -943,7 +944,7 @@ class Extraction_Verification:
         except Exception as e:
             print('error while dropping existing child records:', str(e))
 
-    def remove_existing_sampling_plans(self, samplingplan_table):
+    def remove_existing_sampling_plans(self, samplingplan_table ,processstage_table, spdetail_table, spitem_table, spdetailitem_table):
         try:
             # Sampling plans records to drop already in LVS
             sampIDSeries = samplingplan_table['S_SAMPLINGPLANID']
@@ -952,8 +953,12 @@ class Extraction_Verification:
             sampID_drop = self.help.sql_query_utility(samp_sql)
             print('drop rows for existing sampling plan' ,sampID_drop)
             samp_lst_to_drop = sampID_drop['S_SAMPLINGPLANID'].tolist()
-            samplingplan_table = samplingplan_table[~samplingplan_table.S_SAMPLINGPLANID.isin(samp_lst_to_drop)]
-            return samplingplan_table
+            samplingplan_table_load = samplingplan_table[~samplingplan_table.S_SAMPLINGPLANID.isin(samp_lst_to_drop)]
+            processstage_table_load = processstage_table[~processstage_table.S_SAMPLINGPLANID.isin(samp_lst_to_drop)]
+            spdetail_table_load = spdetail_table[~spdetail_table.S_SAMPLINGPLANID.isin(samp_lst_to_drop)]
+            spitem_table_load = spitem_table[~spitem_table.S_SAMPLINGPLANID.isin(samp_lst_to_drop)]
+            spdetailitem_table_load = spdetailitem_table[~spdetailitem_table.S_SAMPLINGPLANID.isin(samp_lst_to_drop)]
+            return samplingplan_table_load ,processstage_table_load, spdetail_table_load, spitem_table_load, spdetailitem_table_load
 
         except Exception as e:
             print(traceback.format_exc())

@@ -4,23 +4,23 @@ import re
 from datetime import datetime
 from pathlib import Path
 from MDAutomation_ETL.Extraction_Verification import Extraction_Verification
-#from MDAutomation_ETL.Testing import Testing
+# from MDAutomation_ETL.Testing import Testing
 from MDAutomation_ETL.Site_Info import Site_Info
 from MDAutomation_ETL.MD_Load_Key import MD_Load_Key
 import sys
 import cx_Oracle
 
 key = MD_Load_Key()
-#test = Testing(help, key)
+# test = Testing(help, key)
 site_info = Site_Info()
-ev = Extraction_Verification(help,site_info, key)
+ev = Extraction_Verification(help, site_info, key)
 
 
 class TestMethod_Transformation:
     # Initializer
     def __init__(self, help, site_info, key):
         self.help = help
-        #self.test = test
+        # self.test = test
         self.site_info = site_info
         self.key = key
         self.ev = ev
@@ -256,6 +256,7 @@ class TestMethod_Transformation:
             new_arr.S_OTHER_TEST_METHOD_NUMBER.isin(self.site_info.comp_origin_list))) & \
                        (new_arr['S_TM_NAME'] != '64018291')]
         comp = comp.assign(frame='comp')
+        help.excel(comp, 'comp')
         # Perform Test Method Field transformations that are unique to compendia methods
         comp_frame['TestMethodID'] = comp.apply(lambda x: help.tm_comp_naming(x[tm_origin],
                                                                               x['S_TEST_METHOD_SPECIFICS'],
@@ -331,7 +332,7 @@ class TestMethod_Transformation:
         comp_frame['isInternalMethod'] = comp['isInternalMethod']
         comp_frame['isCharacterStillDuplicate'] = comp['isCharacterStillDuplicate']
         comp_frame['frame'] = 'comp'
-
+        help.excel(comp_frame , 'comp_frame')
         # COMP SPECIAL CATCHES USP WITH BLANK TEST METHOD ORIGIN
         # These methods will be assumed to be of the origin 'USP'
         # comp_special = new_arr[((new_arr['TEST_METHOD_ORIGIN'] == 'None') | (new_arr['TEST_METHOD_ORIGIN'] == '')) & (new_arr['S_TM_NAME'] == '64018298')]
@@ -2769,7 +2770,7 @@ class TestMethod_Transformation:
              'TestMethodID', 'PART_TYPE', 'PART_DESC'], axis=1)
         if (master_tmrev.empty):
             columns = ['MASTER_GCAS', 'MASTER_VERSION', 'TestMethodID', 'Parameter_Consumable_Instrument',
-                      'source_label_s_field', 'TestMethodDesc', 'RefKey'
+                       'source_label_s_field', 'TestMethodDesc', 'RefKey'
                 , 'Refsys', 'GeneratedTMID', 'SuggestedParameter']
             master_tmrev = pd.DataFrame(columns=columns)
         master_merge = master_tmrev.merge(tm_frame_a,

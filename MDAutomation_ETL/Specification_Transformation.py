@@ -133,6 +133,7 @@ class Specification_Transformation:
         spec_frame = spec_frame.rename(columns = {'DataType' : 'DataTypes'})
         # set all values with TC datatype to Pass on InSpecRefTypeValue
         spec_frame.loc[spec_frame['DataTypes'] == 'TC', 'InSpecRefTypeValue'] = 'Pass'
+        spec_frame = spec_frame.drop_duplicates()
         self.help.excel(spec_frame, 'spec_frame_new')
         if len(spec_frame) > 0:
             dfNew1 = self.getspec_version(spec_frame)
@@ -307,13 +308,12 @@ class Specification_Transformation:
         specid_sql_string = self.help.generate_unique_sql_string(specidSeries, sep=',', are_strings=True)
         print('specid_sql_string', specid_sql_string)
         sql_spec_version_id = '''SELECT SPECID , SPECVERSIONID, VERSIONSTATUS AS SPEC_VERSIONSTATUS
-                    FROM (SELECT ROW_NUMBER() OVER (PARTITION BY SPECID ORDER BY SPECID,SPECVERSIONID DESC) AS R,
+                    FROM (SELECT ROW_NUMBER() OVER (PARTITION BY SPECID ORDER BY SPECID,TO_NUMBER(SPECVERSIONID) DESC) AS R,
                         SPECID ,max(SPECVERSIONID) AS SPECVERSIONID, VERSIONSTATUS
                     FROM spec   where  SPECID in ({})
                     group by SPECID ,VERSIONSTATUS ,SPECVERSIONID order by SPECVERSIONID desc
                     )  WHERE R = 1 '''.format(specid_sql_string)
 
-        print('sql_spec_version_id', sql_spec_version_id)
         read_spec_version = self.help.sql_query_utility(sql_spec_version_id)
         print('read_spec_version', read_spec_version)
 

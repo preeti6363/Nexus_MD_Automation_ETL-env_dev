@@ -253,6 +253,7 @@ def productapi(request):
             ['S_GCAS', 'OLD_TM_NAME', 'BAP_VERSION', 'BAP_TYPE', 'OLD_TM_NAME', 'BAP_DESCRIPTION', 'BAP_STATUS']]
         prod_frame = ps.prod_stage(result, new_arr, site_info.prod_version, help, site_info, key)
         # Inserts into dataload for Audit purpose
+        print('changeRequestID', type(changeRequestID))
         rand = counter_pull(changeRequestID) + 1
         dataload = pd.DataFrame()
         # counter_frame = pd.DataFrame()
@@ -982,6 +983,7 @@ def transformapi(request):
         help.excel(spec_frame, 'spec_frame_test11.0')
         if len(match_frame) > 0:
             # Create specs that attach to existing LV Test Methods/Parameter Lists
+            print('in spec frame merged')
             spec_frame_match = st.spec_transform_sm(match_frame, help)
             # Merge those two dataframes together to create official specification intermediate frame
             spec_frame_merged = st.spec_merge(spec_frame, spec_frame_match)
@@ -998,6 +1000,7 @@ def transformapi(request):
         # create sampling plan dataframe that attaches to existing methods in LV
         print("length of match frame", len(match_frame))
         if len(match_frame) > 0:
+            print('in match frame')
             # only run this portion of the code if there are matches to process
             sampling_plan_frame_match = spt.sp_transform(match_frame, tm_frame_match, spec_frame_match,
                                                          product_api_call_list, finished_product_list, help,
@@ -1005,6 +1008,7 @@ def transformapi(request):
             # merge those two dataframes to create official sampling plan intermediate frame
             sampling_plan_frame_merged = spt.sp_merge(sampling_plan_frame, sampling_plan_frame_match, help)
             spec_frame = spec_frame_merged
+            help.excel(spec_frame, 'spec_frame_after_if')
             sampling_plan_frame = sampling_plan_frame_merged
             help.excel(sampling_plan_frame, 'sampling_plan_frame_after_if')
 
@@ -1066,18 +1070,23 @@ def transformapi(request):
         samplingplan_table, processstage_table, spdetail_table, spitem_table, spdetailitem_table = sps.sp_stage(
             sampling_plan_frame, site_info.sp_version, product_api_call_list, help, site_info, key)
         # check duplicate SP and remove them
-        samplingplan_table_load = ev.remove_existing_sampling_plans(samplingplan_table)
+        samplingplan_table_load, processstage_table_load, spdetail_table_load, spitem_table_load, spdetailitem_table_load = ev.remove_existing_sampling_plans(
+            samplingplan_table, processstage_table, spdetail_table, spitem_table, spdetailitem_table)
         help.excel(samplingplan_table, 'SP-samplingplan_table')
         help.excel(samplingplan_table_load, 'SP-samplingplan_table_load')
         help.excel(processstage_table, 'SP-processstage_table')
         help.excel(spdetail_table, 'SP-spdetail_table')
         help.excel(spitem_table, 'SP-spitem_table')
         help.excel(spdetailitem_table, 'SP-spdetailitem_table')
+        help.excel(processstage_table_load, 'SP-processstage_table_load')
+        help.excel(spdetail_table_load, 'SP-spdetail_table_load')
+        help.excel(spitem_table_load, 'SP-spitem_table_load')
+        help.excel(spdetailitem_table_load, 'SP-spdetailitem_table_load')
 
         pv_frame, update_pv_frame, prod_frame, product_version = ps.pv_stage(new_arr, df_componentEquivalents,
                                                                              site_info.prod_version,
                                                                              prod_frame, product_api_call_list,
-                                                                             finished_product_list,sampling_plan_frame,
+                                                                             finished_product_list, sampling_plan_frame,
                                                                              help, site_info,
                                                                              key)
         help.excel(prod_frame, 'P-prod_frame')
@@ -1148,8 +1157,8 @@ def transformapi(request):
             print('* 4. Check if Sampling Plan Already Exists *')
             # if ev.check_sampling_plan_id(samplingplan_table):
             # print('* 4. Sampling Plan API Load Begins *')
-            api_ld.samplingplan_load(samplingplan_table_load, processstage_table, spdetail_table, spitem_table,
-                                     spdetailitem_table, help, key, logger)
+            api_ld.samplingplan_load(samplingplan_table_load, processstage_table_load, spdetail_table_load, spitem_table_load,
+                                     spdetailitem_table_load, help, key, logger)
             # else:
             #     print('* 4. Sampling Plan Already Exist *')
             # the "not" was added by yasir on 1/20

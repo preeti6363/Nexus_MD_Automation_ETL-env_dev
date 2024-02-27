@@ -261,7 +261,7 @@ class Prod_Load_Staging:
         # FROM s_product  T where s_productid in ({})  group by S_PRODUCTID ,VERSIONSTATUS ,S_PRODUCTVERSIONID  order by PRODUCTVERSIONID desc
         # )  WHERE R = 1 order by decode(PRODUCTID , {})'''.format(product_id_sql_string , product_id_order_sql_string)
 
-        sql_prodId = '''SELECT PRODUCTID,PRODUCTVERSIONID,VERSIONSTATUS FROM (SELECT ROW_NUMBER() OVER (PARTITION BY S_PRODUCTID ORDER BY S_PRODUCTID,S_PRODUCTVERSIONID DESC) AS R, 
+        sql_prodId = '''SELECT PRODUCTID,PRODUCTVERSIONID,VERSIONSTATUS FROM (SELECT ROW_NUMBER() OVER (PARTITION BY S_PRODUCTID ORDER BY S_PRODUCTID,TO_NUMBER(S_PRODUCTVERSIONID) DESC) AS R, 
                    S_PRODUCTID as PRODUCTID, max(S_PRODUCTVERSIONID) as PRODUCTVERSIONID ,VERSIONSTATUS
                FROM s_product  T where s_productid in ({})  group by S_PRODUCTID ,VERSIONSTATUS ,S_PRODUCTVERSIONID  order by PRODUCTVERSIONID desc 
                )  WHERE R = 1 '''.format(product_id_sql_string
@@ -304,13 +304,12 @@ class Prod_Load_Staging:
                                 productversionid as E_PRODUCTVERSIONID,
                                 samplingplanid as E_SAMPLINGPLANID
                FROM s_prodvariant T where productid in ({0})
-               and productionsiteaddressid in ({1})  and
-               samplingplanid in  ({2})
+               and productionsiteaddressid in ({1})  and (
+               samplingplanid in  ({2}) or samplingplanid = 'No Samples')
              and activeflag = 'Y'  group by s_prodvariantid,productid ,supplieraddressid ,productionsiteaddressid
              ,productversionid ,samplingplanid  order by E_PRODUCTVERSIONID desc    )  WHERE R = 1  '''.format(
             product_id_sql_string, sitecode, sampling_plan_series)
         # prodvar_exist = pd.read_sql(sql_prodVarId, con=conn)
-        # print('sql_prodVarId',sql_prodVarId)
         prodvar_exist = self.help.sql_query_utility(sql_prodVarId)
         prodvar_exist = prodvar_exist.fillna('')
         # prodvar_exist['E_PRODUCTVERSIONID'] = pv_frame['PRODUCTVERSIONID']
@@ -352,6 +351,7 @@ class Prod_Load_Staging:
             update_pv_frame = update_pv_frame.reset_index(drop=True)
             pv_frame = pv_nosamp[(pv_nosamp['E_PRODVARIANTID'] == '')]
             self.help.excel(pv_frame, 'pv_frameexist77.0.0')
+            self.help.excel(update_pv_frame, 'update_pv_frame88.0.0')
             pv_frame = pv_frame.reset_index(drop=True)
             pv_frame = pv_frame.drop(columns=['KEY', 'E_SAMPLINGPLANID', 'E_PRODVARIANTID'])
 
@@ -380,10 +380,14 @@ class Prod_Load_Staging:
                     if i["SamplingPlanId"] == "":
                         id.append("")
                     else:
+                        print('fail hua')
+                        self.help.excel(new_arr,'new_arrtest')
                         spec = new_arr.apply(
                             lambda x: help.spec_id_mods(x['S_APPLICATION'], x['S_TEST_GROUP'], x['S_GCAS'],
                                                         x['FP_SITECODE']),
                             axis=1)
+                        spec = spec.drop_duplicates().reset_index(drop=True)
+                        print("spec aya" ,spec)
                         id.append(spec)
         else:
             for i in product_api_call_list:
@@ -394,5 +398,6 @@ class Prod_Load_Staging:
                         lambda x: help.spec_id_mods(x['S_APPLICATION'], x['S_TEST_GROUP'], x['S_GCAS'],
                                                     x['FP_SITECODE']),
                         axis=1)
+                    spec = spec.drop_duplicates().reset_index(drop=True)
                     id.append(spec)
         return pd.DataFrame(id).reset_index(drop=True)

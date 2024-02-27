@@ -277,6 +277,7 @@ class helper_functions:
     def tm_comp_naming(self, tm_origin, test_method_specifics, other_tm_num, characteristic, bap_sap_description,
                        characteristic_specifics, is_id):
         # account for test methods that have an other_tm_num in test method specifics
+        print('characteristic type' ,characteristic)
         if characteristic.lower() not in site_info.characteristic_list:
             name = self.origin_number_combo(tm_origin, other_tm_num, test_method_specifics,
                                             is_id) + ' ' + characteristic
@@ -546,7 +547,6 @@ class helper_functions:
 
     # PB_EDIT SPECPARAMLIMITS HELPER
     def specparamlimits_helper(self, input_table):
-
         split_table = pd.DataFrame(np.repeat(input_table.values, 6, axis=0))
         split_table.columns = input_table.columns
         split_table['LIMITTYPESEQUENCE'] = list(range(1, 7)) * len(input_table)
@@ -567,7 +567,8 @@ class helper_functions:
         # where limit type sequence is 3 assign these values
         vFrame3['OPERATOR1'] = 'In'
         vFrame3['VALUE1'] = vFrame3['InSpecRefTypeValue']
-
+        self.excel(pd.DataFrame(vFrame) ,'vFrame' )
+        self.excel(pd.DataFrame(nFrame) ,'nFrame' )
         nFrame = self.num_specparamlimits_helper(nFrame)
         output_frame = pd.concat([nFrame, vFrame1, vFrame3, vFrameOther], ignore_index=True)
         output_frame = output_frame.drop(
@@ -2457,6 +2458,7 @@ class helper_functions:
             list_val.append(i[1])
             list_val.append(i[3])
             list_val.append(i[4])
+            list_val.append(i[5])
         num = len(key_prodvariant_editsdi)
         nested_val_editsdi = self.create_nested_lst(list_val, num)
         nested_dict_editsdi = []
