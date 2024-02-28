@@ -295,25 +295,32 @@ class Prod_Load_Staging:
         sampling_plan_series = self.help.generate_unique_sql_string(pv_frame['SAMPLINGPLANID'], sep=',',
                                                                     are_strings=True)
         print('product variant version query', sampling_plan_series)
-        sql_prodVarId = '''SELECT    E_PRODVARIANTID,  productid,     E_SUPPLIERADDRESSID,  productionsiteaddressid,  E_PRODUCTVERSIONID,                                E_SAMPLINGPLANID
-                                FROM (SELECT ROW_NUMBER() OVER (PARTITION BY productid ORDER BY productid,s_prodvariantid DESC) AS R, 
-                   s_prodvariantid as E_PRODVARIANTID,
-                                productid,
-                                supplieraddressid AS E_SUPPLIERADDRESSID,
-                                productionsiteaddressid,
-                                productversionid as E_PRODUCTVERSIONID,
-                                samplingplanid as E_SAMPLINGPLANID
-               FROM s_prodvariant T where productid in ({0})
-               and productionsiteaddressid in ({1})  and (
-               samplingplanid in  ({2}) or samplingplanid = 'No Samples')
-             and activeflag = 'Y'  group by s_prodvariantid,productid ,supplieraddressid ,productionsiteaddressid
-             ,productversionid ,samplingplanid  order by E_PRODUCTVERSIONID desc    )  WHERE R = 1  '''.format(
+        sql_prodVarId = '''SELECT   VERSIONSTATUS, E_PRODVARIANTID,  productid,    E_SUPPLIERADDRESSID,  productionsiteaddressid,  E_PRODUCTVERSIONID,  E_SAMPLINGPLANID
+                                        FROM (SELECT ROW_NUMBER() OVER (PARTITION BY T.productid ORDER BY T.productid,T.s_prodvariantid DESC) AS R,
+                           T.s_prodvariantid as E_PRODVARIANTID,
+                                        T.productid,
+                                        T.supplieraddressid AS E_SUPPLIERADDRESSID,
+                                        T.productionsiteaddressid,
+                                        productversionid as E_PRODUCTVERSIONID,
+                                        samplingplanid as E_SAMPLINGPLANID,
+                                        P.VERSIONSTATUS as VERSIONSTATUS
+                       FROM s_prodvariant T 
+                       join s_product P
+                       on T.productid = P.S_PRODUCTID and T.productversionid = P.s_productversionid
+                       where T.productid in ({0})
+                       and productionsiteaddressid in ({1})  and (
+                       samplingplanid in  ({2}) or samplingplanid = 'No Samples')
+                     and T.activeflag = 'Y'  group by s_prodvariantid,productid ,supplieraddressid ,productionsiteaddressid
+                     ,productversionid ,samplingplanid ,VERSIONSTATUS  order by E_PRODUCTVERSIONID desc    )  WHERE R = 1 '''.format(
             product_id_sql_string, sitecode, sampling_plan_series)
         # prodvar_exist = pd.read_sql(sql_prodVarId, con=conn)
+        print('sql_prodVarId', sql_prodVarId)
         prodvar_exist = self.help.sql_query_utility(sql_prodVarId)
         prodvar_exist = prodvar_exist.fillna('')
         # prodvar_exist['E_PRODUCTVERSIONID'] = pv_frame['PRODUCTVERSIONID']
         self.help.excel(prodvar_exist, 'prodvar_exist77.0.0')
+        prodvar_exist = prodvar_exist[(prodvar_exist['VERSIONSTATUS'] == 'P')].reset_index(drop=True)
+        self.help.excel(prodvar_exist, 'prodvar_exiswithoutt77.0.0')
         if prodvar_exist.empty:
             pv_frame = pv_frame.copy().fillna('')
             update_pv_frame = pv_frame[pv_frame['SAMPLINGPLANID'] == 'No Samples']
