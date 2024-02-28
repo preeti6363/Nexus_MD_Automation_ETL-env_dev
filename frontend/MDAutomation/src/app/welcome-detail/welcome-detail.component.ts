@@ -23,6 +23,12 @@ export class WelcomeDetailComponent implements OnInit {
      this.username=this.storage.get('userid');
      this.body="{ \"shortname\": \""+this.route.snapshot.queryParamMap.get('shortname')+"\", \"userid\": \""+this.storage.get('userid')+"\"}";
      //this.AuditTrailService.storeOnLocalStorage('userid',this.username);
+    if(environment.skipSSO){
+      this.AuditTrailService.storeOnLocalStorage('samltoken','saml_response');
+      this.productservice.username='TestUser';
+      this.productservice.token = 'TestUser';
+      return;
+    }
     if(!this.productservice.username){
        //get saml token from backend api
        this.productservice.getsamlresponseapi(this.body)
