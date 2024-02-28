@@ -108,10 +108,7 @@ export class LoginPageComponent implements OnInit {
     // console.log(this.res)
     this.login.disable();
     this.loading = true;
-    if(environment.skipSSO){
-      console.log("skipping SSO")
-      this.document.location.href = '/home';
-    }
+
     this.productservice.postLogin(this.res)
       .subscribe(
         data => {
@@ -140,6 +137,15 @@ export class LoginPageComponent implements OnInit {
           this.productservice.setProductFrame(this.loginForm);
           console.log("url top test")
           this.AuditTrailService.storeOnLocalStorage("userid", this.loginForm['user']);
+            if(environment.skipSSO){
+              console.log("skipping SSO")
+              this.document.location.href = '/home';
+              this.AuditTrailService.storeOnLocalStorage('samltoken','123');
+              this.productservice.username='TestUser';
+              this.productservice.token = this.productservice.username;
+              this.AuditTrailService.storeOnLocalStorage("userid", 'TestUser');
+              return;
+            }
           this.document.location.href = environment.redirectUrl;
           //this.router.navigate(['/home']);
           //this.router.navigate(['https://fedauthtst.pg.com/idp/startSSO.ping?PartnerSpId=FPDLA']);

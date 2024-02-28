@@ -3,7 +3,7 @@ import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http
 import { Body, tmFrame, matchingFrame, productFrame, selectProduct, user, SiteCode, FpGCAS, prodDetails } from '../model/body';
 import { selectedTestMethods, rawiProduct, selectedMM, modelAssignFrame, reviewFrame, login, masterFrame } from '../model/body';
 import { mastermatch, masterReview } from '../model/body';
-import { environment } from 'src/environments/environment.qa';
+import { environment } from 'src/environments/environment';
 import { Router } from '@angular/router';
 import { AuditTrailService } from '../services/audit-trail.service';
 
