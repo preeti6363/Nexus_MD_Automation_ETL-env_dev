@@ -13,11 +13,11 @@ from urllib.parse import unquote
 pd.options.mode.chained_assignment = None
 from django.http import JsonResponse
 from MDAutomation_ETL import (Config_FPM, Extraction_Verification, helper_functions, Prod_Load_Staging, MD_Load_Key,
-                              Specification_Transformation, Spec_Load_Staging, SamplingPlan_Transformation,
-                              SP_Load_Staging, Category_Load_Staging)
+                                 Specification_Transformation, Spec_Load_Staging, SamplingPlan_Transformation,
+                                 SP_Load_Staging, Category_Load_Staging)
 from MDAutomation_ETL import (Site_Info, TestMethod_Transformation, TM_Load_Staging,
-                              Matching_Engine,
-                              TM_Template_Verification, TM_Template_Transformation, API_Load)
+                                 Matching_Engine,
+                                 TM_Template_Verification, TM_Template_Transformation, API_Load)
 from django.views.decorators.csrf import csrf_exempt
 import json
 import logging
