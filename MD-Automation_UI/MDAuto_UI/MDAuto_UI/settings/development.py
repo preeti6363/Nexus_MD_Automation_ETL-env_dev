@@ -37,10 +37,10 @@ DATABASES = {
     # }
     'default': {
         'ENGINE': 'sql_server.pyodbc',
-        'NAME': 'azw-nxautowind',
-        'USER': 'nxautomd',
+        'NAME': 'azw-nxautowinq',
+        'USER': 'nxautomq',
         'PASSWORD': 'Hadoop21!Srv?',
-        'HOST': 'azw-nxautomwind.np-cloud-pg.com',
+        'HOST': 'azw-nxautomwinq.np-cloud-pg.com',
         'PORT': '1433',
         'OPTIONS': {
             'driver': 'ODBC Driver 17 for SQL Server',

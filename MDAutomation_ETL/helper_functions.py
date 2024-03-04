@@ -2537,12 +2537,9 @@ class helper_functions:
 #tocheck
     def get_U_PROCESSNUM(self, new_arr, finished_product_list):
         self.excel(new_arr, 'new_arr_newtest')
-        print('check 3')
         id = []
         if finished_product_list != []:
-            print('check 4')
             for fp in finished_product_list:
-                print('check 5', new_arr['S_GCAS'])
                 id.append(new_arr['S_GCAS'])
         else:
             id.append(new_arr['S_GCAS'])
@@ -2557,9 +2554,7 @@ class helper_functions:
                 pr = [x['S_PRODUCTID'] for x in finished_product_list if type(x) == dict]
                 pdes = [x['S_PRODUCTID'] + ' Common ' + new_arr['FP_SITECODE'] for x in finished_product_list if
                         type(x) == dict]
-                print("pdes 1", pdes)
                 pdes = pd.DataFrame(pdes).reset_index(drop=True)
-                print("pdes 3", pdes)
                 return pd.DataFrame(pr), pd.DataFrame(pdes).reset_index(drop=True)
             elif finished_product_list != [] and not sm['SamplingPlanId']:
                 for l in product_list:
@@ -2569,7 +2564,6 @@ class helper_functions:
                     list.append(n)
                     pdes = l.replace("_", " ")
                     pd_list.append(pdes)
-                    # print("pdes2", pd_list)
                 return list, pd_list
             else:
                 return new_arr['S_GCAS'], new_arr['S_GCAS'] + ' Common ' + new_arr['FP_SITECODE']
@@ -2662,19 +2656,15 @@ class helper_functions:
         prod_id_var = pd.DataFrame(prod_id_var)
         id = []
         if prod_id_var.empty:
-            print("empty product")
             id.append('1')
         else:
             VERSIONID = prod_id_var['PRODUCTVERSIONID']
             VERSIONSTATUS = prod_id_var['VERSIONSTATUS']
 
             for pd_id, pd_ve in itertools.zip_longest(VERSIONID, VERSIONSTATUS):
-                # for pd_id, pd_ve in itertools.zip_longest(prod_id_var['PRODUCTVERSIONID'], prod_id_var['VERSIONSTATUS']):
                 if pd_ve == 'P':
                     id.append(pd_id)
                 else:
-                    print('status :', pd_ve)
-                    print('version id :', pd_id)
                     data = int(pd_id) + 1
                     data = str(data)
                     id.append(data)
@@ -2689,34 +2679,29 @@ class helper_functions:
         df = pd.read_sql(sql, con=conn)
         conn.close()
         return df.fillna('')
+
     def get_version_status_id(self, id_var):
         id_var = pd.DataFrame(id_var)
         id = []
         ver = []
         if id_var.empty:
-            print("empty spec or ")
             id.append('1')  ,ver.append('P')
         else:
 
             if 'SAMPLINGPLANVERSIONID' in id_var.columns:
-                print('Sampling plan case')
                 VERSIONID = id_var['SAMPLINGPLANVERSIONID']
                 VERSIONSTATUS = id_var['SP_VERSIONSTATUS']
 
             elif 'SPECVERSIONID' in id_var.columns:
-                print('Specification case')
                 VERSIONID = id_var['SPECVERSIONID']
                 VERSIONSTATUS = id_var['SPEC_VERSIONSTATUS']
 
             for pd_id, pd_ve in itertools.zip_longest(VERSIONID, VERSIONSTATUS):
-                # for pd_id, pd_ve in itertools.zip_longest(prod_id_var['PRODUCTVERSIONID'], prod_id_var['VERSIONSTATUS']):
                 if pd_ve == 'P':
                     id.append(pd_id) ,ver.append('P')
                 elif pd_ve == 'C':
                     id.append(pd_id)  ,ver.append('C')
                 else:
-                    print('status :', pd_ve)
-                    print('version id :', pd_id)
                     data = int(pd_id) + 1
                     data = str(data)
                     id.append(data) ,ver.append('P')
