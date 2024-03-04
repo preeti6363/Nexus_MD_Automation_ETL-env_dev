@@ -19,7 +19,7 @@ import pyodbc
 # from MDAuto.models import (TrnUnits)
 from django_pandas.io import read_frame
 import itertools
-from MDAutomation_ETL.Testing import Testing
+#from MDAutomation_ETL.Testing import Testing
 from MDAutomation_ETL.Site_Info import Site_Info
 from MDAutomation_ETL.MD_Load_Key import MD_Load_Key
 
@@ -28,7 +28,7 @@ key = MD_Load_Key()  # add to security and path
 
 # site_info = Site_Info.Site_Info()
 # key = MD_Load_Key.MD_Load_Key()
-test = Testing(help, key)
+#test = Testing(help, key)
 from sqlalchemy.dialects.oracle import \
     BFILE, BLOB, CHAR, CLOB, DATE, \
     DOUBLE_PRECISION, FLOAT, INTERVAL, LONG, NCLOB, NCHAR, \
@@ -41,17 +41,16 @@ today = date.today()
 
 # Instantiate base class
 cf = Config_FPM()
-st = SamplingPlan_Transformation(help, test, site_info, key)
+st = SamplingPlan_Transformation(help, site_info, key)
 
 
 class Extraction_Verification:
-    def __init__(self, help, test, site_info, key):
+    def __init__(self, help, site_info, key):
         self.help = help
-        self.test = test
         self.site_info = site_info
         self.key = key
 
-    def data_pull(self, gcas_str, site_code_str, help, test, site_info, key, new_arr, df_methods):
+    def data_pull(self, gcas_str, site_code_str, help, site_info, key, new_arr, df_methods):
         # ---------------------------------------------------------------------------
         # DESCRIPTION: Pull the enovia information from the NEXUS2 tables and convert into usable dataframe
         # INPUTS:  
@@ -76,8 +75,7 @@ class Extraction_Verification:
         # MERGE BAT AND NON BAT
         new_arr = new_arr.merge(df_methods, left_on=['S_GCAS', 'BAP_VERSION', 'S_TM_NAME'],
                                 right_on=['NAME', 'REVISION', 'TEST_METHOD_NAME'], how='left')
-        # REMOVE VALIDATION DOCUMENTS
-        new_arr = self.remove_validation_documents(new_arr)
+
         # REMOVE VERSION FROM ASTM METHODS 5-26
         new_arr = self.astm_version_remover(new_arr)
         # creates vendor methods and also labels existing rows as vendor methods if needed
@@ -114,7 +112,7 @@ class Extraction_Verification:
 
         return new_arr, units_dict
 
-    def data_pull_multiple_fp(self, gcas_str, site_code_str, help, test, site_info, key):
+    def data_pull_multiple_fp(self, gcas_str, site_code_str, help, site_info, key):
         new_arr_list = []
         df_componentEquivalents_list = []
         # iterates over 3 lists and till all are exhausted
@@ -131,7 +129,7 @@ class Extraction_Verification:
         final_new_arr = pd.concat(new_arr_list)
 
         final_new_arr = final_new_arr.drop_duplicates()
-        final_new_arr, units_dict_new = self.data_pull(gcas_str, site_code_str, help, test, site_info, key,
+        final_new_arr, units_dict_new = self.data_pull(gcas_str, site_code_str, help, site_info, key,
                                                        final_new_arr, df_methods)
         final_df_CE = pd.concat(df_componentEquivalents_list)
 
@@ -218,6 +216,7 @@ class Extraction_Verification:
         #     r'DRIVER={ODBC Driver 13 for SQL Server};Server=azw-nxautomwind;Database=azw-nxautowind;Trusted_Connection=yes;')
         driver = (r'DRIVER={ODBC Driver 13 for SQL Server};Server=%s;Database=%s;Trusted_Connection=yes;' % (
             self.key.server, self.key.database))
+        print('driver details', driver)
         connection = pyodbc.connect(r'%s' % driver)
         # connection = pyodbc.connect(
         #     r'DRIVER={ODBC Driver 13 for SQL Server};Server=%s;Database=%s;Trusted_Connection=yes;') %(self.key.server ,self.key.database)
@@ -245,9 +244,9 @@ class Extraction_Verification:
         # Patrick Bray    June-2020  Created    UKN
         # ---------------------------------------------------------------------------
         # Model Methods
-        dsn_tns = cx_Oracle.makedsn(self.key.ref_cred.makedsn1, self.key.ref_cred.makedsn2, self.key.ref_cred.makedsn3)
-        pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
-        conn = pool.acquire(user=self.key.ref_cred.user, password=self.key.ref_cred.password)
+        # dsn_tns = cx_Oracle.makedsn(self.key.ref_cred.makedsn1, self.key.ref_cred.makedsn2, self.key.ref_cred.makedsn3)
+        # pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
+        # conn = pool.acquire(user=self.key.ref_cred.user, password=self.key.ref_cred.password)
 
         sql = ''' 
                 select distinct
@@ -359,8 +358,7 @@ class Extraction_Verification:
         where w.activeflag = 'Y' and p.activeflag = 'Y' and w.versionstatus not in ('E') 
         and p.versionstatus not in ('E') and w.workitemid NOT LIKE 'RQC%' {0} '''.format(where_clause)
 
-        mm_data = pd.read_sql(sql, con=conn)
-        conn.close()
+        mm_data = self.help.sql_query_utility(sql)
         return mm_data.fillna('')
 
     def sandbox_pull_extra_tables(self, workitem_string):
@@ -387,9 +385,9 @@ class Extraction_Verification:
         else:
             workitem_string = ''
 
-        dsn_tns = cx_Oracle.makedsn(self.key.ref_cred.makedsn1, self.key.ref_cred.makedsn2, self.key.ref_cred.makedsn3)
-        pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
-        conn = pool.acquire(user=self.key.ref_cred.user, password=self.key.ref_cred.password)
+        # dsn_tns = cx_Oracle.makedsn(self.key.ref_cred.makedsn1, self.key.ref_cred.makedsn2, self.key.ref_cred.makedsn3)
+        # pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
+        # conn = pool.acquire(user=self.key.ref_cred.user, password=self.key.ref_cred.password)
 
         # INSTRUMENTS SQL
         instrument_sql = '''Select
@@ -518,11 +516,11 @@ class Extraction_Verification:
         '''.format(workitem_string)
 
         # PERFORM QUERIES
-        instrument_data = pd.read_sql(instrument_sql, con=conn)
-        reagent_data = pd.read_sql(reagent_sql, con=conn)
-        attribute_data = pd.read_sql(attribute_sql, con=conn)
-        param_limit_data = pd.read_sql(param_limit_sql, con=conn)
-        conn.close()
+        instrument_data = self.help.sql_query_utility(instrument_sql)
+        reagent_data = self.help.sql_query_utility(reagent_sql)
+        attribute_data = self.help.sql_query_utility(attribute_sql)
+        param_limit_data = self.help.sql_query_utility(param_limit_sql)
+
         return instrument_data.fillna(''), reagent_data.fillna(''), attribute_data.fillna(''), param_limit_data.fillna(
             '')
 
@@ -696,55 +694,34 @@ class Extraction_Verification:
 
         return new_arr
 
-    def remove_validation_documents(self, new_arr):
-        # DESCRIPTION: Pull the enovia information from the NEXUS2 tables and convert into usable dataframe
-        # INPUTS:  
-        #     new_arr - dataframe that represents the rows of enovia specification data from the extract
-        # OUTPUTS:   
-        #     new_arr - now with validation documents removed
-        # NOTES: this function currently does nothing as the validation documents were removed from the extract
-        # REVISION HISTORY  
-        # Name                      Date         Reason                 Github Commit  
-        # Patrick Bray            Jul-2020     Created                  N/A
-        # Ashley Crumholt         May-2021     FPM Updates              N/A
-        # Siraz                   May-2021     updated validation reports
-        # ---------------------------------------------------------------------------
-        validation_reports = pd.read_csv(
-            self.key.test_path + 'List of Enovia GCAS Methods that are Validation Reports.csv').fillna('')
-        validation_reports = validation_reports[validation_reports['DESCRIPTION'].str.contains('Validation|VALIDATION')]
-        new_arr_no_vd = new_arr[~new_arr['S_TM_NAME'].astype(str).isin(validation_reports['NAME'].astype(str))]
-        print('Validation Reports Found: ', len(new_arr) - len(new_arr_no_vd))
-        new_arr = new_arr_no_vd.copy()
-        return new_arr
-
     # DATABASE QUERY FUNCTIONS
-    def custom_sql_query_mda(self, sql):
-        # accepts a string to use as query from md_automation
-        dsn_tns = cx_Oracle.makedsn(self.key.dest_cred.makedsn1, self.key.dest_cred.makedsn2,
-                                    self.key.dest_cred.makedsn3)
-        pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
-        conn = pool.acquire(user=self.key.dest_cred.user, password=self.key.dest_cred.password)
-        df = pd.read_sql(sql, con=conn)
-        conn.close()
-        return df.fillna('')
+    # def custom_sql_query_mda(self, sql):
+    #     # accepts a string to use as query from md_automation
+    #     dsn_tns = cx_Oracle.makedsn(self.key.dest_cred.makedsn1, self.key.dest_cred.makedsn2,
+    #                                 self.key.dest_cred.makedsn3)
+    #     pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
+    #     conn = pool.acquire(user=self.key.dest_cred.user, password=self.key.dest_cred.password)
+    #     df = pd.read_sql(sql, con=conn)
+    #     conn.close()
+    #     return df.fillna('')
 
-    def custom_sql_query_md_release(self, sql):
-        # accepts a string to use as query from md_release
-        dsn_tns = cx_Oracle.makedsn(self.key.ref_cred.makedsn1, self.key.ref_cred.makedsn2, self.key.ref_cred.makedsn3)
-        pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
-        conn = pool.acquire(user=self.key.ref_cred.user, password=self.key.ref_cred.password)
-        df = pd.read_sql(sql, con=conn)
-        conn.close()
-        return df.fillna('')
+    # def custom_sql_query_md_release(self, sql):
+    #     # accepts a string to use as query from md_release
+    #     dsn_tns = cx_Oracle.makedsn(self.key.ref_cred.makedsn1, self.key.ref_cred.makedsn2, self.key.ref_cred.makedsn3)
+    #     pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
+    #     conn = pool.acquire(user=self.key.ref_cred.user, password=self.key.ref_cred.password)
+    #     df = pd.read_sql(sql, con=conn)
+    #     conn.close()
+    #     return df.fillna('')
 
-    def custom_sql_query_nx_migrate(self, sql):
-        # accepts a string to use as query from nx_migrate
-        dsn_tns = cx_Oracle.makedsn(self.key.source_cred.makedsn1, self.key.source_cred.makedsn2,
-                                    self.key.source_cred.makedsn3)
-        conn = cx_Oracle.connect(user=self.key.source_cred.user, password=self.key.source_cred.password, dsn=dsn_tns)
-        df = pd.read_sql(sql, con=conn)
-        conn.close()
-        return df.fillna('')
+    # def custom_sql_query_nx_migrate(self, sql):
+    #     # accepts a string to use as query from nx_migrate
+    #     dsn_tns = cx_Oracle.makedsn(self.key.source_cred.makedsn1, self.key.source_cred.makedsn2,
+    #                                 self.key.source_cred.makedsn3)
+    #     conn = cx_Oracle.connect(user=self.key.source_cred.user, password=self.key.source_cred.password, dsn=dsn_tns)
+    #     df = pd.read_sql(sql, con=conn)
+    #     conn.close()
+    #     return df.fillna('')
 
     def construct_initial_query(self, gcas_str, site_code_str, help):
         # start timer
@@ -802,18 +779,15 @@ class Extraction_Verification:
 
         # MERGE DATA FRAMES
         no_bat_df2 = pd.merge(df_parts, df_plants, how='inner', on=['NAME', 'REVISION', 'TYPE'])
-        help.excel(no_bat_df2, 'v_no_bat_df2_NoSpecs')
 
         # help.upload_file_to_azure_blob_with_sas(no_bat_df2 ,"v_no_bat_df2_NoSpecs")
 
         no_bat_df2 = pd.merge(no_bat_df2, df_specs, how='inner', left_on=['NAME', 'REVISION', 'TYPE'],
                               right_on=['NAME', 'REVISION', 'TYPE'])
-        help.excel(no_bat_df2, 'v_no_bat_df2_Specs')
         # help.upload_file_to_azure_blob_with_sas(no_bat_df2, "v_no_bat_df2_Specs_new")
         df_componentEquivalents = pd.merge(df_parts, df_componentEquivalents, how='left',
                                            left_on=['NAME', 'REVISION', 'TYPE'],
                                            right_on=['PART_NAME', 'PART_REVISION', 'PART_TYPE'])
-        # help.excel(df_componentEquivalents, 'df_componentEquivalents_postJoin')
 
         # RENAME DATA FRAME COLUMNS
         df_methods.rename(columns={'TEST_METHOD_DESCRIPTION': 'BAT_DESCRIPTION',
@@ -954,7 +928,7 @@ class Extraction_Verification:
                 axis=1)
             specID = self.help.generate_unique_sql_string(specIDSeries, sep=',', are_strings=True)
             specID_sql = 'select distinct specid from spec where specid IN ({0})'.format(specID)
-            specID_drop = self.custom_sql_query_mda(specID_sql)
+            specID_drop = self.help.sql_query_utility(specID_sql)
             spec_lst_to_drop = self.help.dataframe_tolist(specID_drop)
 
             # Sampling plans records to drop already in LVS
@@ -962,7 +936,7 @@ class Extraction_Verification:
             sampID = self.help.generate_unique_sql_string(sampIDSeries, sep=',', are_strings=True)
             samp_sql = 'select distinct S_SAMPLINGPLANID from S_SAMPLINGPLAN where S_SAMPLINGPLANID IN ({0})'.format(
                 sampID)
-            sampID_drop = self.custom_sql_query_mda(samp_sql)
+            sampID_drop = self.help.sql_query_utility(samp_sql)
             samp_lst_to_drop = self.help.dataframe_tolist(sampID_drop)
             new_arr = new_arr[~new_arr.S_GCAS.isin(samp_lst_to_drop) | ~new_arr.S_GCAS.isin(spec_lst_to_drop)]
             return new_arr
@@ -970,28 +944,21 @@ class Extraction_Verification:
         except Exception as e:
             print('error while dropping existing child records:', str(e))
 
-    def remove_existing_sampling_plans(self, sampling_plan_frame):
-        # ---------------------------------------------------------------------------
-        # DESCRIPTION: Existing Child Table Filter - remove sampling plans
-        # INPUTS:  
-        #     input_arr - sampling_plan_frame dataframe
-        # OUTPUTS:   
-        #     sampling_plan_frame  - remove destination LV already exist records from sampling_plan_frame
-        # NOTES: <any caveats to running of this script>  
-        # REVISION HISTORY  
-        # Name     Date         Reason          ALM
-        # Siraz    April-2021   Created         
-        # ---------------------------------------------------------------------------
+    def remove_existing_sampling_plans(self, samplingplan_table ,processstage_table, spdetail_table, spitem_table, spdetailitem_table):
         try:
             # Sampling plans records to drop already in LVS
-            sampIDSeries = sampling_plan_frame['SamplingPlanID']
+            sampIDSeries = samplingplan_table['S_SAMPLINGPLANID']
             sampID = self.help.generate_unique_sql_string(sampIDSeries, sep=',', are_strings=True)
-            samp_sql = 'select distinct S_SAMPLINGPLANID from S_SAMPLINGPLAN where S_SAMPLINGPLANID IN ({0})'.format(
-                sampID)
-            sampID_drop = self.custom_sql_query_mda(samp_sql)
+            samp_sql = f"""select distinct S_SAMPLINGPLANID from S_SAMPLINGPLAN where S_SAMPLINGPLANID IN ({sampID})  and VERSIONSTATUS in ('P' ,'C')"""
+            sampID_drop = self.help.sql_query_utility(samp_sql)
+            print('drop rows for existing sampling plan' ,sampID_drop)
             samp_lst_to_drop = sampID_drop['S_SAMPLINGPLANID'].tolist()
-            sampling_plan_frame = sampling_plan_frame[~sampling_plan_frame.SamplingPlanID.isin(samp_lst_to_drop)]
-            return sampling_plan_frame
+            samplingplan_table_load = samplingplan_table[~samplingplan_table.S_SAMPLINGPLANID.isin(samp_lst_to_drop)]
+            processstage_table_load = processstage_table[~processstage_table.S_SAMPLINGPLANID.isin(samp_lst_to_drop)]
+            spdetail_table_load = spdetail_table[~spdetail_table.S_SAMPLINGPLANID.isin(samp_lst_to_drop)]
+            spitem_table_load = spitem_table[~spitem_table.S_SAMPLINGPLANID.isin(samp_lst_to_drop)]
+            spdetailitem_table_load = spdetailitem_table[~spdetailitem_table.S_SAMPLINGPLANID.isin(samp_lst_to_drop)]
+            return samplingplan_table_load ,processstage_table_load, spdetail_table_load, spitem_table_load, spdetailitem_table_load
 
         except Exception as e:
             print(traceback.format_exc())
@@ -1013,7 +980,7 @@ class Extraction_Verification:
             specIDSeries = spec_frame['SpecID']
             specID = self.help.generate_unique_sql_string(specIDSeries, sep=',', are_strings=True)
             specID_sql = 'select distinct specid from spec where specid IN ({0})'.format(specID)
-            specID_drop = self.custom_sql_query_mda(specID_sql)
+            specID_drop = self.help.sql_query_utility(specID_sql)
             spec_lst_to_drop = specID_drop['SPECID'].tolist()
             spec_frame = spec_frame[~spec_frame.SpecID.isin(spec_lst_to_drop)]
             return spec_frame
@@ -1025,15 +992,19 @@ class Extraction_Verification:
     # Check and return whether Category is already existing in target system or not
     def check_existing_Category(self, key, categoryid, cr_desc):
 
-        dsn_tns = cx_Oracle.makedsn(self.key.dest_cred.makedsn1, self.key.dest_cred.makedsn2,
-                                    self.key.dest_cred.makedsn3)
-        pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
-        conn = pool.acquire(user=self.key.dest_cred.user, password=self.key.dest_cred.password)
+        # dsn_tns = cx_Oracle.makedsn(self.key.dest_cred.makedsn1, self.key.dest_cred.makedsn2,
+        #                             self.key.dest_cred.makedsn3)
+        # pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
+        # conn = pool.acquire(user=self.key.dest_cred.user, password=self.key.dest_cred.password)
+
 
         category_sql = "select distinct categoryid from category where sdcid = 'LV_ProdVariant'"
         cr_desc_sql = "select * from changerequest"
-        cat_table = pd.read_sql(category_sql, con=conn)
-        cr_desc_table = pd.read_sql(cr_desc_sql, con=conn)
+        # cat_table = pd.read_sql(category_sql, con=conn)
+        # cr_desc_table = pd.read_sql(cr_desc_sql, con=conn)
+        cat_table = self.help.sql_query_utility(category_sql)
+        cr_desc_table = self.help.sql_query_utility(cr_desc_sql)
+
         cat_match = cat_table[cat_table['CATEGORYID'] == categoryid]
         cr_frame = cr_desc_table[cr_desc_table['CHANGEREQUESTID'] == cr_desc]
         if cat_match.empty:
@@ -1043,16 +1014,15 @@ class Extraction_Verification:
         return cat_match_result, cr_frame
 
     def check_login(self, username):
-        dsn_tns = cx_Oracle.makedsn(self.key.def_cred.makedsn1, self.key.def_cred.makedsn2, self.key.def_cred.makedsn3)
-        pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
-        # pool.close(force=True)
-        conn = pool.acquire(user=self.key.def_cred.user, password=self.key.def_cred.password)
+        # dsn_tns = cx_Oracle.makedsn(self.key.def_cred.makedsn1, self.key.def_cred.makedsn2, self.key.def_cred.makedsn3)
+        # pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
+        # # pool.close(force=True)
+        # conn = pool.acquire(user=self.key.def_cred.user, password=self.key.def_cred.password)
 
         sql = '''select su.sysuserid, su.logonname from sysuser su
                 join sysuserjobtype sj on su.sysuserid = sj.sysuserid
-                where jobtypeid in ('GlobalMasterData','SysAdmin','NonProd_GlobalMD','LocalMasterData') '''
-        user_data = pd.read_sql(sql, con=conn)
-        conn.close()
+                where jobtypeid in ('GlobalMasterData','SysAdmin','NonProd_GlobalMD','LocalMasterData','NonProd_LocalMD') '''
+        user_data = self.help.sql_query_utility(sql)
         tnum = user_data[user_data['SYSUSERID'].str.contains(username, case=False, na=False)]
         sname = user_data[user_data['LOGONNAME'].str.contains(username, case=False, na=False)]
         if not tnum.empty:
@@ -1067,22 +1037,16 @@ class Extraction_Verification:
             return ("Invalid")
 
     def get_retain_samples(self):
-        dsn_tns = cx_Oracle.makedsn(self.key.def_cred.makedsn1, self.key.def_cred.makedsn2, self.key.def_cred.makedsn3)
-        pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
-        # pool.close(force=True)
-        conn = pool.acquire(user=self.key.def_cred.user, password=self.key.def_cred.password)
-
         sql = '''select S_SAMPLEID from s_sample where S_SAMPLEID like 'Retain%' OR  S_SAMPLEID like 'ReceptReq%'   
         and ACTIVEFLAG = 'Y' '''
-        samples_data = pd.read_sql(sql, con=conn)
-        conn.close()
+        samples_data = self.help.sql_query_utility(sql)
         return samples_data
 
     def check_sampling_plan_id(self, samplingplan_table):
         samplingplanidSeries = samplingplan_table['S_SAMPLINGPLANID']
         samplingplanid = self.help.generate_unique_sql_string(samplingplanidSeries, sep=',', are_strings=True)
         sql = 'select s_samplingplanid from s_samplingplan where  s_samplingplanid IN ({0})'.format(samplingplanid)
-        s_samplingplanid = self.custom_sql_query_mda(sql)
+        s_samplingplanid = self.help.sql_query_utility(sql)
         s_samplingplanid = s_samplingplanid.values
         print("s_samplingplanid" ,s_samplingplanid)
 

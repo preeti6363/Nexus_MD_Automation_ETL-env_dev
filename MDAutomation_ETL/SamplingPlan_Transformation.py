@@ -2,13 +2,15 @@ import itertools
 
 import pandas as pd
 import numpy as np
-
+from MDAutomation_ETL.MD_Load_Key import MD_Load_Key
+import cx_Oracle
+key = MD_Load_Key()
 
 class SamplingPlan_Transformation:
     # Initializer
-    def __init__(self, help, test, site_info, key):
+    def __init__(self, help, site_info, key):
         self.help = help
-        self.test = test
+        #self.test = test
         self.site_info = site_info
         self.key = key
         self.match_frame =None
@@ -27,7 +29,7 @@ class SamplingPlan_Transformation:
             for i, j in zip(product_api_call_list, finished_product_list):
                 if i["SamplingPlanId"] == "" and j["PRODVARIANTTYPE"] == "Finished":
                     for (k, l) in itertools.zip_longest(pl, sm):
-                        d = k + '_Common_' + new_arr['FP_SITECODE'].astype(str)
+                        d = k + '_Common_' + i["SiteCode"]
                         data.append(d)
                 else:
                     data.append(i["SamplingPlanId"])
@@ -35,7 +37,7 @@ class SamplingPlan_Transformation:
         else:
             for i in product_api_call_list:
                 if i["SamplingPlanId"] == "":
-                    data.append(new_arr['S_GCAS'].astype(str) + '_Common_' + new_arr['FP_SITECODE'].astype(str))
+                    data.append(new_arr['S_GCAS'].astype(str) + '_Common_' + i["SiteCode"])
                 else:
                     data.append(i["SamplingPlanId"])
 
@@ -62,9 +64,9 @@ class SamplingPlan_Transformation:
                 return i["SamplingPlanId"]
 
     def sp_transform(self,new_arr, tm_frame, spec_frame, product_api_call_list, finished_product_list,
-                     help, test,
+                     help,
                      site_info):
-        # ---------------------------------------------------------------------------
+        # --------------------------------------------------------------------------
         # DESCRIPTION: creates new sampling plans from enovia, spec, and test method data
         # INPUTS:
         #     new_arr - enovia raw dataframe
@@ -210,7 +212,6 @@ class SamplingPlan_Transformation:
         sampling_plan_frame_spec['key'] = 1
         sm_tm_spec['key'] = 1
         sampling_plan_frame_spec = pd.merge(sm_tm_spec, sampling_plan_frame_spec, on='key').drop("key", 1)
-
         list = sampling_plan_frame_spec['SamplingPlanID_spec'].to_frame(name='SamplingPlanID_spec')
         list = list['SamplingPlanID_spec'].tolist()
         sampling_plan_frame_spec['SamplingPlanID'] = self.get_sp_spec(product_api_call_list, list)
@@ -250,25 +251,19 @@ class SamplingPlan_Transformation:
         sampling_plan_frame_spec = sampling_plan_frame_spec.drop(columns=['SpecID'])
         sampling_plan_frame_spec = sampling_plan_frame_spec.dropna(how='all')
         sampling_plan_frame_spec = sampling_plan_frame_spec.reset_index(drop=True)
-
         # Append together spec and test method sampling plan rows into one singular dataframe
         sampling_plan_frame1 = sampling_plan_frame.append([sampling_plan_frame_spec], ignore_index=True)
         sampling_plan_frame2 = sampling_plan_frame.append([sampling_plan_frame_tm], ignore_index=True)
         sampling_plan_frame = sampling_plan_frame1.append([sampling_plan_frame2], ignore_index=True)
-
         # Add new rows for recontrol / aged product
         recon = sampling_plan_frame.loc[sampling_plan_frame['Recon_Level'] == 'Recontrol']
         recon['SP_ProcessStage'] = 'Aged Product'
         sampling_plan_frame = sampling_plan_frame.append(recon, ignore_index=True)
-        # Fill blank source labels with the 'Analytical' Tag
-        # Split Source Label by commas
         sampling_plan_frame['SP_SourceLabel'] = sampling_plan_frame['source_label_s_field']
         sampling_plan_frame = sampling_plan_frame.fillna('')
         y = sampling_plan_frame.assign(
             **{'SP_SourceLabel': sampling_plan_frame['SP_SourceLabel'].str.split(r",", expand=False)})
         sampling_plan_frame = y.explode('SP_SourceLabel')
-        # Sorts sampling plans by ID. For development clarity
-        sampling_plan_frame.sort_values("SamplingPlanID", axis=0, ascending=True, inplace=True, na_position='last')
 
         # Drop duplicates created during sampling plan creation process
         sampling_plan_frame = sampling_plan_frame.drop_duplicates(subset=
@@ -290,6 +285,29 @@ class SamplingPlan_Transformation:
             lambda x: help.titleCase(x.SP_ProcessStage, site_info, help), axis=1)
         # REORDER PROCESS STAGE
         sampling_plan_frame = self.orderProcessStages(sampling_plan_frame)
+        sampling_plan_frame = sampling_plan_frame.drop_duplicates()
+        sampling_plan_frame = sampling_plan_frame.reset_index(drop=True)
+
+        if len(sampling_plan_frame) > 0:
+            samplingplanidSeries = sampling_plan_frame['SamplingPlanID']
+            samplingplanid_sql_string = self.help.generate_unique_sql_string(samplingplanidSeries, sep=',', are_strings=True)
+            sql_samplingplan_version_id = '''SELECT S_SAMPLINGPLANID  AS SamplingPlanID , SAMPLINGPLANVERSIONID, VERSIONSTATUS AS SP_VERSIONSTATUS
+            FROM (SELECT ROW_NUMBER() OVER (PARTITION BY S_SAMPLINGPLANID ORDER BY S_SAMPLINGPLANID,TO_NUMBER(S_SAMPLINGPLANVERSIONID) DESC) AS R,
+                S_SAMPLINGPLANID ,max(S_SAMPLINGPLANVERSIONID) AS SAMPLINGPLANVERSIONID, VERSIONSTATUS
+            FROM S_SAMPLINGPLAN   where  S_SAMPLINGPLANID in ({})
+            group by S_SAMPLINGPLANID ,VERSIONSTATUS ,S_SAMPLINGPLANVERSIONID order by S_SAMPLINGPLANVERSIONID desc
+            )  WHERE R = 1 '''.format(samplingplanid_sql_string)
+
+            read_sampling_plan_version = help.sql_query_utility(sql_samplingplan_version_id)
+
+            samplingplan_version_frame = pd.DataFrame(columns=['SAMPLINGPLANID'])
+            samplingplan_version_frame['SAMPLINGPLANID'] = sampling_plan_frame['SamplingPlanID']
+            dfNew = pd.merge(samplingplan_version_frame, read_sampling_plan_version, how="left", left_on=['SAMPLINGPLANID'], right_on=['SAMPLINGPLANID'])
+            dfNew1 = dfNew.replace(np.nan, '0')
+            sm_version ,version_status = help.get_version_status_id(dfNew1)
+            sampling_plan_frame['S_SAMPLINGPLANVERSIONID'] = sm_version
+            sampling_plan_frame['VERSIONSTATUS'] = version_status
+
         return sampling_plan_frame
 
     def orderProcessStages(self, sampling_plan_frame):
@@ -305,7 +323,7 @@ class SamplingPlan_Transformation:
         # perform reordering according
         sampling_plan_frame['SP_ProcessStage'] = pd.Categorical(sampling_plan_frame['SP_ProcessStage'],
                                                                 categories=process_stage_order, ordered=True)
-        sampling_plan_frame = sampling_plan_frame.sort_values(
+        sampling_plan_frame_sorted = sampling_plan_frame.sort_values(
             ['SamplingPlanID', 'SP_Linked_Item_ID', 'SP_ProcessStage'])
         return sampling_plan_frame
 

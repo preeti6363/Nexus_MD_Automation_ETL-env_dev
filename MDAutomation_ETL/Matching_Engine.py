@@ -20,9 +20,9 @@ import pyodbc
 
 class Matching_Engine:
     #Initializer
-    def __init__(self, help, test, site_info, key, tmt, ev):
+    def __init__(self, help,site_info, key, tmt, ev):
         self.help = help
-        self.test = test
+        #self.test = test
         self.site_info = site_info
         self.key = key
         self.tmt = tmt
@@ -194,7 +194,8 @@ class Matching_Engine:
             SqlToAppend )
 
             # Query DB
-            sql_df = self.ev.custom_sql_query_md_release(sql)
+            #sql_df = self.ev.custom_sql_query_md_release(sql)
+            sql_df = self.help.sql_query_utility(sql)
             # Join that information with the matching keys.
             reqparam_df = pd.merge(req_param, sql_df, how = 'left', on = 'WORKITEMID')
             reqparam_df = reqparam_df.fillna('')
@@ -360,7 +361,8 @@ class Matching_Engine:
             -- custom where clause 
              {0} '''.format(SqlToAppend)
 
-        pg_dest_df = self.ev.custom_sql_query_md_release(sql)
+        pg_dest_df = self.help.sql_query_utility(sql)
+        #pg_dest_df = self.ev.custom_sql_query_md_release(sql)
         pg_merged_df = self.field_match_merge(source_df=tm_frame, dest_df=pg_dest_df)
 
         return pg_merged_df
@@ -386,7 +388,8 @@ class Matching_Engine:
             AND w.workitemid NOT LIKE '%GAIM%' AND w.workitemid NOT LIKE 'IV_%' AND w.workitemid NOT LIKE 'IM_%' AND w.workitemid NOT LIKE 'RQC%'
             AND w.workitemid NOT LIKE 'IC_%' AND w.workitemid NOT LIKE 'ICM_%' AND w.workitemid NOT LIKE 'EXP-%'
         '''
-        gen_wi_id_series = self.ev.custom_sql_query_md_release(sql)
+        gen_wi_id_series = self.help.sql_query_utility(sql)
+        #gen_wi_id_series = self.ev.custom_sql_query_md_release(sql)
 
         return gen_wi_id_series
 
@@ -511,9 +514,6 @@ class Matching_Engine:
         matches = matches.drop(['Approve Match'], axis = 1)
         matches = pd.merge(matches, tm_frame[['GeneratedTMID', 'SuggestedParameter', 'JoinIndex', 'JoinKey','TestMethodID']], how = 'inner', on = ['GeneratedTMID', 'SuggestedParameter','JoinKey'])
         matches = matches.fillna('')
-        # matches['JoinIndex'] = matches['JoinIndex'].astype(str)
-        # new_arr['index1'] = new_arr['index1'].astype(str)
-        
         matches = pd.merge(matches, new_arr, how = 'inner', left_on = ['JoinIndex', 'JoinKey','dataload_id'], right_on = ['index1', 'S_GCAS','dataload_id'])
         matches = matches.fillna('')
         matches = matches.drop(['tm_gcas'],axis=1)
@@ -537,12 +537,8 @@ class Matching_Engine:
         match_keys['temp_key'] = match_keys['Part GCAS'].astype(str) + match_keys['Incoming Method ID'] + match_keys['Incoming Reportable Parameter']
         match_df = match_keys.copy()
         match_keys = match_keys[match_keys['Approve Match'] == 'Y']
-        self.help.excel(match_df, 'match_df_check1.0')
         match_df = match_df[~match_df['temp_key'].isin(match_keys['temp_key'])]
-        self.help.excel(match_df, 'match_df_check2.0')
-        self.help.excel(match_keys, 'match_keys_check1.0')
         if match_keys.empty:
-
             match_df = self.return_df_format(match_df)
             match_app = self.return_df_format(match_keys)
             return match_app, match_df
@@ -567,7 +563,7 @@ class Matching_Engine:
             pi.transformrule''',
             "(w.workitemid,pi.paramid) IN ((" + wi_id_str + ")) ")
             # Query DB
-            sql_df = self.ev.custom_sql_query_md_release(sql)
+            sql_df = self.help.sql_query_utility(sql)
             match_app = pd.merge(match_keys, sql_df, how = 'left', left_on = ['Existing Method ID','Existing Reportable Parameter'], right_on = ['WORKITEMID','PARAMID'])        
             match_app = match_app.drop_duplicates().fillna('')
             match_issue = match_app[(match_app['WORKITEMVERSIONID'] == '')]
@@ -668,25 +664,44 @@ class Matching_Engine:
         # Remove master existing data from tm_match_keys to prep for merge
         merge_frame = tm_match_keys[tm_match_keys['MASTER_GCAS'] != '']
         merge_frame = merge_frame.drop_duplicates().fillna('')
+
+        self.help.excel(master_match, 'master_matchmatches11.0')
         merge_frame = merge_frame.rename(columns={'source_label_s_field':'temp_sourcelabel'})
+
+        self.help.excel(master_match, 'master_matchmatches12.0')
         merge_frame = merge_frame.drop(['Existing Method ID','Existing Reportable Parameter','Approve Match','Method GCAS'],axis=1)
         merge_frame = merge_frame.drop_duplicates().fillna('')
-        
+
+        self.help.excel(master_match, 'master_matchmatches15.0')
         #  only approved matches are concatenated with to non-master tm_match_keys
         # master_match = master_match[master_match['Approve Match'] == 'Y']
         tm_match_keys = tm_match_keys[tm_match_keys['MASTER_GCAS'] == '']
 
+        self.help.excel(merge_frame, 'merge_frame13.0')
         #master_match.rename(columns={'TestMethodID':'Incoming Method ID', 'SuggestedParameter':'Incoming Reportable Parameter' }, inplace = True)
         # merge master choices to a subset of method match frame to pull product gcas information,
-        master_match = master_match.merge(merge_frame,on = ['Incoming Method ID','Incoming Reportable Parameter','MASTER_GCAS','MASTER_VERSION'], how = 'inner') 
+
+        if 'dataload_id' in master_match.columns:
+            print('matching colum dataload_id')
+            master_match = master_match.merge(merge_frame,on = ['Incoming Method ID','Incoming Reportable Parameter','MASTER_GCAS','MASTER_VERSION','dataload_id'], how = 'inner')
+        else:
+            print('not matching colum dataload_id')
+            master_match = master_match.merge(merge_frame,
+                                          on=['Incoming Method ID', 'Incoming Reportable Parameter', 'MASTER_GCAS',
+                                              'MASTER_VERSION'], how='inner')
         master_match = master_match.fillna('')
+
+        self.help.excel(master_match, 'master_matchmatches1.0')
         master_match.loc[master_match['source_label_s_field'] == '', 'source_label_s_field'] =  master_match['temp_sourcelabel']
         master_match = master_match.fillna('')
         master_match = master_match.drop(['temp_sourcelabel'],axis=1)
 
+
+        self.help.excel(tm_match_keys, 'tm_match_keys.0')
         # append frames to make new tm_match_keys to be output on the main match choices
         tm_match_keys = pd.concat([tm_match_keys,master_match], ignore_index=True)
         tm_match_keys = tm_match_keys.drop_duplicates(['Part GCAS','Incoming Method ID','Incoming Reportable Parameter','MASTER_GCAS','MASTER_VERSION','Existing Method ID','Existing Reportable Parameter'])
-        
+
+        self.help.excel(tm_match_keys, 'tm_match_keys_final.0')
         return tm_match_keys
 

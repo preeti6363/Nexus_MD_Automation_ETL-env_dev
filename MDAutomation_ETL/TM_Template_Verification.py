@@ -18,7 +18,7 @@ import pickle
 import sys
 from MDAutomation_ETL.MD_Load_Key import MD_Load_Key
 from MDAutomation_ETL.helper_functions import helper_functions
-from MDAutomation_ETL.Testing import Testing
+#from MDAutomation_ETL.Testing import Testing
 from MDAutomation_ETL.Site_Info import Site_Info
 from MDAutomation_ETL.Extraction_Verification import Extraction_Verification
 from datetime import datetime
@@ -32,18 +32,18 @@ logger = logging.getLogger()
 today = date.today()
 key = MD_Load_Key()
 help = helper_functions()
-test = Testing(help, key)
+#test = Testing(help, key)
 site_info = Site_Info()
-ev = Extraction_Verification(help, test, site_info, key)
-tmt = TestMethod_Transformation(help, test, site_info, key)
+ev = Extraction_Verification(help, site_info, key)
+tmt = TestMethod_Transformation(help,site_info, key)
 #os.chdir(key.ch_dir)
 os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
 class TM_Template_Verification:
     #Initializer
-    def __init__(self, help, test, site_info, key, ev, tmt, tmtemp):
+    def __init__(self, help, site_info, key, ev, tmt, tmtemp):
         self.help = help
-        self.test = test
+        #self.test = test
         self.site_info = site_info
         self.key = key
         self.ev = ev
@@ -54,12 +54,13 @@ class TM_Template_Verification:
         # takes a table name and field name as input strings
         # returns of series of distinct id's on the field name for the table specified
         # select distinct(field_name) from table_name
-        dsn_tns = cx_Oracle.makedsn(key.dest_cred.makedsn1, key.dest_cred.makedsn2, key.dest_cred.makedsn3)
-        pool = cx_Oracle.SessionPool(dsn = dsn_tns, homogeneous = False, encoding = "UTF-8")
-        conn = pool.acquire(user = key.dest_cred.user, password = key.dest_cred.password)
+        # dsn_tns = cx_Oracle.makedsn(key.dest_cred.makedsn1, key.dest_cred.makedsn2, key.dest_cred.makedsn3)
+        # pool = cx_Oracle.SessionPool(dsn = dsn_tns, homogeneous = False, encoding = "UTF-8")
+        # conn = pool.acquire(user = key.dest_cred.user, password = key.dest_cred.password)
         sql = '''select distinct({}) from {} {}'''.format(field_name, table_name, optional_where)
-        distinct_series = pd.read_sql(sql, con = conn)
-        conn.close()
+        # distinct_series = pd.read_sql(sql, con = conn)
+        # conn.close()
+        distinct_series = self.help.sql_query_utility(sql)
         return distinct_series.fillna('')
 
     def parent_field_verify(self, df, violations_frame, table_name, field_name, column_name):
@@ -278,7 +279,7 @@ class TM_Template_Verification:
             sup_id_str = self.help.generate_unique_sql_string(pv_frame.SUPPLIERADDRESSID, sep=',', are_strings=True)
             sql = ''' select ADDRESSID, ACTIVEFLAG as MD_ACTIVEFLAG from address where addressid in ({}) '''.format(sup_id_str)
             # Query DB
-            sql_df = self.ev.custom_sql_query_md_release(sql)
+            sql_df = self.help.sql_query_utility(sql)
             print(sql_df)
             pv_violations_frame = pd.merge(pv_frame[['PRODUCTID','SUPPLIERADDRESSID']], sql_df, left_on = ['SUPPLIERADDRESSID'], right_on = ['ADDRESSID'], how ='left')        
             pv_violations_frame = pv_violations_frame.drop_duplicates().fillna('')

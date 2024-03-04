@@ -31,12 +31,10 @@ def encrypt_new_pw():
     # This is the environmental varable.  You can name it what you want, but for this example it is 'PythonEncryptionKey'
     key = os.environ.get('PythonEncryptionKey')
     pw = getpass.getpass(prompt='\nPlease Enter Your Password: ')
-    print('Your Password Was:',pw)
     epw = pw.encode()
     f = Fernet(key.encode())
     epw = f.encrypt(epw)
-    epw = epw.decode("utf-8") 
-    print('Your Encrypted Password Is:',epw)
+    epw = epw.decode("utf-8")
     print('\n')
 
 # Required method for returing the envrionment you want to run against.

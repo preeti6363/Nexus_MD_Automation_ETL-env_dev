@@ -19,7 +19,7 @@ import requests
 from io import BytesIO
 import itertools
 from MDAutomation_ETL.Extraction_Verification import Extraction_Verification
-from MDAutomation_ETL.Testing import Testing
+# from MDAutomation_ETL.Testing import Testing
 from MDAutomation_ETL.Site_Info import Site_Info
 from MDAutomation_ETL.MD_Load_Key import MD_Load_Key
 import requests
@@ -32,8 +32,8 @@ key = MD_Load_Key()  # add to security and path
 
 # site_info = Site_Info.Site_Info()
 # key = MD_Load_Key.MD_Load_Key()
-test = Testing(help, key)
-ev = Extraction_Verification(help, test, site_info, key)
+# test = Testing(help, key)
+ev = Extraction_Verification(help, site_info, key)
 
 
 class helper_functions:
@@ -208,7 +208,7 @@ class helper_functions:
                      how='left').to_excel(writer, sheet_name='Test Method')
             spec_frame_new_arr.to_excel(writer, sheet_name='Specification')
             sampling_plan_frame_new_arr.to_excel(writer, sheet_name='Sampling Plan')
-        self.upload_review_file_to_azure_blob_with_sas(key.path,file_name)
+        self.upload_review_file_to_azure_blob_with_sas(key.path, file_name)
 
     # Write CSV files to PG SharePoint drive and also add path in md_load_key file.
     def excel_PGDir(self, table, tag):
@@ -277,6 +277,7 @@ class helper_functions:
     def tm_comp_naming(self, tm_origin, test_method_specifics, other_tm_num, characteristic, bap_sap_description,
                        characteristic_specifics, is_id):
         # account for test methods that have an other_tm_num in test method specifics
+        print('characteristic type' ,characteristic)
         if characteristic.lower() not in site_info.characteristic_list:
             name = self.origin_number_combo(tm_origin, other_tm_num, test_method_specifics,
                                             is_id) + ' ' + characteristic
@@ -546,7 +547,6 @@ class helper_functions:
 
     # PB_EDIT SPECPARAMLIMITS HELPER
     def specparamlimits_helper(self, input_table):
-
         split_table = pd.DataFrame(np.repeat(input_table.values, 6, axis=0))
         split_table.columns = input_table.columns
         split_table['LIMITTYPESEQUENCE'] = list(range(1, 7)) * len(input_table)
@@ -567,7 +567,8 @@ class helper_functions:
         # where limit type sequence is 3 assign these values
         vFrame3['OPERATOR1'] = 'In'
         vFrame3['VALUE1'] = vFrame3['InSpecRefTypeValue']
-
+        self.excel(pd.DataFrame(vFrame) ,'vFrame' )
+        self.excel(pd.DataFrame(nFrame) ,'nFrame' )
         nFrame = self.num_specparamlimits_helper(nFrame)
         output_frame = pd.concat([nFrame, vFrame1, vFrame3, vFrameOther], ignore_index=True)
         output_frame = output_frame.drop(
@@ -1232,9 +1233,9 @@ class helper_functions:
             if load_choice.lower() == 'n':
                 loop_check = False
                 # Reset connections in Key file
-                key.dest_cred = key.mdr
+                key.ref_cred = key.mdr
             elif load_choice.lower() == 'm':
-                key.dest_cred = key.mdps
+                key.ref_cred = key.mdps
                 loop_check = False
             else:
                 print('Invalid Input\n')
@@ -1286,7 +1287,7 @@ class helper_functions:
             print('WARNING: Returning Empty String for SQL query IN')
             return ''
         # remove duplicates
-        series = series.drop_duplicates()
+        #series = series.drop_duplicates()
         if are_strings:
             # add quotes
             series = "'" + series + "'"
@@ -1295,6 +1296,24 @@ class helper_functions:
         # convert to string
         id_str = series.str.cat(sep=sep)
         return id_str
+
+    def generate_unique_order_sql_string(self, series):
+        print('series to test', series)
+        sum = 0
+        num = len(series)
+        # series = [series]
+        print(num, "num")
+        print(type(series), "num")
+        order_condition = ""
+        # series = '80715483', '80680632'
+        print("check type", type(series))
+        for (i, j) in itertools.zip_longest(series, range(0, num)):
+            t = f"""'{i}', {j} ,"""
+            print(t)
+            order_condition = order_condition + t
+        condition = order_condition.rstrip(',')
+        print("condition", condition)
+        return condition
 
     def match_best_keys(self, df, key1, key2, by):
         '''
@@ -2009,7 +2028,7 @@ class helper_functions:
         # iterates over 3 lists and till all are exhausted
         for (a, b, c, d) in itertools.zip_longest(gcas_str, site_code_str, gcasversion_str, fptype_str):
             print(a, b, c, d)
-            new_arr_new, units_dict_new, df_componentEquivalents_new = ev.data_pull(a, b, c, d, help, test, site_info,
+            new_arr_new, units_dict_new, df_componentEquivalents_new = ev.data_pull(a, b, c, d, help, site_info,
                                                                                     key)
             new_arr_list.append(new_arr_new)
             df_componentEquivalents_list.append(df_componentEquivalents_new)
@@ -2439,6 +2458,7 @@ class helper_functions:
             list_val.append(i[1])
             list_val.append(i[3])
             list_val.append(i[4])
+            list_val.append(i[5])
         num = len(key_prodvariant_editsdi)
         nested_val_editsdi = self.create_nested_lst(list_val, num)
         nested_dict_editsdi = []
@@ -2457,17 +2477,13 @@ class helper_functions:
         for key, value in attributes.items():
             if key != 'self' and value:
                 where += " AND " + str(key) + " = '" + str(value) + "'"
-        dsn_tns = cx_Oracle.makedsn(self.key.def_cred.makedsn1, self.key.def_cred.makedsn2, self.key.def_cred.makedsn3)
-        pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
-        conn = pool.acquire(user=self.key.def_cred.user, password=self.key.def_cred.password)
         sql = "SELECT * FROM LV_SENSORY_PROD.CHANGELOG " + where
-        df = pd.read_sql_query(sql, con=conn)
+        df = self.sql_query_utility(sql)
         df = df.rename(columns=str.lower)
-        conn.close()
         return df
 
     def checkin_changelog(self, changelogid, headers, verify):
-        url = key.dest_cred.url + '/actions'
+        url = key.ref_cred.url + '/actions'
 
         field_dictionary = {
             "sdcid": 'LV_ChangeLog',
@@ -2497,56 +2513,94 @@ class helper_functions:
                     "S_PRODUCTID": product['S_PRODUCTID']
                 }
                 finished_data.append(data)
-            # else:
-            #     data = {
-            #         "PRODVARIANTTYPE": product['SAMPLETYPEID'],
-            #         "S_PRODUCTID": product['S_PRODUCTID']
-            #     }
-            #     finished_data.append(data)
-        return finished_data
 
-    def get_prodvariant_desc(self, new_arr, finished_product_list):
-        desc = []
+        return finished_data
+#merge
+    def get_PRODUCTIONSITEADDRESSID(self, new_arr, finished_product_list):
+        id = []
         if finished_product_list != []:
             for fp in finished_product_list:
-                desc.append(fp['S_PRODUCTID'] + ' Common ' + new_arr['FP_SITECODE'])
+                id.append(new_arr['FP_SITECODE'])
         else:
-            desc.append(new_arr['S_GCAS'] + ' Common ' + new_arr['FP_SITECODE'])
-        return pd.DataFrame(desc).reset_index(drop=True)
-
-    def get_prodvariant_id(self, new_arr, finished_product_list):
+            id.append(new_arr['FP_SITECODE'])
+        return pd.DataFrame(id).reset_index(drop=True)
+#merge
+    def get_version(self, version, finished_product_list):
+        id = []
         if finished_product_list != []:
-            return [x['S_PRODUCTID'] for x in finished_product_list if type(x) == dict]
+            for fp in finished_product_list:
+                id.append(version)
         else:
-            return new_arr['S_GCAS']
+            id.append(version)
+        return pd.DataFrame(id).reset_index(drop=True)
 
-    def get_product_id(self, new_arr,product_data ,finished_product_list,product_api_call_list):
+#tocheck
+    def get_U_PROCESSNUM(self, new_arr, finished_product_list):
+        self.excel(new_arr, 'new_arr_newtest')
+        id = []
+        if finished_product_list != []:
+            for fp in finished_product_list:
+                id.append(new_arr['S_GCAS'])
+        else:
+            id.append(new_arr['S_GCAS'])
+        return pd.DataFrame(id).reset_index(drop=True)
+
+    def get_product_id(self, new_arr, product_data, finished_product_list, product_api_call_list):
         product_list = product_data.tolist()
         list = []
+        pd_list = []
         for sm in product_api_call_list:
             if finished_product_list != [] and sm['SamplingPlanId']:
-                return [x['S_PRODUCTID'] for x in finished_product_list if type(x) == dict]
+                pr = [x['S_PRODUCTID'] for x in finished_product_list if type(x) == dict]
+                pdes = [x['S_PRODUCTID'] + ' Common ' + new_arr['FP_SITECODE'] for x in finished_product_list if
+                        type(x) == dict]
+                pdes = pd.DataFrame(pdes).reset_index(drop=True)
+                return pd.DataFrame(pr), pd.DataFrame(pdes).reset_index(drop=True)
             elif finished_product_list != [] and not sm['SamplingPlanId']:
                 for l in product_list:
                     sep = '_'
                     l = str(l)
                     n = l.split(sep, 1)[0]
                     list.append(n)
-                return list
+                    pdes = l.replace("_", " ")
+                    pd_list.append(pdes)
+                return list, pd_list
             else:
-                return new_arr['S_GCAS']
+                return new_arr['S_GCAS'], new_arr['S_GCAS'] + ' Common ' + new_arr['FP_SITECODE']
+
+#merge
     def get_prodvariant_type(self, new_arr, finished_product_list):
         if finished_product_list != []:
             return [x['PRODVARIANTTYPE'] for x in finished_product_list if type(x) == dict]
         else:
             return new_arr.apply(lambda x: self.rawmats(x['BAP_SAP_TYPE']), axis=1)
 
+#remain
     def get_product_list(self, result, finished_product_list):
         if finished_product_list != []:
             return [x['S_PRODUCTID'] for x in finished_product_list if type(x) == dict]
 
         else:
             return [x['U_REFERENCEKEY'] for x in result if type(x) == dict]
+
+#to implement
+    def get_product_metadata(self, new_arr, finished_product_list, version):
+        id = []
+        productionsiteadd_id = []
+        if finished_product_list != []:
+            productvariant_type = [x['PRODVARIANTTYPE'] for x in finished_product_list if type(x) == dict]
+            for fp in finished_product_list:
+                id.append(version)
+                # get_PRODUCTIONSITEADDRESSID
+                productionsiteadd_id.append(new_arr['FP_SITECODE'])
+
+        else:
+            productvariant_type = new_arr.apply(lambda x: self.rawmats(x['BAP_SAP_TYPE']), axis=1)
+            id.append(version)
+            productionsiteadd_id.append(new_arr['FP_SITECODE'])
+
+        return productvariant_type, pd.DataFrame(id).reset_index(
+            drop=True), pd.DataFrame(productionsiteadd_id).reset_index(drop=True)
 
     def template_selection(self, product_api_call_list, sp_sourceLabel_list):
         template_list = []
@@ -2597,3 +2651,58 @@ class helper_functions:
             # Handle any exceptions that might occur during the upload
             print(f"An error occurred: {str(e)}")
             return False  # Upload failed
+
+    def get_product_version_id(self, prod_id_var):
+        prod_id_var = pd.DataFrame(prod_id_var)
+        id = []
+        if prod_id_var.empty:
+            id.append('1')
+        else:
+            VERSIONID = prod_id_var['PRODUCTVERSIONID']
+            VERSIONSTATUS = prod_id_var['VERSIONSTATUS']
+
+            for pd_id, pd_ve in itertools.zip_longest(VERSIONID, VERSIONSTATUS):
+                if pd_ve == 'P':
+                    id.append(pd_id)
+                else:
+                    data = int(pd_id) + 1
+                    data = str(data)
+                    id.append(data)
+        return pd.DataFrame(id).reset_index(drop=True)
+
+    def sql_query_utility(self, sql):
+        # accepts a string to use as query from md_automation
+        dsn_tns = cx_Oracle.makedsn(self.key.ref_cred.makedsn1, self.key.ref_cred.makedsn2,
+                                    self.key.ref_cred.makedsn3)
+        pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
+        conn = pool.acquire(user=self.key.ref_cred.user, password=self.key.ref_cred.password)
+        df = pd.read_sql(sql, con=conn)
+        conn.close()
+        return df.fillna('')
+
+    def get_version_status_id(self, id_var):
+        id_var = pd.DataFrame(id_var)
+        id = []
+        ver = []
+        if id_var.empty:
+            id.append('1')  ,ver.append('P')
+        else:
+
+            if 'SAMPLINGPLANVERSIONID' in id_var.columns:
+                VERSIONID = id_var['SAMPLINGPLANVERSIONID']
+                VERSIONSTATUS = id_var['SP_VERSIONSTATUS']
+
+            elif 'SPECVERSIONID' in id_var.columns:
+                VERSIONID = id_var['SPECVERSIONID']
+                VERSIONSTATUS = id_var['SPEC_VERSIONSTATUS']
+
+            for pd_id, pd_ve in itertools.zip_longest(VERSIONID, VERSIONSTATUS):
+                if pd_ve == 'P':
+                    id.append(pd_id) ,ver.append('P')
+                elif pd_ve == 'C':
+                    id.append(pd_id)  ,ver.append('C')
+                else:
+                    data = int(pd_id) + 1
+                    data = str(data)
+                    id.append(data) ,ver.append('P')
+        return pd.DataFrame(id).reset_index(drop=True) , pd.DataFrame(ver).reset_index(drop=True)

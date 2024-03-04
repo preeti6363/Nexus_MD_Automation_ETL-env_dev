@@ -1,13 +1,8 @@
-from django.conf.urls import url
 from django.urls import path, include
 from .views import (productapi, transformapi, homepage, testmethodapi, matchingapi, modelassignapi,
-                    reviewapi, cmtCheckerApi, loginapi, retaintemplate, dataloadapi, getsamlresponseapi, masterframeapi,
+                    reviewapi, loginapi, retaintemplate, dataloadapi, getsamlresponseapi, masterframeapi,
                     mastermatchingapi, masterReviewapi,
                     savedataapi)
-from django.contrib.auth.views import LoginView, LogoutView, UserModel
-from django.views.generic import TemplateView
-from django.contrib.auth.models import User, Group
-from rest_framework_jwt.views import obtain_jwt_token, refresh_jwt_token
 from rest_framework import routers
 from . import views
 
@@ -36,7 +31,6 @@ urlpatterns = [
     path('matchingapi/', matchingapi, name="matchingapi"),
     path('modelassignapi/', modelassignapi, name="modelassignapi"),
     path('reviewapi/', reviewapi, name="reviewapi"),
-    path('cmtcheckerapi/', cmtCheckerApi, name="cmtCheckerApi"),
     path('loginapi/', loginapi, name="loginapi"),
     path('homepage/', homepage, name="homepage"),
     path('retaintemplate/', retaintemplate, name="retaintemplate"),

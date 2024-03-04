@@ -3,12 +3,11 @@ import numpy as np
 
 
 class Specification_Transformation:
-    def __init__(self, help, test, site_info, key):
+    def __init__(self, help, site_info, key):
         self.help = help
-        self.test = test
         self.site_info = site_info
         self.key = key
-    def spec_transform(self, new_arr, tm_frame, help, test, site_info, key):
+    def spec_transform(self, new_arr, tm_frame, help, site_info, key):
         #--------------------------------------------------------------------------- 
         # DESCRIPTION: creates specification data from enovia data and links to paraeter lists
         # INPUTS:  
@@ -133,7 +132,13 @@ class Specification_Transformation:
         spec_frame = spec_frame.rename(columns = {'DecimalPlace_x' : 'DecimalPlace'})
         spec_frame = spec_frame.rename(columns = {'DataType' : 'DataTypes'})
         # set all values with TC datatype to Pass on InSpecRefTypeValue
-        spec_frame.loc[spec_frame['DataTypes'] == 'TC', 'InSpecRefTypeValue'] = 'Pass'        
+        spec_frame.loc[spec_frame['DataTypes'] == 'TC', 'InSpecRefTypeValue'] = 'Pass'
+        spec_frame = spec_frame.drop_duplicates()
+        if len(spec_frame) > 0:
+            dfNew1 = self.getspec_version(spec_frame)
+            sm_version, version_status = help.get_version_status_id(dfNew1)
+            spec_frame['SpecVersion'] = sm_version
+
 
         return spec_frame
         
@@ -235,6 +240,12 @@ class Specification_Transformation:
         
         spec_frame_sm['JoinKey'] = concat_source_match['JoinKey']
         spec_frame_sm['JoinIndex'] = concat_source_match['JoinIndex']
+
+        if len(spec_frame_sm) > 0:
+            dfNew1 = self.getspec_version(spec_frame_sm)
+            sm_version, version_status = help.get_version_status_id(dfNew1)
+            spec_frame_sm['SpecVersion'] = sm_version
+            spec_frame_sm['versionstatus'] = version_status
         return spec_frame_sm
     
     def spec_merge(self, spec_frame, spec_frame_sm):
@@ -285,3 +296,22 @@ class Specification_Transformation:
                             (tm_frame['MM_MatchID'] != 'Generic Template-PO')]
 
         return tm_frame
+
+    def getspec_version(self ,spec_frame):
+        specidSeries = spec_frame['SpecID']
+        specid_sql_string = self.help.generate_unique_sql_string(specidSeries, sep=',', are_strings=True)
+        sql_spec_version_id = '''SELECT SPECID , SPECVERSIONID, VERSIONSTATUS AS SPEC_VERSIONSTATUS
+                    FROM (SELECT ROW_NUMBER() OVER (PARTITION BY SPECID ORDER BY SPECID,TO_NUMBER(SPECVERSIONID) DESC) AS R,
+                        SPECID ,max(SPECVERSIONID) AS SPECVERSIONID, VERSIONSTATUS
+                    FROM spec   where  SPECID in ({})
+                    group by SPECID ,VERSIONSTATUS ,SPECVERSIONID order by SPECVERSIONID desc
+                    )  WHERE R = 1 '''.format(specid_sql_string)
+
+        read_spec_version = self.help.sql_query_utility(sql_spec_version_id)
+
+        spec_version_frame = pd.DataFrame(columns=['SPECID'])
+        spec_version_frame['SPECID'] = spec_frame['SpecID']
+        dfNew = pd.merge(spec_version_frame, read_spec_version, how="left", left_on=['SPECID'],
+                         right_on=['SPECID'])
+        dfNew1 = dfNew.replace(np.nan, '0')
+        return dfNew1

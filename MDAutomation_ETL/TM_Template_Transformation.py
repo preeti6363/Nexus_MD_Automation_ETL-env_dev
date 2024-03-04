@@ -18,7 +18,7 @@ import pickle
 
 from MDAutomation_ETL.MD_Load_Key import MD_Load_Key
 from MDAutomation_ETL.helper_functions import helper_functions
-from MDAutomation_ETL.Testing import Testing
+#from MDAutomation_ETL.Testing import Testing
 from MDAutomation_ETL.Site_Info import Site_Info
 from MDAutomation_ETL.Extraction_Verification import Extraction_Verification
 from datetime import datetime
@@ -34,19 +34,18 @@ today = date.today()
 
 key = MD_Load_Key()
 help = helper_functions()
-test = Testing(help, key)
+#test = Testing(help, key)
 site_info = Site_Info()
-ev = Extraction_Verification(help, test, site_info, key)
-tmt = TestMethod_Transformation(help, test, site_info, key)
+ev = Extraction_Verification(help, site_info, key)
+tmt = TestMethod_Transformation(help, site_info, key)
 #os.chdir(key.ch_dir)
 os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
 
 class TM_Template_Transformation:
     #Initializer
-    def __init__(self, help, test, site_info, key, ev, tmt):
+    def __init__(self, help, site_info, key, ev, tmt):
         self.help = help
-        self.test = test
         self.site_info = site_info
         self.key = key
         self.ev = ev
@@ -399,7 +398,7 @@ class TM_Template_Transformation:
             # create a string that is separated by commas from list
             dest_id_col_string = ','.join(dest_id_col_list[i])
             # select field and version information from destination db
-            dest_df = ev.custom_sql_query_md_release('''select {}, {} from {}'''.format(dest_id_col_string, dest_version_col_list[i], dest_table_name))  
+            dest_df = self.help.sql_query_utility('''select {}, {} from {}'''.format(dest_id_col_string, dest_version_col_list[i], dest_table_name))
             # upversion the new data where necessary
             tm_frame = self.upversion_from_destination(tm_frame, dest_df, source_id_col_list[i], dest_id_col_list[i], source_version_col_list[i], dest_version_col_list[i])
         # remove columns unnecessarily added during the process

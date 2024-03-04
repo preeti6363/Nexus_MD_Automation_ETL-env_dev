@@ -4,13 +4,13 @@ from datetime import date
 today = date.today()
 
 class Spec_Load_Staging():
-    def __init__(self, help, test, site_info, key):
+    def __init__(self, help, site_info, key):
         self.help = help
-        self.test = test
+        #self.test = test
         self.site_info = site_info
         self.key = key
 
-    def spec_stage(self, spec_frame, units_dict, spec_version, help, test, site_info, key):
+    def spec_stage(self, spec_frame, units_dict, spec_version, help, site_info, key):
         #PB_EDIT SPECTABLE
         spec_table = pd.DataFrame(columns = ['SPECID',
         'SPECVERSIONID',
@@ -44,7 +44,7 @@ class Spec_Load_Staging():
         ])
 
         spec_table['SPECID'] =  spec_version + spec_frame['SpecID']
-        spec_table['SPECVERSIONID'] = 1
+        spec_table['SPECVERSIONID'] = spec_frame['SpecVersion']
         spec_table['SPECDESC'] =  spec_frame['SpecDescription']
         spec_table['AUDITSEQUENCE'] = 1
         spec_table['TEMPLATEFLAG'] ='N'
@@ -54,7 +54,7 @@ class Spec_Load_Staging():
         spec_table['MODDT'] = today.strftime("%d-%b-%Y")
         spec_table['MODBY'] = 'MD_AUTOMATION'
         spec_table['MODTOOL'] = 'AddSDI'
-        spec_table['VERSIONSTATUS'] ='P'
+        spec_table['VERSIONSTATUS'] = spec_frame['versionstatus']
         spec_table['RULETYPEFLAG'] ='B'
         spec_table['SPECTYPEFLAG'] ='S'
         spec_table['ACTIVEFLAG'] ='Y'
@@ -92,7 +92,7 @@ class Spec_Load_Staging():
 
 
         speclimittype_table['SPECID'] =  spec_version + spec_frame['SpecID']
-        speclimittype_table['SPECVERSIONID'] =1
+        speclimittype_table['SPECVERSIONID'] =spec_frame['SpecVersion']
         speclimittype_table['LIMITTYPESEQUENCE'] =1
         speclimittype_table['LIMITTYPEID'] ='LowerSpecLimit'
         speclimittype_table['CONDITION'] = 'Fail'
@@ -130,7 +130,7 @@ class Spec_Load_Staging():
 
 
         specrule_table['SPECID'] = spec_version + spec_frame['SpecID']
-        specrule_table['SPECVERSIONID'] = 1
+        specrule_table['SPECVERSIONID'] = spec_frame['SpecVersion']
         specrule_table['RULENO'] = 1
         specrule_table['RULEDEF'] = 'Fail;Fail'
         specrule_table['MODDT'] = today.strftime("%d-%b-%Y")
@@ -174,7 +174,7 @@ class Spec_Load_Staging():
 
         
         specparamitems_table['SPECID'] = spec_version + spec_frame['SpecID']
-        specparamitems_table['SPECVERSIONID'] = 1
+        specparamitems_table['SPECVERSIONID'] = spec_frame['SpecVersion']
 
         specparamitems_table['PARAMLISTID'] = spec_frame['ParameterListID']
         # only add the prefix if the spec is not a match in the system 
@@ -247,7 +247,7 @@ class Spec_Load_Staging():
         ])
 
         specparamlimits_table['SPECID'] = spec_version + spec_frame['SpecID']
-        specparamlimits_table['SPECVERSIONID'] = 1
+        specparamlimits_table['SPECVERSIONID'] = spec_frame['SpecVersion']
 
         specparamlimits_table['PARAMLISTID'] = spec_frame['ParameterListID']
         # only add the prefix if the spec is not a match in the system 
@@ -296,7 +296,7 @@ class Spec_Load_Staging():
         return spec_table, specrule_table, specparamitems_table, specparamlimits_table, speclimittype_table
         
 
-    def param_limit_stage(self,param_limit_frame, help, test, site_info, key):
+    def param_limit_stage(self,param_limit_frame, help, site_info, key):
         # Define columns in frame
         param_limits_table = pd.DataFrame(columns = ['PARAMLISTID','VARIANTID','PARAMLISTVERSIONID','PARAMTYPE','LIMITFAILEDACTIONID','LIMITTYPEID','MANAGEDFLAG','OPERATOR','PARAMID','UNITSID','USERSEQUENCE','CREATEBY','CREATEDT','CREATETOOL','MODBY','MODDT','MODTOOL'])
 
