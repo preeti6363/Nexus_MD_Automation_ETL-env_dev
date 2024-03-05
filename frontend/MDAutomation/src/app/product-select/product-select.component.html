@@ -116,6 +116,23 @@
             </td>
           </tr>
           <tr>
+            <td align="left">
+              <div>
+                <label for="checkbox1" id = "control" class="">Control/Non-Control</label>
+              </div>
+            </td>
+            <td>
+              <div>
+                <label class="switch">
+                  <input class="form-control" formControlName="control" type="checkbox" (change)="toggleControl($any($event))" id = "control" [disabled]="loading">
+                  <span class="slider round"></span>
+                </label>
+              </div>
+            </td>
+            <td align="left"><div></div></td>
+            <td><div></div></td>
+          </tr>
+          <tr>
             <td colspan="4">
               <div class="center-align">
                 <div class="form-group" formArrayName="FpGCAS">
