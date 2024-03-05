@@ -5,6 +5,7 @@ import tempfile
 
 from dotenv import dotenv_values
 import cx_Oracle
+import sqlalchemy as sa
 from azure.keyvault.secrets import SecretClient
 from azure.identity import ClientSecretCredential, DefaultAzureCredential, EnvironmentCredential
 
@@ -152,8 +153,14 @@ class MD_Load_Key():
         self.def_cred = envir
         self.cmt_cred = envir
         self.Token_id = creds.get('token') if 'Token' in creds.get('token') else 'Token ' + creds.get('token')
-        dsn_tns = cx_Oracle.makedsn(server, port, sid)
-        self.conn = cx_Oracle.connect(user=user, password=password, dsn=dsn_tns, encoding='UTF-8')
+        oracle_db = sa.create_engine(
+            'oracle://' + user + ':' + password + '@' + server + ':' + port + '/' + sid)
+
+
+        self.conn = oracle_db.connect()
+        #
+        # dsn_tns = cx_Oracle.makedsn(server, port, sid)
+        # self.conn = cx_Oracle.connect(user=user, password=password, dsn=dsn_tns, encoding='UTF-8')
 
     def get_keyvault_secret(self, secret_name):
         key_vault_url = "https://kv-{key_vault_name}.vault.azure.net".format(key_vault_name=self.__keyvault_name)
