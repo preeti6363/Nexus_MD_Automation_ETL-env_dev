@@ -201,27 +201,9 @@ class Extraction_Verification:
         return new_arr
 
     def units_pull(self, key):
-        # ---------------------------------------------------------------------------
-        # DESCRIPTION: pulls preconfigured database table and converts to a dictionary
-        # INPUTS:  
-        #     key - instance of md_load_key class 
-        # OUTPUTS:   
-        #     units_dict - dictionary for unit translation
-        # NOTES: <any caveats to running of this script>  
-        # REVISION HISTORY  
-        # Name            Date         Reason    Github Commit  
-        # VT            Mar-2020      Created     N/A
-        # ---------------------------------------------------------------------------
-        # oracle_db = sa.create_engine("oracle://nx_migrate:Fri06_Mar@am-use1-db-or-lims-dev-1.chttpy0ujv2p.us-east-1.rds.amazonaws.com:1521/limsdb", encoding="utf8")
-        # connection = oracle_db.connect()
-        # connection = pyodbc.connect(
-        #     r'DRIVER={ODBC Driver 13 for SQL Server};Server=%s;Database=%s;Trusted_Connection=yes;') %(self.key.server ,self.key.database)
 
-        # qs = TrnUnits.objects.all()
-        # units_table = read_frame(qs)
-        # units_table = units_table.rename(columns={"ENOVIA_UNIT": "enovia_unit", "LVS_UNIT":"lvs_unit"})
         connection = engine = sa.create_engine(
-            "mssql+pyodbc://" + self.key.user_azw + ":" + self.key.password_azw + "@" + 'azw-nxautomwind.np-cloud-pg.com' + "/" + self.key.database + "?driver=ODBC+Driver+17+for+SQL+Server",
+            "mssql+pyodbc://" + self.key.user_azw + ":" + self.key.password_azw + "@" + key.server + "/" + self.key.database + "?driver=ODBC+Driver+17+for+SQL+Server",
             echo=False)
         sql = '''select * from TRN_UNITS'''
 
@@ -231,21 +213,6 @@ class Extraction_Verification:
         return units_dict
 
     def sandbox_pull_no_trn(self, where_clause):
-        # ---------------------------------------------------------------------------
-        # DESCRIPTION: This is a modifiable query used to pull model methods and suggested model methods from destination db 
-        # INPUTS:  
-        #     where_clause - a string that can add extra qualifiers to the script
-        # OUTPUTS:   
-        #     mm_data - model method data 
-        # NOTES: <any caveats to running of this script>  
-        # REVISION HISTORY  
-        # Name            Date         Reason    Github Commit  
-        # Patrick Bray    June-2020  Created    UKN
-        # ---------------------------------------------------------------------------
-        # Model Methods
-        # dsn_tns = cx_Oracle.makedsn(self.key.ref_cred.makedsn1, self.key.ref_cred.makedsn2, self.key.ref_cred.makedsn3)
-        # pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
-        # conn = pool.acquire(user=self.key.ref_cred.user, password=self.key.ref_cred.password)
 
         sql = ''' 
                 select distinct
@@ -383,10 +350,6 @@ class Extraction_Verification:
             workitem_string = 'and w.workitemid IN {}'.format(workitem_string)
         else:
             workitem_string = ''
-
-        # dsn_tns = cx_Oracle.makedsn(self.key.ref_cred.makedsn1, self.key.ref_cred.makedsn2, self.key.ref_cred.makedsn3)
-        # pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
-        # conn = pool.acquire(user=self.key.ref_cred.user, password=self.key.ref_cred.password)
 
         # INSTRUMENTS SQL
         instrument_sql = '''Select

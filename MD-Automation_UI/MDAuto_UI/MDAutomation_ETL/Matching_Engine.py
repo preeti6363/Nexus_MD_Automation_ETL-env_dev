@@ -110,20 +110,13 @@ class Matching_Engine:
         sql = '''select distinct incoming_method_id as "incoming_method_id", incoming_reportable_parameter as "incoming_reportable_parameter", existing_method_id as "existing_method_id", existing_reportable_parameter as "existing_reportable_parameter", tm_gcas as "tm_gcas" 
         from a_trn_method_approved where {}
         '''.format(applysql)
-        # dsn_tns = cx_Oracle.makedsn(self.key.source_cred.makedsn1, self.key.source_cred.makedsn2, self.key.source_cred.makedsn3)
-        # conn = cx_Oracle.connect(user=self.key.source_cred.user, password=self.key.source_cred.password, dsn=dsn_tns)
-        conn = pyodbc.connect('DRIVER={ODBC Driver 13 for SQL Server};SERVER=azw-nxautomwind.np-cloud-pg.com;DATABASE=azw-nxautowind;UID=nxautomd;PWD=Hadoop21!Srv?;')
-        # driver = (r'DRIVER={ODBC Driver 13 for SQL Server};Server=%s;Database=%s;Trusted_Connection=yes;' % (
-        #     self.key.server, self.key.database))
-        # conn = pyodbc.connect(r'%s' % driver)
-        print('values matching', self.key.user_azw, self.key.password_azw)
+        print('values matching', self.key.user_azw, self.key.password_azw ,self.key.server)
         connection = engine = sa.create_engine(
-        "mssql+pyodbc://" + self.key.user_azw + ":" + self.key.password_azw + "@" + 'azw-nxautomwind.np-cloud-pg.com' + "/" + self.key.database + "?driver=ODBC+Driver+17+for+SQL+Server",
+        "mssql+pyodbc://" + self.key.user_azw + ":" + self.key.password_azw + "@" + self.key.server + "/" + self.key.database + "?driver=ODBC+Driver+17+for+SQL+Server",
         echo = False)
-        print('values matching', self.key.server, self.key.database)
 
         df = pd.read_sql(sql, con = connection)
-        conn.close()
+        connection.close()
 
         df = df.fillna('')
         df['Approve Match'] = df['Approve Match'] = 'Y' 

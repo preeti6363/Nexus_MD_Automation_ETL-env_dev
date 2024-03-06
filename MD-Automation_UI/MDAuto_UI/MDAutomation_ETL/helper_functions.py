@@ -1217,22 +1217,16 @@ class helper_functions:
     def write_pickle_dataframe(self, df, name_string):
         # TO AZURE STORAGE
         # same of this method is misleading. df is actually a string!
-        print(f'Running write_pickle_dataframe for file {name_string} and following data: {df[:10]}...')
         temp_dir = tempfile.gettempdir()  # sys temp
         temp_file_path = os.path.join(temp_dir, f"{name_string}.pickle")
         with open(temp_file_path, 'wb') as temp_file:
-            print(f'Writing {name_string} to {temp_file_path}...')
             pickle.dump(df, temp_file)
-            print(f'Pickle saved in {temp_file_path}!')
 
     def read_pickle_dataframe(self, name_string):
         # TO AZURE STORAGE
-        print('read_pickle_dataframe...')
         temp_dir = tempfile.gettempdir()  # sys temp
-        print('Reading from', temp_dir + '\\' + name_string + '.pickle', '...')
         with open(temp_dir + '\\' + name_string + '.pickle', 'rb') as f:
             out_df = pickle.load(f)
-            print('Picle extracted,')
         if type(out_df) == 'DataFrame':
             out_df = out_df.fillna('')
         return out_df

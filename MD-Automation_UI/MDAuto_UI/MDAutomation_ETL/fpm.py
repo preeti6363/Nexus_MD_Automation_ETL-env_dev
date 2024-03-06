@@ -12,8 +12,8 @@ from requests.auth import HTTPBasicAuth
 import time, datetime
 import urllib3
 
-import jparser
-
+#import jparser
+from .jparser import *
 from MDAutomation_ETL.MD_Load_Key import MD_Load_Key
 
 key = MD_Load_Key()
@@ -35,7 +35,6 @@ def get_blob(blob_name, container_name='test'):
     blob_stream = BytesIO()
     blob_data.readinto(blob_stream)
     blob_stream.seek(0)
-    print('Done.')
     return blob_stream
 
 
@@ -131,7 +130,7 @@ class FPM:
         self.root_parent_revision = ''
         self.root_parent_type = ''
 
-        self.jp = jparser.jParser()
+        self.jp = jParser()
 
     # Saves a json repsonse to a file.
     def save_json_to_file(self, jsonfile, filename):
@@ -264,7 +263,7 @@ class FPM:
 
     # 7.1 Get Formulas
     def get_formulas_bom(self, name, revision, etype):
-        jbp = jparser.jBomParser()
+        jbp = jBomParser()
 
         parts_headers = ['PARENT_NAME', 'PARENT_REVISION', 'PARENT_TYPE', 'NAME', 'REVISION', 'TYPE', 'SAP_TYPE',
                          'DESCRIPTION', 'SAP_DESCRIPTION', 'DEV_COMMENTS', 'SOURCE_FILE']
@@ -471,7 +470,7 @@ class FPM:
                 ['AUTHORIZED_TO_PRODUCE', 'AUTHORIZED_TO_USE', 'AUTHORIZED', 'ACTIVATED']].replace('No', 'FALSE')
 
         # Create df_specs
-        jsp = jparser.jSpecParser()
+        jsp = jSpecParser()
         spec_dictionary = jsp.parse_spec(jdata)
         df_specs = spec_dictionary['df_specs']
         df_methods = spec_dictionary['df_methods']
@@ -572,7 +571,7 @@ class FPM:
 
     # 8.1 Get Populated Speification  NOTE: 2020/11/17 Work in progress...
     def get_populated_specification_bom(self, name, revision, etype):
-        jbp = jparser.jBomParser()
+        jbp = jBomParser()
 
         def get_part_info(data):
             headers = ['NAME', 'REVISION', 'TYPE']

@@ -68,15 +68,11 @@ def counter_pull(changeRequestID):
     try:
         qs = ACounter.objects.all()
         counter_table = read_frame(qs)
-        print('counter_table' ,counter_table)
         max_seq_value = 0
         if (counter_table.loc[counter_table['change_request_id'] == changeRequestID]['sequence'].isnull().max()):
-            print('counter1')
             max_seq_value = 0
         else:
-            print('counter2')
             max_seq_value = counter_table.loc[counter_table['change_request_id'] == changeRequestID]['sequence'].max()
-        print('max_seq_value' ,max_seq_value)
         return max_seq_value
     except Exception as e:
         print('Exception', str(e))
