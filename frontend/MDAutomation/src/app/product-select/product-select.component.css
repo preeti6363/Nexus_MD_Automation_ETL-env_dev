@@ -489,7 +489,8 @@ a:hover {
     margin: 0 auto;
   }
   .alert-danger {
-    color: red;
+    background-color: lightcoral;
+    font: caption;
   }
   .e-dropdownbase .e-list-item, .e-dropdownbase .e-list-item.e-item-focus {
     background-color: #29c2b8;
@@ -497,4 +498,13 @@ a:hover {
     font-family: emoji;
     min-height: 29px;
   }
-
+ .form-control {
+   width: -webkit-fill-available;
+   border-radius: 5px;
+ }
+ td {
+   align: 'left'
+ }
+ defaultStyle{
+   color: white;
+ }

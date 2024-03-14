@@ -7,26 +7,22 @@
         <table fixedLayout="true" table-layout="auto;" width=100% class="table-center">
           <tr>
             <td align="left">
-              <label class="center-block">Enter Site Code:</label>
+              <label class="center-block">Enter Site Code<span>*</span>:</label>
             </td>
             <td>
-              <input class="form-control" name="SiteCode" formControlName="SiteCode" placeholder="SiteCode">
-              <div *ngIf="ProductDetails.controls['SiteCode'].invalid && ProductDetails.controls['SiteCode'].touched " class="alert alert-danger">
-                <div *ngIf="ProductDetails.controls['SiteCode'].errors!.required">
-                  <Label>SiteCode is required. </Label>
-                </div>
-              </div>
+              <input class="form-control" name="SiteCode" formControlName="SiteCode" placeholder="SiteCode" [ngClass]="(ProductDetails.controls['SiteCode'].invalid && ProductDetails.controls['SiteCode'].touched && ProductDetails.controls['SiteCode'].errors!.required)? 'alert-danger':'defaultStyle'">
+              <!--mat-error class="alert alert-danger" *ngIf="ProductDetails.controls['SiteCode'].invalid && ProductDetails.controls['SiteCode'].touched && ProductDetails.controls['SiteCode'].errors!.required">SiteCode is required. </mat-error-->
             </td>
             <td align="left">
-              <label class="center-block">Enter FPGCAS:</label>
+              <label class="center-block">Enter FPGCAS<span>*</span>:</label>
             </td>
             <td>
-              <input class="form-control" formControlName="GCAS" placeholder="Finished Product GCAS">
-              <div *ngIf="ProductDetails.controls['GCAS'].invalid && ProductDetails.controls['GCAS'].touched " class="alert alert-danger">
+              <input class="form-control" formControlName="GCAS" placeholder="Finished Product GCAS" [ngClass]="(ProductDetails.controls['GCAS'].invalid && ProductDetails.controls['GCAS'].touched && ProductDetails.controls['GCAS'].errors!.required)? 'alert-danger':'defaultStyle'">
+              <!-- div *ngIf="ProductDetails.controls['GCAS'].invalid && ProductDetails.controls['GCAS'].touched " class="alert alert-danger">
                 <div *ngIf="ProductDetails.controls['GCAS'].errors!.required">
                   <p>FPGCAS is required.</p>
                 </div>
-              </div>
+              </div-->
             </td>
           </tr>
           <tr>
@@ -93,7 +89,7 @@
                 <label for="checkbox1" id = "curTstMethodVersion" class="">Current Test Method Version</label>
               </div>
             </td>
-            <td>
+            <td align="left">
               <div>
                 <label class="switch">
                   <input class="form-control" formControlName="curTstMethodVersion" type="checkbox" (change)="toggleCurTstMethodVersion($any($event))" id = "curTstMethodVersion" [disabled]="loading">
@@ -106,7 +102,7 @@
                 <label for="checkbox2" id = "autoBatchApproval" class="">Auto Batch Approval</label>
               </div>
             </td>
-            <td>
+            <td align="left">
               <div>
                 <label class="switch">
                   <input class="form-control" formControlName="autoBatchApproval" type="checkbox" (change)="toggleAutoBatchApproval($any($event))" id = "autoBatchApproval" [disabled]="loading">
@@ -116,22 +112,22 @@
             </td>
           </tr>
           <tr>
-            <td align="left">
-              <div>
-                <label for="checkbox1" id = "control" class="">Control/Non-Control Release</label>
-              </div>
-            </td>
-            <td>
-              <div>
-                <label class="switch">
-                  <input class="form-control" formControlName="control" type="checkbox" (change)="toggleControl($any($event))" id = "control" [disabled]="loading">
-                  <span class="slider round"></span>
-                </label>
-              </div>
-            </td>
-            <td align="left"><div></div></td>
-            <td><div></div></td>
-          </tr>
+          <td align="left">
+            <div>
+              <label for="checkbox1" id = "control" class="">Control/Non-Control Release</label>
+            </div>
+          </td>
+          <td align="left">
+            <div>
+              <label class="switch">
+                <input class="form-control" formControlName="control" type="checkbox" (change)="toggleControl($any($event))" id = "control" [disabled]="loading">
+                <span class="slider round"></span>
+              </label>
+            </div>
+          </td>
+          <td align="left"><div></div></td>
+          <td><div></div></td>
+        </tr>
           <tr>
             <td colspan="4">
               <div class="center-align">
@@ -166,28 +162,36 @@
             </td>
           </tr>
           <tr>
-            <td align="left" colspan="2">
+            <td align="left">
               <div class="form-group">
-                <label class="center-block">A. Provide Existing Change Request ID:</label>
-                <input class="form-control" formControlName="CRExist" placeholder="Change Request ID"  (keyup)="disableButton()">
-                <div *ngIf="ProductDetails.controls['CRExist'].invalid && ProductDetails.controls['CRExist'].touched
-                  && !ProductDetails.controls['CRCreate'].value" class="alert alert-danger">
-                  <div *ngIf="ProductDetails.controls['CRExist'].errors!.required">
-                    Change Request ID is required.
-                  </div></div>
+                <label class="center-block">A. Provide Existing Change Request ID<span>*</span>:</label>
               </div>
             </td>
-            <td align="left" colspan="2">
+            <td>
+              <input class="form-control" formControlName="CRExist" placeholder="Change Request ID"  (keyup)="disableButton()" [ngClass]="(ProductDetails.controls['CRExist'].invalid && ProductDetails.controls['CRExist'].touched && ProductDetails.controls['CRExist'].errors!.required)? 'alert-danger':'defaultStyle'">
+              <!--div *ngIf="ProductDetails.controls['CRExist'].invalid && ProductDetails.controls['CRExist'].touched
+                  && !ProductDetails.controls['CRCreate'].value" class="alert alert-danger">
+                <div *ngIf="ProductDetails.controls['CRExist'].errors!.required">
+                  Change Request ID is required.
+                </div>
+              </div-->
+            </td>
+            <td align="left">
               <div class="form-group">
-                <label class="center-block">B. Create New Change Request ID:</label>
-                <!-- and Provide Description: -->
-                <input class="form-control" formControlName="CRCreate" placeholder="Max length 255 Char" (keyup)="disableButton()">
-                <div *ngIf="ProductDetails.controls['CRCreate'].invalid && ProductDetails.controls['CRCreate'].touched
-                  && !ProductDetails.controls['CRExist'].value" class="alert alert-danger">
-                  <div *ngIf="ProductDetails.controls['CRCreate'].errors!.required">
-                    Change Request ID is required.
-                  </div></div>
+                <label class="center-block">B. Create New Change Request ID<span>*</span>:</label>
               </div>
+            </td>
+            <td>
+              <!-- and Provide Description: -->
+              <input class="form-control" formControlName="CRCreate" placeholder="Max length 255 Char" (keyup)="disableButton()" [ngClass]="(ProductDetails.controls['CRCreate'].invalid && ProductDetails.controls['CRCreate'].touched && ProductDetails.controls['CRCreate'].errors!.required)? 'alert-danger':'defaultStyle'">
+              <!--div *ngIf="ProductDetails.controls['CRCreate'].invalid && ProductDetails.controls['CRCreate'].touched
+                    && !ProductDetails.controls['CRExist'].value" class="alert alert-danger">
+                <div *ngIf="ProductDetails.controls['CRCreate'].errors!.required">
+                  Change Request ID is required.
+                </div>
+              </div-->
+            </td>
+            <td>
               <div class="display-msg">
                 {{errorDefault}}
               </div>

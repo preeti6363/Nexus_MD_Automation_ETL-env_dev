@@ -26,6 +26,8 @@ import { MasterFrameComponent } from './master-frame/master-frame.component';
 import { MasterMethodMatchComponent } from './master-method-match/master-method-match.component';
 import { MasterSmeReviewComponent } from './master-sme-review/master-sme-review.component';
 import { MatSelectModule } from '@angular/material/select';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
 
 @NgModule({
   declarations: [
@@ -56,7 +58,9 @@ import { MatSelectModule } from '@angular/material/select';
     BrowserAnimationsModule,
     StorageServiceModule,
     MatSelectModule,
-    RouterModule
+    RouterModule,
+    MatInputModule,
+    MatIconModule
   ],
   providers: [ProductService],
   bootstrap: [AppComponent]
