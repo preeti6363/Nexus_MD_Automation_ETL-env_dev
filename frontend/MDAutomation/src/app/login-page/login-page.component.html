@@ -55,14 +55,14 @@
           </td>
         </tr>
         <tr>
-          <td align="center">
+          <!--td align="center">
               <label for="username"class="center-block" ><strong>UserName</strong></label>
-          </td>
+          </td-->
           <td align="center">
-                <p><input type="text" formControlName="username" placeholder="UserName"></p>
-                <div *ngIf="login.controls['username'].invalid && login.controls['username'].touched " class="alert alert-danger">
+                <p><input align="center" type="text" formControlName="username" placeholder="UserName" class="form-control" [ngClass]="(login.controls['username'].invalid && login.controls['username'].touched && login.controls['username'].errors!.required)? 'alert-danger':'defaultStyle'"></p>
+                <!--div *ngIf="login.controls['username'].invalid && login.controls['username'].touched " class="alert alert-danger">
                   <div *ngIf="login.controls['username'].errors!.required">username is required</div>
-                </div>
+                </div-->
           </td>
         </tr>
         <tr>

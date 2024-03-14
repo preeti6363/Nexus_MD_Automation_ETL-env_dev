@@ -165,3 +165,10 @@
   th, td {
     padding: 10px;
   }
+.form-control {
+  border-radius: 5px;
+}
+.alert-danger {
+  background-color: lightcoral;
+  font: caption;
+}
