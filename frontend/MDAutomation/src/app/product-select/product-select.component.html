@@ -7,14 +7,14 @@
         <table fixedLayout="true" table-layout="auto;" width=100% class="table-center">
           <tr>
             <td align="left">
-              <label class="center-block">Enter Site Code<span>*</span>:</label>
+              <label class="center-block">Enter Site Code<span><b>*</b></span>:</label>
             </td>
             <td>
               <input class="form-control" name="SiteCode" formControlName="SiteCode" placeholder="SiteCode" [ngClass]="(ProductDetails.controls['SiteCode'].invalid && ProductDetails.controls['SiteCode'].touched && ProductDetails.controls['SiteCode'].errors!.required)? 'alert-danger':'defaultStyle'">
               <!--mat-error class="alert alert-danger" *ngIf="ProductDetails.controls['SiteCode'].invalid && ProductDetails.controls['SiteCode'].touched && ProductDetails.controls['SiteCode'].errors!.required">SiteCode is required. </mat-error-->
             </td>
             <td align="left">
-              <label class="center-block">Enter FPGCAS<span>*</span>:</label>
+              <label class="center-block">Enter FPGCAS<span><b>*</b></span>:</label>
             </td>
             <td>
               <input class="form-control" formControlName="GCAS" placeholder="Finished Product GCAS" [ngClass]="(ProductDetails.controls['GCAS'].invalid && ProductDetails.controls['GCAS'].touched && ProductDetails.controls['GCAS'].errors!.required)? 'alert-danger':'defaultStyle'">
@@ -86,7 +86,7 @@
           <tr>
             <td align="left">
               <div>
-                <label for="checkbox1" id = "curTstMethodVersion" class="">Current Test Method Version</label>
+                <label for="checkbox1" id = "curTstMethodVersion" class="">Current Test Method Version:</label>
               </div>
             </td>
             <td align="left">
@@ -99,7 +99,7 @@
             </td>
             <td align="left">
               <div>
-                <label for="checkbox2" id = "autoBatchApproval" class="">Auto Batch Approval</label>
+                <label for="checkbox2" id = "autoBatchApproval" class="">Auto Batch Approval:</label>
               </div>
             </td>
             <td align="left">
@@ -114,7 +114,7 @@
           <tr>
           <td align="left">
             <div>
-              <label for="checkbox1" id = "control" class="">Control/Non-Control Release</label>
+              <label for="checkbox1" id = "control" class="">Control/Non-Control Release:</label>
             </div>
           </td>
           <td align="left">
@@ -164,7 +164,7 @@
           <tr>
             <td align="left">
               <div class="form-group">
-                <label class="center-block">A. Provide Existing Change Request ID<span>*</span>:</label>
+                <label class="center-block">A. Provide Existing Change Request ID<span><b>*</b></span>:</label>
               </div>
             </td>
             <td>
@@ -178,10 +178,10 @@
             </td>
             <td align="left">
               <div class="form-group">
-                <label class="center-block">B. Create New Change Request ID<span>*</span>:</label>
+                <label class="center-block">B. Create New Change Request ID<span><b>*</b></span>:</label>
               </div>
             </td>
-            <td>
+            <td colspan="2">
               <!-- and Provide Description: -->
               <input class="form-control" formControlName="CRCreate" placeholder="Max length 255 Char" (keyup)="disableButton()" [ngClass]="(ProductDetails.controls['CRCreate'].invalid && ProductDetails.controls['CRCreate'].touched && ProductDetails.controls['CRCreate'].errors!.required)? 'alert-danger':'defaultStyle'">
               <!--div *ngIf="ProductDetails.controls['CRCreate'].invalid && ProductDetails.controls['CRCreate'].touched
@@ -191,11 +191,15 @@
                 </div>
               </div-->
             </td>
-            <td>
-              <div class="display-msg">
+          </tr>
+          <tr>
+            <td></td>
+            <td class="center-align" colspan="2">
+              <div class="alert-danger display-msg">
                 {{errorDefault}}
               </div>
             </td>
+            <td></td>
           </tr>
           <tr>
             <td colspan="4">
