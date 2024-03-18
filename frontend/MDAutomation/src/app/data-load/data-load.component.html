@@ -2,7 +2,12 @@
   <h2>Click to start final step</h2>
   <div *ngIf="!loading" class="card-container">
     <a class="card" (click)="beginTransformLoad()">
-      <span>Prepare the data</span>
+      <div *ngIf="!isLoaded">
+        <span>Prepare data</span>
+      </div>
+      <div *ngIf="isLoaded">
+        <span>Begin</span>
+      </div>
     </a>
   </div>
   <div *ngIf="loadSuccess && !loading" class="card-container">

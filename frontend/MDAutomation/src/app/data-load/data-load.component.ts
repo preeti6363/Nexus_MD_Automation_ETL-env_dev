@@ -13,6 +13,7 @@ export class DataLoadComponent implements OnInit {
   res: any = [];
   loadApproval: any = false;
   loading: any = false;
+  isLoaded: any = false;
   loadSuccess: any = false;
   MsgToDisplay = '';
   errorMsg = '';
@@ -67,6 +68,7 @@ export class DataLoadComponent implements OnInit {
         }
         else {
           this.MsgToDisplay = 'Transformation Successful';
+          this.isLoaded = !this.isLoaded;
         }
         this.loading = false;
         this.SelectedProd.pop();
