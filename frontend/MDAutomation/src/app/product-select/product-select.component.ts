@@ -4,6 +4,8 @@ import { ProductService } from '../services/product.service';
 import { Routes, RouterModule, Router } from '@angular/router';
 import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 import { AuditTrailService } from '../services/audit-trail.service';
+import {MatInputModule} from '@angular/material/input';
+import {ErrorStateMatcher} from '@angular/material/core';
 
 @Component({
   selector: 'app-product-select',
@@ -54,7 +56,7 @@ export class ProductSelectComponent implements OnInit {
       SourceLabel: this.SourceLabel,
       autoBatchApproval: this.autoBatchApproval,
       curTstMethodVersion: this.curTstMethodVersion,
-      control: this.control,
+      control: !this.control,
       typeOfWorks: this.typeOfWorks,
       templates: this.templates
     });
@@ -167,7 +169,7 @@ export class ProductSelectComponent implements OnInit {
             this.loading = false;
             this.ProductDetails.enable();
             // this.ProductDetails.reset();
-            this.router.navigate(['home/prod-select']);
+            this.router.navigate(['home/enovia/prod-select']);
 
           }
           else if (this.products['productsError']){
@@ -175,7 +177,7 @@ export class ProductSelectComponent implements OnInit {
             this.loading = false;
             this.ProductDetails.enable();
             // this.ProductDetails.reset();
-            this.router.navigate(['home/prod-select']);
+            this.router.navigate(['home/enovia/prod-select']);
 
           }
           else if(this.products['crError']){
@@ -183,19 +185,19 @@ export class ProductSelectComponent implements OnInit {
             this.loading = false;
             this.ProductDetails.enable();
             // this.ProductDetails.reset();
-            this.router.navigate(['/home/prod-select']);
+            this.router.navigate(['/home/enovia/prod-select']);
           }
           else if(this.products['crError_1']){
             this.errorDefault = this.products['crError_1'];
             this.loading = false;
             this.ProductDetails.enable();
-            this.router.navigate(['/home/prod-select']);
+            this.router.navigate(['/home/enovia/prod-select']);
           }
           else {
             this.loading = false;
             this.productservice.setProductFrame(this.products);
             this.storage.remove(this.productservice.username)
-            this.router.navigate(['home/prod-select/prod']);
+            this.router.navigate(['home/enovia/prod-select/prod']);
           }},
         error => {
           console.log(error);
