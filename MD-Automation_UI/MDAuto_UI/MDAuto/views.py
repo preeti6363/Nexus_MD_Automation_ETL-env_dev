@@ -254,7 +254,6 @@ def productapi(request):
             ['S_GCAS', 'OLD_TM_NAME', 'BAP_VERSION', 'BAP_TYPE', 'OLD_TM_NAME', 'BAP_DESCRIPTION', 'BAP_STATUS']]
         prod_frame = ps.prod_stage(result, new_arr, site_info.prod_version, help, site_info, key)
         # Inserts into dataload for Audit purpose
-        print('changeRequestID', type(changeRequestID))
         rand = counter_pull(changeRequestID) + 1
         dataload = pd.DataFrame()
         # counter_frame = pd.DataFrame()
@@ -411,13 +410,6 @@ def productapi(request):
         print('response_data:', response_data)
     return response
 
-
-# @csrf_exempt
-# def check_existing_sp_Spec():
-#     #new_arr = help.read_pickle_dataframe(f"""{result["product_load"][0]['username']}.new_arr""")
-#     print("check")
-#   return true/false
-
 @csrf_exempt
 def masterframeapi(request):
     # DESCRIPTION: performs all steps after user intervention is completed to create
@@ -524,15 +516,12 @@ def testmethodapi(request):
         new_arr = pd.DataFrame(result["new_arr_masterframe"])
         tm_frame = pd.DataFrame(result["tm_frame"])
         tm_new_arr = pd.DataFrame(result["tm_new_arr"])
-        help.excel(master_frame, 'master_frametesting12')
-        help.excel(tm_new_arr, 'tm_new_arrtesting12')
 
         tm_new_arr.rename(columns={'Defaultofrepeats': 'DefaultofRepeats'}, inplace=True)
         # extract dataload ID
         DI = prod_frame['dataload_id'].iloc[0]
         # remove master
         tm_frame = tmt.master_remove_exec(master_frame, tm_frame, tm_new_arr)
-        help.excel(tm_frame, 'tm_frame_bef')
         if (typeApprove):
             tm_frame['datalmoad_id'] = np.where((tm_frame['PART_TYPE'].str.contains('Packag')),
                                                 "DL_{0}_{1}_{2}".format(changeRequestID, 'PKG', rand), np.where(
@@ -544,7 +533,6 @@ def testmethodapi(request):
             tm_frame['dataload_id'] = DI
         tm_frame_merged = pd.merge(tm_frame, new_arr, left_on=['JoinIndex', 'JoinKey'], right_on=['index1', 'S_GCAS'],
                                    how='left')
-        help.excel(tm_frame, 'tm_frame_test1.0')
         # parsing the DataFrame in json format.
         json_records = tm_frame_merged.reset_index(drop=True).to_json(orient='records')
         tm_frame = tm_frame.reset_index(drop=True).to_json(orient='records')
@@ -731,14 +719,10 @@ def masterReviewapi(request):
             return JsonResponse(
                 {'MatchingError': '! ERROR: The Test Method, Parameter combinations below do not exist in MDPS !'})
         else:
-            help.excel(tm_match_keys, '55.whatis tm_match_keys before in pop')
             matches, match_all = me.populate_matches(tm_match_keys)
-            help.excel(matches, '55.whatis matches before in pop')
-            help.excel(match_all, '55.whatis match_all before in pop')
             # Attaches new_arr, adds source_label to tm_frame, tags matches
             matches, tm_frame = me.attach_new_arr(matches, tm_frame, new_arr, match_all)
-            help.excel(matches, '55.whatis matches before in pop after newarr')
-            help.excel(tm_frame, '55.whatis tm_frame before in pop after newarr')
+
             print(str(len(matches)), 'MATCHES:\n')
             # add source label
 
@@ -843,7 +827,6 @@ def modelassignapi(request):
         tm_frame_for_model_match = tmt.model_match_prepper(tm_frame, new_arr)
         # perform model matching
         tm_frame_model_matched = tmt.model_matching_main(tm_frame_for_model_match, ev, help, wi_list='', ui=False)
-        help.excel(tm_frame_model_matched, 'tm_frame_model_matched-check1')
 
         tm_frame_model_matched = tm_frame_model_matched.drop(['WORKITEMDESCARRAY'], axis=1)
 
@@ -913,12 +896,10 @@ def transformapi(request):
                                 tm_frame,
                                 how='inner', on=['JoinKey', 'GeneratedTMID', 'SuggestedParameter'])
             tm_frame = tm_frame.fillna('')
-            help.excel(tm_frame, 'tm_frame_after_matching')
         # choice needs matches added to it
         if not tm_frame_model_matched_ui.empty:
             tm_frame_model_matched = tmt.choice_model_ex(tm_frame_model_matched_ui, new_arr)
             tm_frame = tmt.model_match_method_recovery(tm_frame_model_matched, tm_frame)
-            help.excel(tm_frame, 'tm_frame-aft choice md')
             # reorder columns
 
             # hardcode blank values
@@ -979,27 +960,22 @@ def transformapi(request):
                                                                                                               tm_frame)
         # CREATE SPECIFICATION INTERMEDIATE TABLE
         spec_frame = st.spec_transform(new_arr, tm_frame, help, site_info, key)
-        help.excel(spec_frame, 'spec_frame_test11.0')
         if len(match_frame) > 0:
             # Create specs that attach to existing LV Test Methods/Parameter Lists
             print('in spec frame merged')
             spec_frame_match = st.spec_transform_sm(match_frame, help)
             # Merge those two dataframes together to create official specification intermediate frame
             spec_frame_merged = st.spec_merge(spec_frame, spec_frame_match)
-        help.excel(spec_frame, 'spec_frame_test11.0')
+
         # CREATE SAMPLING PLAN INTERMEDIATE TABLE
         # create sampling plan dataframe that attaches to new methods
 
         sampling_plan_frame = spt.sp_transform(new_arr, tm_frame, spec_frame, product_api_call_list,
                                                finished_product_list, help,
                                                site_info)
-        help.excel(new_arr, 'sampling_plan_new_arr_data_inview')
-        help.excel(match_frame, 'match_new_arr_data_inview')
-        help.excel(sampling_plan_frame, 'sampling_plan_frame_before_if')
         # create sampling plan dataframe that attaches to existing methods in LV
         print("length of match frame", len(match_frame))
         if len(match_frame) > 0:
-            print('in match frame')
             # only run this portion of the code if there are matches to process
             sampling_plan_frame_match = spt.sp_transform(match_frame, tm_frame_match, spec_frame_match,
                                                          product_api_call_list, finished_product_list, help,
@@ -1007,9 +983,8 @@ def transformapi(request):
             # merge those two dataframes to create official sampling plan intermediate frame
             sampling_plan_frame_merged = spt.sp_merge(sampling_plan_frame, sampling_plan_frame_match, help)
             spec_frame = spec_frame_merged
-            help.excel(spec_frame, 'spec_frame_after_if')
             sampling_plan_frame = sampling_plan_frame_merged
-            help.excel(sampling_plan_frame, 'sampling_plan_frame_after_if')
+
 
         # REMOVE EXISTING RECORDS
         # remove existing LV test methods from the test method dataframe
@@ -1042,14 +1017,6 @@ def transformapi(request):
             attribute_frame_table = attribute_frame_table._append(
                 tms.sdi_attributes_stage(tm_frame, help, site_info, key), ignore_index=True)
 
-            help.excel(workitem_table, 'TM-workitem_table')
-            help.excel(workitemitem_table, 'TM-workitemitem_table')
-            help.excel(paramlist_table, 'TM-paramlist_table')
-            help.excel(paramlistitem_table, 'TM-paramlistitem_table')
-            help.excel(param_table, 'TM-param_table')
-            help.excel(instrument_frame_table, 'TM-instrument_frame_table')
-            help.excel(reagent_frame_table, 'TM-reagent_frame_table')
-            help.excel(attribute_frame_table, 'TM-attribute_frame_table')
 
         # SPEC LOAD TABLES
         ss = Spec_Load_Staging.Spec_Load_Staging(help, site_info, key)

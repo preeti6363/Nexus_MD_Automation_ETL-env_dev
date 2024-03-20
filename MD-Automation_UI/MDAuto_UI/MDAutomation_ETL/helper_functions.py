@@ -606,8 +606,6 @@ class helper_functions:
         # where limit type sequence is 3 assign these values
         vFrame3['OPERATOR1'] = 'In'
         vFrame3['VALUE1'] = vFrame3['InSpecRefTypeValue']
-        self.excel(pd.DataFrame(vFrame) ,'vFrame' )
-        self.excel(pd.DataFrame(nFrame) ,'nFrame' )
         nFrame = self.num_specparamlimits_helper(nFrame)
         output_frame = pd.concat([nFrame, vFrame1, vFrame3, vFrameOther], ignore_index=True)
         output_frame = output_frame.drop(
@@ -617,7 +615,6 @@ class helper_functions:
         return output_frame
 
     def num_specparamlimits_helper(self, n_frame):
-        self.excel(n_frame, 'INPUT')
         n_frame = n_frame.replace('', np.nan)
         # Remove Routine Alerts that match spec limits
         n_frame.loc[n_frame['LowRoutineAlert'] == n_frame['LowSpecLimitPass'], 'LowRoutineAlert'] = np.nan
@@ -1381,21 +1378,13 @@ class helper_functions:
         return id_str
 
     def generate_unique_order_sql_string(self, series):
-        print('series to test', series)
-        sum = 0
         num = len(series)
         # series = [series]
-        print(num, "num")
-        print(type(series), "num")
         order_condition = ""
-        # series = '80715483', '80680632'
-        print("check type", type(series))
         for (i, j) in itertools.zip_longest(series, range(0, num)):
             t = f"""'{i}', {j} ,"""
-            print(t)
             order_condition = order_condition + t
         condition = order_condition.rstrip(',')
-        print("condition", condition)
         return condition
 
     def match_best_keys(self, df, key1, key2, by):
@@ -2625,13 +2614,9 @@ class helper_functions:
 
 #tocheck
     def get_U_PROCESSNUM(self, new_arr, finished_product_list):
-        self.excel(new_arr, 'new_arr_newtest')
-        print('check 3')
         id = []
         if finished_product_list != []:
-            print('check 4')
             for fp in finished_product_list:
-                print('check 5', new_arr['S_GCAS'])
                 gcas_code = new_arr['S_GCAS'].drop_duplicates()
                 id.append(gcas_code)
         else:
@@ -2648,9 +2633,7 @@ class helper_functions:
                 pr = [x['S_PRODUCTID'] for x in finished_product_list if type(x) == dict]
                 pdes = [x['S_PRODUCTID'] + ' Common ' + new_arr['FP_SITECODE'] for x in finished_product_list if
                         type(x) == dict]
-                print("pdes 1", pdes)
                 pdes = pd.DataFrame(pdes).reset_index(drop=True)
-                print("pdes 3", pdes)
                 return pd.DataFrame(pr), pd.DataFrame(pdes).reset_index(drop=True)
             elif finished_product_list != [] and not sm['SamplingPlanId']:
                 for l in product_list:
@@ -2660,7 +2643,6 @@ class helper_functions:
                     list.append(n)
                     pdes = l.replace("_", " ")
                     pd_list.append(pdes)
-                    # print("pdes2", pd_list)
                 return list, pd_list
             else:
                 return new_arr['S_GCAS'], new_arr['S_GCAS'] + ' Common ' + new_arr['FP_SITECODE']
@@ -2717,9 +2699,6 @@ class helper_functions:
 
     # Call the function to upload the file to Azure Blob Storage using SAS token
     def upload_file_to_azure_blob_with_sas(self, azure_blob_data, tag):
-        print('running upload_file_to_azure_blob_with_sas... ')
-        print('azure_blob_data'+azure_blob_data)
-        print('tag='+tag)
         # TO AZURE STORAGE
         try:
             file_name = tag + datetime.now().strftime(" %m_%d %H_%M_%S") + '.csv'
@@ -2733,14 +2712,6 @@ class helper_functions:
             blob_client = blob_service_client.get_blob_client(container=container_name, blob=blob_name)
             blob_client.upload_blob(file_data, overwrite=True)
             return True  # Successful upload
-            # account_url = f"https://{key.azure_storage_account}.blob.core.windows.net"
-            # # blob_service_client = BlobServiceClient(account_url)
-            # blob_url_with_sas = f"{account_url}/{key.azure_container_name}/{file_name}?{key.sas_token}"
-            # # Get a BlobClient using the blob URL with SAS token
-            # blob_client = BlobClient.from_blob_url(blob_url_with_sas)
-            # # Upload the file to Azure Blob Storage
-            # blob_client.upload_blob(file_data)
-            # return True  # Successful upload
         except Exception as e:
             # Handle any exceptions that might occur during the upload
             print(f"An error occurred: {str(e)}")
@@ -2748,9 +2719,6 @@ class helper_functions:
 
     def upload_review_file_to_azure_blob_with_sas(self, file_path, file_name):
         # TO AZURE STORAGE
-        print('running upload_review_file_to_azure_blob_with_sas with')
-        print('file_path='+file_path)
-        print('file_name='+file_name)
         try:
             container_name = key.az_path
             blob_name = file_name
@@ -2772,7 +2740,6 @@ class helper_functions:
         prod_id_var = pd.DataFrame(prod_id_var)
         id = []
         if prod_id_var.empty:
-            print("empty product")
             id.append('1')
         else:
             VERSIONID = prod_id_var['PRODUCTVERSIONID']
@@ -2783,8 +2750,6 @@ class helper_functions:
                 if pd_ve == 'P':
                     id.append(pd_id)
                 else:
-                    print('status :', pd_ve)
-                    print('version id :', pd_id)
                     data = int(pd_id) + 1
                     data = str(data)
                     id.append(data)
@@ -2812,17 +2777,14 @@ class helper_functions:
         id = []
         ver = []
         if id_var.empty:
-            print("empty spec or ")
             id.append('1')  ,ver.append('P')
         else:
 
             if 'SAMPLINGPLANVERSIONID' in id_var.columns:
-                print('Sampling plan case')
                 VERSIONID = id_var['SAMPLINGPLANVERSIONID']
                 VERSIONSTATUS = id_var['SP_VERSIONSTATUS']
 
             elif 'SPECVERSIONID' in id_var.columns:
-                print('Specification case')
                 VERSIONID = id_var['SPECVERSIONID']
                 VERSIONSTATUS = id_var['SPEC_VERSIONSTATUS']
 
@@ -2833,8 +2795,6 @@ class helper_functions:
                 elif pd_ve == 'C':
                     id.append(pd_id)  ,ver.append('C')
                 else:
-                    print('status :', pd_ve)
-                    print('version id :', pd_id)
                     data = int(pd_id) + 1
                     data = str(data)
                     id.append(data) ,ver.append('P')

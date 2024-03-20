@@ -110,13 +110,14 @@ class Matching_Engine:
         sql = '''select distinct incoming_method_id as "incoming_method_id", incoming_reportable_parameter as "incoming_reportable_parameter", existing_method_id as "existing_method_id", existing_reportable_parameter as "existing_reportable_parameter", tm_gcas as "tm_gcas" 
         from a_trn_method_approved where {}
         '''.format(applysql)
-        print('values matching', self.key.user_azw, self.key.password_azw ,self.key.server)
+
         connection = engine = sa.create_engine(
         "mssql+pyodbc://" + self.key.user_azw + ":" + self.key.password_azw + "@" + self.key.server + "/" + self.key.database + "?driver=ODBC+Driver+17+for+SQL+Server",
         echo = False)
 
-        df = pd.read_sql(sql, con = connection)
-        connection.close()
+        with engine.connect() as connection:
+            df = pd.read_sql(sql, con = connection)
+        # connection.close()
 
         df = df.fillna('')
         df['Approve Match'] = df['Approve Match'] = 'Y' 
@@ -667,43 +668,34 @@ class Matching_Engine:
         merge_frame = tm_match_keys[tm_match_keys['MASTER_GCAS'] != '']
         merge_frame = merge_frame.drop_duplicates().fillna('')
 
-        self.help.excel(master_match, 'master_matchmatches11.0')
         merge_frame = merge_frame.rename(columns={'source_label_s_field':'temp_sourcelabel'})
 
-        self.help.excel(master_match, 'master_matchmatches12.0')
         merge_frame = merge_frame.drop(['Existing Method ID','Existing Reportable Parameter','Approve Match','Method GCAS'],axis=1)
         merge_frame = merge_frame.drop_duplicates().fillna('')
 
-        self.help.excel(master_match, 'master_matchmatches15.0')
         #  only approved matches are concatenated with to non-master tm_match_keys
         # master_match = master_match[master_match['Approve Match'] == 'Y']
         tm_match_keys = tm_match_keys[tm_match_keys['MASTER_GCAS'] == '']
 
-        self.help.excel(merge_frame, 'merge_frame13.0')
         #master_match.rename(columns={'TestMethodID':'Incoming Method ID', 'SuggestedParameter':'Incoming Reportable Parameter' }, inplace = True)
         # merge master choices to a subset of method match frame to pull product gcas information,
 
         if 'dataload_id' in master_match.columns:
-            print('matching colum dataload_id')
             master_match = master_match.merge(merge_frame,on = ['Incoming Method ID','Incoming Reportable Parameter','MASTER_GCAS','MASTER_VERSION','dataload_id'], how = 'inner')
         else:
-            print('not matching colum dataload_id')
             master_match = master_match.merge(merge_frame,
                                           on=['Incoming Method ID', 'Incoming Reportable Parameter', 'MASTER_GCAS',
                                               'MASTER_VERSION'], how='inner')
         master_match = master_match.fillna('')
 
-        self.help.excel(master_match, 'master_matchmatches1.0')
         master_match.loc[master_match['source_label_s_field'] == '', 'source_label_s_field'] =  master_match['temp_sourcelabel']
         master_match = master_match.fillna('')
         master_match = master_match.drop(['temp_sourcelabel'],axis=1)
 
 
-        self.help.excel(tm_match_keys, 'tm_match_keys.0')
         # _append frames to make new tm_match_keys to be output on the main match choices
         tm_match_keys = pd.concat([tm_match_keys,master_match], ignore_index=True)
         tm_match_keys = tm_match_keys.drop_duplicates(['Part GCAS','Incoming Method ID','Incoming Reportable Parameter','MASTER_GCAS','MASTER_VERSION','Existing Method ID','Existing Reportable Parameter'])
 
-        self.help.excel(tm_match_keys, 'tm_match_keys_final.0')
         return tm_match_keys
 
