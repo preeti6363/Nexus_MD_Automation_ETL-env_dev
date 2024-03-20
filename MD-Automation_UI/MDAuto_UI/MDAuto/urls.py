@@ -39,4 +39,5 @@ urlpatterns = [
     path('getsamlresponseapi/', getsamlresponseapi, name="getsamlresponseapi"),
     path(r'api/', include(router.urls)),
     path(r'', views.index, name='index'),
+
 ]

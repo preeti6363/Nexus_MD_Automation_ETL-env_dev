@@ -49,6 +49,8 @@ INSTALLED_APPS = [
     'sslserver',
     'corsheaders',
     'MDAutomation_ETL',
+    'copyfpc',
+    'nexus',
 ]
 
 MIDDLEWARE = [
