@@ -123,3 +123,12 @@ export class masterReview{
 export class saveFrame{
     saveFrame: any = [];
 }
+export interface previousRuns{
+  id: string;
+  title: string;
+  details: string;
+  newControlled: string;
+  created: Date;
+  newFppStatus: string;
+}
+

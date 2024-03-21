@@ -19,7 +19,7 @@ export class WelcomeDetailComponent implements OnInit {
   constructor(public productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService,private route: ActivatedRoute) { }
 
   ngOnInit(): void {
-     console.log("wellcome details ---"+this.storage.get('userid'))
+     /*console.log("wellcome details ---"+this.storage.get('userid'))
      this.username=this.storage.get('userid');
      this.body="{ \"shortname\": \""+this.route.snapshot.queryParamMap.get('shortname')+"\", \"userid\": \""+this.storage.get('userid')+"\"}";
      //this.AuditTrailService.storeOnLocalStorage('userid',this.username);
@@ -29,6 +29,7 @@ export class WelcomeDetailComponent implements OnInit {
       this.productservice.token = 'TestUser';
       return;
     }
+
     if(!this.productservice.username){
        //get saml token from backend api
        this.productservice.getsamlresponseapi(this.body)
@@ -69,53 +70,59 @@ export class WelcomeDetailComponent implements OnInit {
     && (!this.storage.get(this.productservice.username+'-data_load'))) {
       this.res = this.storage.get(this.productservice.username);
       this.AuditTrailService.AuditFilter = false;
-      this.router.navigate(['/home/prod-select/prod']);
+      this.router.navigate(['/home/enovia/prod-select/prod']);
     }
 
     else if ((this.storage.get(this.productservice.username)) && ('master_frame' in this.storage.get(this.productservice.username))) {
       this.res = this.storage.get(this.productservice.username);
       this.AuditTrailService.AuditFilter = false;
-      this.router.navigate(['home/prod-select/prod/master-frame']);
+      this.router.navigate(['home/enovia/prod-select/prod/master-frame']);
     }
     else if ((this.storage.get(this.productservice.username)) && ('testMethods' in this.storage.get(this.productservice.username))) {
       this.res = this.storage.get(this.productservice.username);
       this.AuditTrailService.AuditFilter = false;
-      this.router.navigate(['/home/prod-select/prod/master-frame/test-method']);
+      this.router.navigate(['/home/enovia/prod-select/prod/master-frame/test-method']);
     }
     else if ((this.storage.get(this.productservice.username)) && ('master_match' in this.storage.get(this.productservice.username))) {
       this.res = this.storage.get(this.productservice.username);
       this.AuditTrailService.AuditFilter = false;
-      this.router.navigate(['home/prod-select/prod/master-frame/test-method/master-method-match']);
+      this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match']);
     }
     else if ((this.storage.get(this.productservice.username)) && ('match_store' in this.storage.get(this.productservice.username))) {
       this.res = this.storage.get(this.productservice.username);
       this.AuditTrailService.AuditFilter = false;
-      this.router.navigate(['home/prod-select/prod/master-frame/test-method/master-method-match/method-match']);
+      this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match/method-match']);
     }
     else if ((this.storage.get(this.productservice.username)) && ('master_review' in this.storage.get(this.productservice.username))) {
       this.res = this.storage.get(this.productservice.username);
       this.AuditTrailService.AuditFilter = false;
-      this.router.navigate(['home/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review']);
+      this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review']);
     }
     else if ((this.storage.get(this.productservice.username)) && ('review_frame' in this.storage.get(this.productservice.username))) {
       this.res = this.storage.get(this.productservice.username);
       this.AuditTrailService.AuditFilter = false;
-      this.router.navigate(['home/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review/sme-review']);
+      this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review/sme-review']);
     }
     else if ((this.storage.get(this.productservice.username)) && ('true' == this.storage.get(this.productservice.username+'-data_load'))) {
       this.res = this.storage.get(this.productservice.username);
       this.AuditTrailService.AuditFilter = false;
-      this.router.navigate(['home/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review/sme-review/model-assign/data-load']);
+      this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review/sme-review/model-assign/data-load']);
     }
     else if ((this.storage.get(this.productservice.username)) && ('model_frame' in this.storage.get(this.productservice.username))) {
       this.res = this.storage.get(this.productservice.username);
       this.AuditTrailService.AuditFilter = false;
-      this.router.navigate(['home/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review/sme-review/model-assign']);
+      this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review/sme-review/model-assign']);
     }
     else {
       this.AuditTrailService.AuditFilter = false;
-      this.router.navigate(['/home/prod-select'])
+      this.router.navigate(['/home/enovia/prod-select'])
     }
   }
 
+  public testIn() {
+    console.log("hovering in sidebar");
+  }
+  public testOut() {
+    console.log("hovering outside sidebar");
+  }
 }

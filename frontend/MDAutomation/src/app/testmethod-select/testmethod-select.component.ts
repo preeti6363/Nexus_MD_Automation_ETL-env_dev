@@ -95,11 +95,11 @@ export class TestmethodSelectComponent implements OnInit {
     this.SelectedTM = selectedData;
     this.productservice.setTMFrame(this.SelectedTM);
     // Navigate to new page
-    this.router.navigate(['home/prod-select/prod/master-frame/test-method/master-method-match']);
+    this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match']);
   }
 
   returnWelcome() {
-    this.router.navigate(['home/prod-select/prod/master-frame']);
+    this.router.navigate(['home/enovia/prod-select/prod/master-frame']);
   }
 
   checkseln (params: any): any {

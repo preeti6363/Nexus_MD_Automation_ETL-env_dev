@@ -63,7 +63,7 @@ export class MethodMatchComponent implements OnInit {
           if (this.res['matchError']){
             this.errorDefault = this.res['matchError'];
 
-            this.router.navigate(['home/prod-select/prod/master-frame/test-method/master-method-match/method-match']);
+            this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match/method-match']);
 
           }
           else {
@@ -115,10 +115,10 @@ export class MethodMatchComponent implements OnInit {
     this.SelectedTM = selectedData;
     this.productservice.setMMFrame(this.SelectedTM);
     // Navigate to new page
-    this.router.navigate(['home/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review']);
+    this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review']);
   }
   returnWelcome() {
-    this.router.navigate(['home/prod-select/prod/master-frame/test-method/master-method-match']);
+    this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match']);
   }
 
 }

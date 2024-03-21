@@ -101,9 +101,9 @@ export class MasterFrameComponent implements OnInit {
     this.SelectedTM = selectedData;
     this.productservice.setMasterFrame(this.SelectedTM);
     // Navigate to new page
-    this.router.navigate(['home/prod-select/prod/master-frame/test-method']);
+    this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method']);
   }
   returnWelcome() {
-    this.router.navigate(['home/prod-select']);
+    this.router.navigate(['home/enovia/prod-select']);
   }
 }

@@ -94,9 +94,9 @@ export class ProductComponent implements OnInit {
     // set selected product data, saving it in the service
     this.SelectedProd = selectedData;
     this.productservice.setProductSelect(this.SelectedProd);
-    this.router.navigate(['home/prod-select/prod/master-frame']);
+    this.router.navigate(['home/enovia/prod-select/prod/master-frame']);
   }
   returnWelcome() {
-    this.router.navigate(['home/prod-select']);
+    this.router.navigate(['home/enovia/prod-select']);
   }
 }

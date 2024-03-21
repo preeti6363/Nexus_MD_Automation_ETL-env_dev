@@ -6,7 +6,29 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
-
+.mat-drawer-inner-container::-webkit-scrollbar {
+  display: none;
+}
+mat-sidenav{
+  background: #f1f1f1;
+  color: #24292e;
+  border: none;
+  width: 100px;
+  height: 100vh;
+  overflow: hidden;
+}
+.mat-drawer-container {
+  background-color: #fafafa;
+  color: rgba(0, 0, 0, 0.87);
+}
+  .material-icons,
+  .icon-text {
+    vertical-align: middle;
+  }
+  .material-icons {
+    padding-bottom: 3px;
+    margin-right: 30px;
+  }
   h1,
   h2,
   h3,
@@ -15,6 +37,8 @@
   h6 {
     margin: 8px 0;
   }
+  .bottomStick{/*border-top:1px solid green;border-bottom:1px solid green;*/position:absolute; bottom:0}
+  .bottomRelative{position:relative;}
 
   p {
     margin: 0;

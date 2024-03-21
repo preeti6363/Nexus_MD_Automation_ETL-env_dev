@@ -92,10 +92,10 @@ export class MasterSmeReviewComponent implements OnInit {
     this.SelectedRev = selectedData;
     this.productservice.setMasterReview(this.SelectedRev);
     // Navigate to new page
-    this.router.navigate(['home/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review/sme-review']);
+    this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review/sme-review']);
   }
   returnWelcome() {
-    this.router.navigate(['home/prod-select/prod/master-frame/test-method/master-method-match/method-match']);
+    this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match/method-match']);
   }
 
 }
