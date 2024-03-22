@@ -1,0 +1,82 @@
+import {Component, OnInit, Injectable, Inject, APP_ID, ViewChild} from '@angular/core';
+import { ParamMap, Router, ActivatedRoute } from '@angular/router';
+import {environment} from '../../environments/environment';
+import {SESSION_STORAGE, StorageService} from 'ngx-webstorage-service';
+import {AuditTrailService} from '../services/audit-trail.service';
+import {ProductService} from '../services/product.service';
+import {MatSort} from '@angular/material/sort';
+import {MatTableDataSource} from '@angular/material/table';
+import {previousRuns} from '../model/body';
+@Component({
+  selector: 'app-previous-runs',
+  templateUrl: './previous-runs.component.html',
+  styleUrl: './previous-runs.component.css'
+})
+export class PreviousRunsComponent {
+  res : any = [];
+  body : any = [];
+  username: any = '';
+  public displayedColumns = ['name', 'dateOfBirth', 'address', 'details', 'update', 'delete'];
+  public dataSource = new MatTableDataSource<previousRuns>();
+
+  @ViewChild(MatSort) sort: MatSort;
+  ngAfterViewInit(): void {
+    this.dataSource.sort = this.sort;
+  }
+  constructor(public productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService,private route: ActivatedRoute) {}
+
+  ngOnInit(): void {
+    console.log("PreviousRunsComponent details ---"+this.storage.get('userid'))
+    this.username=this.storage.get('userid');
+    this.body="{ \"shortname\": \""+this.route.snapshot.queryParamMap.get('shortname')+"\", \"userid\": \""+this.storage.get('userid')+"\"}";
+    //this.AuditTrailService.storeOnLocalStorage('userid',this.username);
+    if(environment.skipSSO){
+      this.AuditTrailService.storeOnLocalStorage('samltoken','saml_response');
+      this.productservice.username='TestUser';
+      this.productservice.token = 'TestUser';
+      return;
+    }
+
+    if(!this.productservice.username){
+      //get saml token from backend api
+      this.productservice.getsamlresponseapi(this.body)
+        .subscribe(
+          data => {
+            this.res = data;
+            console.log('saml fetch success');
+            this.AuditTrailService.storeOnLocalStorage('samltoken',this.res.saml_response);
+            this.productservice.username=this.username;
+            this.productservice.token = this.productservice.username;
+          },
+          error => {
+            console.log('error in fetching token');
+            this.productservice.logout();
+            this.router.navigate(['/']);
+          });
+    }
+
+    /*this.loginForm=this.AuditTrailService.getFromLocalStorage('userid');
+    if (this.loginForm){
+     this.productservice.username=this.loginForm['user']
+    }*/
+    }
+    public doFilter = (value: string) => {
+      this.dataSource.filter = value.trim().toLocaleLowerCase();
+    }
+    public getAllOwners = () => {
+      /*this.repoService.getData('api/owner')
+        .subscribe(res => {
+          this.dataSource.data = res as PreviousRuns[];
+        })*/
+    }
+    public redirectToDetails = (id: string) => {
+
+    }
+    public redirectToUpdate = (id: string) => {
+
+    }
+    public redirectToDelete = (id: string) => {
+
+    }
+
+}
