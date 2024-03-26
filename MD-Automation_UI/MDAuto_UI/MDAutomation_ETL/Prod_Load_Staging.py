@@ -131,21 +131,32 @@ class Prod_Load_Staging:
         pv_frame['U_UNITSID'] = 'Each'
         pv_frame['U_AUTORELEASEFLAG'] = self.check_auto_batch_approval(product_api_call_list)
         pv_frame['U_TYPEOFWORK'] = self.select_type_of_work(product_api_call_list)
-        pv_frame['SPECID'] = self.specID_check(product_api_call_list, new_arr, finished_product_list, help)
+        pv_frame_sepcid =  self.specID_check(product_api_call_list, new_arr, finished_product_list, help)
+        print('new spec' ,type(pv_frame_sepcid))
+
         pv_frame['SAVESPECVERSIONASCURRENT'] = 'Y'
         pv_frame['SPECVERSIONID'] = 'C'
         pv_frame['APPLYFLAG'] = 'N'
         pv_frame_SamplingPlanID = st.checkSamplingPlanId(product_api_call_list, new_arr,
                                                          finished_product_list)
-
+        print("sp plan data" ,type(pv_frame_SamplingPlanID))
         pv_sp = pd.DataFrame(pv_frame_SamplingPlanID, columns=['SAMPLINGPLANID'])
+        pv_sp.to_csv('C:\Cycle6\dev_setting\ppv_sp.csv')
         pv_frame['key'] = 1
         pv_sp['key'] = 1
         pv_frame = pd.merge(pv_sp, pv_frame, on='key').drop("key", axis=1)
+        pv_frame.to_csv('C:\Cycle6\dev_setting\pv_frameout.csv')
         product_id, product_desc = help.get_product_id(new_arr, pv_frame['SAMPLINGPLANID'], finished_product_list,
                                                        product_api_call_list)
         pv_frame['PRODVARIANTDESC'] = product_desc
         pv_frame['PRODUCTID'] = product_id
+        pv_spec = pd.DataFrame(pv_frame_sepcid, columns=['SPECID'])
+        pv_spec.to_csv('C:\Cycle6\dev_setting\pv_specout.csv')
+        pv_frame['key'] = 1
+        pv_spec['key'] = 1
+        pv_frame = pd.merge(pv_spec, pv_frame, on='key').drop("key", axis=1)
+        pv_frame.to_csv('C:\Cycle6\dev_setting\pv_frame1.csv')
+        print('new spec after', pv_frame['SPECID'])
         # Create Product Variants without a supplier and manufacturer
         pv_frame_ce = pd.DataFrame(
             columns=['S_PRODVARIANTID', 'PRODVARIANTDESC', 'PRODVARIANTTYPE', 'PRODVARIANTRULEID',
@@ -182,7 +193,7 @@ class Prod_Load_Staging:
         pv_frame_ce['U_UNITSID'] = 'Each'
         pv_frame_ce['U_AUTORELEASEFLAG'] = self.check_auto_batch_approval(product_api_call_list)
         pv_frame_ce['U_TYPEOFWORK'] = self.select_type_of_work(product_api_call_list)
-        pv_frame_ce['SPECID'] = self.specID_check(product_api_call_list, new_arr, finished_product_list, help)
+
         pv_frame_ce['SAVESPECVERSIONASCURRENT'] = 'Y'
         pv_frame_ce['SPECVERSIONID'] = 'C'
         pv_frame_ce['APPLYFLAG'] = 'N'
@@ -194,6 +205,12 @@ class Prod_Load_Staging:
         pv_frame_ce = pd.merge(pv_ce_sp, pv_frame_ce, on='key').drop("key", axis=1)
         pv_frame_ce['PRODVARIANTDESC'] = product_desc
         pv_frame_ce['PRODUCTID'] = product_id
+        pv_spec_ce = pd.DataFrame(pv_frame_sepcid, columns=['SPECID'])
+        pv_spec_ce.to_csv('C:\Cycle6\dev_setting\ppv_spec_ce.csv')
+        pv_frame_ce['key'] = 1
+        pv_spec_ce['key'] = 1
+        pv_frame_ce = pd.merge(pv_spec_ce, pv_frame_ce, on='key').drop("key", axis=1)
+        pv_frame_ce.to_csv('C:\Cycle6\dev_setting\ppv_frame_ce.csv')
         frames = [pv_frame, pv_frame_ce]
         pv_frame = pd.concat(frames)
 
@@ -204,9 +221,9 @@ class Prod_Load_Staging:
         id_df = pd.DataFrame(columns=['ID'])
         id_df['ID'] = range(int(pv_id) + 1, int(pv_id) + 1 + len(pv_frame))
         pv_frame = pd.DataFrame(pv_frame)
-        pv_frame = pv_frame.drop_duplicates(subset=['PRODUCTID'])
+        pv_frame = pv_frame.drop_duplicates(subset=['PRODUCTID' ,'SPECID'])
         pv_frame = pv_frame.reset_index(drop=True)
-
+        pv_frame.to_csv('C:\Cycle6\dev_setting\pv_frame_final.csv')
         pad = id_df['ID']
         pad = pad.astype(str).str.zfill(8)
         pv_frame['S_PRODVARIANTID'] = 'PV-' + pad
@@ -324,7 +341,8 @@ class Prod_Load_Staging:
                             lambda x: help.spec_id_mods(x['S_APPLICATION'], x['S_TEST_GROUP'], x['S_GCAS'],
                                                         x['FP_SITECODE']),axis=1,result_type='reduce')
                         spec = spec.drop_duplicates().reset_index(drop=True)
-                        id.append(spec)
+                        print("spec.values",type(spec.values))
+                        id.append(spec.values)
         else:
             for i in product_api_call_list:
                 if i["SamplingPlanId"] == "":
@@ -335,5 +353,15 @@ class Prod_Load_Staging:
                                                     x['FP_SITECODE']),axis=1,result_type='reduce')
                     spec = spec.drop_duplicates().reset_index(drop=True)
 
-                    id.append(spec)
-        return pd.DataFrame(id).reset_index(drop=True)
+                    id.append(spec.values)
+
+        list = pd.DataFrame(id).reset_index(drop=True)
+
+        id = list.values.tolist()
+        id = str(id)
+        print('id',id)
+        id =  id.replace('[[','').replace('], [',',').replace(']]','').replace("'","")
+        id = id.split(", ")
+        print('list',id)
+        return id
+        #return pd.DataFrame(id).reset_index(drop=True)

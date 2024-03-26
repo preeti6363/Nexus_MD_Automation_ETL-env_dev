@@ -60,6 +60,8 @@ class Specification_Transformation:
 
         # Assign the spec ID using logic stored in spec_id_mods function
         spec_frame['SpecID'] = new_arr.apply(lambda x: help.spec_id_mods(x['S_APPLICATION'], x['S_TEST_GROUP'], x['S_GCAS'], x['FP_SITECODE']), axis = 1)
+
+        print("print spec 1" ,spec_frame['SpecID'] )
         spec_frame['SpecDescription'] =  new_arr.apply(lambda x: help.spec_id_mods(x['S_APPLICATION'], x['S_TEST_GROUP'], x['S_GCAS'], x['FP_SITECODE']), axis = 1)
         spec_frame['SpecDescription'] = spec_frame['SpecDescription'].str.replace('_',' ', regex=True)
 

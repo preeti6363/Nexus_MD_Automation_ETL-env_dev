@@ -201,7 +201,7 @@ class helper_functions:
 
     def excel(self, table, tag, extension='csv'):
         # TO AZURE STORAGE
-        print(f'Creating in-memory file with extension {extension}...')
+        #print(f'Creating in-memory file with extension {extension}...')
         csv_buffer = StringIO()
         if extension == 'csv':
             table.to_csv(csv_buffer)
@@ -209,15 +209,15 @@ class helper_functions:
             table.to_excel(csv_buffer, encoding='utf-8')
         container_name = key.az_path
         blob_name = f"{tag}{datetime.now().strftime('%m_%d_%H_%M_%S')}.{extension}"
-        print(f'Fetching blob {blob_name} from container {container_name} to update it...')
+        #print(f'Fetching blob {blob_name} from container {container_name} to update it...')
         account_url = f'https://{key.sa_account}.blob.core.windows.net'
         blob_service_client = BlobServiceClient(account_url=account_url,
                                                 credential={"account_name": key.sa_account, "account_key": key.sa_account_key})
         blob_client = blob_service_client.get_blob_client(container=container_name, blob=blob_name)
         csv_buffer.seek(0)  # Rewind the buffer
-        print('Appending...')
+        #print('Appending...')
         blob_client.upload_blob(csv_buffer.getvalue(), overwrite=True)
-        print('Done.')
+        #print('Done.')
         # table.to_csv(key.path + tag + datetime.now().strftime(" %m_%d %H_%M_%S") + '.csv')
 
     def create_review_file(self, pv_frame, prod_frame, tm_frame, new_arr, spec_frame_new_arr,
@@ -234,7 +234,7 @@ class helper_functions:
                      how='left').to_excel(writer, sheet_name='Test Method')
             spec_frame_new_arr.to_excel(writer, sheet_name='Specification')
             sampling_plan_frame_new_arr.to_excel(writer, sheet_name='Sampling Plan')
-        # self.upload_review_file_to_azure_blob_with_sas(key.path, file_name)
+        #pv_spec_ce.to_csv('C:\Cycle6\dev_setting\ppv_spec_ce.csv')
         self.upload_review_file_to_azure_blob_with_sas(temp_dir, file_name)
 
     # Write CSV files to PG SharePoint drive and also add path in md_load_key file.
@@ -2633,8 +2633,13 @@ class helper_functions:
                 pr = [x['S_PRODUCTID'] for x in finished_product_list if type(x) == dict]
                 pdes = [x['S_PRODUCTID'] + ' Common ' + new_arr['FP_SITECODE'] for x in finished_product_list if
                         type(x) == dict]
+                print('pdes 1' ,pr)
+                print('pdes 2', pdes)
                 pdes = pd.DataFrame(pdes).reset_index(drop=True)
-                return pd.DataFrame(pr), pd.DataFrame(pdes).reset_index(drop=True)
+                pdes = pdes.transpose()
+                pdes.to_csv('C:\Cycle6\dev_setting\ppdes.csv')
+                print('pdes' ,pdes)
+                return pd.DataFrame(pr), pdes
             elif finished_product_list != [] and not sm['SamplingPlanId']:
                 for l in product_list:
                     sep = '_'

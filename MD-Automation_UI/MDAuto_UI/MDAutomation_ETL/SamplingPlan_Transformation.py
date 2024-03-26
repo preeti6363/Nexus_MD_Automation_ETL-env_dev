@@ -145,9 +145,7 @@ class SamplingPlan_Transformation:
             axis=1 ,result_type='reduce')
         sampling_plan_frame_SamplingPlanID = self.checkSamplingPlanId(product_api_call_list, new_arr,
                                                                       finished_product_list)
-        print('SP name in sample transform' ,sampling_plan_frame_SamplingPlanID )
         sm_tm = pd.DataFrame(sampling_plan_frame_SamplingPlanID, columns=['SamplingPlanID'])
-        print('SP name in sample transform 1', sm_tm)
         sampling_plan_frame_tm['key'] = 1
         sm_tm['key'] = 1
         sampling_plan_frame_tm = pd.merge(sm_tm, sampling_plan_frame_tm, on='key').drop('key',axis=1)
