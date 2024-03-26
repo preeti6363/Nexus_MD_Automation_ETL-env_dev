@@ -203,7 +203,7 @@ class Extraction_Verification:
     def units_pull(self, key):
 
         connection = engine = sa.create_engine(
-            "mssql+pyodbc://" + self.key.user_azw + ":" + self.key.password_azw + "@" + key.server + "/" + self.key.database + "?driver=ODBC+Driver+17+for+SQL+Server",
+            "mssql+pyodbc://" + self.key.user_azw + ":" + self.key.password_azw + "@" + self.key.server + "/" + self.key.database + "?driver=ODBC+Driver+17+for+SQL+Server",
             echo=False)
         sql = '''select * from TRN_UNITS'''
 

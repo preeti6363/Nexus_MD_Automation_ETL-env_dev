@@ -131,9 +131,6 @@ class Prod_Load_Staging:
         pv_frame['U_UNITSID'] = 'Each'
         pv_frame['U_AUTORELEASEFLAG'] = self.check_auto_batch_approval(product_api_call_list)
         pv_frame['U_TYPEOFWORK'] = self.select_type_of_work(product_api_call_list)
-        pv_frame_sepcid =  self.specID_check(product_api_call_list, new_arr, finished_product_list, help)
-        print('new spec' ,type(pv_frame_sepcid))
-
         pv_frame['SAVESPECVERSIONASCURRENT'] = 'Y'
         pv_frame['SPECVERSIONID'] = 'C'
         pv_frame['APPLYFLAG'] = 'N'
@@ -150,6 +147,9 @@ class Prod_Load_Staging:
                                                        product_api_call_list)
         pv_frame['PRODVARIANTDESC'] = product_desc
         pv_frame['PRODUCTID'] = product_id
+        pv_frame_sepcid =  self.specID_check(product_api_call_list, new_arr, finished_product_list, help)
+        print('new spec type' ,type(pv_frame_sepcid))
+        print('new spec' ,pv_frame_sepcid)
         pv_spec = pd.DataFrame(pv_frame_sepcid, columns=['SPECID'])
         pv_spec.to_csv('C:\Cycle6\dev_setting\pv_specout.csv')
         pv_frame['key'] = 1
@@ -336,6 +336,7 @@ class Prod_Load_Staging:
                 for i in product_api_call_list:
                     if i["SamplingPlanId"] == "":
                         id.append("")
+                        return pd.DataFrame(id).reset_index(drop=True)
                     else:
                         spec = new_arr.apply(
                             lambda x: help.spec_id_mods(x['S_APPLICATION'], x['S_TEST_GROUP'], x['S_GCAS'],
@@ -347,6 +348,7 @@ class Prod_Load_Staging:
             for i in product_api_call_list:
                 if i["SamplingPlanId"] == "":
                     id.append("")
+                    return pd.DataFrame(id).reset_index(drop=True)
                 else:
                     spec = new_arr.apply(
                         lambda x: help.spec_id_mods(x['S_APPLICATION'], x['S_TEST_GROUP'], x['S_GCAS'],
@@ -364,4 +366,5 @@ class Prod_Load_Staging:
         id = id.split(", ")
         print('list',id)
         return id
-        #return pd.DataFrame(id).reset_index(drop=True)
+        # print("pandas",pd.DataFrame(id).reset_index(drop=True))
+        # return pd.DataFrame(id).reset_index(drop=True)
