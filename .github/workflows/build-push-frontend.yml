@@ -25,7 +25,7 @@ jobs:
     - name: Build Docker image
       run: |
         cd ./frontend/MDAutomation
-        docker build -f Dockerfile.angular . -t crcfedev.azurecr.io/frontend:${{ github.sha }}
+        docker build . -t crcfedev.azurecr.io/frontend:${{ github.sha }}
 
     - name: Push Docker image to ACR
       run: |
