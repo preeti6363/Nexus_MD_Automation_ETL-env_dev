@@ -2624,6 +2624,35 @@ class helper_functions:
             id.append(gcas_code)
         return pd.DataFrame(id).reset_index(drop=True)
 
+#original
+    # def get_product_id(self, new_arr, product_data, finished_product_list, product_api_call_list):
+    #     product_list = product_data.tolist()
+    #     list = []
+    #     pd_list = []
+    #     for sm in product_api_call_list:
+    #         if finished_product_list != [] and sm['SamplingPlanId']:
+    #             pr = [x['S_PRODUCTID'] for x in finished_product_list if type(x) == dict]
+    #             pdes = [x['S_PRODUCTID'] + ' Common ' + new_arr['FP_SITECODE'] for x in finished_product_list if
+    #                     type(x) == dict]
+    #             print('pdes 1' ,pr)
+    #             print('pdes 2', pdes)
+    #             pdes = pd.DataFrame(pdes).reset_index(drop=True)
+    #             pdes = pdes.transpose()
+    #             pdes.to_csv('C:\Cycle6\dev_setting\ppdes.csv')
+    #             print('pdes' ,pdes)
+    #             return pd.DataFrame(pr), pdes
+    #         elif finished_product_list != [] and not sm['SamplingPlanId']:
+    #             for l in product_list:
+    #                 sep = '_'
+    #                 l = str(l)
+    #                 n = l.split(sep, 1)[0]
+    #                 list.append(n)
+    #                 pdes = l.replace("_", " ")
+    #                 pd_list.append(pdes)
+    #             return list, pd_list
+    #         else:
+    #             return new_arr['S_GCAS'], new_arr['S_GCAS'] + ' Common ' + new_arr['FP_SITECODE']
+
     def get_product_id(self, new_arr, product_data, finished_product_list, product_api_call_list):
         product_list = product_data.tolist()
         list = []
@@ -2631,14 +2660,16 @@ class helper_functions:
         for sm in product_api_call_list:
             if finished_product_list != [] and sm['SamplingPlanId']:
                 pr = [x['S_PRODUCTID'] for x in finished_product_list if type(x) == dict]
-                pdes = [x['S_PRODUCTID'] + ' Common ' + new_arr['FP_SITECODE'] for x in finished_product_list if
+                site_code = new_arr['FP_SITECODE']
+                site_code = site_code.drop_duplicates().to_frame().reset_index()
+                site_code = site_code['FP_SITECODE'].values
+                # pdes = [(x['S_PRODUCTID'] + ' Common ' + new_arr['FP_SITECODE']) for x in finished_product_list if
+                pdes = [(x['S_PRODUCTID'] + ' Common ' + site_code) for x in finished_product_list if
                         type(x) == dict]
-                print('pdes 1' ,pr)
-                print('pdes 2', pdes)
+                print('pdes', pdes)
                 pdes = pd.DataFrame(pdes).reset_index(drop=True)
-                pdes = pdes.transpose()
-                pdes.to_csv('C:\Cycle6\dev_setting\ppdes.csv')
-                print('pdes' ,pdes)
+                # pdes = pdes.transpose()
+                print('pdes after frame', pdes)
                 return pd.DataFrame(pr), pdes
             elif finished_product_list != [] and not sm['SamplingPlanId']:
                 for l in product_list:
@@ -2651,7 +2682,6 @@ class helper_functions:
                 return list, pd_list
             else:
                 return new_arr['S_GCAS'], new_arr['S_GCAS'] + ' Common ' + new_arr['FP_SITECODE']
-
 #merge
     def get_prodvariant_type(self, new_arr, finished_product_list):
         if finished_product_list != []:

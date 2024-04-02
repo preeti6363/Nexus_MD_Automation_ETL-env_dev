@@ -37,7 +37,8 @@ class Prod_Load_Staging:
         # Product Frame Field Assignments
         prod_frame['S_PRODUCTID'] = prod_version + new_arr['S_GCAS']
         prod_frame['PRODUCTDESC'] = new_arr['BAP_SAP_DESCRIPTION']
-        prod_frame['SAMPLETYPEID'] = new_arr.apply(lambda x: help.rawmats(x['BAP_SAP_TYPE']), axis=1,result_type='reduce')
+        prod_frame['SAMPLETYPEID'] = new_arr.apply(lambda x: help.rawmats(x['BAP_SAP_TYPE']), axis=1,
+                                                   result_type='reduce')
         prod_frame['CREATEDT'] = today.strftime("%d-%b-%Y")
         prod_frame['CREATEBY'] = 'MD_AUTOMATION'
         prod_frame['CREATETOOL'] = 'AddSDI'
@@ -72,7 +73,7 @@ class Prod_Load_Staging:
         return prod_frame
 
     def pv_stage(self, new_arr, df_componentEquivalents, prod_version, prod_frame, product_api_call_list,
-                 finished_product_list,sampling_plan_frame, help,
+                 finished_product_list, sampling_plan_frame, help,
                  site_info, key):
 
         # product variant
@@ -136,27 +137,25 @@ class Prod_Load_Staging:
         pv_frame['APPLYFLAG'] = 'N'
         pv_frame_SamplingPlanID = st.checkSamplingPlanId(product_api_call_list, new_arr,
                                                          finished_product_list)
-        print("sp plan data" ,type(pv_frame_SamplingPlanID))
+        print("sp plan data", type(pv_frame_SamplingPlanID))
         pv_sp = pd.DataFrame(pv_frame_SamplingPlanID, columns=['SAMPLINGPLANID'])
-        pv_sp.to_csv('C:\Cycle6\dev_setting\ppv_sp.csv')
+
         pv_frame['key'] = 1
         pv_sp['key'] = 1
         pv_frame = pd.merge(pv_sp, pv_frame, on='key').drop("key", axis=1)
-        pv_frame.to_csv('C:\Cycle6\dev_setting\pv_frameout.csv')
+        # pv_frame.to_csv('C:\Cycle6\dev_setting\pv_frame_final.csv')
         product_id, product_desc = help.get_product_id(new_arr, pv_frame['SAMPLINGPLANID'], finished_product_list,
                                                        product_api_call_list)
+
         pv_frame['PRODVARIANTDESC'] = product_desc
         pv_frame['PRODUCTID'] = product_id
-        pv_frame_sepcid =  self.specID_check(product_api_call_list, new_arr, finished_product_list, help)
-        print('new spec type' ,type(pv_frame_sepcid))
-        print('new spec' ,pv_frame_sepcid)
+        pv_frame_sepcid = self.specID_check(product_api_call_list, new_arr, finished_product_list, help)
+        print('specID_check' ,pv_frame_sepcid)
         pv_spec = pd.DataFrame(pv_frame_sepcid, columns=['SPECID'])
-        pv_spec.to_csv('C:\Cycle6\dev_setting\pv_specout.csv')
         pv_frame['key'] = 1
         pv_spec['key'] = 1
         pv_frame = pd.merge(pv_spec, pv_frame, on='key').drop("key", axis=1)
-        pv_frame.to_csv('C:\Cycle6\dev_setting\pv_frame1.csv')
-        print('new spec after', pv_frame['SPECID'])
+        print('specID_check', pv_frame['SPECID'])
         # Create Product Variants without a supplier and manufacturer
         pv_frame_ce = pd.DataFrame(
             columns=['S_PRODVARIANTID', 'PRODVARIANTDESC', 'PRODVARIANTTYPE', 'PRODVARIANTRULEID',
@@ -183,9 +182,9 @@ class Prod_Load_Staging:
         version_ce = version_ce.str.zfill(3)
         pv_frame_ce['U_REVISIONNUMBER'] = help.get_version(version_ce, finished_product_list)
         pv_frame_ce['SUPPLIERADDRESSID'] = new_arr_CE.apply(
-            lambda x: x['EQUIVALENT_CODE'] if x['COMPONENT_EQUIVALENT'] != '' else '', axis=1,result_type='reduce')
+            lambda x: x['EQUIVALENT_CODE'] if x['COMPONENT_EQUIVALENT'] != '' else '', axis=1, result_type='reduce')
         pv_frame_ce['SUPPLIERADDRESSTYPE'] = new_arr_CE.apply(
-            lambda x: 'Organization' if x['COMPONENT_EQUIVALENT'] != '' else '', axis=1,result_type='reduce')
+            lambda x: 'Organization' if x['COMPONENT_EQUIVALENT'] != '' else '', axis=1, result_type='reduce')
         pv_frame_ce['MANUFACTURERADDRESSID'] = ''
         pv_frame_ce['MANUFACTURERADDRESSTYPE'] = ''
         # pv_frame_ce['U_PROCESSNUM'] = help.get_U_PROCESSNUM(new_arr, finished_product_list)
@@ -206,11 +205,9 @@ class Prod_Load_Staging:
         pv_frame_ce['PRODVARIANTDESC'] = product_desc
         pv_frame_ce['PRODUCTID'] = product_id
         pv_spec_ce = pd.DataFrame(pv_frame_sepcid, columns=['SPECID'])
-        pv_spec_ce.to_csv('C:\Cycle6\dev_setting\ppv_spec_ce.csv')
         pv_frame_ce['key'] = 1
         pv_spec_ce['key'] = 1
         pv_frame_ce = pd.merge(pv_spec_ce, pv_frame_ce, on='key').drop("key", axis=1)
-        pv_frame_ce.to_csv('C:\Cycle6\dev_setting\ppv_frame_ce.csv')
         frames = [pv_frame, pv_frame_ce]
         pv_frame = pd.concat(frames)
 
@@ -221,20 +218,20 @@ class Prod_Load_Staging:
         id_df = pd.DataFrame(columns=['ID'])
         id_df['ID'] = range(int(pv_id) + 1, int(pv_id) + 1 + len(pv_frame))
         pv_frame = pd.DataFrame(pv_frame)
-        pv_frame = pv_frame.drop_duplicates(subset=['PRODUCTID' ,'SPECID'])
+        pv_frame = pv_frame.drop_duplicates(subset=['PRODUCTID', 'SPECID'])
         pv_frame = pv_frame.reset_index(drop=True)
-        pv_frame.to_csv('C:\Cycle6\dev_setting\pv_frame_final.csv')
+        # pv_frame.to_csv('C:\Cycle6\dev_setting\pv_frame_final.csv')
         pad = id_df['ID']
         pad = pad.astype(str).str.zfill(8)
         pv_frame['S_PRODVARIANTID'] = 'PV-' + pad
         # Load hardcoded values
         pv_frame['CURRENTSTATEID'] = 'Unqualified'
-        pv_sm_version = pd.DataFrame(columns=['SamplingPlanID','S_SAMPLINGPLANVERSIONID'])
+        pv_sm_version = pd.DataFrame(columns=['SamplingPlanID', 'S_SAMPLINGPLANVERSIONID'])
         pv_sm_version['SamplingPlanID'] = sampling_plan_frame['SamplingPlanID']
         pv_sm_version['S_SAMPLINGPLANVERSIONID'] = sampling_plan_frame['S_SAMPLINGPLANVERSIONID']
         pv_sm_version = pv_sm_version.drop_duplicates(subset=['SamplingPlanID']).reset_index(drop=True)
         get_value = pv_sm_version['S_SAMPLINGPLANVERSIONID'].values[0]
-        pv_frame['SAMPLINGPLANVERSIONID'] =  pv_sm_version['S_SAMPLINGPLANVERSIONID']
+        pv_frame['SAMPLINGPLANVERSIONID'] = pv_sm_version['S_SAMPLINGPLANVERSIONID']
         pv_frame['SAMPLINGPLANVERSIONID'] = pv_frame['SAMPLINGPLANVERSIONID'].replace(np.nan, get_value)
 
         # Trim spaces from dataframe
@@ -332,7 +329,9 @@ class Prod_Load_Staging:
     def specID_check(self, product_api_call_list, new_arr, finished_product_list, help):
         id = []
         if finished_product_list != []:
+            print('finished_product_list' ,finished_product_list)
             for fp in finished_product_list:
+                print('product_api_call_list' ,product_api_call_list)
                 for i in product_api_call_list:
                     if i["SamplingPlanId"] == "":
                         id.append("")
@@ -340,10 +339,12 @@ class Prod_Load_Staging:
                     else:
                         spec = new_arr.apply(
                             lambda x: help.spec_id_mods(x['S_APPLICATION'], x['S_TEST_GROUP'], x['S_GCAS'],
-                                                        x['FP_SITECODE']),axis=1,result_type='reduce')
+                                                        x['FP_SITECODE']), axis=1, result_type='reduce')
                         spec = spec.drop_duplicates().reset_index(drop=True)
-                        print("spec.values",type(spec.values))
-                        id.append(spec.values)
+                        print(spec)
+                        print('spec values ' ,spec)
+                        id.append(spec)
+                        print("spec id " ,id)
         else:
             for i in product_api_call_list:
                 if i["SamplingPlanId"] == "":
@@ -352,19 +353,17 @@ class Prod_Load_Staging:
                 else:
                     spec = new_arr.apply(
                         lambda x: help.spec_id_mods(x['S_APPLICATION'], x['S_TEST_GROUP'], x['S_GCAS'],
-                                                    x['FP_SITECODE']),axis=1,result_type='reduce')
+                                                    x['FP_SITECODE']), axis=1, result_type='reduce')
                     spec = spec.drop_duplicates().reset_index(drop=True)
-
+                    print('else' ,spec.values)
                     id.append(spec.values)
 
         list = pd.DataFrame(id).reset_index(drop=True)
-
+        list = list.drop_duplicates().reset_index(drop=True)
+        print('spec id 2', list)
         id = list.values.tolist()
         id = str(id)
-        print('id',id)
-        id =  id.replace('[[','').replace('], [',',').replace(']]','').replace("'","")
+        print('spec id 1' ,id)
+        id = id.replace('[[', '').replace('], [', ',').replace(']]', '').replace("'", "")
         id = id.split(", ")
-        print('list',id)
         return id
-        # print("pandas",pd.DataFrame(id).reset_index(drop=True))
-        # return pd.DataFrame(id).reset_index(drop=True)
