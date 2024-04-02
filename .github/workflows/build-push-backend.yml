@@ -25,7 +25,7 @@ jobs:
     - name: Build Docker image
       run: |
         cd MD-Automation_UI/MDAuto_UI
-        docker build  -t crcfedev.azurecr.io/backend:${{ github.sha }}
+        docker build . -t crcfedev.azurecr.io/backend:${{ github.sha }}
 
     - name: Push Docker image to ACR
       run: |
