@@ -80,10 +80,10 @@ class jParser:
 class jBomParser:
     def __init__(self):
         pass
-        # print('jBomParser')
 
     # Get top level data for a given part.
     def get_part(self, jdata):
+
         headers = ['NAME', 'REVISION', 'TYPE']
 
         try:
@@ -92,8 +92,10 @@ class jBomParser:
             try:
                 name = jdata['identifier']
             except:
-                name = jdata['gcas']
-
+                try:
+                    name = jdata['gcas']
+                except:
+                    name = 'None'
         try:
             revision = jdata['revision']
         except:
@@ -137,7 +139,7 @@ class jSpecParser:
     # Parse Sepcification Data
     def __init__(self):
         pass
-        # print('jSpecParser')
+
 
     def parse_spec(self, jdata):
 
@@ -221,12 +223,32 @@ class jSpecParser:
 
                 # NOTE: Varables are set up to be one for one what is displayed in the front end of enovia under the "Tables" nav bar.
                 no = d['rowId']  # Verified against 10000001
+                try:
+                    no = d['rowId']
+                except KeyError:
+                    no = ''
+                    pass
                 # path = '' # Data not available in json spec section.
-                characteristics = d['characteristic']  # Verified against 10000001
-                characteristics_specifics = d['characteristicSpecifics']  # Verified against 10000001
+                 # Verified against 10000001
+                try:
+                    characteristics = d['characteristic']
+                except KeyError:
+                    characteristics = ''
+                    pass
+                 # Verified against 10000001
+                try:
+                    characteristics_specifics = d['characteristicSpecifics']
+                except KeyError:
+                    characteristics_specifics = ''
+                    pass
 
                 # Provides a list of method dictionaries, for easier consumption of the data.
-                methods = d['testMethods']['methods']  # Verified against 10047972
+                 # Verified against 10047972
+                try:
+                    methods = d['testMethods']['methods']
+                except KeyError:
+                    methods = ''
+                    pass
 
                 # Test Tmethods. Structure all for 1:*, there presented as a list.
                 test_method_name = []  # Verified against 10047972
@@ -236,41 +258,142 @@ class jSpecParser:
                         df_methods = df_methods._append(
                             pd.DataFrame([[name, revision, etype, method['name'], method['revision']]],
                                          columns=method_headers))
-                test_method_logic = d['testMethods']['logic']  # Verified against 10047972
-                test_method_origin = d['testMethods']['origin']  # Verified against 10000001
-                other_test_method_number = d['testMethods']['number']  # Verified against 10000001
-                test_method_specifics = d['testMethods']['specifics']  # Verified against 10000001
+                #test_method_logic = d['testMethods']['logic']  # Verified against 10047972
+                try:
+                    test_method_logic = d['testMethods']['logic']
+                except KeyError:
+                    test_method_logic = ''
+                    pass
 
+                try:
+                    test_method_origin = d['testMethods']['origin']
+                except KeyError:
+                    test_method_origin = ''
+                    pass
+                try:
+                    other_test_method_number = d['testMethods']['number']
+                except KeyError:
+                    other_test_method_number = ''
+                    pass
+                try:
+                    test_method_specifics = d['testMethods']['specifics']
+                except KeyError:
+                    test_method_specifics = ''
+                    pass
                 # Test Method References.  Structure all for 1:*, there presented as a list.
                 test_method_reference_document_name = []  # Verified against 10047972
                 for ref in d['testMethodReferences']:
                     test_method_reference_document_name.append(str(ref['name']))
-
-                sampling = d['plantTesting']['sampling']  # Verified against 10000001
-                subgroup = d['plantTesting']['subgroup']  # Verified against 10047972
+                try:
+                    sampling = d['plantTesting']['sampling']
+                except KeyError:
+                    sampling = ''
+                    pass
+                try:
+                    subgroup = d['plantTesting']['subgroup']
+                except KeyError:
+                    subgroup = ''
+                    pass
 
                 # plant testing
-                ptl = d['plantTesting']['level']
+                try:
+                    ptl = d['plantTesting']['level']
+                except KeyError:
+                    ptl = ''
+                    pass
                 plant_testing_level = parse_plant_testing_string(ptl)['a']  # Verified against 10047972
                 plant_testing_retesting = parse_plant_testing_string(ptl)['b']  # Verified against 10047972
                 retesting_unit_of_measure = parse_plant_testing_string(ptl)['c']  # Verified against 10047972
 
-                lower_specification_limit = d['targets']['lowerLimit']  # Verified against 10047972
-                lower_routine_release_limit = d['targets']['lowerRoutineReleaseLimit']
-                lower_target = d['targets']['lowerTarget']
-                target = d['targets']['target']
-                upper_target = d['targets']['upperTarget']
-                upper_routine_release_limit = d['targets']['upperRoutineReleaseLimit']
-                upper_specification_limit = d['targets']['upperLimit']  # Verified against 10000001
-                unit_of_measure = d['targets']['unitOfMeasure']  # Verified against 10000001
-                report_to_nearest = d['targets']['reportToNearest']  # Verified against 10000001
-                report_type = d['targets']['reportType']  # Verified against 10000001
-                release_criteria = d['targets']['releaseCriteria']  # Verified against 10000001
-                action_required = d['targets']['actionRequired']  # Verified against 10000001
-                criticalilty_factor = d['criticality']  # Verified against 10000001
-                basis = d['basis']  # Verified against 10000001
-                test_group = d['testGroups']
-                application = d['application']  # Verified against 10000001
+                try:
+                    lower_specification_limit = d['targets']['lowerLimit']
+                except KeyError:
+                    lower_specification_limit = ''
+                    pass
+                try:
+                    lower_routine_release_limit = d['targets']['lowerRoutineReleaseLimit']
+                except KeyError:
+                    lower_routine_release_limit = ''
+                    pass
+                try:
+                    lower_target = d['targets']['lowerTarget']
+                except KeyError:
+                    lower_target = ''
+                    pass
+
+                try:
+                    target = d['targets']['target']
+                except KeyError:
+                    target = ''
+                    pass
+                try:
+                    upper_target = d['targets']['upperTarget']
+                except KeyError:
+                    upper_target = ''
+                    pass
+                try:
+                    upper_routine_release_limit = d['targets']['upperRoutineReleaseLimit']
+                except KeyError:
+                    upper_routine_release_limit = ''
+                    pass
+                try:
+                    upper_specification_limit = d['targets']['upperLimit']
+                except KeyError:
+                    upper_specification_limit = ''
+                    pass
+
+                try:
+                    unit_of_measure = d['targets']['unitOfMeasure']
+                except KeyError:
+                    unit_of_measure = ''
+                    pass
+
+                try:
+                    report_to_nearest = d['targets']['reportToNearest']
+                except KeyError:
+                    report_to_nearest = ''
+                    pass
+
+                try:
+                    report_type = d['targets']['reportType']
+                except KeyError:
+                    report_type = ''
+                    pass
+
+                try:
+                    release_criteria = d['targets']['releaseCriteria']
+                except KeyError:
+                    release_criteria = ''
+                    pass
+
+                try:
+                    action_required = d['targets']['actionRequired']
+                except KeyError:
+                    action_required = ''
+                    pass
+                try:
+                    criticalilty_factor = d['criticality']
+                except KeyError:
+                    criticalilty_factor = ''
+                    pass
+
+                try:
+                    basis = d['basis']
+                except KeyError:
+                    basis = ''
+                    pass
+
+                try:
+                    test_group = d['testGroups']
+                except KeyError:
+                    test_group = ''
+                    pass
+
+                try:
+                    application = d['application']
+                except KeyError:
+                    application = ''
+                    pass
                 # Fetches Reference Information if this is an inherited specification.
                 if (reference):
                     reference_specification_type = 'Checking...'

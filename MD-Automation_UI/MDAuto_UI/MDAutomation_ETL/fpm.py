@@ -102,6 +102,7 @@ class FPM:
             elif (environment == 'DEV'):
                 # self.url = 'https://azw-nxfpmwinsrv.cloud-pg.com/api'
                 self.url = 'https://azw-nxfpmwind01.cloud-pg.com/api'
+                self.url = 'https://azw-nx-fdmdev01.int.pg.com/api'
             elif (environment == 'CSV'):
                 self.url = 'csv'
                 return
@@ -129,7 +130,6 @@ class FPM:
         self.root_parent_name = ''
         self.root_parent_revision = ''
         self.root_parent_type = ''
-
         self.jp = jParser()
 
     # Saves a json repsonse to a file.
@@ -161,12 +161,14 @@ class FPM:
 
     # Method to peform get requests.  Includes additional logging functionality.
     def query_api(self, request_type='post', url=None, headers=None, data=None, json=None):
+
         if (request_type.lower() == 'post'):
             if data == None:
                 r = requests.post(url=url, headers=headers, verify=self.verify)
             else:
                 r = requests.post(url=url, headers=headers, data=data, verify=False)
         elif (request_type.lower() == 'get'):
+
             if data == None:
                 r = requests.get(url=url, headers=headers, verify=self.verify)
             else:
@@ -174,7 +176,6 @@ class FPM:
         elif (request_type.lower() == 'delete'):
             r = requests.delete(url=url, headers=headers, verify=self.verify, json=json)
         self.log(url=url, response=str(r))
-        # print(r)
         if r.ok:
             message = ''
         else:
@@ -186,7 +187,9 @@ class FPM:
             'url': url,
             'error_message': message
         }
+        print('message' ,response_message_dictionary)
         self.response_message_summary.append(response_message_dictionary)
+
         return r
 
     # 1.1: FP Manager Log in.  Returns authentication key.
@@ -263,6 +266,7 @@ class FPM:
 
     # 7.1 Get Formulas
     def get_formulas_bom(self, name, revision, etype):
+
         jbp = jBomParser()
 
         parts_headers = ['PARENT_NAME', 'PARENT_REVISION', 'PARENT_TYPE', 'NAME', 'REVISION', 'TYPE', 'SAP_TYPE',
@@ -273,7 +277,7 @@ class FPM:
 
         if (etype == 'pgFormulatedProduct'):
             url = self.url + '/specifications/' + str(name) + ',' + str(revision) + ',' + etype
-            # print('\nQuerying...  '+url)
+            #print('\nQuerying6...  '+url)
             r = self.query_api(request_type='get', url=url, headers=self.headers)
             # r = requests.get(url=url, headers=self.headers,verify=False)
             # self.log(url=url,response=str(r),name=str(name),revision=str(revision),)
@@ -286,7 +290,7 @@ class FPM:
         else:
             if ONLINE:
                 url = self.url + '/formulas/' + str(name) + ',' + str(revision) + ',' + etype
-                # print('\nQuerying...  '+url)
+                #print('\nQuerying8...  '+url)
                 r = self.query_api(request_type='get', url=url, headers=self.headers)
                 # r = requests.get(url=url, headers=self.headers,verify=False)
                 # self.log(url=url,response=str(r),name=str(name),revision=str(revision),)
@@ -393,7 +397,7 @@ class FPM:
         # Fetch JSON via FPM.
         if ONLINE:
             url = self.url + '/specifications/' + str(name) + ',' + str(revision) + ',' + etype
-            # print('\nQuerying...  '+url)
+            print('\nQuerying...  '+url)
             r = self.query_api(request_type='get', url=url, headers=self.headers)
             # r = requests.get(url=url, headers=self.headers,verify=False)
             # self.log(url=url,response=str(r),name=str(name),revision=str(revision))
@@ -436,8 +440,11 @@ class FPM:
             if 'ProductCategoryPlatforms/ProductCategoryPlatform' in item['key']:
                 product_category_platform.append(item['value'])
 
-        segment = jdata['ownership']['productHierarchy']['segment']
-
+        try:
+            segment = jdata['ownership']['productHierarchy']['segment']
+        except KeyError:
+            segment = ''
+            pass
         try:
             brand = jdata['ownership']['productHierarchy']['brands'][
                 0]  # NOTE: This is a single selection field in Enovia.
@@ -586,7 +593,7 @@ class FPM:
         filename = str(name) + '.' + str(revision) + ' specficiations'
         if ONLINE:
             url = self.url + '/specifications/' + str(name) + ',' + str(revision) + ',' + etype
-            # print('\nQuerying...  '+url)
+            #print('\nQuerying2...  '+url)
             r = self.query_api(request_type='get', url=url, headers=self.headers)
             # r = requests.get(url=url, headers=self.headers,verify=False)
             # self.log(url=url,response=str(r),name=str(name),revision=str(revision),)

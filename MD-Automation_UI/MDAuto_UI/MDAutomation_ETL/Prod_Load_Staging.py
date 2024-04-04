@@ -127,7 +127,6 @@ class Prod_Load_Staging:
         pv_frame['MANUFACTURERADDRESSTYPE'] = ''
         pv_frame['SUPPLIERADDRESSID'] = ''
         pv_frame['SUPPLIERADDRESSTYPE'] = ''
-        # pv_frame['U_PROCESSNUM'] = help.get_U_PROCESSNUM(new_arr, finished_product_list)
         pv_frame['U_PROCESSNUM'] = new_arr['S_GCAS']
         pv_frame['U_UNITSID'] = 'Each'
         pv_frame['U_AUTORELEASEFLAG'] = self.check_auto_batch_approval(product_api_call_list)
@@ -137,25 +136,21 @@ class Prod_Load_Staging:
         pv_frame['APPLYFLAG'] = 'N'
         pv_frame_SamplingPlanID = st.checkSamplingPlanId(product_api_call_list, new_arr,
                                                          finished_product_list)
-        print("sp plan data", type(pv_frame_SamplingPlanID))
         pv_sp = pd.DataFrame(pv_frame_SamplingPlanID, columns=['SAMPLINGPLANID'])
 
         pv_frame['key'] = 1
         pv_sp['key'] = 1
         pv_frame = pd.merge(pv_sp, pv_frame, on='key').drop("key", axis=1)
-        # pv_frame.to_csv('C:\Cycle6\dev_setting\pv_frame_final.csv')
         product_id, product_desc = help.get_product_id(new_arr, pv_frame['SAMPLINGPLANID'], finished_product_list,
                                                        product_api_call_list)
 
         pv_frame['PRODVARIANTDESC'] = product_desc
         pv_frame['PRODUCTID'] = product_id
         pv_frame_sepcid = self.specID_check(product_api_call_list, new_arr, finished_product_list, help)
-        print('specID_check' ,pv_frame_sepcid)
         pv_spec = pd.DataFrame(pv_frame_sepcid, columns=['SPECID'])
         pv_frame['key'] = 1
         pv_spec['key'] = 1
         pv_frame = pd.merge(pv_spec, pv_frame, on='key').drop("key", axis=1)
-        print('specID_check', pv_frame['SPECID'])
         # Create Product Variants without a supplier and manufacturer
         pv_frame_ce = pd.DataFrame(
             columns=['S_PRODVARIANTID', 'PRODVARIANTDESC', 'PRODVARIANTTYPE', 'PRODVARIANTRULEID',
@@ -220,7 +215,6 @@ class Prod_Load_Staging:
         pv_frame = pd.DataFrame(pv_frame)
         pv_frame = pv_frame.drop_duplicates(subset=['PRODUCTID', 'SPECID'])
         pv_frame = pv_frame.reset_index(drop=True)
-        # pv_frame.to_csv('C:\Cycle6\dev_setting\pv_frame_final.csv')
         pad = id_df['ID']
         pad = pad.astype(str).str.zfill(8)
         pv_frame['S_PRODVARIANTID'] = 'PV-' + pad
@@ -329,9 +323,7 @@ class Prod_Load_Staging:
     def specID_check(self, product_api_call_list, new_arr, finished_product_list, help):
         id = []
         if finished_product_list != []:
-            print('finished_product_list' ,finished_product_list)
             for fp in finished_product_list:
-                print('product_api_call_list' ,product_api_call_list)
                 for i in product_api_call_list:
                     if i["SamplingPlanId"] == "":
                         id.append("")
@@ -341,10 +333,7 @@ class Prod_Load_Staging:
                             lambda x: help.spec_id_mods(x['S_APPLICATION'], x['S_TEST_GROUP'], x['S_GCAS'],
                                                         x['FP_SITECODE']), axis=1, result_type='reduce')
                         spec = spec.drop_duplicates().reset_index(drop=True)
-                        print(spec)
-                        print('spec values ' ,spec)
                         id.append(spec)
-                        print("spec id " ,id)
         else:
             for i in product_api_call_list:
                 if i["SamplingPlanId"] == "":
@@ -355,15 +344,12 @@ class Prod_Load_Staging:
                         lambda x: help.spec_id_mods(x['S_APPLICATION'], x['S_TEST_GROUP'], x['S_GCAS'],
                                                     x['FP_SITECODE']), axis=1, result_type='reduce')
                     spec = spec.drop_duplicates().reset_index(drop=True)
-                    print('else' ,spec.values)
-                    id.append(spec.values)
+                    id.append(spec)
 
         list = pd.DataFrame(id).reset_index(drop=True)
         list = list.drop_duplicates().reset_index(drop=True)
-        print('spec id 2', list)
         id = list.values.tolist()
         id = str(id)
-        print('spec id 1' ,id)
         id = id.replace('[[', '').replace('], [', ',').replace(']]', '').replace("'", "")
         id = id.split(", ")
         return id

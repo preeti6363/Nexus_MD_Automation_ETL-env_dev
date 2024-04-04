@@ -303,7 +303,6 @@ class SamplingPlan_Transformation:
         if len(sampling_plan_frame) > 0:
             samplingplanidSeries = sampling_plan_frame['SamplingPlanID']
             samplingplanid_sql_string = self.help.generate_unique_sql_string(samplingplanidSeries, sep=',', are_strings=True)
-            print('samplingplanid_sql_string',samplingplanid_sql_string)
             sql_samplingplan_version_id = '''SELECT S_SAMPLINGPLANID  AS SamplingPlanID , SAMPLINGPLANVERSIONID, VERSIONSTATUS AS SP_VERSIONSTATUS
             FROM (SELECT ROW_NUMBER() OVER (PARTITION BY S_SAMPLINGPLANID ORDER BY S_SAMPLINGPLANID,TO_NUMBER(S_SAMPLINGPLANVERSIONID) DESC) AS R,
                 S_SAMPLINGPLANID ,max(S_SAMPLINGPLANVERSIONID) AS SAMPLINGPLANVERSIONID, VERSIONSTATUS
