@@ -124,11 +124,23 @@ export class saveFrame{
     saveFrame: any = [];
 }
 export interface previousRuns{
-  id: string;
-  title: string;
-  details: string;
-  newControlled: string;
-  created: Date;
-  newFppStatus: string;
+  id: Number;
+  title: String;
+  department: String;
+  change_request: String;
+  new_fpp_gcas: String;
+  new_fpp_revision: String;
+  new_fpp_final_status: String;
+  is_new_fpp_in_controlled_release: Boolean;
+  old_fpp_gcas: String;
+  old_fpp_revision: String;
+  is_old_fpp_in_controlled_release: Boolean;
+  category: String;
+  created: String;
+  created_by: String;
+  ou: String;
+  status: String;
+  details: String;
+  filename: String
 }
 

@@ -1,5 +1,5 @@
 import {Component, OnInit, Injectable, Inject, APP_ID, ViewChild} from '@angular/core';
-import { ParamMap, Router, ActivatedRoute } from '@angular/router';
+import {ParamMap, Router, ActivatedRoute} from '@angular/router';
 import {environment} from '../../environments/environment';
 import {SESSION_STORAGE, StorageService} from 'ngx-webstorage-service';
 import {AuditTrailService} from '../services/audit-trail.service';
@@ -7,6 +7,8 @@ import {ProductService} from '../services/product.service';
 import {MatSort} from '@angular/material/sort';
 import {MatTableDataSource} from '@angular/material/table';
 import {previousRuns} from '../model/body';
+import PreviousRunsJson from './mock-previous-runs.json';
+
 @Component({
   selector: 'app-previous-runs',
   templateUrl: './previous-runs.component.html',
@@ -16,12 +18,13 @@ export class PreviousRunsComponent {
   res : any = [];
   body : any = [];
   username: any = '';
-  public displayedColumns = ['name', 'dateOfBirth', 'address', 'details', 'update', 'delete'];
-  public dataSource = new MatTableDataSource<previousRuns>();
+  displayedColumns: string[] = ['title', 'new_fpp_gcas', 'new_fpp_revision', 'is_new_fpp_in_controlled_release', 'created', 'status', 'details'];
+  public dataSource = new MatTableDataSource(PreviousRunsJson);
+  //new MatTableDataSource<previousRuns>();
 
   @ViewChild(MatSort) sort: MatSort;
   ngAfterViewInit(): void {
-    this.dataSource.sort = this.sort;
+    //this.dataSource.sort = this.sort;
   }
   constructor(public productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService,private route: ActivatedRoute) {}
 
@@ -59,24 +62,29 @@ export class PreviousRunsComponent {
     if (this.loginForm){
      this.productservice.username=this.loginForm['user']
     }*/
-    }
-    public doFilter = (value: string) => {
-      this.dataSource.filter = value.trim().toLocaleLowerCase();
-    }
-    public getAllOwners = () => {
-      /*this.repoService.getData('api/owner')
-        .subscribe(res => {
-          this.dataSource.data = res as PreviousRuns[];
-        })*/
-    }
-    public redirectToDetails = (id: string) => {
+  }
+  public getAllOwners = () => {
+    /*this.repoService.getData('api/owner')
+      .subscribe(res => {
+        this.dataSource.data = res as PreviousRuns[];
+      })*/
+  }
+  public redirectToDetails = (id: string) => {
 
-    }
-    public redirectToUpdate = (id: string) => {
+  }
+  public redirectToUpdate = (id: string) => {
 
-    }
-    public redirectToDelete = (id: string) => {
+  }
+  public redirectToDelete = (id: string) => {
 
-    }
-
+  }
+  applyFilter(filterValue: any) {
+      filterValue = filterValue.target.value.trim(); // Remove whitespace
+      filterValue = filterValue.toLowerCase(); // MatTableDataSource defaults to lowercase matches
+      this.dataSource.filter = filterValue;
+  }
+  toggleControl(event: { target: { checked: any; }; }) {
+    // variable passed into view variable (load_boolean)
+    console.log("Toggled");
+  }
 }
