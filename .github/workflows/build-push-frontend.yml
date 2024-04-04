@@ -10,7 +10,7 @@ on:
   
 jobs:
   build_and_push:
-    runs-on: pg_custom_runner_ubuntu22
+    runs-on: azw-nxautomwind
     
     steps:
     - uses: actions/checkout@v2
