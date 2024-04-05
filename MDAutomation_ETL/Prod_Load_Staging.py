@@ -18,6 +18,7 @@ key = MD_Load_Key()  # add to security and path
 st = SamplingPlan_Transformation(help, site_info, key)
 
 
+
 class Prod_Load_Staging:
     def __init__(self, help, site_info, key):
         self.help = help
@@ -37,7 +38,8 @@ class Prod_Load_Staging:
         # Product Frame Field Assignments
         prod_frame['S_PRODUCTID'] = prod_version + new_arr['S_GCAS']
         prod_frame['PRODUCTDESC'] = new_arr['BAP_SAP_DESCRIPTION']
-        prod_frame['SAMPLETYPEID'] = new_arr.apply(lambda x: help.rawmats(x['BAP_SAP_TYPE']), axis=1)
+        prod_frame['SAMPLETYPEID'] = new_arr.apply(lambda x: help.rawmats(x['BAP_SAP_TYPE']), axis=1,
+                                                   result_type='reduce')
         prod_frame['CREATEDT'] = today.strftime("%d-%b-%Y")
         prod_frame['CREATEBY'] = 'MD_AUTOMATION'
         prod_frame['CREATETOOL'] = 'AddSDI'
@@ -63,7 +65,6 @@ class Prod_Load_Staging:
 
         prod_frame['U_REVISIONNUMBER'] = version
         prod_frame['U_ENOVIAPRODSTATUS'] = new_arr['BAP_STATUS']
-        # prod_frame['U_ENOVIAPRODSTAGE'] = new_arr['BAP_STAGE']
         prod_frame['U_SAPPRODTYPE'] = new_arr['BAP_SAP_TYPE']
         prod_frame['U_LONGDESC'] = new_arr['BAP_DESCRIPTION']
 
@@ -72,7 +73,7 @@ class Prod_Load_Staging:
         return prod_frame
 
     def pv_stage(self, new_arr, df_componentEquivalents, prod_version, prod_frame, product_api_call_list,
-                 finished_product_list,sampling_plan_frame, help,
+                 finished_product_list, sampling_plan_frame, help,
                  site_info, key):
 
         # product variant
@@ -126,27 +127,30 @@ class Prod_Load_Staging:
         pv_frame['MANUFACTURERADDRESSTYPE'] = ''
         pv_frame['SUPPLIERADDRESSID'] = ''
         pv_frame['SUPPLIERADDRESSTYPE'] = ''
-        # pv_frame['U_PROCESSNUM'] = help.get_U_PROCESSNUM(new_arr, finished_product_list)
         pv_frame['U_PROCESSNUM'] = new_arr['S_GCAS']
         pv_frame['U_UNITSID'] = 'Each'
         pv_frame['U_AUTORELEASEFLAG'] = self.check_auto_batch_approval(product_api_call_list)
         pv_frame['U_TYPEOFWORK'] = self.select_type_of_work(product_api_call_list)
-        pv_frame['SPECID'] = self.specID_check(product_api_call_list, new_arr, finished_product_list, help)
         pv_frame['SAVESPECVERSIONASCURRENT'] = 'Y'
         pv_frame['SPECVERSIONID'] = 'C'
         pv_frame['APPLYFLAG'] = 'N'
         pv_frame_SamplingPlanID = st.checkSamplingPlanId(product_api_call_list, new_arr,
                                                          finished_product_list)
-
         pv_sp = pd.DataFrame(pv_frame_SamplingPlanID, columns=['SAMPLINGPLANID'])
+
         pv_frame['key'] = 1
         pv_sp['key'] = 1
-        pv_frame = pd.merge(pv_sp, pv_frame, on='key').drop("key", 1)
+        pv_frame = pd.merge(pv_sp, pv_frame, on='key').drop("key", axis=1)
         product_id, product_desc = help.get_product_id(new_arr, pv_frame['SAMPLINGPLANID'], finished_product_list,
                                                        product_api_call_list)
 
         pv_frame['PRODVARIANTDESC'] = product_desc
         pv_frame['PRODUCTID'] = product_id
+        pv_frame_sepcid = self.specID_check(product_api_call_list, new_arr, finished_product_list, help)
+        pv_spec = pd.DataFrame(pv_frame_sepcid, columns=['SPECID'])
+        pv_frame['key'] = 1
+        pv_spec['key'] = 1
+        pv_frame = pd.merge(pv_spec, pv_frame, on='key').drop("key", axis=1)
         # Create Product Variants without a supplier and manufacturer
         pv_frame_ce = pd.DataFrame(
             columns=['S_PRODVARIANTID', 'PRODVARIANTDESC', 'PRODVARIANTTYPE', 'PRODVARIANTRULEID',
@@ -173,9 +177,9 @@ class Prod_Load_Staging:
         version_ce = version_ce.str.zfill(3)
         pv_frame_ce['U_REVISIONNUMBER'] = help.get_version(version_ce, finished_product_list)
         pv_frame_ce['SUPPLIERADDRESSID'] = new_arr_CE.apply(
-            lambda x: x['EQUIVALENT_CODE'] if x['COMPONENT_EQUIVALENT'] != '' else '', axis=1)
+            lambda x: x['EQUIVALENT_CODE'] if x['COMPONENT_EQUIVALENT'] != '' else '', axis=1, result_type='reduce')
         pv_frame_ce['SUPPLIERADDRESSTYPE'] = new_arr_CE.apply(
-            lambda x: 'Organization' if x['COMPONENT_EQUIVALENT'] != '' else '', axis=1)
+            lambda x: 'Organization' if x['COMPONENT_EQUIVALENT'] != '' else '', axis=1, result_type='reduce')
         pv_frame_ce['MANUFACTURERADDRESSID'] = ''
         pv_frame_ce['MANUFACTURERADDRESSTYPE'] = ''
         # pv_frame_ce['U_PROCESSNUM'] = help.get_U_PROCESSNUM(new_arr, finished_product_list)
@@ -183,7 +187,7 @@ class Prod_Load_Staging:
         pv_frame_ce['U_UNITSID'] = 'Each'
         pv_frame_ce['U_AUTORELEASEFLAG'] = self.check_auto_batch_approval(product_api_call_list)
         pv_frame_ce['U_TYPEOFWORK'] = self.select_type_of_work(product_api_call_list)
-        pv_frame_ce['SPECID'] = self.specID_check(product_api_call_list, new_arr, finished_product_list, help)
+
         pv_frame_ce['SAVESPECVERSIONASCURRENT'] = 'Y'
         pv_frame_ce['SPECVERSIONID'] = 'C'
         pv_frame_ce['APPLYFLAG'] = 'N'
@@ -192,9 +196,13 @@ class Prod_Load_Staging:
         pv_ce_sp = pd.DataFrame(pv_frame_ce_SamplingPlanID, columns=['SAMPLINGPLANID'])
         pv_frame_ce['key'] = 1
         pv_ce_sp['key'] = 1
-        pv_frame_ce = pd.merge(pv_ce_sp, pv_frame_ce, on='key').drop("key", 1)
+        pv_frame_ce = pd.merge(pv_ce_sp, pv_frame_ce, on='key').drop("key", axis=1)
         pv_frame_ce['PRODVARIANTDESC'] = product_desc
         pv_frame_ce['PRODUCTID'] = product_id
+        pv_spec_ce = pd.DataFrame(pv_frame_sepcid, columns=['SPECID'])
+        pv_frame_ce['key'] = 1
+        pv_spec_ce['key'] = 1
+        pv_frame_ce = pd.merge(pv_spec_ce, pv_frame_ce, on='key').drop("key", axis=1)
         frames = [pv_frame, pv_frame_ce]
         pv_frame = pd.concat(frames)
 
@@ -205,21 +213,21 @@ class Prod_Load_Staging:
         id_df = pd.DataFrame(columns=['ID'])
         id_df['ID'] = range(int(pv_id) + 1, int(pv_id) + 1 + len(pv_frame))
         pv_frame = pd.DataFrame(pv_frame)
-        pv_frame = pv_frame.drop_duplicates(subset=['PRODUCTID'])
+        pv_frame = pv_frame.drop_duplicates(subset=['PRODUCTID', 'SPECID'])
         pv_frame = pv_frame.reset_index(drop=True)
-
         pad = id_df['ID']
         pad = pad.astype(str).str.zfill(8)
         pv_frame['S_PRODVARIANTID'] = 'PV-' + pad
         # Load hardcoded values
         pv_frame['CURRENTSTATEID'] = 'Unqualified'
-        pv_sm_version = pd.DataFrame(columns=['SamplingPlanID','S_SAMPLINGPLANVERSIONID'])
+        pv_sm_version = pd.DataFrame(columns=['SamplingPlanID', 'S_SAMPLINGPLANVERSIONID'])
         pv_sm_version['SamplingPlanID'] = sampling_plan_frame['SamplingPlanID']
         pv_sm_version['S_SAMPLINGPLANVERSIONID'] = sampling_plan_frame['S_SAMPLINGPLANVERSIONID']
         pv_sm_version = pv_sm_version.drop_duplicates(subset=['SamplingPlanID']).reset_index(drop=True)
         get_value = pv_sm_version['S_SAMPLINGPLANVERSIONID'].values[0]
-        pv_frame['SAMPLINGPLANVERSIONID'] =  pv_sm_version['S_SAMPLINGPLANVERSIONID']
+        pv_frame['SAMPLINGPLANVERSIONID'] = pv_sm_version['S_SAMPLINGPLANVERSIONID']
         pv_frame['SAMPLINGPLANVERSIONID'] = pv_frame['SAMPLINGPLANVERSIONID'].replace(np.nan, get_value)
+
         # Trim spaces from dataframe
         pv_frame = help.cleanup_dataframe(pv_frame)
 
@@ -227,6 +235,7 @@ class Prod_Load_Staging:
         # create sql string required to filter in where clause data from database
         product_id_frame = pv_frame['PRODUCTID']
         product_id_sql_string = self.help.generate_unique_sql_string(product_id_frame, sep=',', are_strings=True)
+
         sql_prodId = '''SELECT PRODUCTID,PRODUCTVERSIONID,VERSIONSTATUS FROM (SELECT ROW_NUMBER() OVER (PARTITION BY S_PRODUCTID ORDER BY S_PRODUCTID,TO_NUMBER(S_PRODUCTVERSIONID) DESC) AS R, 
                    S_PRODUCTID as PRODUCTID, max(S_PRODUCTVERSIONID) as PRODUCTVERSIONID ,VERSIONSTATUS
                FROM s_product  T where s_productid in ({})  group by S_PRODUCTID ,VERSIONSTATUS ,S_PRODUCTVERSIONID  order by PRODUCTVERSIONID desc 
@@ -235,39 +244,37 @@ class Prod_Load_Staging:
 
         prod_id_var = self.help.sql_query_utility(sql_prodId)
         prod_version = pd.DataFrame(columns=['PRODUCTID'])
+
         prod_version['PRODUCTID'] = pv_frame['PRODUCTID']
         dfNew = pd.merge(prod_version, prod_id_var, how="left", left_on=['PRODUCTID'], right_on=['PRODUCTID'])
         dfNew1 = dfNew.replace(np.nan, '0')
 
+        # Assign productversionid for existing products checking in LV destination system else 1 for new products
         pv_frame_merged = pv_frame.merge(prod_id_var, how='left', on='PRODUCTID')
         pv_frame['PRODUCTVERSIONID'] = pv_frame_merged['PRODUCTVERSIONID']
         pv_frame['PRODUCTVERSIONID'] = help.get_product_version_id(dfNew1)
         product_version = pv_frame['PRODUCTVERSIONID'].replace(np.nan, '1')
+        # Check duplicates
         sitecode = pv_frame['PRODUCTIONSITEADDRESSID'].drop_duplicates()
         sitecode = self.help.generate_unique_sql_string(sitecode, sep=',', are_strings=True)
         sampling_plan_series = self.help.generate_unique_sql_string(pv_frame['SAMPLINGPLANID'], sep=',',
                                                                     are_strings=True)
-        sql_prodVarId = '''SELECT   VERSIONSTATUS, E_PRODVARIANTID,  productid,    E_SUPPLIERADDRESSID,  productionsiteaddressid,  E_PRODUCTVERSIONID,  E_SAMPLINGPLANID
-                                        FROM (SELECT ROW_NUMBER() OVER (PARTITION BY T.productid ORDER BY T.productid,T.s_prodvariantid DESC) AS R,
-                           T.s_prodvariantid as E_PRODVARIANTID,
-                                        T.productid,
-                                        T.supplieraddressid AS E_SUPPLIERADDRESSID,
-                                        T.productionsiteaddressid,
-                                        productversionid as E_PRODUCTVERSIONID,
-                                        samplingplanid as E_SAMPLINGPLANID,
-                                        P.VERSIONSTATUS as VERSIONSTATUS
-                       FROM s_prodvariant T 
-                       join s_product P
-                       on T.productid = P.S_PRODUCTID and T.productversionid = P.s_productversionid
-                       where T.productid in ({0})
-                       and productionsiteaddressid in ({1})  and (
-                       samplingplanid in  ({2}) or samplingplanid = 'No Samples')
-                     and T.activeflag = 'Y'  group by s_prodvariantid,productid ,supplieraddressid ,productionsiteaddressid
-                     ,productversionid ,samplingplanid ,VERSIONSTATUS  order by E_PRODUCTVERSIONID desc    )  WHERE R = 1 '''.format(
+        sql_prodVarId = '''SELECT    E_PRODVARIANTID,  productid,     E_SUPPLIERADDRESSID,  productionsiteaddressid,  E_PRODUCTVERSIONID,                                E_SAMPLINGPLANID
+                                FROM (SELECT ROW_NUMBER() OVER (PARTITION BY productid ORDER BY productid,s_prodvariantid DESC) AS R, 
+                   s_prodvariantid as E_PRODVARIANTID,
+                                productid,
+                                supplieraddressid AS E_SUPPLIERADDRESSID,
+                                productionsiteaddressid,
+                                productversionid as E_PRODUCTVERSIONID,
+                                samplingplanid as E_SAMPLINGPLANID
+               FROM s_prodvariant T where productid in ({0})
+               and productionsiteaddressid in ({1})  and (
+               samplingplanid in  ({2}) or samplingplanid = 'No Samples')
+             and activeflag = 'Y'  group by s_prodvariantid,productid ,supplieraddressid ,productionsiteaddressid
+             ,productversionid ,samplingplanid  order by E_PRODUCTVERSIONID desc    )  WHERE R = 1  '''.format(
             product_id_sql_string, sitecode, sampling_plan_series)
         prodvar_exist = self.help.sql_query_utility(sql_prodVarId)
         prodvar_exist = prodvar_exist.fillna('')
-        prodvar_exist = prodvar_exist[(prodvar_exist['VERSIONSTATUS'] == 'P')].reset_index(drop=True)
         if prodvar_exist.empty:
             pv_frame = pv_frame.copy().fillna('')
             update_pv_frame = pv_frame[pv_frame['SAMPLINGPLANID'] == 'No Samples']
@@ -277,7 +284,7 @@ class Prod_Load_Staging:
             pv_frame['KEY'] = pv_frame['PRODUCTID'] + pv_frame['SUPPLIERADDRESSID']
             prodvar_nosamp = prodvar_exist[prodvar_exist['E_SAMPLINGPLANID'] == 'No Samples']
             prodvar_dup = prodvar_exist[prodvar_exist['E_SAMPLINGPLANID'] != 'No Samples']
-
+            # Find where product variants already exist
             pv_dupmerge = pv_frame.merge(prodvar_dup,
                                          left_on=['KEY', 'PRODUCTIONSITEADDRESSID', 'SAMPLINGPLANID', 'PRODUCTID'],
                                          right_on=['KEY', 'PRODUCTIONSITEADDRESSID', 'E_SAMPLINGPLANID', 'PRODUCTID'],
@@ -320,22 +327,29 @@ class Prod_Load_Staging:
                 for i in product_api_call_list:
                     if i["SamplingPlanId"] == "":
                         id.append("")
+                        return pd.DataFrame(id).reset_index(drop=True)
                     else:
                         spec = new_arr.apply(
                             lambda x: help.spec_id_mods(x['S_APPLICATION'], x['S_TEST_GROUP'], x['S_GCAS'],
-                                                        x['FP_SITECODE']),
-                            axis=1)
+                                                        x['FP_SITECODE']), axis=1, result_type='reduce')
                         spec = spec.drop_duplicates().reset_index(drop=True)
                         id.append(spec)
         else:
             for i in product_api_call_list:
                 if i["SamplingPlanId"] == "":
                     id.append("")
+                    return pd.DataFrame(id).reset_index(drop=True)
                 else:
                     spec = new_arr.apply(
                         lambda x: help.spec_id_mods(x['S_APPLICATION'], x['S_TEST_GROUP'], x['S_GCAS'],
-                                                    x['FP_SITECODE']),
-                        axis=1)
+                                                    x['FP_SITECODE']), axis=1, result_type='reduce')
                     spec = spec.drop_duplicates().reset_index(drop=True)
                     id.append(spec)
-        return pd.DataFrame(id).reset_index(drop=True)
+
+        list = pd.DataFrame(id).reset_index(drop=True)
+        list = list.drop_duplicates().reset_index(drop=True)
+        id = list.values.tolist()
+        id = str(id)
+        id = id.replace('[[', '').replace('], [', ',').replace(']]', '').replace("'", "")
+        id = id.split(", ")
+        return id
