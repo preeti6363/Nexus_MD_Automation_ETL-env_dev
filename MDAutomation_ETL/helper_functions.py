@@ -2552,10 +2552,14 @@ class helper_functions:
         for sm in product_api_call_list:
             if finished_product_list != [] and sm['SamplingPlanId']:
                 pr = [x['S_PRODUCTID'] for x in finished_product_list if type(x) == dict]
-                pdes = [x['S_PRODUCTID'] + ' Common ' + new_arr['FP_SITECODE'] for x in finished_product_list if
+                site_code = new_arr['FP_SITECODE']
+                site_code = site_code.drop_duplicates().to_frame().reset_index()
+                site_code = site_code['FP_SITECODE'].values
+                # pdes = [(x['S_PRODUCTID'] + ' Common ' + new_arr['FP_SITECODE']) for x in finished_product_list if
+                pdes = [(x['S_PRODUCTID'] + ' Common ' + site_code) for x in finished_product_list if
                         type(x) == dict]
                 pdes = pd.DataFrame(pdes).reset_index(drop=True)
-                return pd.DataFrame(pr), pd.DataFrame(pdes).reset_index(drop=True)
+                return pd.DataFrame(pr), pdes
             elif finished_product_list != [] and not sm['SamplingPlanId']:
                 for l in product_list:
                     sep = '_'
