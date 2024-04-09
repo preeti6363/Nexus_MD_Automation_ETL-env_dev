@@ -18,10 +18,11 @@ import {LiveAnnouncer} from '@angular/cdk/a11y';
 export class PreviousRunsComponent {
   res : any = [];
   body : any = [];
+  items: any = [];
   username: any = '';
   displayedColumns: string[] = ['title', 'new_fpp_gcas', 'new_fpp_revision', 'is_new_fpp_in_controlled_release', 'created', 'status', 'details'];
-  public dataSource = new MatTableDataSource(PreviousRunsJson);
-  //new MatTableDataSource<previousRuns>();
+  //public dataSource = new MatTableDataSource(PreviousRunsJson);
+  public dataSource = new MatTableDataSource<previousRuns>();
 
   @ViewChild(MatSort) sort: MatSort;
   ngAfterViewInit(): void {
@@ -38,6 +39,15 @@ export class PreviousRunsComponent {
       this.AuditTrailService.storeOnLocalStorage('samltoken','saml_response');
       this.productservice.username='TestUser';
       this.productservice.token = 'TestUser';
+
+      //the code below
+      this.productservice.fetchPreviousRuns().subscribe(
+        data => {
+          console.log(data)
+          this.items=data;
+          this.dataSource=this.items;
+        });
+      //to be moved inside the following block
       return;
     }
 
@@ -51,6 +61,13 @@ export class PreviousRunsComponent {
             this.AuditTrailService.storeOnLocalStorage('samltoken',this.res.saml_response);
             this.productservice.username=this.username;
             this.productservice.token = this.productservice.username;
+
+            this.productservice.fetchPreviousRuns().subscribe(
+              data => {
+                console.log(data)
+                this.items=data;
+                this.dataSource=this.items;
+              });
           },
           error => {
             console.log('error in fetching token');
