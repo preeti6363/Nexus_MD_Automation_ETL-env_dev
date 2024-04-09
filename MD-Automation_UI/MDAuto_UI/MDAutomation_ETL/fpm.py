@@ -187,7 +187,7 @@ class FPM:
             'url': url,
             'error_message': message
         }
-        print('message' ,response_message_dictionary)
+        #print('message' ,response_message_dictionary)
         self.response_message_summary.append(response_message_dictionary)
 
         return r
@@ -350,302 +350,330 @@ class FPM:
     def get_populated_specification(self, name, revision, etype):
         # print('Getting Populated Specification for',name,revision,etype)
         # Parase of list of dictionaries which hold key-values pairs, and converts them to a dictionary.
-        def parse_key_values_pairs_to_dict(pairs):
-            d = {}
-            for pair in pairs:
-                key = pair['key']
-                value = pair['value']
-                d[key] = value
-            return d
-
-        # Parse list of dictionaries into a pandas dataframe.  Primarily used for plants.
-        def parse_list_of_dictionaries_to_dataframe(dictionary_list):
-            df = pd.DataFrame()
-            for dictionary in dictionary_list:
-                cols = []
-                data = []
-                for key in dictionary:
-                    cols.append(key)
-                    data.append(dictionary[key])
-                df1 = pd.DataFrame([data], columns=cols)
-                df = df._append(df1)
-            df.reset_index(drop=True, inplace=True)
-            return df
-
-        # Addes leading zeros if they are missing, and stores as string vs number.
-        def format_revision(revision):
-            r = revision
-            if (len(r) == 1):
-                r = '00' + str(r)
-            if (len(r) == 2):
-                r = '0' + str(r)
-            return str(r)
-
-        # Format Plant Authorization to be TRUE or FALSE
-        def format_plant_auth(value):
-            # This doesn't work if ONLINE=False
-            if (value == 'Yes'):
-                return 'TRUE'
-            elif (value == 'No'):
-                return 'FALSE'
-
+        # print('name', name)
+        # print('revision', revision)
+        # print('etype', etype)
         part_headers = ['NAME', 'REVISION', 'TYPE', 'STATUS', 'DESCRIPTION', 'SAP_DESCRIPTION', 'SAP_TYPE',
                         'COMPONENT_EQUIVALENTS']
         data = [[name, revision, etype, '', '', '', '', '']]
         df_part = pd.DataFrame(data, columns=part_headers)
 
-        # Fetch JSON via FPM.
-        if ONLINE:
-            url = self.url + '/specifications/' + str(name) + ',' + str(revision) + ',' + etype
-            print('\nQuerying...  '+url)
-            r = self.query_api(request_type='get', url=url, headers=self.headers)
-            # r = requests.get(url=url, headers=self.headers,verify=False)
-            # self.log(url=url,response=str(r),name=str(name),revision=str(revision))
-            # print(r)
-            # If record cannot be found, return empty dataframes but return the part with the info passed to this method.
-            if ('400' in str(r)):
-                return {
-                    'df_part': df_part,
-                    'df_specs': pd.DataFrame(),
-                    'df_plants': pd.DataFrame(),
-                    'df_methods': pd.DataFrame(),
-                    'df_componentEquivalents': pd.DataFrame(),
-                }
-            else:
-                jdata = r.json()
-                if (revision == ''):
-                    revision = jdata['revision']
-                filename = str(name) + '.' + str(revision) + ' specficiations'
-                self.save_json_to_file(jdata, filename)
+        if etype == "pgCustomerUnitPart":
+            print("empty not com", etype)
+            return  {
+                        'df_part': df_part,
+                        'df_specs': pd.DataFrame(),
+                        'df_plants': pd.DataFrame(),
+                        'df_methods': pd.DataFrame(),
+                        'df_componentEquivalents': pd.DataFrame(),
+                    }
+
         else:
-            jdata = self.load_from_file(filename)
+            def parse_key_values_pairs_to_dict(pairs):
+                d = {}
+                for pair in pairs:
+                    key = pair['key']
+                    value = pair['value']
+                    d[key] = value
+                return d
 
-        # Create df_part.
-        basic_elements = parse_key_values_pairs_to_dict(jdata['basicElements'])
+            # Parse list of dictionaries into a pandas dataframe.  Primarily used for plants.
+            def parse_list_of_dictionaries_to_dataframe(dictionary_list):
+                df = pd.DataFrame()
+                for dictionary in dictionary_list:
+                    cols = []
+                    data = []
+                    for key in dictionary:
+                        cols.append(key)
+                        data.append(dictionary[key])
+                    df1 = pd.DataFrame([data], columns=cols)
+                    df = df._append(df1)
+                df.reset_index(drop=True, inplace=True)
+                return df
 
-        description = jdata['description']
-        sap_description = basic_elements['SapDescription']
-        sap_type = basic_elements['SapType']
-        status = basic_elements['Status']
-        component_equivalents = jdata['componentEquivalents']
-        alternates = jdata['alternates']
-        try:
-            defined_materials = jdata['definedMaterials']
-        except:
-            pass
+            # Addes leading zeros if they are missing, and stores as string vs number.
+            def format_revision(revision):
+                r = revision
+                if (len(r) == 1):
+                    r = '00' + str(r)
+                if (len(r) == 2):
+                    r = '0' + str(r)
+                return str(r)
 
-        # Parsing Product Catagory Platform field.  NOTE: can appear as muliple enteries with the same key in extendedElements within the FPM JSON.
-        product_category_platform = []
-        for item in jdata['extendedElements']:
-            if 'ProductCategoryPlatforms/ProductCategoryPlatform' in item['key']:
-                product_category_platform.append(item['value'])
+            # Format Plant Authorization to be TRUE or FALSE
+            def format_plant_auth(value):
+                # This doesn't work if ONLINE=False
+                if (value == 'Yes'):
+                    return 'TRUE'
+                elif (value == 'No'):
+                    return 'FALSE'
 
-        try:
-            segment = jdata['ownership']['productHierarchy']['segment']
-        except KeyError:
-            segment = ''
-            pass
-        try:
-            brand = jdata['ownership']['productHierarchy']['brands'][
-                0]  # NOTE: This is a single selection field in Enovia.
-        except:
-            brand = ''
+            part_headers = ['NAME', 'REVISION', 'TYPE', 'STATUS', 'DESCRIPTION', 'SAP_DESCRIPTION', 'SAP_TYPE',
+                            'COMPONENT_EQUIVALENTS']
+            data = [[name, revision, etype, '', '', '', '', '']]
+            df_part = pd.DataFrame(data, columns=part_headers)
 
-        part_headers = ['NAME', 'REVISION', 'TYPE', 'STATUS', 'DESCRIPTION', 'SAP_DESCRIPTION', 'SAP_TYPE',
-                        'COMPONENT_EQUIVALENTS', 'PRODUCT_CATEGORY_PLATFORM', 'SEGMENT', 'BRAND']
-        data = [[name, str(revision), etype, status, description, sap_description, sap_type, component_equivalents,
-                 product_category_platform, segment, brand]]
-        df_part = pd.DataFrame(data, columns=part_headers)
+            # Fetch JSON via FPM.
+            if ONLINE:
+                url = self.url + '/specifications/' + str(name) + ',' + str(revision) + ',' + etype
+                #print('\nQuerying...  '+url)
+                r = self.query_api(request_type='get', url=url, headers=self.headers)
 
-        # Create df_plants
-        df_plants = parse_list_of_dictionaries_to_dataframe(jdata['plants'])
-        df_plants['NAME'] = name
-        df_plants['REVISION'] = revision
-        df_plants['TYPE'] = etype
-        df_plants.rename(columns={'name': 'PLANT_NAME'}, inplace=True)
-        df_plants.rename(columns={'code': 'PLANT_CODE'}, inplace=True)
-        df_plants.rename(columns={'authorizedToProduce': 'AUTHORIZED_TO_PRODUCE'}, inplace=True)
-        df_plants.rename(columns={'authorizedToUse': 'AUTHORIZED_TO_USE'}, inplace=True)
-        df_plants.rename(columns={'authorized': 'AUTHORIZED'}, inplace=True)
-        df_plants.rename(columns={'activated': 'ACTIVATED'}, inplace=True)
+                # If record cannot be found, return empty dataframes but return the part with the info passed to this method.
+                if ('400' in str(r)):
+                    return {
+                        'df_part': df_part,
+                        'df_specs': pd.DataFrame(),
+                        'df_plants': pd.DataFrame(),
+                        'df_methods': pd.DataFrame(),
+                        'df_componentEquivalents': pd.DataFrame(),
+                    }
+                else:
+                    jdata = r.json()
+                    if (revision == ''):
+                        revision = jdata['revision']
+                    filename = str(name) + '.' + str(revision) + ' specficiations'
+                    self.save_json_to_file(jdata, filename)
+            else:
+                jdata = self.load_from_file(filename)
 
-        # print(df_plants)
-        if (df_plants.shape[0] > 0):
-            df_plants[['AUTHORIZED_TO_PRODUCE', 'AUTHORIZED_TO_USE', 'AUTHORIZED', 'ACTIVATED']] = df_plants[
-                ['AUTHORIZED_TO_PRODUCE', 'AUTHORIZED_TO_USE', 'AUTHORIZED', 'ACTIVATED']].replace('Yes', 'TRUE')
-            df_plants[['AUTHORIZED_TO_PRODUCE', 'AUTHORIZED_TO_USE', 'AUTHORIZED', 'ACTIVATED']] = df_plants[
-                ['AUTHORIZED_TO_PRODUCE', 'AUTHORIZED_TO_USE', 'AUTHORIZED', 'ACTIVATED']].replace('No', 'FALSE')
+            # Create df_part.
+            basic_elements = parse_key_values_pairs_to_dict(jdata['basicElements'])
 
-        # Create df_specs
-        jsp = jSpecParser()
-        spec_dictionary = jsp.parse_spec(jdata)
-        df_specs = spec_dictionary['df_specs']
-        df_methods = spec_dictionary['df_methods']
+            description = jdata['description']
+            sap_description = basic_elements['SapDescription']
+            sap_type = basic_elements['SapType']
+            status = basic_elements['Status']
+            component_equivalents = jdata['componentEquivalents']
+            alternates = jdata['alternates']
+            try:
+                defined_materials = jdata['definedMaterials']
+            except:
+                pass
 
-        # Create df_componentEquivalents
-        component_equivalents_headers = ['PART_NAME', 'PART_REVISION', 'PART_TYPE', 'COMPONENT_EQUIVALENT',
-                                         'EQUIVALENT_NAME', 'EQUIVALENT_CODE', 'NAME', 'REVISION', 'STATE', 'PQR_NAME',
-                                         'PQR_STATE', 'PQR_PLANT_NAME', 'PQR_PLANT_CODE',
-                                         'PQR_PLANT_AUTHORIZED_TO_PRODUCE', 'PQR_PLANT_AUTHORIZED_TO_USE',
-                                         'PQR_PLANT_AUTHORIZED', 'PQR_PLANT_ACTIVATED']
-        df_componentEquivalents = pd.DataFrame(columns=component_equivalents_headers)
+            # Parsing Product Catagory Platform field.  NOTE: can appear as muliple enteries with the same key in extendedElements within the FPM JSON.
+            product_category_platform = []
+            for item in jdata['extendedElements']:
+                if 'ProductCategoryPlatforms/ProductCategoryPlatform' in item['key']:
+                    product_category_platform.append(item['value'])
 
-        components = ['manufacturers', 'suppliers', 'equivalentParts']
-        for component in components:
+            try:
+                segment = jdata['ownership']['productHierarchy']['segment']
+            except KeyError:
+                segment = ''
+                pass
+            try:
+                brand = jdata['ownership']['productHierarchy']['brands'][
+                    0]  # NOTE: This is a single selection field in Enovia.
+            except:
+                brand = ''
 
-            # Only process if there is data.
-            if (len(jdata['componentEquivalents'][component]) > 0):
-                for d in jdata['componentEquivalents'][component]:
-                    if (component == 'manufacturers'):
-                        equivalentName = d['manufacturerName']
-                        equivalentCode = d['manufacturerCode']
-                    elif (component == 'suppliers'):
-                        equivalentName = d['supplierName']
-                        equivalentCode = d['supplierCode']
-                    elif (component == 'equivalentParts'):
-                        print(
-                            "NOTE: This portion of the code still needs to be developed for equivalentParts.  Need example to complete this portion of the code.")
-                    else:
-                        equivalentName = ''
-                        equivalentCode = ''
+            part_headers = ['NAME', 'REVISION', 'TYPE', 'STATUS', 'DESCRIPTION', 'SAP_DESCRIPTION', 'SAP_TYPE',
+                            'COMPONENT_EQUIVALENTS', 'PRODUCT_CATEGORY_PLATFORM', 'SEGMENT', 'BRAND']
+            data = [[name, str(revision), etype, status, description, sap_description, sap_type, component_equivalents,
+                     product_category_platform, segment, brand]]
+            df_part = pd.DataFrame(data, columns=part_headers)
 
-                    e_name = d['name']
-                    e_revision = format_revision(d['revision'])
-                    e_state = d['state']
+            # Create df_plants
+            df_plants = parse_list_of_dictionaries_to_dataframe(jdata['plants'])
+            df_plants['NAME'] = name
+            df_plants['REVISION'] = revision
+            df_plants['TYPE'] = etype
+            df_plants.rename(columns={'name': 'PLANT_NAME'}, inplace=True)
+            df_plants.rename(columns={'code': 'PLANT_CODE'}, inplace=True)
+            df_plants.rename(columns={'authorizedToProduce': 'AUTHORIZED_TO_PRODUCE'}, inplace=True)
+            df_plants.rename(columns={'authorizedToUse': 'AUTHORIZED_TO_USE'}, inplace=True)
+            df_plants.rename(columns={'authorized': 'AUTHORIZED'}, inplace=True)
+            df_plants.rename(columns={'activated': 'ACTIVATED'}, inplace=True)
 
-                    # Loop thru pqrs
-                    for pqr in d['pqRs']:
-                        pqr_name = pqr['name']
-                        pqr_state = pqr['state']
+            # print(df_plants)
+            if (df_plants.shape[0] > 0):
+                df_plants[['AUTHORIZED_TO_PRODUCE', 'AUTHORIZED_TO_USE', 'AUTHORIZED', 'ACTIVATED']] = df_plants[
+                    ['AUTHORIZED_TO_PRODUCE', 'AUTHORIZED_TO_USE', 'AUTHORIZED', 'ACTIVATED']].replace('Yes', 'TRUE')
+                df_plants[['AUTHORIZED_TO_PRODUCE', 'AUTHORIZED_TO_USE', 'AUTHORIZED', 'ACTIVATED']] = df_plants[
+                    ['AUTHORIZED_TO_PRODUCE', 'AUTHORIZED_TO_USE', 'AUTHORIZED', 'ACTIVATED']].replace('No', 'FALSE')
 
-                        # Loop thru plants
-                        for plant in pqr['plants']:
-                            pqr_plant_name = plant['name']
-                            pqr_plant_code = plant['code']
-                            pqr_plant_authorizedToProduce = format_plant_auth(plant['authorizedToProduce'])
-                            pqr_plant_authorizedToUse = format_plant_auth(plant['authorizedToUse'])
-                            pqr_plant_authorized = format_plant_auth(plant['authorized'])
-                            pqr_plant_activated = format_plant_auth(plant['activated'])
+            # Create df_specs
+            jsp = jSpecParser()
+            spec_dictionary = jsp.parse_spec(jdata)
+            df_specs = spec_dictionary['df_specs']
+            df_methods = spec_dictionary['df_methods']
 
-                            data = [name, revision, etype, component, equivalentName, equivalentCode, e_name,
-                                    e_revision, e_state, pqr_name, pqr_state, pqr_plant_name, pqr_plant_code,
-                                    pqr_plant_authorizedToProduce, pqr_plant_authorizedToUse, pqr_plant_authorized,
-                                    pqr_plant_activated]
+            # Create df_componentEquivalents
+            component_equivalents_headers = ['PART_NAME', 'PART_REVISION', 'PART_TYPE', 'COMPONENT_EQUIVALENT',
+                                             'EQUIVALENT_NAME', 'EQUIVALENT_CODE', 'NAME', 'REVISION', 'STATE', 'PQR_NAME',
+                                             'PQR_STATE', 'PQR_PLANT_NAME', 'PQR_PLANT_CODE',
+                                             'PQR_PLANT_AUTHORIZED_TO_PRODUCE', 'PQR_PLANT_AUTHORIZED_TO_USE',
+                                             'PQR_PLANT_AUTHORIZED', 'PQR_PLANT_ACTIVATED']
+            df_componentEquivalents = pd.DataFrame(columns=component_equivalents_headers)
 
-                            df1 = pd.DataFrame([data], columns=component_equivalents_headers)
-                            df_componentEquivalents = df_componentEquivalents._append(df1)
+            components = ['manufacturers', 'suppliers', 'equivalentParts']
+            for component in components:
 
-        df_componentEquivalents.reset_index(drop=True, inplace=True)
+                # Only process if there is data.
+                if (len(jdata['componentEquivalents'][component]) > 0):
+                    for d in jdata['componentEquivalents'][component]:
+                        if (component == 'manufacturers'):
+                            equivalentName = d['manufacturerName']
+                            equivalentCode = d['manufacturerCode']
+                        elif (component == 'suppliers'):
+                            equivalentName = d['supplierName']
+                            equivalentCode = d['supplierCode']
+                        elif (component == 'equivalentParts'):
+                            print(
+                                "NOTE: This portion of the code still needs to be developed for equivalentParts.  Need example to complete this portion of the code.")
+                        else:
+                            equivalentName = ''
+                            equivalentCode = ''
 
-        # Fetch Alternate Information if it exists.  NOTE: This is a recursive methods, as the all the data assocaited with the alternate is required.  NOTE: Alternates are primarily associated with Raw Material Parts.
-        if alternates:  # NOTE: Empty Dictionaries return false, non-empth dictionaries return true.
-            for alternate in alternates:
-                dictionary_alternates_df = self.get_populated_specification(alternate['name'], alternate['revision'],
-                                                                            alternate['type'])
-                df_part = df_part._append(dictionary_alternates_df['df_part'])
-                df_specs = df_specs._append(dictionary_alternates_df['df_specs'])
-                df_plants = df_plants._append(dictionary_alternates_df['df_plants'])
-                df_methods = df_methods._append(dictionary_alternates_df['df_methods'])
-                df_componentEquivalents = df_componentEquivalents._append(
-                    dictionary_alternates_df['df_componentEquivalents'])
+                        e_name = d['name']
+                        e_revision = format_revision(d['revision'])
+                        e_state = d['state']
 
-        # Fetches Defined Materials if it exists.  NOTE: A defined material is the recoding of a formulation parts as a raw material.
-        # NOTE: dfinedMaterials dictionary key is not present in non-formulation part json repsones.  Therefore this is set up on a try accept.
-        try:
-            if defined_materials:
-                for defined_material in defined_materials:  # NOTE: Empty Lists return false, non-empth dictionaries return true.
-                    dictionary_defined_materials_df = self.get_populated_specification(defined_material['identifier'],
-                                                                                       defined_material['revision'],
-                                                                                       defined_material['type'])
-                    df_part = df_part._append(dictionary_defined_materials_df['df_part'])
-                    df_specs = df_specs._append(dictionary_defined_materials_df['df_specs'])
-                    df_plants = df_plants._append(dictionary_defined_materials_df['df_plants'])
-                    df_methods = df_methods._append(dictionary_defined_materials_df['df_methods'])
+                        # Loop thru pqrs
+                        for pqr in d['pqRs']:
+                            pqr_name = pqr['name']
+                            pqr_state = pqr['state']
+
+                            # Loop thru plants
+                            for plant in pqr['plants']:
+                                pqr_plant_name = plant['name']
+                                pqr_plant_code = plant['code']
+                                pqr_plant_authorizedToProduce = format_plant_auth(plant['authorizedToProduce'])
+                                pqr_plant_authorizedToUse = format_plant_auth(plant['authorizedToUse'])
+                                pqr_plant_authorized = format_plant_auth(plant['authorized'])
+                                pqr_plant_activated = format_plant_auth(plant['activated'])
+
+                                data = [name, revision, etype, component, equivalentName, equivalentCode, e_name,
+                                        e_revision, e_state, pqr_name, pqr_state, pqr_plant_name, pqr_plant_code,
+                                        pqr_plant_authorizedToProduce, pqr_plant_authorizedToUse, pqr_plant_authorized,
+                                        pqr_plant_activated]
+
+                                df1 = pd.DataFrame([data], columns=component_equivalents_headers)
+                                df_componentEquivalents = df_componentEquivalents._append(df1)
+
+            df_componentEquivalents.reset_index(drop=True, inplace=True)
+
+            # Fetch Alternate Information if it exists.  NOTE: This is a recursive methods, as the all the data assocaited with the alternate is required.  NOTE: Alternates are primarily associated with Raw Material Parts.
+            if alternates:  # NOTE: Empty Dictionaries return false, non-empth dictionaries return true.
+                for alternate in alternates:
+                    dictionary_alternates_df = self.get_populated_specification(alternate['name'], alternate['revision'],
+                                                                                alternate['type'])
+                    df_part = df_part._append(dictionary_alternates_df['df_part'])
+                    df_specs = df_specs._append(dictionary_alternates_df['df_specs'])
+                    df_plants = df_plants._append(dictionary_alternates_df['df_plants'])
+                    df_methods = df_methods._append(dictionary_alternates_df['df_methods'])
                     df_componentEquivalents = df_componentEquivalents._append(
-                        dictionary_defined_materials_df['df_componentEquivalents'])
-        except:
-            pass
+                        dictionary_alternates_df['df_componentEquivalents'])
 
-        # Includes alternates * Defined Materials
-        return {
-            'df_part': df_part,
-            'df_specs': df_specs,
-            'df_plants': df_plants,
-            'df_methods': df_methods,
-            'df_componentEquivalents': df_componentEquivalents,
-            'data': r.json()
-        }
+            # Fetches Defined Materials if it exists.  NOTE: A defined material is the recoding of a formulation parts as a raw material.
+            # NOTE: dfinedMaterials dictionary key is not present in non-formulation part json repsones.  Therefore this is set up on a try accept.
+            try:
+                if defined_materials:
+                    for defined_material in defined_materials:  # NOTE: Empty Lists return false, non-empth dictionaries return true.
+                        dictionary_defined_materials_df = self.get_populated_specification(defined_material['identifier'],
+                                                                                           defined_material['revision'],
+                                                                                           defined_material['type'])
+                        df_part = df_part._append(dictionary_defined_materials_df['df_part'])
+                        df_specs = df_specs._append(dictionary_defined_materials_df['df_specs'])
+                        df_plants = df_plants._append(dictionary_defined_materials_df['df_plants'])
+                        df_methods = df_methods._append(dictionary_defined_materials_df['df_methods'])
+                        df_componentEquivalents = df_componentEquivalents._append(
+                            dictionary_defined_materials_df['df_componentEquivalents'])
+            except:
+                pass
+
+            # Includes alternates * Defined Materials
+            return {
+                'df_part': df_part,
+                'df_specs': df_specs,
+                'df_plants': df_plants,
+                'df_methods': df_methods,
+                'df_componentEquivalents': df_componentEquivalents,
+                'data': r.json()
+            }
 
     # 8.1 Get Populated Speification  NOTE: 2020/11/17 Work in progress...
     def get_populated_specification_bom(self, name, revision, etype):
-        jbp = jBomParser()
-
-        def get_part_info(data):
-            headers = ['NAME', 'REVISION', 'TYPE']
-            name = data['name']
-            try:
-                parent_name = jdata['name']
-            except:
-                parent_name = jdata['identifier']
-            # print('dict')
-
-        # Fetch JSON via FPM.
-        filename = str(name) + '.' + str(revision) + ' specficiations'
-        if ONLINE:
-            url = self.url + '/specifications/' + str(name) + ',' + str(revision) + ',' + etype
-            #print('\nQuerying2...  '+url)
-            r = self.query_api(request_type='get', url=url, headers=self.headers)
-            # r = requests.get(url=url, headers=self.headers,verify=False)
-            # self.log(url=url,response=str(r),name=str(name),revision=str(revision),)
-            # print(r)
-            jdata = r.json()
-            self.save_json_to_file(jdata, filename)
-        else:
-            jdata = self.load_from_file(filename)
-
-        if not self.is_okay:
-            return self.response_message_summary
-
-        # Initialize Empty DataFrames to Hold Data.  NOTE: These dataframes get returned as an output of this method.
+        print('name' ,name)
+        print('revision' ,revision)
+        print('etype' ,etype)
+        print('etype' ,type(etype))
         parts_headers = ['PARENT_NAME', 'PARENT_REVISION', 'PARENT_TYPE', 'NAME', 'REVISION', 'TYPE', 'DESCRIPTION',
                          'SAP_DESCRIPTION', 'DEV_COMMENTS', 'SOURCE_FILE']
-        parent_name = jdata['identifier']
-        parent_revision = str(jdata['revision'])
-        parent_type = jdata['type']
+        if etype == "pgCustomerUnitPart":
+            print("empty not com", etype)
+            return pd.DataFrame(columns=parts_headers)
 
-        df_parts = pd.DataFrame(columns=parts_headers)
-        df = jbp.explode_bom(jdata)
+        else:
+            jbp = jBomParser()
 
-        df.drop_duplicates(keep='first', inplace=True)
-        df = df.sort_values('NAME')
-        df.reset_index(drop=True, inplace=True)
+            def get_part_info(data):
+                headers = ['NAME', 'REVISION', 'TYPE']
+                name = data['name']
+                try:
+                    parent_name = jdata['name']
+                except:
+                    parent_name = jdata['identifier']
+                # print('dict')
 
-        # print(df)
-
-        # Add in parent information to build out dataframe.
-        df_parts = df_parts._append(df)
-        df_parts['PARENT_NAME'] = parent_name
-        df_parts['PARENT_REVISION'] = parent_revision
-        df_parts['PARENT_TYPE'] = parent_type
-        df_parts = df_parts[parts_headers]
-
-        # Setting up data for recursive bom exlposion, as additional queries need to be made to fetch all of the data.
-        sub_bom_type_list = ['Finished Product Part', 'Packaging Assembly Part', 'pgAssembledProductPart',
-                             'Formulation Part', 'pgFormulatedProduct']
-        df_for_query = df_parts[
-            df_parts['TYPE'].isin(sub_bom_type_list) & ~df['NAME'].isin(df_parts['PARENT_NAME'].to_list())]
-        # print(df_for_query)
-        for index, row in df_for_query.iterrows():
-            # print(row['NAME'])
-            if (row['TYPE'] == 'Formulation Part' or row['TYPE'] == 'pgFormulatedProduct'):
-                df1 = self.get_formulas_bom(row['NAME'], str(row['REVISION']), row['TYPE'])
+            # Fetch JSON via FPM.
+            filename = str(name) + '.' + str(revision) + ' specficiations'
+            if ONLINE:
+                url = self.url + '/specifications/' + str(name) + ',' + str(revision) + ',' + etype
+                #print('\nQuerying2...  '+url)
+                r = self.query_api(request_type='get', url=url, headers=self.headers)
+                # r = requests.get(url=url, headers=self.headers,verify=False)
+                # self.log(url=url,response=str(r),name=str(name),revision=str(revision),)
+                # print(r)
+                jdata = r.json()
+                self.save_json_to_file(jdata, filename)
             else:
-                df1 = self.get_populated_specification_bom(row['NAME'], str(row['REVISION']), row['TYPE'])
-            df_parts = df_parts._append(df1)
+                jdata = self.load_from_file(filename)
 
-        df_parts = df_parts[parts_headers]
+            if not self.is_okay:
+                return self.response_message_summary
 
-        return (df_parts)
+            # Initialize Empty DataFrames to Hold Data.  NOTE: These dataframes get returned as an output of this method.
+
+            parent_name = jdata['identifier']
+            parent_revision = str(jdata['revision'])
+            parent_type = jdata['type']
+
+            df_parts = pd.DataFrame(columns=parts_headers)
+            df = jbp.explode_bom(jdata)
+
+            df.drop_duplicates(keep='first', inplace=True)
+            df = df.sort_values('NAME')
+            df.reset_index(drop=True, inplace=True)
+
+            # print(df)
+
+            # Add in parent information to build out dataframe.
+            df_parts = df_parts._append(df)
+            df_parts['PARENT_NAME'] = parent_name
+            df_parts['PARENT_REVISION'] = parent_revision
+            df_parts['PARENT_TYPE'] = parent_type
+            df_parts = df_parts[parts_headers]
+
+            # Setting up data for recursive bom exlposion, as additional queries need to be made to fetch all of the data.
+            sub_bom_type_list = ['Finished Product Part', 'Packaging Assembly Part', 'pgAssembledProductPart',
+                                 'Formulation Part', 'pgFormulatedProduct']
+            df_for_query = df_parts[
+                df_parts['TYPE'].isin(sub_bom_type_list) & ~df['NAME'].isin(df_parts['PARENT_NAME'].to_list())]
+            # print(df_for_query)
+            for index, row in df_for_query.iterrows():
+                # print(row['NAME'])
+                if (row['TYPE'] == 'Formulation Part' or row['TYPE'] == 'pgFormulatedProduct'):
+                    df1 = self.get_formulas_bom(row['NAME'], str(row['REVISION']), row['TYPE'])
+                else:
+                    df1 = self.get_populated_specification_bom(row['NAME'], str(row['REVISION']), row['TYPE'])
+                df_parts = df_parts._append(df1)
+
+            df_parts = df_parts[parts_headers]
+
+            return (df_parts)
+
 
     # The master method used to query the data.  Holds the business logic.
     def query(self, name, revision, etype):
