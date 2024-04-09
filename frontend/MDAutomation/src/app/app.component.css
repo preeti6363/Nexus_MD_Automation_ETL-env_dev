@@ -25,9 +25,18 @@ mat-sidenav{
   .icon-text {
     vertical-align: middle;
   }
-  .material-icons {
+  .a {
+    background-color:#1976d;
+    padding-top: 0px;
+  }
+  a:hover{
+    background-color:#B7DDF7;
+    border-radius: 10px;
+    padding-top: 0px;
+  }
+.material-icons {
     padding-bottom: 3px;
-    margin-right: 30px;
+    margin-right: 10px;
   }
   h1,
   h2,
@@ -37,7 +46,7 @@ mat-sidenav{
   h6 {
     margin: 8px 0;
   }
-  .bottomStick{/*border-top:1px solid green;border-bottom:1px solid green;*/position:absolute; bottom:0}
+  .bottomStick{/*border-top:1px solid green;border-bottom:1px solid green;*/position:absolute; bottom:0; width: 100%}
   .bottomRelative{position:relative;}
 
   p {
@@ -245,7 +254,15 @@ mat-sidenav{
     display: flex;
     align-items: center;
   }
-
+  mat-icon {
+    width: 32px !important;
+    height: 32px !important;
+  }
+  .md-36 {
+    font-size: 36px !important;
+    height: 36px !important;
+    width: 36px !important;
+  }
   .github-star-badge {
     color: #24292e;
     display: flex;
@@ -280,7 +297,13 @@ mat-sidenav{
     width: 1920px;
   }
 
-
+  .sidenav_center_align{
+    vertical-align: middle;
+  }
+  .padding_top{
+    padding-top: 10px;
+    padding-left: 5px;
+  }
   /* Responsive Styles */
   @media screen and (max-width: 767px) {
 
