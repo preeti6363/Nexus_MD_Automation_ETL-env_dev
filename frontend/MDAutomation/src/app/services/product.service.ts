@@ -51,6 +51,10 @@ export class ProductService {
       +', "prod_frame_masterframe": '+JSON.stringify(body.prod_frame_masterframe)+'}');
     //return this.httpClient.post(url, body);
   }
+  public fetchPreviousRuns(){
+    const url = environment.apiUrl + 'api/copyfpc/items/';
+    return this.httpClient.get(url);
+  }
   public postProd(body: prodDetails){
     const url = environment.apiUrl + 'mdauto/productapi/';
     return this.httpClient.post(url, body);

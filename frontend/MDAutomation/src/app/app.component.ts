@@ -5,6 +5,8 @@ import { Router } from '@angular/router';
 import {DOCUMENT} from '@angular/common';
 import { environment } from 'src/environments/environment';
 import { trigger, state, style, transition, animate } from '@angular/animations';
+import { MatIconRegistry } from "@angular/material/icon";
+import { DomSanitizer } from "@angular/platform-browser";
 
 @Component({
   selector: 'app-root',
@@ -17,7 +19,7 @@ import { trigger, state, style, transition, animate } from '@angular/animations'
         opacity: 1
       })),
       state('out', style({
-        width: '60px',
+        width: '80px',
         opacity: 0.8
       })),
       transition('in => out', animate('400ms ease-in-out')),
@@ -32,7 +34,14 @@ export class AppComponent {
 
   title = 'MDAutomation';
   public Productdetails: FormGroup;
-  constructor(public productservice: ProductService, private router: Router,@Inject(DOCUMENT) private document: Document){
+  constructor(public productservice: ProductService, private router: Router,@Inject(DOCUMENT) private document: Document,
+              private matIconRegistry: MatIconRegistry,
+              private domSanitizer: DomSanitizer){
+    this.matIconRegistry.addSvgIcon(
+      "mdAutomationIcon",
+      this.domSanitizer.bypassSecurityTrustResourceUrl("../assets/MDAutomationIcon.svg")
+    );
+
     this.Productdetails = new FormGroup({
       SiteCode: new FormControl(),
       FpGCAS: new FormControl()

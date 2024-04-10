@@ -4,10 +4,11 @@ import {environment} from '../../environments/environment';
 import {SESSION_STORAGE, StorageService} from 'ngx-webstorage-service';
 import {AuditTrailService} from '../services/audit-trail.service';
 import {ProductService} from '../services/product.service';
-import {MatSort} from '@angular/material/sort';
 import {MatTableDataSource} from '@angular/material/table';
 import {previousRuns} from '../model/body';
 import PreviousRunsJson from './mock-previous-runs.json';
+import {MatSort, Sort, MatSortModule} from '@angular/material/sort';
+import {LiveAnnouncer} from '@angular/cdk/a11y';
 
 @Component({
   selector: 'app-previous-runs',
@@ -17,16 +18,17 @@ import PreviousRunsJson from './mock-previous-runs.json';
 export class PreviousRunsComponent {
   res : any = [];
   body : any = [];
+  items: any = [];
   username: any = '';
   displayedColumns: string[] = ['title', 'new_fpp_gcas', 'new_fpp_revision', 'is_new_fpp_in_controlled_release', 'created', 'status', 'details'];
-  public dataSource = new MatTableDataSource(PreviousRunsJson);
-  //new MatTableDataSource<previousRuns>();
+  //public dataSource = new MatTableDataSource(PreviousRunsJson);
+  public dataSource = new MatTableDataSource<previousRuns>();
 
   @ViewChild(MatSort) sort: MatSort;
   ngAfterViewInit(): void {
-    //this.dataSource.sort = this.sort;
+    this.dataSource.sort = this.sort;
   }
-  constructor(public productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService,private route: ActivatedRoute) {}
+  constructor(public productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService,private route: ActivatedRoute, private _liveAnnouncer: LiveAnnouncer) {}
 
   ngOnInit(): void {
     console.log("PreviousRunsComponent details ---"+this.storage.get('userid'))
@@ -37,6 +39,15 @@ export class PreviousRunsComponent {
       this.AuditTrailService.storeOnLocalStorage('samltoken','saml_response');
       this.productservice.username='TestUser';
       this.productservice.token = 'TestUser';
+
+      //the code below
+      this.productservice.fetchPreviousRuns().subscribe(
+        data => {
+          console.log(data)
+          this.items=data;
+          this.dataSource=this.items;
+        });
+      //to be moved inside the following block
       return;
     }
 
@@ -50,6 +61,13 @@ export class PreviousRunsComponent {
             this.AuditTrailService.storeOnLocalStorage('samltoken',this.res.saml_response);
             this.productservice.username=this.username;
             this.productservice.token = this.productservice.username;
+
+            this.productservice.fetchPreviousRuns().subscribe(
+              data => {
+                console.log(data)
+                this.items=data;
+                this.dataSource=this.items;
+              });
           },
           error => {
             console.log('error in fetching token');
@@ -86,5 +104,12 @@ export class PreviousRunsComponent {
   toggleControl(event: { target: { checked: any; }; }) {
     // variable passed into view variable (load_boolean)
     console.log("Toggled");
+  }
+  announceSortChange(sortState: Sort) {
+    if (sortState.direction) {
+      this._liveAnnouncer.announce(`Sorted ${sortState.direction}ending`);
+    } else {
+      this._liveAnnouncer.announce('Sorting cleared');
+    }
   }
 }
