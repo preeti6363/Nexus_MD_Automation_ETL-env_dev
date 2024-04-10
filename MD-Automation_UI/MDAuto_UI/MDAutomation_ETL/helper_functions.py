@@ -2097,6 +2097,7 @@ class helper_functions:
         return tm_frame
 
     def data_pull_multiple_fp(self, gcas_str, site_code_str, gcasversion_str, fptype_str):
+        print('data pull from helper')
         new_arr_list = []
         df_componentEquivalents_list = []
         # iterates over 3 lists and till all are exhausted

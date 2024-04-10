@@ -236,6 +236,9 @@ def productapi(request):
         # PULL SOURCE DATA FROM FPM through API call
         new_arr, units_dict, df_componentEquivalents = ev.data_pull_multiple_fp(gcas_list, site_code_list, help,
                                                                                 site_info, key)
+        store_data_append(new_arr, 'a_new_arr', key)
+        store_data(df_componentEquivalents, 'a_componentEquivalents', key)
+
         if (new_arr.__contains__('not found')):
             data = []
             data = json.loads(new_arr)
@@ -408,8 +411,9 @@ def productapi(request):
         response = HttpResponse(json.dumps(response_data), content_type="application/json")
         response.status_code = 400
         print('response_data:', response_data)
-    return response
-
+        return response
+    finally:
+        print("exuction can happen")
 @csrf_exempt
 def masterframeapi(request):
     # DESCRIPTION: performs all steps after user intervention is completed to create

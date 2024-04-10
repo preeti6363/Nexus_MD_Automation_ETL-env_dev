@@ -350,9 +350,6 @@ class FPM:
     def get_populated_specification(self, name, revision, etype):
         # print('Getting Populated Specification for',name,revision,etype)
         # Parase of list of dictionaries which hold key-values pairs, and converts them to a dictionary.
-        # print('name', name)
-        # print('revision', revision)
-        # print('etype', etype)
         part_headers = ['NAME', 'REVISION', 'TYPE', 'STATUS', 'DESCRIPTION', 'SAP_DESCRIPTION', 'SAP_TYPE',
                         'COMPONENT_EQUIVALENTS']
         data = [[name, revision, etype, '', '', '', '', '']]
