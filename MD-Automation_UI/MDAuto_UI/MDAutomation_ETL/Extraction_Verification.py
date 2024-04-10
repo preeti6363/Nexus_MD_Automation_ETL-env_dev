@@ -21,16 +21,17 @@ import pyodbc
 # from MDAuto.models import (TrnUnits)
 from django_pandas.io import read_frame
 import itertools
-#from MDAutomation_ETL.Testing import Testing
+# from MDAutomation_ETL.Testing import Testing
 from MDAutomation_ETL.Site_Info import Site_Info
 from MDAutomation_ETL.MD_Load_Key import MD_Load_Key
+
 warnings.simplefilter(action='ignore', category=FutureWarning)
 site_info = Site_Info()
 key = MD_Load_Key()  # add to security and path
 
 # site_info = Site_Info.Site_Info()
 # key = MD_Load_Key.MD_Load_Key()
-#test = Testing(help, key)
+# test = Testing(help, key)
 from sqlalchemy.dialects.oracle import \
     BFILE, BLOB, CHAR, CLOB, DATE, \
     DOUBLE_PRECISION, FLOAT, INTERVAL, LONG, NCLOB, NCHAR, \
@@ -108,7 +109,7 @@ class Extraction_Verification:
         # information is used for Parameter Consumable Instrument Assignment
         new_arr = self.mark_characterisitic_duplicates(new_arr)
         # Search for Identification Characteristics (ABC)
-        # Searching for single, Isolated and capital letter (A-Z) with filters 
+        # Searching for single, Isolated and capital letter (A-Z) with filters
         # where S_CHARACTERISTIC_SPECIFICS is empty string & S_CHARACTERISTIC = 'Identification'
         new_arr = self.assign_characteristics(new_arr)
 
@@ -636,21 +637,21 @@ class Extraction_Verification:
         # Patrick Bray    Jul-2020    Created     UKN
         # ---------------------------------------------------------------------------
         new_arr.loc[new_arr[
-                        ['S_GCAS', 'S_CHARACTERISTIC', 'S_CHARACTERISTIC_SPECIFICS', 'S_TEST_GROUP',
-                         'PLANT_TESTING_LEVEL',
-                         'S_METHOD_VERSION', 'S_TM_NAME', 'TEST_METHOD_LOGIC', 'TEST_METHOD_ORIGIN',
-                         'S_OTHER_TEST_METHOD_NUMBER',
-                         'TEST_METHOD_REF_DOC_NAME', 'S_SAMPLING', 'SUBGROUP', 'PLANT_TESTING_RETESTING',
-                         'ACTION_REQUIRED',
-                         'CRITICALITY_FACTOR']].duplicated(keep=False), 'isCharacterDuplicate'] = True
+            ['S_GCAS', 'S_CHARACTERISTIC', 'S_CHARACTERISTIC_SPECIFICS', 'S_TEST_GROUP',
+             'PLANT_TESTING_LEVEL',
+             'S_METHOD_VERSION', 'S_TM_NAME', 'TEST_METHOD_LOGIC', 'TEST_METHOD_ORIGIN',
+             'S_OTHER_TEST_METHOD_NUMBER',
+             'TEST_METHOD_REF_DOC_NAME', 'S_SAMPLING', 'SUBGROUP', 'PLANT_TESTING_RETESTING',
+             'ACTION_REQUIRED',
+             'CRITICALITY_FACTOR']].duplicated(keep=False), 'isCharacterDuplicate'] = True
         new_arr.isCharacterDuplicate = new_arr.isCharacterDuplicate.fillna(False)
 
         new_arr.loc[new_arr[
-                        ['S_GCAS', 'S_CHARACTERISTIC', 'S_CHARACTERISTIC_SPECIFICS', 'S_TEST_METHOD_SPECIFICS',
-                         'S_TEST_GROUP',
-                         'S_SAMPLING', 'PLANT_TESTING_LEVEL', 'S_METHOD_VERSION', 'S_TM_NAME', 'TEST_METHOD_LOGIC',
-                         'TEST_METHOD_ORIGIN', 'S_OTHER_TEST_METHOD_NUMBER', 'PLANT_TESTING_RETESTING', 'S_APPLICATION',
-                         'ACTION_REQUIRED', 'CRITICALITY_FACTOR']].duplicated(
+            ['S_GCAS', 'S_CHARACTERISTIC', 'S_CHARACTERISTIC_SPECIFICS', 'S_TEST_METHOD_SPECIFICS',
+             'S_TEST_GROUP',
+             'S_SAMPLING', 'PLANT_TESTING_LEVEL', 'S_METHOD_VERSION', 'S_TM_NAME', 'TEST_METHOD_LOGIC',
+             'TEST_METHOD_ORIGIN', 'S_OTHER_TEST_METHOD_NUMBER', 'PLANT_TESTING_RETESTING', 'S_APPLICATION',
+             'ACTION_REQUIRED', 'CRITICALITY_FACTOR']].duplicated(
             keep=False), 'isCharacterStillDuplicate'] = True
         new_arr.isCharacterStillDuplicate = new_arr.isCharacterStillDuplicate.fillna(False)
 
@@ -907,21 +908,22 @@ class Extraction_Verification:
         except Exception as e:
             print('error while dropping existing child records:', str(e))
 
-    def remove_existing_sampling_plans(self, samplingplan_table ,processstage_table, spdetail_table, spitem_table, spdetailitem_table):
+    def remove_existing_sampling_plans(self, samplingplan_table, processstage_table, spdetail_table, spitem_table,
+                                       spdetailitem_table):
         try:
             # Sampling plans records to drop already in LVS
             sampIDSeries = samplingplan_table['S_SAMPLINGPLANID']
             sampID = self.help.generate_unique_sql_string(sampIDSeries, sep=',', are_strings=True)
             samp_sql = f"""select distinct S_SAMPLINGPLANID from S_SAMPLINGPLAN where S_SAMPLINGPLANID IN ({sampID})  and VERSIONSTATUS in ('P' ,'C')"""
             sampID_drop = self.help.sql_query_utility(samp_sql)
-            print('drop rows for existing sampling plan' ,sampID_drop)
+            print('drop rows for existing sampling plan', sampID_drop)
             samp_lst_to_drop = sampID_drop['S_SAMPLINGPLANID'].tolist()
             samplingplan_table_load = samplingplan_table[~samplingplan_table.S_SAMPLINGPLANID.isin(samp_lst_to_drop)]
             processstage_table_load = processstage_table[~processstage_table.S_SAMPLINGPLANID.isin(samp_lst_to_drop)]
             spdetail_table_load = spdetail_table[~spdetail_table.S_SAMPLINGPLANID.isin(samp_lst_to_drop)]
             spitem_table_load = spitem_table[~spitem_table.S_SAMPLINGPLANID.isin(samp_lst_to_drop)]
             spdetailitem_table_load = spdetailitem_table[~spdetailitem_table.S_SAMPLINGPLANID.isin(samp_lst_to_drop)]
-            return samplingplan_table_load ,processstage_table_load, spdetail_table_load, spitem_table_load, spdetailitem_table_load
+            return samplingplan_table_load, processstage_table_load, spdetail_table_load, spitem_table_load, spdetailitem_table_load
 
         except Exception as e:
             print(traceback.format_exc())
@@ -959,7 +961,6 @@ class Extraction_Verification:
         #                             self.key.dest_cred.makedsn3)
         # pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
         # conn = pool.acquire(user=self.key.dest_cred.user, password=self.key.dest_cred.password)
-
 
         category_sql = "select distinct categoryid from category where sdcid = 'LV_ProdVariant'"
         cr_desc_sql = "select * from changerequest"
@@ -1006,7 +1007,7 @@ class Extraction_Verification:
         sql = 'select s_samplingplanid from s_samplingplan where  s_samplingplanid IN ({0})'.format(samplingplanid)
         s_samplingplanid = self.help.sql_query_utility(sql)
         s_samplingplanid = s_samplingplanid.values
-        print("s_samplingplanid" ,s_samplingplanid)
+        print("s_samplingplanid", s_samplingplanid)
 
         if len(s_samplingplanid) > 0:
             print('Plan exits')
@@ -1014,4 +1015,3 @@ class Extraction_Verification:
         else:
             print('Plan does not exits')
             return True
-

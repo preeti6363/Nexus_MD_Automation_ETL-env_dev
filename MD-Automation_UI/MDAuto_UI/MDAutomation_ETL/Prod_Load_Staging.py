@@ -64,7 +64,6 @@ class Prod_Load_Staging:
 
         prod_frame['U_REVISIONNUMBER'] = version
         prod_frame['U_ENOVIAPRODSTATUS'] = new_arr['BAP_STATUS']
-        # prod_frame['U_ENOVIAPRODSTAGE'] = new_arr['BAP_STAGE']
         prod_frame['U_SAPPRODTYPE'] = new_arr['BAP_SAP_TYPE']
         prod_frame['U_LONGDESC'] = new_arr['BAP_DESCRIPTION']
 

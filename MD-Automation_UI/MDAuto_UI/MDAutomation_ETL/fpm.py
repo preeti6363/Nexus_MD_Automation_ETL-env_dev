@@ -593,9 +593,35 @@ class FPM:
     # 8.1 Get Populated Speification  NOTE: 2020/11/17 Work in progress...
     def get_populated_specification_bom(self, name, revision, etype):
         print('name' ,name)
-        print('revision' ,revision)
-        print('etype' ,etype)
-        print('etype' ,type(etype))
+        print('revision', revision)
+        print('etype', etype)
+        jbp = jBomParser()
+
+        def get_part_info(data):
+            headers = ['NAME', 'REVISION', 'TYPE']
+            name = data['name']
+            try:
+                parent_name = jdata['name']
+            except:
+                parent_name = jdata['identifier']
+            # print('dict')
+
+        # Fetch JSON via FPM.
+        filename = str(name) + '.' + str(revision) + ' specficiations'
+        if ONLINE:
+            url = self.url + '/specifications/' + str(name) + ',' + str(revision) + ',' + etype
+            #print('\nQuerying2...  '+url)
+            r = self.query_api(request_type='get', url=url, headers=self.headers)
+            jdata = r.json()
+            self.save_json_to_file(jdata, filename)
+        else:
+            jdata = self.load_from_file(filename)
+
+        if not self.is_okay:
+            return self.response_message_summary
+
+        # Initialize Empty DataFrames to Hold Data.  NOTE: These dataframes get returned as an output of this method.
+
         parts_headers = ['PARENT_NAME', 'PARENT_REVISION', 'PARENT_TYPE', 'NAME', 'REVISION', 'TYPE', 'DESCRIPTION',
                          'SAP_DESCRIPTION', 'DEV_COMMENTS', 'SOURCE_FILE']
         if etype == "pgCustomerUnitPart":
@@ -679,15 +705,7 @@ class FPM:
             # Load data from CSV files
             parts_stream = get_blob('df_parts.csv')
             df_parts = pd.read_csv(parts_stream, dtype=str)
-            # excel_df = excel_df.fillna('')
-            # return excel_df
-            # df_parts = pd.read_csv(self.root_path + 'test/df_parts.csv',dtype=str
-            #     # dtype={
-            #     #     'NAME':str,
-            #     #     'REVISION':str,
-            #     # }
-            # )
-            # df_specs = pd.read_csv(self.root_path + 'test/df_specs.csv',
+
             specs_stream = get_blob('df_specs.csv')
             df_specs = pd.read_csv(specs_stream,
                                    dtype={
