@@ -33,4 +33,6 @@ urlpatterns = [
     #path(r'api-token-refresh/', refresh_jwt_token),
     path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+    path('api/copyfpc/', include('copyfpc.urls')),
+    path('api/nexus/', include('nexus.urls')),
 ]

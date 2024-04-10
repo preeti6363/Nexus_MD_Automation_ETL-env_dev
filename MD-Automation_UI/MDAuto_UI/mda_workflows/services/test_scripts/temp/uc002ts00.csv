@@ -1,0 +1,21 @@
+,Time Stamp,Test Step,Test Description,Expected Result,Actual Result,Test Status
+0,2023-09-26 16:09:56.366903,STEP 1a,"Prechecks: 1 valid Change Record ID found for changerequestid=CR-20210811-00001 in changerequeststatus of ""In Process"" or ""Approved",True,True,PASS
+1,2023-09-26 16:09:56.374695,STEP 1b,"Prechecks: At least 1 valid product records found for productid=MDA1_20230926160747 and versionstatus in (C, P).",True,True,PASS
+2,2023-09-26 16:09:56.382452,STEP 1c,Prechecks: No Product Variant Records with Sampling Reference found for target site A410,True,True,PASS
+3,2023-09-26 16:09:56.387421,STEP 1d,Prechecks: At least 1 Product record with revisionnumber=001 and referencekey=MDA1_20230926160747,True,True,PASS
+4,2023-09-26 16:09:56.394417,STEP 1e,"Prechecks: Unique valid product variant for u_referencekey&productid=MDA1_20230926160747,                         u_revisionnumber=001 and productionsiteaddressid = 1707 exists.",True,False,FAIL
+5,2023-09-26 16:09:56.401417,STEP 1f,Prechecks: Exactly 1 valid department records found for the sourcesite 1707.,True,True,PASS
+6,2023-09-26 16:09:56.406408,STEP 1g,Prechecks: Exactly 1 valid department records found for the targetsite A410.,True,True,PASS
+7,2023-09-26 16:09:56.409400,STEP 1h,Prechecks: At least 1 valid spec record found for productid=MDA1_20230926160747 and site=1707.,True,False,FAIL
+8,2023-09-26 16:09:56.412401,STEP 1i,Prechecks: No valid spec record found for targetsite A410.,True,True,PASS
+9,2023-09-26 16:09:56.415398,STEP 1j,"Prechecks: At least 1 valid item in s_spitem with versionstatus=C, securitydepartment=1707 and itemsdcid=SpecSDC for productid=MDA1_20230926160747.",True,False,FAIL
+10,2023-09-26 16:09:56.417397,STEP 1k,Prechecks: Mock supplier id ['15257622'] available in LV.,True,True,PASS
+11,2023-09-26 16:09:56.419395,STEP 2,Update Specs: Valid spec records found for productid=MDA1_20230926160747 and site=1707.,True,False,FAIL
+12,2023-09-26 16:09:56.420395,STEP 3a,Update Sampling Plan: Copy sampling plan None to MDA1_20230926160747_Common_A410.,True,False,FAIL
+13,2023-09-26 16:09:56.422395,STEP 3b,Update Sampling Plan: Checkout changelog 0 for Sampling Plan MDA1_20230926160747_Common_A410.,True,False,FAIL
+14,2023-09-26 16:09:56.423395,STEP 4,Update Product Variant: Mocking Enovia Data for testing - suppliers: ['15257622'],True,True,PASS
+15,2023-09-26 16:09:56.425394,STEP 4a,Update Product Variant: New Product Variant created - PV-23-00000489,True,True,PASS
+16,2023-09-26 16:09:56.426393,STEP 4b,Update Product Variant: Chhange Log CL-20230926-00112 (A410) checked out.,True,True,PASS
+17,2023-09-26 16:09:56.427393,STEP 4c,Update Product Variant: Adding category (id: MDMA Category Test) if to product variants if it was provided.,True,True,PASS
+18,2023-09-26 16:09:56.429388,STEP 4d,Update Product Variant: Check in Change Log for the Product Variant,True,True,PASS
+19,2023-09-26 16:09:56.431393,SUMMARY,Testing run summary.,True,True,PASSES=13; FAILS=6
