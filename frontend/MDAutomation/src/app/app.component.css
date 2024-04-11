@@ -298,7 +298,8 @@ mat-sidenav{
   }
 
   .sidenav_center_align{
-    vertical-align: middle;
+    vertical-align: super;
+    padding-left: 10px;
   }
   .padding_top{
     padding-top: 10px;
