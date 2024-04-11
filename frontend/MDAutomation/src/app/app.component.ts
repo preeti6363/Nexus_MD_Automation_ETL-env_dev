@@ -39,7 +39,7 @@ export class AppComponent {
               private domSanitizer: DomSanitizer){
     this.matIconRegistry.addSvgIcon(
       "mdAutomationIcon",
-      this.domSanitizer.bypassSecurityTrustResourceUrl("../assets/MDAutomationIcon.svg")
+      this.domSanitizer.bypassSecurityTrustResourceUrl("../assets/MDAutomationIcon.png")
     );
 
     this.Productdetails = new FormGroup({

@@ -1,53 +1,59 @@
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+      rel="stylesheet">
 <mat-sidenav-container class="my-container" fullscreen>
   <!-- mat-drawer #drawer mode="side" disableClose="true" *ngIf = "productservice.username != null" opened="true" class="my-drawer"-->
       <mat-sidenav [@slideInOut]="menuState" #drawer mode="side" disableClose="true" opened="true"  class="mat-sidenav"
                    [ngStyle]="{'width': (!isExpanded)? '80px' : '250px'}" *ngIf = "productservice.username != null"
                    (mouseenter)="toggle()" (mouseleave)="toggle()" >
-        <button mat-icon-button style="margin: 5px;" [routerLink]="['/home']">
-          <mat-icon svgIcon="mdAutomationIcon" style="height: 16px; width:16px;transform: scale(2)"></mat-icon>
+        <button mat-icon-button style="margin: 10px;" [routerLink]="['/home']">
+          <!--mat-icon svgIcon="mdAutomationIcon" style="height: 16px; width:16px;transform: scale(2)"></mat-icon-->
+          <img
+            class="icon"
+            style="height: 16px; width:16px;transform: scale(2)"
+            src="assets/MDAutomationIcon.png"
+          />
         </button>
 
         <mat-nav-list>
           <div class="">
           <a mat-list-item [routerLink]="['/home/enovia']">
-            <mat-icon mat-list-icon class="padding_top">home</mat-icon>
+            <span class="material-symbols-outlined padding_top">home</span>
             <span mat-line class="sidenav_center_align" *ngIf="isExpanded">Copy from Enovia</span>
           </a>
           <br>
           <a mat-list-item [routerLink]="['/home/fpc']">
-            <mat-icon mat-list-icon class="padding_top">class</mat-icon>
+            <span class="material-symbols-outlined padding_top">class</span>
             <span mat-line class="sidenav_center_align" *ngIf="isExpanded">Copy from FPC</span>
           </a>
           <br/>
           <a mat-list-item>
-            <mat-icon mat-list-icon [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '20px'}" class="padding_top">format_list_bulleted</mat-icon>
+            <span [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '20px'}" class="material-symbols-outlined padding_top">format_list_bulleted</span>
             <span mat-line class="sidenav_center_align" [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '0px'}" *ngIf="isExpanded">Completed Template(s)</span>
           </a>
           <br>
           <a mat-list-item>
-            <mat-icon mat-list-icon [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '20px'}" class="padding_top">post_add</mat-icon>
+            <span [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '20px'}" class="material-symbols-outlined padding_top">post_add</span>
             <span mat-line class="sidenav_center_align" [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '0px'}" *ngIf="isExpanded">New Template</span>
           </a>
           <br>
           <a mat-list-item [routerLink]="['/home/material']">
-            <mat-icon mat-list-icon class="padding_top">folder_shared</mat-icon>
+            <span class="material-symbols-outlined padding_top">folder_shared</span>
             <span mat-line class="sidenav_center_align" *ngIf="isExpanded">Copy from Material</span>
           </a>
           </div>
           <div class='bottomStick'>
           <a mat-list-item [routerLink]="['/home/help-desk']">
-            <mat-icon mat-list-icon class="padding_top">help_outline</mat-icon>
+            <span class="material-symbols-outlined padding_top">help_outline</span>
             <span mat-line class="sidenav_center_align" *ngIf="isExpanded">Help Desk</span>
           </a>
           <br>
           <a mat-list-item [routerLink]="['/home/profile']">
-            <mat-icon mat-list-icon class="padding_top">person</mat-icon>
+            <span class="material-symbols-outlined padding_top">person</span>
             <span mat-line class="sidenav_center_align" *ngIf="isExpanded">Profile</span>
           </a>
           <br>
           <a mat-list-item (click)="logout()">
-            <mat-icon mat-list-icon class="padding_top">power_settings_new</mat-icon>
+            <span mat-line class="material-symbols-outlined padding_top">logout</span>
             <span mat-line class="sidenav_center_align" *ngIf="isExpanded">Logout</span>
           </a>
           </div>
