@@ -1,0 +1,72 @@
+<div class="content" role="main">
+  <h2> Copy FPC </h2>
+  <br/>
+  <mat-tab-group>
+  <mat-tab label="Completed Template(s)" id="completed-templates">
+    <h3> Select Data </h3>
+    <form [formGroup]="CompletedTemplate" (ngSubmit)="onSubmit()" name="CompletedTemplate">
+      <table style="margin-right: auto;">
+      <tr>
+        <td>
+          <label>CR change request</label>
+        </td>
+        <td>
+          <label>Name your template</label>
+        </td>
+        <td>
+          <label>Site</label>
+        </td>
+      </tr>
+        <tr>
+          <td><input/></td>
+          <td><input/></td>
+          <td><input/></td>
+        </tr>
+      </table>
+      <table>
+        <tr>
+        <td>
+          <button type="button" class="btn btn-primary">
+            <span class="material-symbols-outlined">Download</span>
+            <span style="vertical-align: super">Download Template</span>
+          </button>
+        <td style="text-align: center;">OR</td>
+        <td>
+          <button type="button" class="btn btn-primary">
+            <span class="material-symbols-outlined">upload</span>
+            <span style="vertical-align: super">Upload template file</span>
+          </button>
+        </td>
+          <td>
+            <button type="button" class="btn btn-primary" style="vertical-align: middle; margin-left:10px;background-color:darkgrey">
+              <span>Validate</span>
+            </button>
+        </td>
+      </tr>
+        <tr>
+          <td colspan="2">
+            <div class="example-box" cdkDrag>
+              <span class="material-symbols-outlined">upload_file</span>
+              Drag file here
+            </div>
+          </td>
+        </tr>
+    </table>
+      <footer>
+        <mat-toolbar class="toolbarNav">
+          <button fxFlex type="button" class="btn btn-primary" style="width:10%;vertical-align: middle; margin-left:10px;background-color:darkgrey">
+            <span>Back</span>
+          </button>
+          <button type="button" class="btn btn-primary" style="width:10%;vertical-align: middle; margin-left:10px;background-color:darkgrey">
+            <span>Cancel</span>
+          </button>
+          <button fxFlex fxLayoutAlign="flex-end center" type="button" class="btn btn-primary" style="width:10%;vertical-align: middle; margin-left:10px;background-color:darkgrey">
+            <span>Upload</span>
+          </button>
+        </mat-toolbar>
+      </footer>
+    </form>
+  </mat-tab>
+  <mat-tab label="New Template" id="new-template"> New Template </mat-tab>
+  </mat-tab-group>
+</div>

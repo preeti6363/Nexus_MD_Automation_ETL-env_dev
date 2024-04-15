@@ -55,6 +55,7 @@ import {FpcComponent} from './fpc/fpc.component';
 import {MaterialComponent} from './material/material.component';
 import {HelpDeskComponent} from './help-desk/help-desk.component';
 import {ProfileComponent} from './profile/profile.component';
+import {FpcTemplateSingleComponent} from './fpc-template-single/fpc-template-single.component';
 
 @NgModule({
   declarations: [
@@ -76,9 +77,11 @@ import {ProfileComponent} from './profile/profile.component';
     MasterSmeReviewComponent,
     PreviousRunsComponent,
     FpcComponent,
+    FpcTemplateSingleComponent,
     MaterialComponent,
     HelpDeskComponent,
-    ProfileComponent
+    ProfileComponent,
+
   ],
   imports: [
     BrowserModule,
