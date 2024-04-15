@@ -58,3 +58,50 @@ button:hover,
 .active-link {
   color: blueviolet;
 }
+p {
+  font-family: Lato;
+}
+.dropzone {
+  min-height: 200px;
+  min-width: 200px;
+  display: table;
+  width: 100%;
+  background-color: #eee;
+  border: dotted 1px #aaa;
+}
+
+.text-wrapper {
+  display: table-cell;
+  vertical-align: middle;
+}
+
+.centered {
+  font-family: sans-serif;
+  font-size: 1.3em;
+  font-weight: bold;
+  text-align:center;
+}
+.spacing {
+  flex: 1 1 auto;
+}
+
+after {
+   content: '⇪';
+   color: #fff;
+   font-size: 1.5rem;
+   text-align: center;
+ }
+
+input[type="file"] {
+  font-size: 100px;
+  left: 0;
+  opacity: 0;
+  position: absolute;
+  top: 0;
+}
+
+.file-info {
+  color: #999;
+  font-family: Lato;
+  margin-left: 0.5rem;
+}

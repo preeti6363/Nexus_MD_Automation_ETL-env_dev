@@ -9,6 +9,7 @@ import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 
 export interface FileHandle {
   file: File,
+  name: String,
   url: SafeUrl
 }
 
@@ -40,10 +41,16 @@ export class DragDirective {
     this.background = '#eee';
 
     let files: FileHandle[] = [];
+    if(evt.dataTransfer==null){
+      return;
+    }
     for (let i = 0; i < evt.dataTransfer.files.length; i++) {
       const file = evt.dataTransfer.files[i];
+      const name = file.name;
       const url = this.sanitizer.bypassSecurityTrustUrl(window.URL.createObjectURL(file));
-      files.push({ file, url });
+      files.push({ file, name, url });
+      //so that it picks only single file
+      break;
     }
     if (files.length > 0) {
       this.files.emit(files);
