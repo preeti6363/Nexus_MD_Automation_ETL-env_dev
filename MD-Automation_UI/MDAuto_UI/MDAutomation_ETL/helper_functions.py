@@ -2096,20 +2096,20 @@ class helper_functions:
         tm_frame['ParamSequence'] = tm_frame['ParamSequence'].astype(int)
         return tm_frame
 
-    def data_pull_multiple_fp(self, gcas_str, site_code_str, gcasversion_str, fptype_str):
-        print('data pull from helper')
-        new_arr_list = []
-        df_componentEquivalents_list = []
-        # iterates over 3 lists and till all are exhausted
-        for (a, b, c, d) in itertools.zip_longest(gcas_str, site_code_str, gcasversion_str, fptype_str):
-            print(a, b, c, d)
-            new_arr_new, units_dict_new, df_componentEquivalents_new = ev.data_pull(a, b, c, d, help, site_info,
-                                                                                    key)
-            new_arr_list.append(new_arr_new)
-            df_componentEquivalents_list.append(df_componentEquivalents_new)
-        final_new_arr = pd.concat(new_arr_list)
-        final_df_CE = pd.concat(df_componentEquivalents_list)
-        return final_new_arr, final_df_CE, units_dict_new
+    # def data_pull_multiple_fp(self, gcas_str, site_code_str, gcasversion_str, fptype_str):
+    #     print('data pull from helper')
+    #     new_arr_list = []
+    #     df_componentEquivalents_list = []
+    #     # iterates over 3 lists and till all are exhausted
+    #     for (a, b, c, d) in itertools.zip_longest(gcas_str, site_code_str, gcasversion_str, fptype_str):
+    #         print(a, b, c, d)
+    #         new_arr_new, units_dict_new, df_componentEquivalents_new = ev.data_pull(a, b, c, d, help, site_info,
+    #                                                                                 key)
+    #         new_arr_list.append(new_arr_new)
+    #         df_componentEquivalents_list.append(df_componentEquivalents_new)
+    #     final_new_arr = pd.concat(new_arr_list)
+    #     final_df_CE = pd.concat(df_componentEquivalents_list)
+    #     return final_new_arr, final_df_CE, units_dict_new
 
     # Test Method API Load
     # workitem, workitemitem
@@ -2804,3 +2804,4 @@ class helper_functions:
                     data = str(data)
                     id.append(data) ,ver.append('P')
         return pd.DataFrame(id).reset_index(drop=True) , pd.DataFrame(ver).reset_index(drop=True)
+

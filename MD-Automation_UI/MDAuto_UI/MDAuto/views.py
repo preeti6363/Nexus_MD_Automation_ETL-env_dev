@@ -236,6 +236,15 @@ def productapi(request):
         # PULL SOURCE DATA FROM FPM through API call
         new_arr, units_dict, df_componentEquivalents = ev.data_pull_multiple_fp(gcas_list, site_code_list, help,
                                                                                 site_info, key)
+
+        #new_arr, df_componentEquivalents = ev.ardf_pull('80333553')
+
+        # new_arr["finished_product"] = pd.Series([80333553 for x in range(len(new_arr.index))])
+        #print(df_componentEquivalents.types)
+        # ev.store_data_append(new_arr, 'a_new_arr')
+        #
+        # df_componentEquivalents.loc[:,'COMPONENT_EQUIVALENTS'] = df_componentEquivalents.loc[:, 'COMPONENT_EQUIVALENTS'].astype(str)
+        # ev.store_data(df_componentEquivalents, 'a_componentEquivalents')
         if (new_arr.__contains__('not found')):
             data = []
             data = json.loads(new_arr)
@@ -249,9 +258,9 @@ def productapi(request):
             return response
         # PERFORM PRODUCT STAGING
         ps = Prod_Load_Staging.Prod_Load_Staging(help, site_info, key)
-        new = new_arr.drop_duplicates(
-            ['S_GCAS', 'OLD_TM_NAME', 'BAP_VERSION', 'BAP_TYPE', 'OLD_TM_NAME', 'BAP_DESCRIPTION', 'BAP_STATUS'])[
-            ['S_GCAS', 'OLD_TM_NAME', 'BAP_VERSION', 'BAP_TYPE', 'OLD_TM_NAME', 'BAP_DESCRIPTION', 'BAP_STATUS']]
+        # new = new_arr.drop_duplicates(
+        #     ['S_GCAS', 'OLD_TM_NAME', 'BAP_VERSION', 'BAP_TYPE', 'OLD_TM_NAME', 'BAP_DESCRIPTION', 'BAP_STATUS'])[
+        #     ['S_GCAS', 'OLD_TM_NAME', 'BAP_VERSION', 'BAP_TYPE', 'OLD_TM_NAME', 'BAP_DESCRIPTION', 'BAP_STATUS']]
         prod_frame = ps.prod_stage(result, new_arr, site_info.prod_version, help, site_info, key)
         # Inserts into dataload for Audit purpose
         rand = counter_pull(changeRequestID) + 1
@@ -278,7 +287,7 @@ def productapi(request):
                     ACounter.objects.filter(change_request_id=changeRequestID).update(sequence=rand)
                 else:
                     counter_frame = pd.DataFrame.from_dict(data1)
-                    store_data_append(counter_frame, 'a_counter', key)
+                    ev.store_data_append(counter_frame, 'a_counter')
                 prod_frame['dataload_id'] = np.where((prod_frame['PRODUCTCLASSIFICATION'].str.contains('Packag')),
                                                      "DL_{0}_{1}_{2}".format(changeRequestID, 'PKG', rand), np.where(
                         (prod_frame['PRODUCTCLASSIFICATION'].str.contains('Raw Material', regex=False)),
@@ -305,7 +314,7 @@ def productapi(request):
                     ACounter.objects.filter(change_request_id=changeRequestID).update(sequence=rand)
                 else:
                     counter_frame = pd.DataFrame.from_dict(data2)
-                    store_data_append(counter_frame, 'a_counter', key)
+                    ev.store_data_append(counter_frame, 'a_counter')
                 prod_frame['dataload_id'] = np.where((prod_frame['PRODUCTCLASSIFICATION'].str.contains('Packag')),
                                                      "DL_{0}_{1}_{2}".format(changeRequestID, 'PKG', rand), np.where(
                         (prod_frame['PRODUCTCLASSIFICATION'].str.contains('Raw Material', regex=False)),
@@ -348,7 +357,7 @@ def productapi(request):
                     ACounter.objects.filter(change_request_id=changeRequestID).update(sequence=rand)
                 else:
                     counter_frame = pd.DataFrame.from_dict(data3)
-                    store_data_append(counter_frame, 'a_counter', key)
+                    ev.store_data_append(counter_frame, 'a_counter')
         else:
             DI = "DL_{0}_{1}_{2}".format(changeRequestID, 'All', rand)
             dict = {'dataload_id': DI,
@@ -374,7 +383,7 @@ def productapi(request):
                 ACounter.objects.filter(change_request_id=changeRequestID).update(sequence=rand)
             else:
                 counter_frame = pd.DataFrame.from_dict(data)
-                store_data_append(counter_frame, 'a_counter', key)
+                ev.store_data_append(counter_frame, 'a_counter')
         product_load = pd.DataFrame()
         product_dict = {'typeApprove': result['typeApprove'],
                         'changeRequestID': changeRequestID,

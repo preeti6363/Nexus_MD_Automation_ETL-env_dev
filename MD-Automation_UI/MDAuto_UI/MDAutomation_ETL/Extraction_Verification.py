@@ -122,12 +122,16 @@ class Extraction_Verification:
         for (a, b) in itertools.zip_longest(gcas_str, site_code_str):
             # new_arr_new, units_dict_new, df_componentEquivalents_new = self.data_pull(a, b, help, test, site_info, key)
             new_arr_new, df_methods, df_componentEquivalents_new = self.construct_initial_query(a, b, help)
+
+            # new_arr_new["finished_product"] = pd.Series([a for x in range(len(new_arr_new.index))])
+            # df_componentEquivalents_new["finished_product"] = pd.Series([a for x in range(len(df_componentEquivalents_new.index))])
+
             if (new_arr_new.__contains__('not found')):
                 return new_arr_new, '', ''
 
             new_arr_new = self.enovia_row_splitting(new_arr_new)
-
             new_arr_list.append(new_arr_new)
+
             df_componentEquivalents_list.append(df_componentEquivalents_new)
         final_new_arr = pd.concat(new_arr_list)
 
@@ -135,7 +139,6 @@ class Extraction_Verification:
         final_new_arr, units_dict_new = self.data_pull(gcas_str, site_code_str, help, site_info, key,
                                                        final_new_arr, df_methods)
         final_df_CE = pd.concat(df_componentEquivalents_list)
-
         return final_new_arr, units_dict_new, final_df_CE
 
     def discern_plant_vendor_methods(self, input_arr):
@@ -212,6 +215,39 @@ class Extraction_Verification:
         units_table.set_index('ENOVIA_UNIT', inplace=True)
         units_dict = units_table.to_dict()['LVS_UNIT']
         return units_dict
+
+    def ardf_pull(self, code):
+
+        connection = engine = sa.create_engine(
+            "mssql+pyodbc://" + self.key.user_azw + ":" + self.key.password_azw + "@" + self.key.server + "/" + self.key.database + "?driver=ODBC+Driver+17+for+SQL+Server",
+            echo=False)
+        df_sql = '''select * from a_componentEquivalents where finished_product in ('{}')'''.format(code)
+
+        ar_sql= '''select * from a_new_arr where finished_product in ('{}')'''.format(code)
+        print(df_sql)
+        ar_table = pd.read_sql(ar_sql, con=connection)
+        df_sql = pd.read_sql(df_sql, con=connection)
+
+        return ar_table ,df_sql
+
+    def store_data(self,df, modelName):
+        try:
+            connection = engine = sa.create_engine(
+                "mssql+pyodbc://" + self.key.user_azw + ":" + self.key.password_azw + "@" + self.key.server + "/" + self.key.database + "?driver=ODBC+Driver+17+for+SQL+Server",
+                echo=False)
+            df.to_sql(modelName, con=connection, if_exists="replace", index=False)
+        except Exception as e:
+            print('Exception', str(e))
+
+    def store_data_append(self ,df, modelName):
+        try:
+            connection = engine = sa.create_engine(
+                "mssql+pyodbc://" + self.key.user_azw + ":" + self.key.password_azw + "@" + self.key.server + "/" + self.key.database + "?driver=ODBC+Driver+17+for+SQL+Server",
+                echo=False)
+            df.to_sql(modelName, con=connection, if_exists="append", index=False)
+
+        except Exception as e:
+            print('Exception', str(e))
 
     def sandbox_pull_no_trn(self, where_clause):
 

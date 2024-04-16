@@ -3,6 +3,7 @@ from os import truncate
 from django.db import models
 from django.contrib.auth.models import User
 from django.utils import timezone
+from jsonfield import JSONField
 from django_pandas.managers import DataFrameManager
 
 # class prod(models.Model):
@@ -226,8 +227,8 @@ class ANewArr(models.Model):
     isInternalMethod = models.BooleanField(db_column='isInternalMethod', blank=True, null=True)
     isMicroMethod = models.BooleanField(db_column='isMicroMethod', blank=True, null=True)  
     isCharacterDuplicate = models.BooleanField(db_column='isCharacterDuplicate', blank=True, null=True)  
-    isCharacterStillDuplicate = models.BooleanField(db_column='isCharacterStillDuplicate', blank=True, null=True)  
-
+    isCharacterStillDuplicate = models.BooleanField(db_column='isCharacterStillDuplicate', blank=True, null=True)
+    finished_product = models.TextField(db_column='finished_product', blank=True, null=True)
     class Meta:
         managed = False
         db_table = 'a_new_arr'
@@ -1218,3 +1219,38 @@ class ATmFrameModelMatched(models.Model):
     class Meta:
         managed = False
         db_table = 'a_tm_frame_model_matched'
+
+class ACOMPONENTEQUIVALENTS(models.Model):
+
+    NAME_x = models.TextField(primary_key=True,db_column='NAME_x', blank=True, null=False)
+    REVISION_x = models.TextField(db_column='REVISION_x', blank=True, null=True)
+    TYPE = models.TextField(db_column='TYPE', blank=True, null=True)
+    STATUS =  models.TextField(db_column='STATUS', blank=True, null=True)
+    DESCRIPTION = models.TextField(db_column='DESCRIPTION', blank=True, null=True)
+    SAP_DESCRIPTION = models.TextField(db_column='SAP_DESCRIPTION', blank=True, null=True)
+    SAP_TYPE = models.TextField(db_column='SAP_TYPE', blank=True, null=True)
+    COMPONENT_EQUIVALENTS = models.TextField(db_column='COMPONENT_EQUIVALENTS', blank=True, null=True)
+    PRODUCT_CATEGORY_PLATFORM = models.TextField(db_column='PRODUCT_CATEGORY_PLATFORM', blank=True, null=True)
+    SEGMENT = models.TextField(db_column='SEGMENT', blank=True, null=True)
+    BRAND = models.TextField(db_column='BRAND', blank=True, null=True)
+    PART_NAME = models.TextField(db_column='PART_NAME', blank=True, null=True)
+    PART_REVISION = models.TextField(db_column='PART_REVISION', blank=True, null=True)
+    PART_TYPE = models.TextField(db_column='PART_TYPE', blank=True, null=True)
+    COMPONENT_EQUIVALENT = models.TextField(db_column='COMPONENT_EQUIVALENT', blank=True, null=True)
+    EQUIVALENT_NAME = models.TextField(db_column='EQUIVALENT_NAME', blank=True, null=True)
+    EQUIVALENT_CODE = models.TextField(db_column='EQUIVALENT_CODE', blank=True, null=True)
+    NAME_y = models.TextField(db_column='NAME_y', blank=True, null=True)
+    REVISION_y = models.TextField(db_column='REVISION_y', blank=True, null=True)
+    STATE = models.TextField(db_column='STATE', blank=True, null=True)
+    PQR_NAME = models.TextField(db_column='PQR_NAME', blank=True, null=True)
+    PQR_STATE = models.TextField(db_column='PQR_STATE', blank=True, null=True)
+    PQR_PLANT_NAME = models.TextField(db_column='PQR_PLANT_NAME', blank=True, null=True)
+    PQR_PLANT_CODE = models.TextField(db_column='PQR_PLANT_CODE', blank=True, null=True)
+    PQR_PLANT_AUTHORIZED_TO_PRODUCE = models.BooleanField(db_column='PQR_PLANT_AUTHORIZED_TO_PRODUCE', blank=True, null=True)
+    PQR_PLANT_AUTHORIZED_TO_USE = models.BooleanField(db_column='PQR_PLANT_AUTHORIZED_TO_USE', blank=True, null=True)
+    PQR_PLANT_AUTHORIZED = models.BooleanField(db_column='PQR_PLANT_AUTHORIZED', blank=True, null=True)
+    PQR_PLANT_ACTIVATED = models.BooleanField(db_column='PQR_PLANT_ACTIVATED', blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'a_componentEquivalents'
