@@ -3,11 +3,13 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve --proxy-config proxy.conf.json",
     "build": "ng build",
     "test": "ng test",
     "lint": "ng lint",
-    "e2e": "ng e2e"
+    "e2e": "ng e2e",
+    "dev": "ng serve --configuration dev --proxy-config proxy.conf.json --ssl --ssl-key %SSL_KEY_PATH%\\masterdata.key --ssl-cert %SSL_CERT_PATH%\\masterdata.crt",
+    "qa": "ng serve --configuration qa --proxy-config proxy.conf.json --ssl --ssl-key %SSL_KEY_PATH%\\masterdata.key --ssl-cert %SSL_CERT_PATH%\\masterdata.crt",
+    "prod": "ng serve --configuration prod --proxy-config proxy.conf.json --ssl --ssl-key %SSL_KEY_PATH%\\masterdata.key --ssl-cert %SSL_CERT_PATH%\\masterdata.crt"
   },
   "private": true,
   "dependencies": {
