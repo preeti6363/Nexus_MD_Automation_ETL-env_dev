@@ -10,10 +10,10 @@ from azure.identity import ClientSecretCredential
 from azure.storage.blob import BlobServiceClient
 
 # Graph API Libraries.  e.g. for SharePoint
-import msal 
+import msal
 from msal.authority import (AuthorityBuilder, AZURE_PUBLIC)
 
-INCLUDE_ENOVIA = True # Needed only for Use Case 2
+INCLUDE_ENOVIA = True  # Needed only for Use Case 2
 RUN_LOCAL = False
 
 
@@ -23,43 +23,51 @@ def get_credential(name):
     return credential
 
 
-environment = os.environ.get('NEXUS_ENV', 'nx-d.pg.com') #'nx-d.pg.com'
+environment = os.environ.get('NEXUS_ENV', 'nx-d.pg.com')  # 'nx-d.pg.com'
+
+
 class MdmaConfig():
     config_map = {
         'nx-d.pg.com': {
             'nx': 'NX-CREDS',
             'mssql': 'MSSQL-DEV',
             'nexus': 'NEXUS-D',
-            'storage': 'fpdlasadev'
+            'storage': 'fpdlasadev',
+            'enovia_env': 'enovia-sit'
         },
         'nx-q.pg.com': {
             'nx': 'NX-CREDS',
             'mssql': 'MSSQL-Q',
             'nexus': 'NEXUS-QA',
-            'storage': 'fpdlasadev'
+            'storage': 'fpdlasadev',
+            'enovia_env': 'enovia-qa'
         },
         'nx-m.pg.com': {
             'nx': 'NX-CREDS',
             'mssql': 'MSSQL-MDPS',
             'nexus': 'NEXUS-MDPS',
-            'storage': 'fpdlasadev'
+            'storage': 'fpdlasadev',
+            'enovia_env': 'enovia-prod'
         }
     }
+
     def __init__(self, environment=environment):
         print('Instantitiating MmdaConfig Class...')
         print(f'Environment: {environment}')
-    
+
         self.environment = get_credential("ENVIRONMENT")
         self.config = self.config_map.get(self.environment)
         self.client_id = get_credential("AZURE_CLIENT_ID")
         self.client_secret = get_credential("AZURE_CLIENT_SECRET")
         self.tenant_id = get_credential("AZURE_TENANT_ID")
         self.keyvault = get_credential("KEYVAULT")
+        self.enovia_env = self.config.get('enovia_env')
+        self.enovia_cert = None  # self.config.get('enovia_cert')
 
         # Secrets
         self.labvantage = self.get_secret_value(self.config['nexus'])
         # azure = json.loads(self.__get_keyvault_secret('azure'))
-        # enovia = json.loads(self.__get_keyvault_secret(self.enovia_env)) if self.enovia_env and INCLUDE_ENOVIA else {}
+        enovia = self.get_secret_value(self.enovia_env)
 
         # Storage
         sa_secret = self.get_secret_value('storage')
@@ -76,13 +84,23 @@ class MdmaConfig():
         self.labvantage_database_sid = self.labvantage.get('sid')
         self.labvantage_rest_token = self.labvantage.get('token')
 
+        # Enovia Credentials
+        self.enovia_username = enovia.get('un')
+        self.enovia_usertn = enovia.get('tn')
+        self.enovia_password = enovia.get('pw')
+        self.enovia_sysname = enovia.get('sys_un')
+        self.enovia_syspass = enovia.get('sys_pw')
+        self.enovia_url = enovia.get('url')
+        self.enovia_cert_path = self.download_blob_from_sa('certs', 'enovia_cert.pem') if not RUN_LOCAL else None
+
     def download_blob_from_sa(self, container, blob):
         """
         This function is designed to pick a blob from specified container by name and save it in a temp file.
         """
         account_url = f'https://{self.sa_account}.blob.core.windows.net'
         blob_service_client = BlobServiceClient(account_url=account_url,
-                                                credential={"account_name": self.sa_account, "account_key": self.sa_account_key})
+                                                credential={"account_name": self.sa_account,
+                                                            "account_key": self.sa_account_key})
         blob_client = blob_service_client.get_blob_client(container=container, blob=blob)
         print(f'Blob Client created...')
         try:
@@ -129,7 +147,6 @@ if __name__ == "__main__":
     #     import labvantage
     #     LV = labvantage.Services(mdma_config=C)
 
-
     # if INCLUDE_ENOVIA:
     #     print('ENOVIA USERNAME:', C.enovia_username)
     #     print('ENOVIA USERTN:', C.enovia_usertn)
@@ -137,6 +154,5 @@ if __name__ == "__main__":
     #     print('ENOVIA SYSNAME:', C.enovia_sysname)
     #     print('ENOVIA SYSMPASS:', f'{C.enovia_syspass}...')
     #     print('ENOVIA URL:', C.enovia_url)
-
 
     print(C.nexus_cert_path)

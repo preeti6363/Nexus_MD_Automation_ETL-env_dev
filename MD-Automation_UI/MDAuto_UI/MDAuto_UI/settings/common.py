@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     'MDAutomation_ETL',
     'copyfpc',
     'nexus',
+    'copymaterial',
 ]
 
 MIDDLEWARE = [
