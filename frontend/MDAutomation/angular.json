@@ -83,10 +83,7 @@
           "builder": "@angular-devkit/build-angular:dev-server",
           "options": {
             "buildTarget": "MDAutomation:build",
-            "proxyConfig": "proxy.conf.json",
-            "ssl": true,
-            "sslKey": "masterdata.key",
-            "sslCert": "masterdata.crt"
+            "proxyConfig": "proxy.conf.json"
           },
           "configurations": {
             "production": {
