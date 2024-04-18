@@ -3,6 +3,7 @@ from django.urls import reverse
 from rest_framework.test import APIClient
 from copyfpc.models import CopyFpcItem
 from django.core.files import File
+from django.contrib.auth.models import User
 
 @pytest.fixture
 def api_client():
@@ -62,6 +63,8 @@ def test_get_item_by_id(api_client, create_copy_fpc_items):
     assert response.data[0]['id'] == item.id
 
 def test_get_item_by_filename(api_client, create_copy_fpc_items):
+    user = User.objects.create_user('testuser', 'testuser@example.com', 'password')
+    api_client.login(username='testuser', password='password')
     item = create_copy_fpc_items[0]
     url = f"{reverse('items')}?filename={item.filename}"
     response = api_client.get(url)
@@ -70,6 +73,8 @@ def test_get_item_by_filename(api_client, create_copy_fpc_items):
     assert response.data[0]['filename'] == item.filename
 
 def test_create_item(api_client, create_copy_fpc_items):
+    user = User.objects.create_user('testuser', 'testuser@example.com', 'password')
+    api_client.login(username='testuser', password='password')
     url = reverse('items')
     data = {
         "title": "Test Item 2",
@@ -98,6 +103,9 @@ def test_create_item(api_client, create_copy_fpc_items):
         )
 )
 def test_successful_file_upload(api_client, create_copy_fpc_items, file_name, result):
+    from django.contrib.auth.models import User
+    user = User.objects.create_user('testuser', 'testuser@example.com', 'password')
+    api_client.login(username='testuser', password='password')
     url = reverse('upload')
     file_path = f'copyfpc/tests/{file_name}'
     with open(file_path, 'rb') as fp:
