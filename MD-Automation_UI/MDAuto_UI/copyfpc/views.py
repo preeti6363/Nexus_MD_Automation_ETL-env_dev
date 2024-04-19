@@ -3,6 +3,7 @@ import threading
 
 from django.conf import settings
 from rest_framework import generics
+from rest_framework import permissions
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -17,6 +18,7 @@ from mda_workflows.business_logic_usecase01 import UseCase01NewFppReplacesOldFpp
 
 class CopyfpcItemListView(APIView):
     serializer_class = CopyFpcItemSerializer
+    permission_classes = [permissions.AllowAny]
 
     def get(self, request, *args, **kwargs):
         queryset = CopyFpcItem.objects.all()
@@ -40,10 +42,12 @@ class CopyfpcItemView(generics.RetrieveUpdateDestroyAPIView):
     queryset = CopyFpcItem.objects.all()
     serializer_class = CopyFpcItemSerializer
     lookup_field = 'pk'
+    permission_classes = [permissions.AllowAny]
 
 
 class FileUploadView(generics.CreateAPIView):
     serializer_class = FileUploadSerializer
+    permission_classes = [permissions.AllowAny]
 
     def create(self, request, *args, **kwargs):
         # Use serializer for initial file handling
@@ -136,6 +140,7 @@ def process_items(queryset, labvantage):
 
 class TriggerCopyfpc(APIView):
     serializer_class = CopyFpcTriggerSerializer
+    permission_classes = [permissions.AllowAny]
 
     def get(self, request, *args, **kwargs):
         queryset = CopyFpcItem.objects.none()
