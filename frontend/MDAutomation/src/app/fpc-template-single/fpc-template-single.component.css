@@ -105,3 +105,12 @@ input[type="file"] {
   font-family: Lato;
   margin-left: 0.5rem;
 }
+
+.button {
+  background-color:#1976d;
+  padding-top: 0px;
+}
+button:hover{
+  background-color:#B7DDF7;
+  padding-top: 0px;
+}

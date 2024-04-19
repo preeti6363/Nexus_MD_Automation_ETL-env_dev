@@ -26,13 +26,13 @@
       <table>
         <tr>
         <td>
-          <button type="button" class="btn btn-primary">
+          <button type="button" style="display:ruby-text">
             <span class="material-symbols-outlined">Download</span>
             <span style="vertical-align: super">Download Template</span>
           </button>
         <td style="text-align: center;">OR</td>
         <td>
-          <button type="button" class="btn btn-primary" (click)="fileInput.click()">
+          <button type="button" style="display:ruby-text" (click)="fileInput.click()">
             <span class="material-symbols-outlined">upload</span>
             <span style="vertical-align: super">Upload template file</span>
             <input #fileInput type="file"
@@ -72,15 +72,16 @@
         </tr>
     </table>
       <footer>
-        <mat-toolbar class="toolbarNav">
-          <button fxFlex type="button" class="btn btn-primary" style="width:10%;vertical-align: middle; margin-left:10px;background-color:darkgrey">
+        <mat-toolbar class="toolbarNav" style="width:95%">
+          <button fxFlex [routerLink]="['/home/fpc']" type="button" class="btn btn-primary"
+                  style="width:10%;vertical-align: middle; margin-left:10px;background-color:darkgrey">
             <span>Back</span>
           </button>
           <span class="spacing"></span>
           <button type="button" class="btn btn-primary" style="width:10%;vertical-align: middle; margin-left:10px;background-color:darkgrey">
             <span>Cancel</span>
           </button>
-          <button fxFlex fxLayoutAlign="flex-end center" type="button" class="btn btn-primary" style="width:10%;vertical-align: middle; margin-left:10px;background-color:darkgrey" [disabled]="!isValidated">
+          <button fxFlex fxLayoutAlign="flex-end center" type="button" class="btn btn-primary" style="width:10%;vertical-align: middle; margin-left:10px;background-color:darkgrey" [disabled]="!validationEnabled()" (click)="onSubmit()">
             <span>Upload</span>
           </button>
         </mat-toolbar>
