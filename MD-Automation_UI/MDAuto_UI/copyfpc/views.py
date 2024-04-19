@@ -30,13 +30,9 @@ class CopyfpcItemListView(APIView):
         return Response(serializer.data, status=200)
 
     def post(self, request, *args, **kwargs):
-        print('In POST')
         serializer = self.serializer_class(data=request.data)
-        print(serializer)
         serializer.is_valid(raise_exception=True)
-        print('2')
         serializer.save()
-        print(3)
         return Response(serializer.data, status=201)
 
 
@@ -108,7 +104,10 @@ class FileUploadView(generics.CreateAPIView):
 
 
 def process_items(queryset, labvantage):
+    print("QS LEN: " + str(len(queryset)))
     for item in queryset:
+        print('\n')
+        print(item.id)
         item.status = 'Running'
         item.save()
         workflow = UseCase01NewFppReplacesOldFpp(
@@ -124,14 +123,15 @@ def process_items(queryset, labvantage):
             change_request_department=item.department,
             labvantage=labvantage
         )
-        run = workflow.run_business_logic()
-        if run.success == True:
-            item.status = 'Success'
+        try:
+            run = workflow.run_business_logic()
+            item.status = 'Success' if run.success else 'Failed'
             item.details = run.message
-        else:
+        except Exception as e:
             item.status = 'Failed'
-            item.details = run.message
-        item.save()
+            item.details = str(e)
+        finally:
+            item.save()
 
 
 class TriggerCopyfpc(APIView):
