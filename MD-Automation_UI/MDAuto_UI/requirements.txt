@@ -30,3 +30,7 @@ azure-identity==1.15.0
 azure-storage-blob==12.19.0
 lxml==5.1.0
 oracledb==2.0.1
+beautifulsoup4==4.12.3
+pytest==8.0.2
+pytest-cov==4.1.0
+pytest-django==4.8.0

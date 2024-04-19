@@ -1,22 +1,39 @@
-import { Component } from '@angular/core';
-import {FormGroup} from '@angular/forms';
+import {Component, Inject} from '@angular/core';
+import {FormGroup, FormsModule} from '@angular/forms';
 import {FileHandle} from '../services/drag.dropdown';
 import {DomSanitizer} from '@angular/platform-browser';
+import {
+  MatDialog,
+  MAT_DIALOG_DATA,
+  MatDialogRef,
+  MatDialogTitle,
+  MatDialogContent,
+  MatDialogActions,
+  MatDialogClose, MatDialogModule,
+} from '@angular/material/dialog';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {MatInputModule} from '@angular/material/input';
+import {MatButtonModule} from '@angular/material/button';
 
+export interface DialogData {
+  animal: string;
+  name: string;
+}
 @Component({
   selector: 'app-fpc-template-single',
   templateUrl: './fpc-template-single.component.html',
   styleUrl: './fpc-template-single.component.css'
 })
 export class FpcTemplateSingleComponent {
+  animal: string;
+  name: string;
   public CompletedTemplate: FormGroup;
   isDisabled=false;
   isValidated=false;
-  name = 'Angular 5';
   files: FileHandle[] = [];
   fileInfo: string;
 
-  constructor(private sanitizer: DomSanitizer) { }
+  constructor(private sanitizer: DomSanitizer, public dialog: MatDialog) { }
 
   filesDropped(files: FileHandle[]): void {
     console.log("file uploaded")
@@ -64,7 +81,23 @@ export class FpcTemplateSingleComponent {
       return `${parseFloat(bytes.toFixed(2))} ${UNITS[index]}`;
     }*/
   }
-  onSubmit() {}
+  onSubmit() {
+    if(!this.isValidated){
+      const dialogRef = this.dialog.open(UploadConfirmationDialog);
+
+      dialogRef.afterClosed().subscribe(result => {
+        console.log(`Dialog result: ${result}`);
+        if(result==true){
+          console.log("Upload file");
+        } else {
+          console.log("Wait for Validation");
+        }
+      });
+
+    } else {
+      console.log("File upload");
+    }
+  }
   validationEnabled(): boolean{
     if(this.files.length == 0){
       return false;
@@ -77,3 +110,11 @@ export class FpcTemplateSingleComponent {
     this.isValidated=true;
   }
 }
+
+@Component({
+  selector: 'upload-confirmation-dialog',
+  templateUrl: 'upload-confirmation-dialog.html',
+  standalone: true,
+  imports: [MatDialogModule, MatButtonModule]
+})
+export class UploadConfirmationDialog {}

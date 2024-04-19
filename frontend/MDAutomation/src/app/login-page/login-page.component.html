@@ -48,7 +48,14 @@
     <!-- <h3 class="center-align">Enter the identifying information of the finished product data you would like to create</h3> -->
       <table class="table-center" fixedLayout="true" table-layout="auto;" width=100%>
         <tr>
-          <td colspan="2" align="center">
+          <td align="right" style="padding-right:40px">
+            <img
+              class="icon"
+              style="height: 64px; width:80px;transform: scale(2)"
+              src="assets/NEXUSLogo.png"
+            />
+          </td>
+          <td align="left" style="padding-left:40px">
             <img
               class="icon"
               style="height: 64px; width:64px;transform: scale(2)"
@@ -67,7 +74,7 @@
           <!--td align="center">
               <label for="username"class="center-block" ><strong>UserName</strong></label>
           </td-->
-          <td align="center">
+          <td align="center" colspan="2">
                 <p><input align="center" type="text" formControlName="username" placeholder="UserName" class="form-control" [ngClass]="(login.controls['username'].invalid && login.controls['username'].touched && login.controls['username'].errors!.required)? 'alert-danger':'defaultStyle'"></p>
                 <!--div *ngIf="login.controls['username'].invalid && login.controls['username'].touched " class="alert alert-danger">
                   <div *ngIf="login.controls['username'].errors!.required">username is required</div>

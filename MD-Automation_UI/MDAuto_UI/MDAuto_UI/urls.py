@@ -35,4 +35,5 @@ urlpatterns = [
     path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('api/copyfpc/', include('copyfpc.urls')),
     path('api/nexus/', include('nexus.urls')),
+    path('api/copymaterial/', include('copymaterial.urls')),
 ]

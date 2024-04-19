@@ -3,40 +3,45 @@ import pandas as pd
 import json
 import sys
 import time
-sys.path.append('services')
+# sys.path.append('services')
 
-import services.labvantage as LabVantage
-import services.models as M
-import services.config as C
-import services.enovia as Enovia
+# import services.labvantage as LabVantage
+import mda_workflows.services.models as M
+
+
+# import services.config as C
+# import services.enovia as Enovia
 
 class UseCase02LocalizeMaterial:
     def __init__(self
-        ,productid
-        ,enoviaproductrevision
-        ,sourcesite
-        ,targetsite
-        ,changerequestid
-        ,catagoryid
-        ,productvariant_typeofwork
-        ,productvariant_autobatchapproval # Must be either "Y" or "N"
-        ,productvariant_distributionregion # Must be in valid list, check database for changes: Asia, EMEA, Greater China, GLOBAL, AMA, Latin America, North America, Western Europe
-        ,final_version_status_spec # Must be either "P" or "C"
-        ,final_version_status_sampling_plan # Must be either "P" or "C"
-        ,mdma_config
-        ,testrun=False
-        ):
+                 , productid
+                 , enoviaproductrevision
+                 , sourcesite
+                 , targetsite
+                 , changerequestid
+                 , catagoryid
+                 , productvariant_typeofwork
+                 , productvariant_autobatchapproval  # Must be either "Y" or "N"
+                 , productvariant_distributionregion
+                 # Must be in valid list, check database for changes: Asia, EMEA, Greater China, GLOBAL, AMA, Latin America, North America, Western Europe
+                 , final_version_status_spec  # Must be either "P" or "C"
+                 , final_version_status_sampling_plan  # Must be either "P" or "C"
+                 # ,mdma_config
+                 , labvantage
+                 , enovia
+                 , testrun=False
+                 ):
 
         # Initialize Class Variables
         self.productid = productid
         self.productrevision = enoviaproductrevision
-        
+
         self.sourcesite = sourcesite
         self.targetsite = targetsite
-        
+
         self.changerequestid = changerequestid
         self.catagoryid = catagoryid
-        
+
         self.productvariant_typeofwork = productvariant_typeofwork
         self.productvariant_distributionregion = productvariant_distributionregion
 
@@ -44,38 +49,45 @@ class UseCase02LocalizeMaterial:
         self.final_version_status_spec = final_version_status_spec
         self.final_version_status_sampling_plan = final_version_status_sampling_plan
 
-        self.mdma_config = mdma_config
+        # self.mdma_config = mdma_config
 
         # Categories SDCIDs, are the SDCIDs that are checked / created for Category.
-        self.category_sdcids = ['Product','LV_SamplingPlan','LV_ProdVariant','SpecSDC']
+        self.category_sdcids = ['Product', 'LV_SamplingPlan', 'LV_ProdVariant', 'SpecSDC']
 
         # Log Variables for this class
         self.log = M.Log()
-        self.log.environment = mdma_config.environment
+        self.log.environment = 'non-production'
         self.log.module_name = 'business_logic_usecase02.py'
         self.log.class_name = 'UseCase02LocalizeMaterial'
 
         # Create an instance of the LabVantage Services Class: NOTE: Remember to Close the connection when done.
-        self.LV = LabVantage.Services(mdma_config=mdma_config)
+        # self.LV = LabVantage.Services(mdma_config=mdma_config)
+        self.LV = labvantage
+
+        self.enovia = enovia
 
         # Create Category if it doesn't Exist
-        sdcids = ['Product','LV_ProdVariant','LV_SamplingPlan','SpecSDC']
+        sdcids = ['Product', 'LV_ProdVariant', 'LV_SamplingPlan', 'SpecSDC']
         if catagoryid:
             self.LV.create_categories_if_not_existing(catagoryid, sdcids, changerequestid, targetsite)
 
         # Fetches the Valid Supplier Site IDs from Enovia.
-        self.enovia_target_site_supplierids = [] 
+        self.enovia_target_site_supplierids = []
         if not testrun:
-            self.enovia_target_site_supplierids = self.get_envoia_supplierids_for_target_site(self.productid, self.productrevision, self.targetsite)
+            self.enovia_target_site_supplierids = self.get_envoia_supplierids_for_target_site(self.productid,
+                                                                                              self.productrevision,
+                                                                                              self.targetsite)
+
+        print('Object Created')
 
     def get_envoia_supplierids_for_target_site(self, productid, enoviaproductrevision, site):
-        E = Enovia.Enovia(self.mdma_config)
+        E = self.enovia  # = Enovia.Enovia(self.mdma_config)
         supplierids = E.fetch_suppliers_for_site(productid, enoviaproductrevision, site)
         print('Successfully got supplier')
         return supplierids
 
     def run_businesslogic(self):
-        
+
         log = self.log
         log.method_name = self.run_businesslogic.__name__
 
@@ -119,14 +131,16 @@ class UseCase02LocalizeMaterial:
         if not sublog.success: return sublog
 
         sublog = self.verify_product_variants(self.productid, self.targetsite)
-        if sublog.success: 
+        if sublog.success:
             sublog.success = False
             return sublog
 
         sublog = self.verify_productrevision(self.productid, self.productrevision)
         if not sublog.success: return sublog
 
-        sublog, samplingplanid, samplingplanversionid = self.verify_sampling_plan_for_source_site(self.productid, self.productrevision, self.sourcesite)
+        sublog, samplingplanid, samplingplanversionid = self.verify_sampling_plan_for_source_site(self.productid,
+                                                                                                  self.productrevision,
+                                                                                                  self.sourcesite)
         if not sublog.success: return sublog
 
         sublog = self.verify_department(self.sourcesite)
@@ -141,15 +155,17 @@ class UseCase02LocalizeMaterial:
 
         # Tests to ensure no valid record exists for target site.
         sublog, df = self.verify_spec_for_site(self.productid, self.productrevision, self.targetsite)
-        if sublog.success: 
+        if sublog.success:
             sublog.success = False
             return sublog
 
-        sublog = self.verify_sampling_plan_multi_spec(self.productid, self.sourcesite, self.final_version_status_sampling_plan, self.final_version_status_spec)
-        if not sublog.success: 
+        sublog = self.verify_sampling_plan_multi_spec(self.productid, self.sourcesite,
+                                                      self.final_version_status_sampling_plan,
+                                                      self.final_version_status_spec)
+        if not sublog.success:
             return sublog
 
-        sublog = self.verify_enovia_mepsep(self.productid,self.productrevision)
+        sublog = self.verify_enovia_mepsep(self.productid, self.productrevision)
         if not sublog.success: return sublog
 
         sublog = self.verify_suppliers_are_in_labvantage(self.enovia_target_site_supplierids)
@@ -175,7 +191,7 @@ class UseCase02LocalizeMaterial:
 
         # Define Variables for dataframe/s.
 
-        currentstateid = 'Unqualified'       
+        currentstateid = 'Unqualified'
         productionsiteaddressid = self.targetsite
         productionsiteaddresstype = 'Organization'
         prodvariantdesc = f'{self.productid} Common {self.targetsite}'
@@ -194,27 +210,29 @@ class UseCase02LocalizeMaterial:
             # Create Product Variant for specific supplier.
             response = self.LV.create_product_variant_v2(
                 currentstateid=currentstateid
-                ,productionsiteaddressid=productionsiteaddressid
-                ,productionsiteaddresstype=productionsiteaddresstype
-                ,prodvariantdesc=prodvariantdesc
-                ,prodvarianttype=prodvarianttype
-                ,prodvariantruleid=prodvariantruleid
-                ,samplingplanid=samplingplanid
-                ,supplieraddressid=supplieraddressid
-                ,productid=productid
-                ,productversionid=productversionid
-                ,u_autoreleaseflag=u_autoreleaseflag
-                ,u_typeofwork=u_typeofwork
-                ,checkinsdiflag=checkinsdiflag
+                , productionsiteaddressid=productionsiteaddressid
+                , productionsiteaddresstype=productionsiteaddresstype
+                , prodvariantdesc=prodvariantdesc
+                , prodvarianttype=prodvarianttype
+                , prodvariantruleid=prodvariantruleid
+                , samplingplanid=samplingplanid
+                , supplieraddressid=supplieraddressid
+                , productid=productid
+                , productversionid=productversionid
+                , u_autoreleaseflag=u_autoreleaseflag
+                , u_typeofwork=u_typeofwork
+                , checkinsdiflag=checkinsdiflag
             )
             new_prodvarientid = response.json()['output']['newkeyid1']
 
             # Check out product variant.
-            response = self.LV.checkout_changelog(sdcid='LV_ProdVariant', keyid1=new_prodvarientid, departmentid=self.targetsite)
+            response = self.LV.checkout_changelog(sdcid='LV_ProdVariant', keyid1=new_prodvarientid,
+                                                  departmentid=self.targetsite)
             changlogid = response.json()['output']['changelogid']
 
             # Add info to Product Variant Change Log
-            self.LV.edit_changelog(keyid1=changlogid, changerequestid=self.changerequestid, securitydepartment=self.targetsite)
+            self.LV.edit_changelog(keyid1=changlogid, changerequestid=self.changerequestid,
+                                   securitydepartment=self.targetsite)
 
             # Add a Category Item
             if self.catagoryid:
@@ -237,14 +255,15 @@ class UseCase02LocalizeMaterial:
         log.method_name = self.update_samplingplan.__name__
 
         # IDENTIFY THE SAMPLING PLAN
-        sublog, samplingplanid, samplingplanversionid = self.verify_sampling_plan_for_source_site(productid=self.productid, productrevision=self.productrevision, site=self.sourcesite)
-        print('SAMPLING PLAN ID:',samplingplanid, 'SAMPLINGPLAN VERSION', samplingplanversionid)
+        sublog, samplingplanid, samplingplanversionid = self.verify_sampling_plan_for_source_site(
+            productid=self.productid, productrevision=self.productrevision, site=self.sourcesite)
+        print('SAMPLING PLAN ID:', samplingplanid, 'SAMPLINGPLAN VERSION', samplingplanversionid)
 
         # COPY THE SAMPLEING PLAN.
         new_samplingplanid = f'{self.productid}_Common_{self.targetsite}'
 
         response = self.LV.copy_sampling_plan_use_case_02(
-            old_sampling_plan_id=samplingplanid, 
+            old_sampling_plan_id=samplingplanid,
             old_sampling_plan_version_id=samplingplanversionid,
             new_sampling_plan_id=new_samplingplanid,
             security_department=self.targetsite,
@@ -256,7 +275,8 @@ class UseCase02LocalizeMaterial:
             return log
 
         # CHECK OUT THE NEW SAMPLING PLAN:
-        response = self.LV.checkout_changelog(sdcid='LV_SamplingPlan', keyid1=new_samplingplanid, keyid2='1', departmentid=self.targetsite, changerequestid=self.changerequestid)
+        response = self.LV.checkout_changelog(sdcid='LV_SamplingPlan', keyid1=new_samplingplanid, keyid2='1',
+                                              departmentid=self.targetsite, changerequestid=self.changerequestid)
         if not response.ok:
             log.success = False
             log.message = response.text
@@ -264,10 +284,11 @@ class UseCase02LocalizeMaterial:
         changelogid = response.json()['output']['changelogid']
 
         # REMOVE SPEC/S FROM THE SAMPLING PLAN.  THEN ADD NEW SPECS.
-        df = self.LV.get_sampling_plan_specs(s_samplingplanid=new_samplingplanid, s_samplingplanversionid='1') # NOTE: versionid should always be 1, as we are created it for the first time.
+        df = self.LV.get_sampling_plan_specs(s_samplingplanid=new_samplingplanid,
+                                             s_samplingplanversionid='1')  # NOTE: versionid should always be 1, as we are created it for the first time.
         print('TROUBLE SHOOTING...')
         for index, row in df.iterrows():
-            print('INDEX',index)
+            print('INDEX', index)
             old_spec_s_samplingplanitemno = row['s_samplingplanitemno']
             old_specid = str(row['itemkeyid1'])
             new_specid = old_specid.replace(f'_{self.sourcesite}', f'_{self.targetsite}')
@@ -277,32 +298,32 @@ class UseCase02LocalizeMaterial:
 
             # Get Sampling Plan Spec Details, before deleteing the spec.  As these will be needed when adding the new spec.
             df_details = self.LV.get_sampling_plan_spec_details(
-                s_samplingplanid=new_samplingplanid, 
-                s_samplingplanversionid=new_s_samplingplanversionid, 
+                s_samplingplanid=new_samplingplanid,
+                s_samplingplanversionid=new_s_samplingplanversionid,
                 specid=old_specid)
             samplingplan_spec_details = df_details['s_samplingplandetailno'].tolist()
             print('**** SAMPLING PLAN SPEC DETAILS LIST ****', samplingplan_spec_details)
 
             # DELETE OLD SPEC
             response = self.LV.delete_sampling_plan_detail_spec(
-                s_samplingplanid=new_samplingplanid, 
-                s_samplingplanversionid=new_s_samplingplanversionid, 
+                s_samplingplanid=new_samplingplanid,
+                s_samplingplanversionid=new_s_samplingplanversionid,
                 s_samplingplanitemno=old_spec_s_samplingplanitemno)
             if not response.ok:
                 log.success = False
                 log.message = response.text
                 return log
 
-            new_spec_s_samplingplanitemno = old_spec_s_samplingplanitemno 
-            print('SAMPLING PLAN ITEM NUMBER',new_spec_s_samplingplanitemno)          
+            new_spec_s_samplingplanitemno = old_spec_s_samplingplanitemno
+            print('SAMPLING PLAN ITEM NUMBER', new_spec_s_samplingplanitemno)
             # time.sleep(1)
             response = self.LV.add_sampling_plan_detail_spec(
-                s_samplingplanid=new_samplingplanid, 
-                s_samplingplanversionid=new_s_samplingplanversionid, 
-                s_samplingplanitemno = new_spec_s_samplingplanitemno,
-                specid=new_specid, 
-                specversionid='C', 
-                checkinsdiflag = 'N')
+                s_samplingplanid=new_samplingplanid,
+                s_samplingplanversionid=new_s_samplingplanversionid,
+                s_samplingplanitemno=new_spec_s_samplingplanitemno,
+                specid=new_specid,
+                specversionid='C',
+                checkinsdiflag='N')
             if not response.ok:
                 log.success = False
                 log.message = response.text
@@ -310,9 +331,9 @@ class UseCase02LocalizeMaterial:
 
             # UPDATE NEWLY ADDED SPEC WITH THE DETAILS (CHECK BOXES)
             response = self.LV.set_sampling_plan_detail_spec_checkbox(
-                s_samplingplanid=new_samplingplanid, 
-                s_samplingplanversionid=new_s_samplingplanversionid, 
-                specid=new_specid, 
+                s_samplingplanid=new_samplingplanid,
+                s_samplingplanversionid=new_s_samplingplanversionid,
+                specid=new_specid,
                 s_samplingplandetailnos_list=samplingplan_spec_details)
             if not response.ok:
                 log.success = False
@@ -321,12 +342,12 @@ class UseCase02LocalizeMaterial:
 
             # MOVE THE SPEC TO USER POSITION ON (ON THE TO OF THE LIST) # NOTE: Sometimes the useresquence shows up as null, and have to use EditSDIDetail to set it to 1.
             response = self.LV.set_sampling_plan_detail_spec_to_top(
-                s_samplingplanid=new_samplingplanid, 
-                s_samplingplanversionid=new_s_samplingplanversionid, 
-                s_samplingplanitemno = new_spec_s_samplingplanitemno,
+                s_samplingplanid=new_samplingplanid,
+                s_samplingplanversionid=new_s_samplingplanversionid,
+                s_samplingplanitemno=new_spec_s_samplingplanitemno,
                 specid=new_specid,
-                usersequence=f'{index+1}'
-                )
+                usersequence=f'{index + 1}'
+            )
             if not response.ok:
                 log.success = False
                 log.message = response.text
@@ -342,7 +363,8 @@ class UseCase02LocalizeMaterial:
 
         # PROMOTE SAMPLING PLAN TO CURRENT (IF TRIGGERED BY INPUT)
         if self.final_version_status_sampling_plan == 'C':
-            self.LV.set_sampling_plan_version_to_current(s_samplingplanid=new_samplingplanid, s_samplingplanversionid=new_s_samplingplanversionid)
+            self.LV.set_sampling_plan_version_to_current(s_samplingplanid=new_samplingplanid,
+                                                         s_samplingplanversionid=new_s_samplingplanversionid)
 
         # CHECK IN THE NEW SAMPLING PLAN:
         response = self.LV.checkin_changelog(changelogid)
@@ -365,16 +387,17 @@ class UseCase02LocalizeMaterial:
             specid = row['specid']
             specversionid = row['specversionid']
 
-            print('SPECID:',specid, 'SPECVERSIONID:',specversionid)
+            print('SPECID:', specid, 'SPECVERSIONID:', specversionid)
             if not sublog.success: return sublog
-            
+
             # COPY the spec & Edit it updating the specid, security department, and land the record in "C" versionstatus.
-            sublog, new_specid = self.update_spec_copy(specid, specversionid, self.targetsite, self.productid, self.targetsite, self.sourcesite)
+            sublog, new_specid = self.update_spec_copy(specid, specversionid, self.targetsite, self.productid,
+                                                       self.targetsite, self.sourcesite)
             if not sublog.success: return sublog
 
             if self.catagoryid:
                 sublog = self.update_spec_data(new_specid, '1', self.targetsite, self.catagoryid)
-            else: 
+            else:
                 sublog = self.update_spec_data(new_specid, '1', self.targetsite)
             if not sublog.success: return sublog
 
@@ -382,7 +405,7 @@ class UseCase02LocalizeMaterial:
         log.success = True
         return log
 
-    def update_spec_copy(self,specid, specversionid, newsite, productid, new_site, old_site):
+    def update_spec_copy(self, specid, specversionid, newsite, productid, new_site, old_site):
         # COPY the spec updating:
         # - the Specification (specid) with the targetsite
         # - the Security Department with the targetsite.
@@ -394,8 +417,8 @@ class UseCase02LocalizeMaterial:
         new_specid = specid.replace(f'_{old_site}', f'_{new_site}')
 
         # Copy the spec.
-        response = self.LV.copy_spec(old_specid=specid, old_specversionid=specversionid, 
-        new_specid=new_specid, new_securitydepartment=new_site)
+        response = self.LV.copy_spec(old_specid=specid, old_specversionid=specversionid,
+                                     new_specid=new_specid, new_securitydepartment=new_site)
 
         details = response.json()
         print(details)
@@ -415,10 +438,10 @@ class UseCase02LocalizeMaterial:
 
         # Check Out the record
         response = self.LV.checkout_changelog(
-            sdcid='SpecSDC', 
-            keyid1=specid, 
-            keyid2=specversionid, 
-            departmentid=str(site), 
+            sdcid='SpecSDC',
+            keyid1=specid,
+            keyid2=specversionid,
+            departmentid=str(site),
             changerequestid=self.changerequestid)
         if not response.ok:
             log.success = False
@@ -434,7 +457,7 @@ class UseCase02LocalizeMaterial:
                 log.success = False
                 log.message = response.text
                 return log
-                
+
         # Promote the spec record to C Version Status.
         if self.final_version_status_spec == 'C':
             response = self.LV.set_spec_version_to_current(specid=specid, specversionid=specversionid)
@@ -442,14 +465,14 @@ class UseCase02LocalizeMaterial:
                 log.success = False
                 log.message = response.text
                 return log
-            
+
         # Check in the record
         response = self.LV.checkin_changelog(changelogid)
         if not response.ok:
             log.success = False
             log.message = response.text
             return log
-            
+
         log.success = True
         return log
 
@@ -458,9 +481,9 @@ class UseCase02LocalizeMaterial:
         log.method_name = self.verify_change_request.__name__
 
         df = self.LV.get_change_request(changerequestid=changerequestid)
-        
+
         # Verify that exactly one record was returned that is either 'In Process' or 'Approved' versionstatus.
-        df = df[(df['changerequeststatus']=='In Progress') | (df['changerequeststatus']=='Approved')]
+        df = df[(df['changerequeststatus'] == 'In Progress') | (df['changerequeststatus'] == 'Approved')]
         records = df.shape[0]
 
         # Passes if exactly one record is returned.
@@ -503,10 +526,10 @@ class UseCase02LocalizeMaterial:
         log.method_name = self.verify_enovia_mepsep.__name__
 
         supplierids = self.enovia_target_site_supplierids
-        
+
         # Passes if at least exactly one supplierid.
         log.message = f'{len(supplierids)} valid Supplier IDs found in Enovia for GCAS={productid}.{enoviaproductrevision} with an Approved PQR in either the MEP or SEP'
-        print('SUPPLIER COUNT',len(supplierids))
+        print('SUPPLIER COUNT', len(supplierids))
         if len(supplierids) > 0:
             log.success = True
             return log
@@ -519,26 +542,26 @@ class UseCase02LocalizeMaterial:
         log.method_name = self.verify_inputs.__name__
 
         # Type of Work
-        if self.productvariant_typeofwork not in ['GxP','Non-GxP', 'Non-GxP with Approval']:
+        if self.productvariant_typeofwork not in ['GxP', 'Non-GxP', 'Non-GxP with Approval']:
             log.message = f'productvariant_typeofwork of {self.productvariant_typeofwork} not in ["GxP","Non-GxP", "Non-GxP with Approval"]'
             log.success = False
             return log
 
         # Auto Batch Release
         self.auto_batch_release = self.auto_batch_release[0].upper()
-        if self.auto_batch_release not in ['Y','N']:
+        if self.auto_batch_release not in ['Y', 'N']:
             log.message = f'auto_batch_release of {self.auto_batch_release} not in ["Y","N"]'
             log.success = False
             return log
 
         # Final Version Status of Spec
-        if self.final_version_status_spec not in ['P','C']:
+        if self.final_version_status_spec not in ['P', 'C']:
             log.message = f'final_version_status_spec of {self.final_version_status_spec} not in ["P","C"]'
             log.success = False
             return log
 
         # Final Version Status of Sampling Plan
-        if self.final_version_status_sampling_plan not in ['P','C']:
+        if self.final_version_status_sampling_plan not in ['P', 'C']:
             log.message = f'final_version_status_sampling_plan of {self.final_version_status_sampling_plan} not in ["P","C"]'
             log.success = False
             return log
@@ -575,7 +598,7 @@ class UseCase02LocalizeMaterial:
             log.success = False
             log.message = f'Could not find any products with provided parameters.'
             return log, None, None
-        
+
         records = df.shape[0]
         samplingplanid = df.iloc[0]['samplingplanid']
         samplingplanversionid = df.iloc[0]['samplingplanversionid']
@@ -614,7 +637,6 @@ class UseCase02LocalizeMaterial:
                 log.success = False
                 return log
 
-
         log.message = f'Enovia Supplier IDs {supplierids} were found in LabVantage Address table'
         log.success = True
         return log
@@ -628,12 +650,13 @@ class UseCase02LocalizeMaterial:
             WHERE s_productid = '{productid}'
             AND versionstatus in ('C','P')
         """.format(productid=productid)
-        
+
         df = self.LV.query_oracle_to_df(sql)
         records = df.shape[0]
 
         # Passes if at least one record is returned.
-        log.message = '{n} valid product records found for productid={productid} and versionstatus in [C,P].'.format(n=records, productid=productid)
+        log.message = '{n} valid product records found for productid={productid} and versionstatus in [C,P].'.format(
+            n=records, productid=productid)
         if records > 0:
             log.success = True
             return log
@@ -655,7 +678,7 @@ class UseCase02LocalizeMaterial:
             AND u_revisionnumber = '{u_revisionnumber}'
             AND versionstatus in ('C','P')
         """
-        
+
         df = self.LV.query_oracle_to_df(sql)
         records = df.shape[0]
 
@@ -678,13 +701,13 @@ class UseCase02LocalizeMaterial:
             FROM LV_SENSORY_PROD.s_prodvariant pv
             WHERE pv.samplingplanid like ('{productid}%{site}')
         """
-        
+
         df = self.LV.query_oracle_to_df(sql)
         records = df.shape[0]
-        
+
         # Passes if at least one record is returned.
         log.message = f'{str(records)} Product Variant Records with Sampling Reference found for Site={site}'
-      
+
         if records > 0:
             log.success = True
             return log
@@ -727,7 +750,7 @@ class UseCase02LocalizeMaterial:
     def verify_spec_for_site(self, productid, productrevision, site, prodverstat='C', spverstat='C', specverstat='C'):
         log = self.log
         log.method_name = self.verify_spec_for_site.__name__
-        
+
         sql = f"""
             -- Product in version status "C".
             WITH cteProduct AS (
@@ -778,7 +801,7 @@ class UseCase02LocalizeMaterial:
 
         df = self.LV.query_oracle_to_df(sql)
         records = df.shape[0]
-        print('SPEC RECORDS:',records)
+        print('SPEC RECORDS:', records)
 
         # Passes if exactly one record is returned.
         log.message = f'{records} valid spec records found for productid={productid} site={site}.'
@@ -789,6 +812,7 @@ class UseCase02LocalizeMaterial:
             log.success = False
             return log, pd.DataFrame()
 
+
 class MdmaTest:
     def __init__(self, mdma_config):
         self.LV = LabVantage.Services(mdma_config=mdma_config)
@@ -797,7 +821,7 @@ class MdmaTest:
 
     def test_identify_records_for_testing(self, productid):
         print('Identifing records for testing...')
-        
+
         # Get the product and revision
         sql = f"""
             SELECT *
@@ -836,15 +860,17 @@ class MdmaTest:
         sites = list(set(mepsep_sites) - set(spec_sites))
         sites = list(set(sites).intersection(lv_sites))
         sites.sort()
-        print('NEW SITES WITH SUPPLIERS:',sites)
+        print('NEW SITES WITH SUPPLIERS:', sites)
+
 
 if __name__ == '__main__':
     mdma_config = C.MdmaConfig()
-    print('ENVIRONMENT',mdma_config.environment)
+    print('ENVIRONMENT', mdma_config.environment)
 
     if False:
         TEST = MdmaTest(mdma_config)
-        TEST.test_identify_records_for_testing('13045251')  # JF 6/8: XML Parsing failing on 10045991.  Need to investigate in the future.
+        TEST.test_identify_records_for_testing(
+            '13045251')  # JF 6/8: XML Parsing failing on 10045991.  Need to investigate in the future.
 
     elif True:
 
@@ -858,19 +884,19 @@ if __name__ == '__main__':
             changerequestid = 'CR-20230224-00001'
 
         UC = UseCase02LocalizeMaterial(
-            productid = '13045251'
-            ,enoviaproductrevision = '012'
-            ,sourcesite = '4811' #'2667'
-            ,targetsite = '0386'
-            ,changerequestid = changerequestid
-            ,catagoryid = 'MDMA Category Test'
-            ,productvariant_typeofwork = 'Non-GxP'
-            ,productvariant_autobatchapproval='N' # Must be either "Y" or "N"
-            ,productvariant_distributionregion=''
-            ,final_version_status_spec = 'P' # Must be either "P" or "C"
-            ,final_version_status_sampling_plan = 'P' # Must be either "P" or "C"
-            ,mdma_config=mdma_config
-        )    
+            productid='13045251'
+            , enoviaproductrevision='012'
+            , sourcesite='4811'  # '2667'
+            , targetsite='0386'
+            , changerequestid=changerequestid
+            , catagoryid='MDMA Category Test'
+            , productvariant_typeofwork='Non-GxP'
+            , productvariant_autobatchapproval='N'  # Must be either "Y" or "N"
+            , productvariant_distributionregion=''
+            , final_version_status_spec='P'  # Must be either "P" or "C"
+            , final_version_status_sampling_plan='P'  # Must be either "P" or "C"
+            , mdma_config=mdma_config
+        )
         LV = LabVantage.Services(mdma_config=mdma_config)
 
         log = UC.run_businesslogic()
@@ -878,22 +904,17 @@ if __name__ == '__main__':
 
         if log.success:
             import services.test_scripts.usecase002
+
             UC2TEST = services.test_scripts.usecase002.TestScripts02(
                 productid=UC.productid
-                ,enoviaproductrevision=UC.productrevision
-                ,sourcesite=UC.sourcesite
-                ,targetsite = UC.targetsite
-                ,changerequestid = UC.changerequestid
-                ,catagoryid = UC.catagoryid
-                ,productvariant_typeofwork = UC.productvariant_typeofwork
-                ,auto_batch_release = UC.auto_batch_release
-                ,final_version_status_spec = UC.final_version_status_spec
-                ,final_version_status_sampling_plan = UC.final_version_status_sampling_plan
-                ,mdma_config = mdma_config
+                , enoviaproductrevision=UC.productrevision
+                , sourcesite=UC.sourcesite
+                , targetsite=UC.targetsite
+                , changerequestid=UC.changerequestid
+                , catagoryid=UC.catagoryid
+                , productvariant_typeofwork=UC.productvariant_typeofwork
+                , auto_batch_release=UC.auto_batch_release
+                , final_version_status_spec=UC.final_version_status_spec
+                , final_version_status_sampling_plan=UC.final_version_status_sampling_plan
+                , mdma_config=mdma_config
             )
-
-
-
-
-
-

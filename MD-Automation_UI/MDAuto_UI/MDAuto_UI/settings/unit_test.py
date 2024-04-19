@@ -1,0 +1,48 @@
+# Settings for Development environment
+
+from MDAuto_UI.settings.common import *
+
+import sys
+import os
+DEBUG = False
+ALLOWED_HOSTS = ['*']
+# print('In deve',MD_Load_Key.token_auth)
+
+etl_path = os.path.abspath('..\\..\\ /').rstrip(" ")
+fpm_path = os.path.abspath("{}nexus-fpm-Dev-0.0\\App".format(etl_path))
+django_path = os.path.abspath("{}MD-Automation_UI\\MDAuto_UI\\MDAuto".format(etl_path))
+
+sys.path = ['', etl_path, fpm_path, django_path] + sys.path
+# etl_path = os.path.abspath('..\\..\\ /').rstrip(" ")
+# fpm_path = os.path.abspath("{}nexus-fpm-Dev-0.0\\App".format(etl_path))
+# django_path = os.path.abspath("{}MD-Automation_UI\\MDAuto_UI\\MDAuto".format(etl_path))
+# sys.path = ['', etl_path, fpm_path, django_path] + sys.path
+
+MIDDLEWARE = [
+    'corsheaders.middleware.CorsMiddleware',
+    'django.middleware.security.SecurityMiddleware',
+    'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.middleware.common.CommonMiddleware',
+    'django.middleware.csrf.CsrfViewMiddleware',
+    'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'django.contrib.messages.middleware.MessageMiddleware',
+    'django.middleware.clickjacking.XFrameOptionsMiddleware',
+]
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SECURE_SSL_REDIRECT=False  # Has to be False for unit tests
+ACCOUNT_DEFAULT_HTTP_PROTOCOL = "https"
+CORS_ALLOW_ALL_ORIGINS = True
+
+# DB CREDENTIALS
+default = CONFIG.mssql_secret
+ora = CONFIG.nexus_secret
+
+# https://docs.djangoproject.com/en/3.1/ref/settings/#databases
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': 'mytestdatabase'
+    }
+}
