@@ -1,31 +1,39 @@
 Time Stamp,Step,Description,Expected Result,Actual Result,Test Result,Test Result Detail
-2024-01-05 14:10:21,INPUT,new_fpp_gcas,,MDDR0612,,
-2024-01-05 14:10:21,INPUT,new_fpp_revision,,001,,
-2024-01-05 14:10:21,INPUT,is_new_fpp_in_controlled_release,,N,,
-2024-01-05 14:10:21,INPUT,new_fpp_final_status,,C,,
-2024-01-05 14:10:21,INPUT,old_fpp_gcas,,10275929,,
-2024-01-05 14:10:21,INPUT,old_fpp_revision,,001,,
-2024-01-05 14:10:21,INPUT,is_old_fpp_in_controlled_release,,N,,
-2024-01-05 14:10:21,INPUT,change_request_id,,CR-20230202-00001,,
-2024-01-05 14:10:21,INPUT,change_request_department,,9023,,
-2024-01-05 14:10:21,INPUT,categoryid,,MDMA0609_Category,,
-2024-01-05 14:10:21,STEP 0,Log into Oracle Server,Engine(oracle+oracledb://LV_RO_All,Engine(oracle+oracledb://LV_RO_All:***@azl-nxdh401.int.pg.com:1524/NXSBD401),PASS,"PASS: The expected value of ""Engine(oracle+oracledb://LV_RO_All"" is in the actual value of ""Engine(oracle+oracledb://LV_RO_All:***@azl-nxdh401.int.pg.com:1524/NXSBD401) FOR Connection Information"
-2024-01-05 14:10:22,STEP 1a,Verify Product Updates: Exactly One Record Returned.,1,1,PASS,"PASS: The expected value of ""1"" matches the actual value of ""1"" FOR MDDR0612 version 001"
-2024-01-05 14:10:22,STEP 1b,Verify Product Updates: Record is in C Version Status.,C,C,PASS,"PASS: The expected value of ""C"" matches the actual value of ""C"" FOR MDDR0612 version 001"
-2024-01-05 14:10:23,STEP 2a,Verify Product Change Log Updates: Correct Change Request,CR-20230202-00001,CR-20230202-00001,PASS,"PASS: The expected value of ""CR-20230202-00001"" matches the actual value of ""CR-20230202-00001"" FOR CL-20240105-00007"
-2024-01-05 14:10:23,STEP 2b,Verify Product Change Log Updates: Checked In,Checked In,Checked In,PASS,"PASS: The expected value of ""Checked In"" matches the actual value of ""Checked In"" FOR CL-20240105-00007"
-2024-01-05 14:10:23,STEP 2c,Verify Product Change Log Updates: Security Department Matches that of Old FPP,9023,9023,PASS,"PASS: The expected value of ""9023"" matches the actual value of ""9023"" FOR CL-20240105-00007"
-2024-01-05 14:10:23,STEP 2d,Verify Product Change Log Updates: Security Department Check Out,9023,9023,PASS,"PASS: The expected value of ""9023"" matches the actual value of ""9023"" FOR CL-20240105-00007"
-2024-01-05 14:10:23,STEP 3a,Verify Product Category: Exactly One Category Record,1,1,PASS,"PASS: The expected value of ""1"" matches the actual value of ""1"" FOR "
-2024-01-05 14:10:23,STEP 3b,Verify Product Category: Correct Category,MDMA0609_Category,MDMA0609_Category,PASS,"PASS: The expected value of ""MDMA0609_Category"" matches the actual value of ""MDMA0609_Category"" FOR "
-2024-01-05 14:10:24,STEP 4a (9023),Verify Product Variant Updates: Exactly One Catgegory Record,1,1,PASS,"PASS: The expected value of ""1"" matches the actual value of ""1"" FOR "
-2024-01-05 14:10:24,STEP 4b (9023),Verify Product Variant Updates: Correct Sampling Plan ID,MDDR0612_Common_9023,MDDR0612_Common_9023,PASS,"PASS: The expected value of ""MDDR0612_Common_9023"" matches the actual value of ""MDDR0612_Common_9023"" FOR "
-2024-01-05 14:10:24,STEP 4c (9023),"Verify Product Variant Updates: Links to ""Current"" Sampling Plan",None,None,PASS,"PASS: The expected value of ""None"" matches the actual value of ""None"" FOR "
-2024-01-05 14:10:24,STEP 5a (9023),Verify Product Variant Change Log Updates: Correct Change Request,CR-20230202-00001,CR-20230202-00001,PASS,"PASS: The expected value of ""CR-20230202-00001"" matches the actual value of ""CR-20230202-00001"" FOR CL-20240105-00006"
-2024-01-05 14:10:24,STEP 5b (9023),Verify Product Variant Change Log Updates: Checked In,Checked In,Checked In,PASS,"PASS: The expected value of ""Checked In"" matches the actual value of ""Checked In"" FOR CL-20240105-00006"
-2024-01-05 14:10:24,STEP 5c (9023),Verify Product Variant Change Log Updates: Security Department Matches that of Old FPP,9023,9023,PASS,"PASS: The expected value of ""9023"" matches the actual value of ""9023"" FOR CL-20240105-00006"
-2024-01-05 14:10:24,STEP 5d (9023),Verify Product Variant Change Log Updates: Security Department Check Out,9023,9023,PASS,"PASS: The expected value of ""9023"" matches the actual value of ""9023"" FOR CL-20240105-00006"
-2024-01-05 14:10:25,STEP 6a (9023),Verify Product Variant Category: Exactly One Catgegory Record,1,1,PASS,"PASS: The expected value of ""1"" matches the actual value of ""1"" FOR "
-2024-01-05 14:10:25,STEP 6b (9023),Verify Product Variant Category: Correct Category,MDMA0609_Category,MDMA0609_Category,PASS,"PASS: The expected value of ""MDMA0609_Category"" matches the actual value of ""MDMA0609_Category"" FOR "
-2024-01-05 14:10:25,STEP 7a (9023),There is a change log change request on each category,3,3,PASS,"PASS: The expected value of ""3"" matches the actual value of ""3"" FOR "
-2024-01-05 14:10:25,SUMMARY,Summary of the Results,,,PASS,PASSES=19; FAILS=0
+2024-04-22 14:04:34,INPUT,new_fpp_gcas,,MDA2_20240422140431,,
+2024-04-22 14:04:34,INPUT,new_fpp_revision,,001,,
+2024-04-22 14:04:34,INPUT,is_new_fpp_in_controlled_release,,Y,,
+2024-04-22 14:04:34,INPUT,new_fpp_final_status,,P,,
+2024-04-22 14:04:34,INPUT,old_fpp_gcas,,10275929,,
+2024-04-22 14:04:34,INPUT,old_fpp_revision,,001,,
+2024-04-22 14:04:34,INPUT,is_old_fpp_in_controlled_release,,Y,,
+2024-04-22 14:04:34,INPUT,change_request_id,,CR-20230202-00001,,
+2024-04-22 14:04:34,INPUT,change_request_department,,9023,,
+2024-04-22 14:04:34,STEP 0,Log into Oracle Server,Engine(oracle+oracledb,Engine(oracle+oracledb://lv_sensory_prod:***@azl-nxdh401.int.pg.com:1524/NXSBD401),PASS,"PASS: The expected value of ""Engine(oracle+oracledb"" is in the actual value of ""Engine(oracle+oracledb://lv_sensory_prod:***@azl-nxdh401.int.pg.com:1524/NXSBD401) FOR Connection Information"
+2024-04-22 14:04:34,STEP 1a,Verify Product Updates: Exactly One Record Returned.,1,1,PASS,"PASS: The expected value of ""1"" matches the actual value of ""1"" FOR MDA2_20240422140431 version 001"
+2024-04-22 14:04:34,STEP 1b,Verify Product Updates: Record is in P Version Status.,P,P,PASS,"PASS: The expected value of ""P"" matches the actual value of ""P"" FOR MDA2_20240422140431 version 001"
+2024-04-22 14:04:34,STEP 2a,Verify Product Change Log Updates: Correct Change Request,CR-20230202-00001,CR-20230202-00001,PASS,"PASS: The expected value of ""CR-20230202-00001"" matches the actual value of ""CR-20230202-00001"" FOR CL-20240422-00198"
+2024-04-22 14:04:34,STEP 2b,Verify Product Change Log Updates: Checked In,Checked Out,Checked Out,PASS,"PASS: The expected value of ""Checked Out"" matches the actual value of ""Checked Out"" FOR CL-20240422-00198"
+2024-04-22 14:04:34,STEP 2c,Verify Product Change Log Updates: Security Department Matches that of Old FPP,9023,9023,PASS,"PASS: The expected value of ""9023"" matches the actual value of ""9023"" FOR CL-20240422-00198"
+2024-04-22 14:04:34,STEP 2d,Verify Product Change Log Updates: Security Department Check Out,9023,9023,PASS,"PASS: The expected value of ""9023"" matches the actual value of ""9023"" FOR CL-20240422-00198"
+2024-04-22 14:04:34,STEP 3a,Verify Product Category: Zero Category Records,0,0,PASS,"PASS: The expected value of ""0"" matches the actual value of ""0"" FOR "
+2024-04-22 14:04:34,STEP 3b,Verify Product Category: Correct Category,,,PASS,"PASS: The expected value of ""None"" matches the actual value of ""None"" FOR "
+2024-04-22 14:04:34,STEP 4a (9023),Verify Product Variant Updates: Exactly One Catgegory Record,1,1,PASS,"PASS: The expected value of ""1"" matches the actual value of ""1"" FOR "
+2024-04-22 14:04:34,STEP 4b (9023),Verify Product Variant Updates: Correct Sampling Plan ID,10275929_Common_9023,10275929_Common_9023,PASS,"PASS: The expected value of ""10275929_Common_9023"" matches the actual value of ""10275929_Common_9023"" FOR "
+2024-04-22 14:04:34,STEP 4c (9023),"Verify Product Variant Updates: Links to ""Current"" Sampling Plan",None,None,PASS,"PASS: The expected value of ""None"" matches the actual value of ""None"" FOR "
+2024-04-22 14:04:34,STEP 4d (9023),Verify Product Variant Updates: Process Groups Match,"Empty DataFrame
+Columns: [u_processgroupid, u_processgroupversionid]
+Index: []","Empty DataFrame
+Columns: [u_processgroupid, u_processgroupversionid]
+Index: []",PASS,"PASS: The expected value of ""Empty DataFrame
+Columns: [u_processgroupid, u_processgroupversionid]
+Index: []"" matches the actual value of ""Empty DataFrame
+Columns: [u_processgroupid, u_processgroupversionid]
+Index: []"" FOR "
+2024-04-22 14:04:34,STEP 5a (9023),Verify Product Variant Change Log Updates: Correct Change Request,CR-20230202-00001,CR-20230202-00001,PASS,"PASS: The expected value of ""CR-20230202-00001"" matches the actual value of ""CR-20230202-00001"" FOR CL-20240422-00197"
+2024-04-22 14:04:34,STEP 5b (9023),Verify Product Variant Change Log Updates: Checked In,Checked In,Checked In,PASS,"PASS: The expected value of ""Checked In"" matches the actual value of ""Checked In"" FOR CL-20240422-00197"
+2024-04-22 14:04:34,STEP 5c (9023),Verify Product Variant Change Log Updates: Security Department Matches that of Old FPP,9023,9023,PASS,"PASS: The expected value of ""9023"" matches the actual value of ""9023"" FOR CL-20240422-00197"
+2024-04-22 14:04:34,STEP 5d (9023),Verify Product Variant Change Log Updates: Security Department Check Out,9023,9023,PASS,"PASS: The expected value of ""9023"" matches the actual value of ""9023"" FOR CL-20240422-00197"
+2024-04-22 14:04:34,STEP 6a (9023),Verify Product Variant Category: Exactly One Catgegory Record,0,0,PASS,"PASS: The expected value of ""0"" matches the actual value of ""0"" FOR "
+2024-04-22 14:04:34,STEP 6b (9023),Verify Product Variant Category: Correct Category,,,PASS,"PASS: The expected value of ""None"" matches the actual value of ""None"" FOR "
+2024-04-22 14:04:34,STEP 7a (9023),No change requests for category,0,0,PASS,"PASS: The expected value of ""0"" matches the actual value of ""0"" FOR "
+2024-04-22 14:04:34,SUMMARY,Summary of the Results,,,PASS,PASSES=20; FAILS=0

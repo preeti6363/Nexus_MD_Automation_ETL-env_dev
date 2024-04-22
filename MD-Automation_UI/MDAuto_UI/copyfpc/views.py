@@ -1,7 +1,6 @@
 import datetime
 import threading
 
-from django.conf import settings
 from rest_framework import generics
 from rest_framework import permissions
 from rest_framework.response import Response
@@ -150,7 +149,7 @@ class TriggerCopyfpc(APIView):
         if obj_id is not None:
             queryset = CopyFpcItem.objects.filter(id=obj_id)
         elif filename is not None:
-            queryset = queryset = CopyFpcItem.objects.filter(filename=filename)
+            queryset = CopyFpcItem.objects.filter(filename=filename)
         else:
             return Response({"detail": "No valid identifier provided."}, status=400)
 
@@ -168,7 +167,7 @@ class TriggerCopyfpc(APIView):
         if obj_id is not None:
             queryset = CopyFpcItem.objects.filter(id=obj_id)
         elif filename is not None:
-            queryset = queryset = CopyFpcItem.objects.filter(filename=filename)
+            queryset = CopyFpcItem.objects.filter(filename=filename)
         else:
             return Response({"detail": "No valid identifier provided."}, status=400)
 

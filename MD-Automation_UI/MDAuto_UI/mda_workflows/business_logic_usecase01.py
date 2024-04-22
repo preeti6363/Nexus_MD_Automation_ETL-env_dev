@@ -6,9 +6,14 @@ import json
 # import .services.models as M
 # import .services.config as C
 
-from .services.labvantage import Services
-from .services.models import Log
-from .services.config import MdmaConfig
+try:
+    from .services.labvantage import Services
+    from .services.models import Log
+    from .services.config import MdmaConfig
+except ImportError:
+    from services.labvantage import Services
+    from services.models import Log
+    from services.config import MdmaConfig
 
 class UseCase01NewFppReplacesOldFpp:
     def __init__(self
@@ -50,7 +55,7 @@ class UseCase01NewFppReplacesOldFpp:
 
         # Log Variables for this class
         self.log = Log()
-        self.log.environment = 'non-production'
+        self.log.environment = self.LV.mdma_config.environment  # 'non-production'
         self.log.module_name = 'business_logic.py'
         self.log.class_name = 'UseCase01NewFppReplacesOldFpp'
 

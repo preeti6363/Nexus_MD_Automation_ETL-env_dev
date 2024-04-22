@@ -9,10 +9,14 @@ import logging
 # PARENT_PATH = os.path.dirname(CURRENT_PATH)
 # sys.path.append(PARENT_PATH)
 
-from .config import MdmaConfig
-from mda_workflows.utils.make_api_request import make_api_request
-from mda_workflows.utils.db_utils import get_engine, query_str_to_df
-
+try:
+    from .config import MdmaConfig
+    from mda_workflows.utils.make_api_request import make_api_request
+    from mda_workflows.utils.db_utils import get_engine, query_str_to_df
+except ImportError:
+    from .config import MdmaConfig
+    from utils.make_api_request import make_api_request
+    from utils.db_utils import get_engine, query_str_to_df
 
 class Services:
     def __init__(self, mdma_config=None):
@@ -22,7 +26,7 @@ class Services:
         # Get's today's date and formats in so it is ready to load into LabVantage.
         self.today_str = date.today().strftime("%d-%b-%Y")
         # print('Today is', self.today_str)
-
+        self.mdma_config = mdma_config
         # Create Token Based Authentication Variables.
         token = mdma_config.labvantage_rest_token
         self.token_username = 'MDMA_Integration'
