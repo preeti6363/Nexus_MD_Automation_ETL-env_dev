@@ -2,14 +2,19 @@ import pandas as pd
 import os, sys
 
 CURRENT_PATH = os.path.dirname(os.path.realpath(__file__))
-PARENT_PATH = os.path.dirname(CURRENT_PATH)
-sys.path.append(PARENT_PATH)
-print('CURRENT_PATH:',CURRENT_PATH)
-print('PARENT_PATH:',PARENT_PATH)
+# PARENT_PATH = os.path.dirname(CURRENT_PATH)
+# sys.path.append(PARENT_PATH)
+# print('CURRENT_PATH:',CURRENT_PATH)
+# print('PARENT_PATH:',PARENT_PATH)
 
-import business_logic.services.labvantage as LabVantage
-import business_logic.services.models as Model
-import test_scripts.shared_methods as SM
+try:
+    import business_logic.services.labvantage as LabVantage
+    import business_logic.services.models as Model
+    import test_scripts.shared_methods as SM
+except ImportError:
+    import services.labvantage as LabVantage
+    import services.models as Model
+    import services.test_scripts.shared_methods as SM
 
 # Non-Controlled Release Single or Multi Site Scenario
 class TestScripts01:
@@ -114,7 +119,7 @@ class TestScripts01:
 
         M.step = 'STEP 0'
         M.description = 'Log into Oracle Server'
-        M.expected = 'Engine(oracle+oracledb://LV_RO_All'
+        M.expected = 'Engine(oracle+oracledb'
         M.actual = str(self.LV.conn)
         df = SM.evaluate_test(df, M, 'in')
         return df

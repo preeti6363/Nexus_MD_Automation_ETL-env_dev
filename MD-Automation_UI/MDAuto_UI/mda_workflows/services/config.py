@@ -23,8 +23,8 @@ def get_credential(name):
     return credential
 
 
-environment = os.environ.get('NEXUS_ENV', 'nx-d.pg.com')  # 'nx-d.pg.com'
-
+# environment = os.environ.get('NEXUS_ENV', 'nx-d.pg.com')  # 'nx-d.pg.com'
+environment = get_credential('ENVIRONMENT')
 
 class MdmaConfig():
     config_map = {
@@ -33,14 +33,18 @@ class MdmaConfig():
             'mssql': 'MSSQL-DEV',
             'nexus': 'NEXUS-D',
             'storage': 'fpdlasadev',
-            'enovia_env': 'enovia-sit'
+            'nexus_cert': 'nexus-dev.pem',
+            'enovia_env': 'enovia-sit',
+            'enovia_cert': 'servicesboomiazuredevrt-pg-com-chain.pem'
         },
         'nx-q.pg.com': {
             'nx': 'NX-CREDS',
             'mssql': 'MSSQL-Q',
             'nexus': 'NEXUS-QA',
             'storage': 'fpdlasadev',
-            'enovia_env': 'enovia-qa'
+            'nexus_cert': 'nexus-qa.pem',
+            'enovia_env': 'enovia-qa',
+            'enovia_cert': 'servicesboomiazureqart-pg-com-chain.pem'
         },
         'nx-m.pg.com': {
             'nx': 'NX-CREDS',
@@ -62,19 +66,11 @@ class MdmaConfig():
         self.tenant_id = get_credential("AZURE_TENANT_ID")
         self.keyvault = get_credential("KEYVAULT")
         self.enovia_env = self.config.get('enovia_env')
-        self.enovia_cert = None  # self.config.get('enovia_cert')
 
         # Secrets
         self.labvantage = self.get_secret_value(self.config['nexus'])
         # azure = json.loads(self.__get_keyvault_secret('azure'))
         enovia = self.get_secret_value(self.enovia_env)
-
-        # Storage
-        sa_secret = self.get_secret_value('storage')
-        self.sa_account = sa_secret.get('sa_account')
-        self.sa_account_key = sa_secret.get('sa_account_key')
-        self.nexus_cert_path = self.download_blob_from_sa('certs', 'dev.cert') if not RUN_LOCAL else None
-        # self.enovia_cert_path = self.get_certificate_from_blob(blob=self.enovia_cert) if not RUN_LOCAL and INCLUDE_ENOVIA else None
 
         # Labvantage (Oracle) Database Credentials
         self.labvantage_database_username = self.labvantage.get('user')
@@ -91,7 +87,15 @@ class MdmaConfig():
         self.enovia_sysname = enovia.get('sys_un')
         self.enovia_syspass = enovia.get('sys_pw')
         self.enovia_url = enovia.get('url')
-        self.enovia_cert_path = self.download_blob_from_sa('certs', 'enovia_cert.pem') if not RUN_LOCAL else None
+
+        # Storage
+        sa_secret = self.get_secret_value('storage')
+        self.sa_account = sa_secret.get('sa_account')
+        self.sa_account_key = sa_secret.get('sa_account_key')
+        self.nexus_cert = self.config.get('nexus_cert')
+        self.nexus_cert_path = self.download_blob_from_sa('certs', self.nexus_cert) if not RUN_LOCAL else None
+        self.enovia_cert = self.config.get('enovia_cert')
+        self.enovia_cert_path = self.download_blob_from_sa('certs', self.enovia_cert) if not RUN_LOCAL else None
 
     def download_blob_from_sa(self, container, blob):
         """
