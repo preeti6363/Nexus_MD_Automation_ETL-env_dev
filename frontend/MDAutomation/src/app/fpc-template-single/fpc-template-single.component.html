@@ -1,6 +1,5 @@
 <div class="content" role="main">
   <h2> Copy FPC </h2>
-  <div *ngIf="loading" class="lds-spinner"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
   <br/>
   <mat-tab-group (selectedTabChange)="selectTab($event)">
   <mat-tab label="Completed Template(s)" id="completed-templates">
@@ -9,6 +8,8 @@
       <table style="margin-right: auto;">
       <tr>
         <td>
+          <div *ngIf="loading" class="lds-spinner">
+            <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
           <label>CR change request</label>
         </td>
         <td>
@@ -20,7 +21,7 @@
       </tr>
         <tr>
           <td>
-            <mat-form-field class="form-control">
+            <mat-form-field class="form-control" *ngIf="isCRLoaded">
               <mat-select placeholder = "" formControlName="cr"
                           [(ngModel)] = "selectedCr" name = "changerequests">
                 <mat-option *ngFor = "let cr of changerequest.result"  style="background-color:white"
@@ -33,7 +34,7 @@
           <td>
             <input class="form-control" name="TemlateName" formControlName="templateName" placeholder="Template Name" [ngClass]="(CompletedTemplate.controls['templateName'].invalid && CompletedTemplate.controls['templateName'].touched && CompletedTemplate.controls['templateName'].errors!.required)? 'alert-danger':'defaultStyle'">
           </td>
-          <td><mat-form-field class="form-control">
+          <td><mat-form-field class="form-control" *ngIf="isSitesLoaded">
             <mat-select placeholder = "" formControlName="site"
                         [(ngModel)] = "selectedSite" name = "sites">
               <mat-option *ngFor = "let site of sites.result"  style="background-color:white"
