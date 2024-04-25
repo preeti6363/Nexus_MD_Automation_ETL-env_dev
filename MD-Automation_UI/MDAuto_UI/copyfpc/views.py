@@ -57,7 +57,14 @@ class FileUploadView(generics.CreateAPIView):
         file = file_serializer.validated_data['file']
         department = request.data.get('department')
         change_request = request.data.get('change_request')
+        filename = request.data.get('filename')
         user_id = request.data.get('user_id')
+
+        # validate filename
+        if not filename:
+            filename = f"copyfpc_{user_id}_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        if CopyFpcItem.objects.filter(filename=filename).exists():
+            return Response({"error": f"File {filename} already exists. Choose different name or leave blank"}, status=400)
 
         # Instantiate and use the custom validator
         validator = InputValidatorCopyFPC(file)

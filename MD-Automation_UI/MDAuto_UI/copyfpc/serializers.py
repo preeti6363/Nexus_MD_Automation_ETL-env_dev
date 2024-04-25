@@ -20,6 +20,7 @@ class FileUploadSerializer(serializers.Serializer):
     department = serializers.CharField(max_length=50)
     change_request = serializers.CharField(max_length=50)
     user_id = serializers.CharField(max_length=20)
+    filename = serializers.CharField(max_length=100, required=False)
     file = serializers.FileField()
 
     def to_representation(self, instance):

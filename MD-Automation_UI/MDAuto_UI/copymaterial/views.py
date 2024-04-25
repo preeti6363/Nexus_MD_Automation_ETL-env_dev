@@ -3,6 +3,7 @@ import threading
 
 from django.conf import settings
 from rest_framework import generics
+from rest_framework import permissions
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -18,6 +19,7 @@ from mda_workflows.services.enovia import Enovia
 
 class CopyMaterialItemListView(APIView):
     serializer_class = CopyMaterialItemSerializer
+    permission_classes = [permissions.AllowAny]
 
     def get(self, request, *args, **kwargs):
         queryset = CopyMaterialItem.objects.all()
@@ -45,6 +47,7 @@ class CopyMaterialItemView(generics.RetrieveUpdateDestroyAPIView):
 
 class FileUploadView(generics.CreateAPIView):
     serializer_class = FileUploadSerializer
+    permission_classes = [permissions.AllowAny]
 
     def create(self, request, *args, **kwargs):
         # Use serializer for initial file handling
@@ -136,6 +139,7 @@ def process_items(queryset, labvantage, enovia):
 
 class TriggerCopymaterial(APIView):
     serializer_class = CopyMaterialTriggerSerializer
+    permission_classes = [permissions.AllowAny]
 
     def get(self, request, *args, **kwargs):
         queryset = CopyMaterialItem.objects.none()
@@ -163,7 +167,7 @@ class TriggerCopymaterial(APIView):
         if obj_id is not None:
             queryset = CopyMaterialItem.objects.filter(id=obj_id)
         elif filename is not None:
-            queryset = queryset = CopyMaterialItem.objects.filter(filename=filename)
+            queryset = CopyMaterialItem.objects.filter(filename=filename)
         else:
             return Response({"detail": "No valid identifier provided."}, status=400)
 
