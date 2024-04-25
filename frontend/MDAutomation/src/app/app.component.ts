@@ -8,6 +8,7 @@ import { trigger, state, style, transition, animate } from '@angular/animations'
 import { MatIconRegistry } from "@angular/material/icon";
 import { DomSanitizer } from "@angular/platform-browser";
 import {AuditTrailService} from './services/audit-trail.service';
+import {SESSION_STORAGE, StorageService} from 'ngx-webstorage-service';
 
 @Component({
   selector: 'app-root',
@@ -38,7 +39,7 @@ export class AppComponent {
   public Productdetails: FormGroup;
   constructor(public productservice: ProductService, private router: Router,@Inject(DOCUMENT) private document: Document,
               private matIconRegistry: MatIconRegistry,
-              private domSanitizer: DomSanitizer,  private AuditTrailService: AuditTrailService){
+              private domSanitizer: DomSanitizer,  private AuditTrailService: AuditTrailService,@Inject(SESSION_STORAGE) private storage: StorageService){
 
     this.matIconRegistry.addSvgIcon(
       "mdAutomationIcon",
@@ -64,7 +65,7 @@ export class AppComponent {
     this.menuState = this.menuState === 'out' ? 'in' : 'out';
   }
   public checkLogin() : boolean{
-    if(this.AuditTrailService.getFromLocalStorage(this.productservice.username) === null){
+    if(this.storage.get('userid') === null || this.storage.get('userid') == undefined){
       return false;
     } else{
       return true;
