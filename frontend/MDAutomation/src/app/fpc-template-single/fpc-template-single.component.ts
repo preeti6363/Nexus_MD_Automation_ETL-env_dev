@@ -15,6 +15,7 @@ import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatInputModule} from '@angular/material/input';
 import {MatButtonModule} from '@angular/material/button';
 import {ProductService} from '../services/product.service';
+import {SESSION_STORAGE, StorageService} from 'ngx-webstorage-service';
 
 export interface DialogData {
   name: string;
@@ -61,7 +62,7 @@ export class FpcTemplateSingleComponent {
         this.loading=!(this.isSitesLoaded&&this.isCRLoaded);
       });
   }
-  constructor(private sanitizer: DomSanitizer, public dialog: MatDialog,public productservice: ProductService,  private formBuilder: FormBuilder) {
+  constructor(private sanitizer: DomSanitizer, public dialog: MatDialog,public productservice: ProductService,  private formBuilder: FormBuilder, @Inject(SESSION_STORAGE) private storage: StorageService) {
     this.CompletedTemplate = this.formBuilder.group({
       cr: [{value: '', disabled: false}, Validators.required],
       site: [{value: '', disabled: false}, Validators.required],
@@ -113,7 +114,7 @@ export class FpcTemplateSingleComponent {
           if(this.selectedtab == 0){
             this.res = this.CompletedTemplate.value;
             this.loading=true;
-            this.productservice.fpcupload(this.files[0], this.res.cr, this.productservice.username, this.res.site).subscribe(
+            this.productservice.fpcupload(this.files[0].file, this.res.cr, this.storage.get('userid'), this.res.site).subscribe(
               data => {
                 console.log(data)
                 this.loading=false;
@@ -150,18 +151,6 @@ export class FpcTemplateSingleComponent {
   }
   selectTab($event: any) : void{
     this.selectedtab = $event.index;
-  }
-
-  onUpload() {
-    this.loading = !this.loading;
-    this.productservice.fpcupload(this.files[0], this.selectedCr, this.productservice.username, this.selectedSite).subscribe(
-      data => {
-        console.log(data)
-        this.loading=false;
-      });
-  }
-  onChange(event: any) {
-    this.file = event.target.files[0];
   }
 }
 
