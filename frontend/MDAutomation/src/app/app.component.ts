@@ -7,6 +7,7 @@ import { environment } from 'src/environments/environment';
 import { trigger, state, style, transition, animate } from '@angular/animations';
 import { MatIconRegistry } from "@angular/material/icon";
 import { DomSanitizer } from "@angular/platform-browser";
+import {AuditTrailService} from './services/audit-trail.service';
 
 @Component({
   selector: 'app-root',
@@ -31,12 +32,14 @@ export class AppComponent {
   public isExpanded = false;
   public isButtonVisible = true;
   public menuState:string = 'out';
+  public isLoggedIn:boolean;
 
   title = 'MDAutomation';
   public Productdetails: FormGroup;
   constructor(public productservice: ProductService, private router: Router,@Inject(DOCUMENT) private document: Document,
               private matIconRegistry: MatIconRegistry,
-              private domSanitizer: DomSanitizer){
+              private domSanitizer: DomSanitizer,  private AuditTrailService: AuditTrailService){
+
     this.matIconRegistry.addSvgIcon(
       "mdAutomationIcon",
       this.domSanitizer.bypassSecurityTrustResourceUrl("../assets/MDAutomationIcon.png")
@@ -57,8 +60,14 @@ export class AppComponent {
   }
 
   public toggle() {
-    console.log("hovering in sidebar");
     this.isExpanded = !this.isExpanded;
     this.menuState = this.menuState === 'out' ? 'in' : 'out';
+  }
+  public checkLogin() : boolean{
+    if(this.AuditTrailService.getFromLocalStorage(this.productservice.username) === null){
+      return false;
+    } else{
+      return true;
+    }
   }
 }

@@ -55,6 +55,27 @@ export class ProductService {
     const url = environment.apiUrl + 'api/copyfpc/items/';
     return this.httpClient.get(url);
   }
+  public fetchChangeRequests(){
+    const url = environment.apiUrl + 'api/nexus/change_request_list';
+    return this.httpClient.get(url);
+  }
+  public fetchSitesOptions(){
+    const url = environment.apiUrl + 'api/nexus/department_list/';
+    return this.httpClient.get(url);
+  }
+  public fpcupload(file: any, cr: string, user_id: string, department: string){
+    const url = environment.apiUrl + 'api/copyfpc/upload/';
+    const formData = new FormData();
+    formData.append('files', file);
+    formData.append('change_request', cr);
+    formData.append('department', department);
+    formData.append('user_id', user_id);
+    return this.httpClient.post(url, formData)
+  }
+  public postPreviousRuns(body: prodDetails){
+    const url = environment.apiUrl + 'api/copyfpc/items/';
+    return this.httpClient.post(url, body);
+  }
   public postProd(body: prodDetails){
     const url = environment.apiUrl + 'mdauto/productapi/';
     return this.httpClient.post(url, body);

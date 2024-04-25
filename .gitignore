@@ -28,3 +28,4 @@ NEXUS_CMT_CHECKER/local_testing.py
 test.py
 .idea
 NEXUS_CMT_CHECKER/local_testing_new.py
+mda_workflows/services/test_scripts/temp/
