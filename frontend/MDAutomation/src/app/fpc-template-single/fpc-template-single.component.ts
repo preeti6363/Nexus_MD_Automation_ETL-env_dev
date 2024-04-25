@@ -1,5 +1,5 @@
 import {Component, Inject} from '@angular/core';
-import {FormGroup, FormsModule} from '@angular/forms';
+import {FormBuilder, FormGroup, FormsModule, Validators} from '@angular/forms';
 import {FileHandle} from '../services/drag.dropdown';
 import {DomSanitizer} from '@angular/platform-browser';
 import {
@@ -14,9 +14,9 @@ import {
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatInputModule} from '@angular/material/input';
 import {MatButtonModule} from '@angular/material/button';
+import {ProductService} from '../services/product.service';
 
 export interface DialogData {
-  animal: string;
   name: string;
 }
 @Component({
@@ -25,22 +25,64 @@ export interface DialogData {
   styleUrl: './fpc-template-single.component.css'
 })
 export class FpcTemplateSingleComponent {
-  animal: string;
+  res: any;
   name: string;
   public CompletedTemplate: FormGroup;
+  public NewTemplate: FormGroup;
   isDisabled=false;
   isValidated=false;
   files: FileHandle[] = [];
   fileInfo: string;
+  changerequest:any;
+  selectedCr:any;
+  sites:any;
+  selectedSite:any;
+  isCRLoaded:boolean;
+  isSitesLoaded:boolean;
+  loading = false;
+  selectedtab = 0;
+  file: File; // Variable to store file
+  shortLink: string = "";
 
-  constructor(private sanitizer: DomSanitizer, public dialog: MatDialog) { }
+  ngOnInit(): void{
+    this.loading = true;
+    this.productservice.fetchChangeRequests().subscribe(
+      data => {
+        this.changerequest = data;
+        this.selectedCr = this.changerequest[0];
+        this.isCRLoaded=true;
+        this.loading=!(this.isSitesLoaded&&this.isCRLoaded);
+      });
+    this.productservice.fetchSitesOptions().subscribe(
+      data => {
+        this.sites = data;
+        this.selectedSite = this.sites[0];
+        this.isSitesLoaded=true;
+        this.loading=!(this.isSitesLoaded&&this.isCRLoaded);
+      });
+  }
+  constructor(private sanitizer: DomSanitizer, public dialog: MatDialog,public productservice: ProductService,  private formBuilder: FormBuilder) {
+    this.CompletedTemplate = this.formBuilder.group({
+      cr: [{value: '', disabled: false}, Validators.required],
+      site: [{value: '', disabled: false}, Validators.required],
+      fileTemplate: [{value: null, disabled: false}, Validators.required],
+      templateName: [{value: '', disabled: false}, Validators.required],
+    });
+    this.NewTemplate = this.formBuilder.group({
+      title: [{value: '', disabled: false}, Validators.required],
+      oldFppGcas: [{value: '', disabled: false}, Validators.required],
+      changeRequest: [{value: '', disabled: false}, Validators.required],
+      oldFppRevision: [{value: '', disabled: false}, Validators.required],
+      newFppGcas: [{value: '', disabled: false}, Validators.required],
+      newFppRevision: [{value: '', disabled: false}, Validators.required],
+      oldControlled: [{value: '', disabled: false}, Validators.required]
+    });
+  }
 
   filesDropped(files: FileHandle[]): void {
-    console.log("file uploaded")
     this.files = files;
   }
   removeFile(filename: String): void {
-    console.log("remove file "+filename);
     this.files.pop();
     this.isValidated=false;
   }
@@ -60,35 +102,25 @@ export class FpcTemplateSingleComponent {
       //so that it picks only single file
       break;
     }
-
-    //
-    /**
-     * Format the size to a human readable string
-     *
-     * @param bytes
-     * @returns the formatted string e.g. `105 kB` or 25.6 MB
-     */
-    /*
-    function formatBytes(bytes: number): string {
-      const UNITS = ['Bytes', 'kB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
-      const factor = 1024;
-      let index = 0;
-
-      while (bytes >= factor) {
-        bytes /= factor;
-        index++;
-      }
-      return `${parseFloat(bytes.toFixed(2))} ${UNITS[index]}`;
-    }*/
   }
   onSubmit() {
     if(!this.isValidated){
       const dialogRef = this.dialog.open(UploadConfirmationDialog);
 
       dialogRef.afterClosed().subscribe(result => {
-        console.log(`Dialog result: ${result}`);
         if(result==true){
-          console.log("Upload file");
+          console.log("Upload file from tab"+this.selectedtab);
+          if(this.selectedtab == 0){
+            this.res = this.CompletedTemplate.value;
+            this.loading=true;
+            this.productservice.fpcupload(this.files[0], this.res.cr, this.productservice.username, this.res.site).subscribe(
+              data => {
+                console.log(data)
+                this.loading=false;
+              });
+          } else {
+
+          }
         } else {
           console.log("Wait for Validation");
         }
@@ -99,15 +131,37 @@ export class FpcTemplateSingleComponent {
     }
   }
   validationEnabled(): boolean{
-    if(this.files.length == 0){
-      return false;
+    if(this.selectedtab == 0) {
+      if (this.files.length == 0) {
+        return false;
+      } else {
+        return true;
+      }
     } else {
-      return true;
+      if(this.NewTemplate.value.newFppGcas==null || this.NewTemplate.value.newFppGcas==''){
+        return false;
+      } else {
+        return true;
+      }
     }
   }
   validate(): void{
-    console.log("validate");
     this.isValidated=true;
+  }
+  selectTab($event: any) : void{
+    this.selectedtab = $event.index;
+  }
+
+  onUpload() {
+    this.loading = !this.loading;
+    this.productservice.fpcupload(this.files[0], this.selectedCr, this.productservice.username, this.selectedSite).subscribe(
+      data => {
+        console.log(data)
+        this.loading=false;
+      });
+  }
+  onChange(event: any) {
+    this.file = event.target.files[0];
   }
 }
 

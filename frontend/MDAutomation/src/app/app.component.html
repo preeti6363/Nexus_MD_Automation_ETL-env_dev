@@ -2,8 +2,8 @@
 <mat-sidenav-container class="my-container" fullscreen>
   <!-- mat-drawer #drawer mode="side" disableClose="true" *ngIf = "productservice.username != null" opened="true" class="my-drawer"-->
       <mat-sidenav [@slideInOut]="menuState" #drawer mode="side" disableClose="true" opened="true"  class="mat-sidenav"
-                   [ngStyle]="{'width': (!isExpanded)? '80px' : '250px'}" *ngIf = "productservice.username != null"
-                   (mouseenter)="toggle()" (mouseleave)="toggle()" >
+                   [ngStyle]="{'width': (!isExpanded)? '80px' : '250px'}" *ngIf = "checkLogin()"
+                   (mouseenter)="toggle()" (mouseleave)="toggle()" role="navigation" [fixedInViewport]="true">
         <button mat-icon-button style="margin: 10px;" [routerLink]="['/home']">
           <!--mat-icon svgIcon="mdAutomationIcon" style="height: 16px; width:16px;transform: scale(2)"></mat-icon-->
           <img
@@ -25,12 +25,12 @@
             <span mat-line class="sidenav_center_align" *ngIf="isExpanded">Copy from FPC</span>
           </a>
           <br/>
-          <a mat-list-item [routerLink]="['/home/fpc/fpc-template-single#completed-templates']">
+          <a mat-list-item href="/home/fpc/fpc-template-single#completed-templates">
             <span [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '20px'}" class="material-symbols-outlined padding_top">format_list_bulleted</span>
             <span mat-line class="sidenav_center_align" [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '0px'}" *ngIf="isExpanded">Completed Template(s)</span>
           </a>
           <br>
-          <a mat-list-item [routerLink]="['/home/fpc/fpc-template-single#new-template']">
+          <a mat-list-item href="/home/fpc/fpc-template-single#new-template">
             <span [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '20px'}" class="material-symbols-outlined padding_top">post_add</span>
             <span mat-line class="sidenav_center_align" [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '0px'}" *ngIf="isExpanded">New Template</span>
           </a>

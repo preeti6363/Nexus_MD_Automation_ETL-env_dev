@@ -39,7 +39,7 @@ export class PreviousRunsComponent {
       this.AuditTrailService.storeOnLocalStorage('samltoken','saml_response');
       this.productservice.username='TestUser';
       this.productservice.token = 'TestUser';
-
+      this.AuditTrailService.storeOnLocalStorage('username',this.productservice.username);
       //the code below
       this.productservice.fetchPreviousRuns().subscribe(
         data => {
