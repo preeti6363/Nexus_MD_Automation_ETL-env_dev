@@ -63,10 +63,10 @@ export class ProductService {
     const url = environment.apiUrl + 'api/nexus/department_list/';
     return this.httpClient.get(url);
   }
-  public fpcupload(file: any, cr: string, user_id: string, department: string){
+  public fpcupload(file: File, cr: string, user_id: string, department: string){
     const url = environment.apiUrl + 'api/copyfpc/upload/';
     const formData = new FormData();
-    formData.append('files', file);
+    formData.append('file', file);
     formData.append('change_request', cr);
     formData.append('department', department);
     formData.append('user_id', user_id);
