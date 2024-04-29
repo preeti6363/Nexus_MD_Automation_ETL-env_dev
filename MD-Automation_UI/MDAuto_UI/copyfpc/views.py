@@ -5,6 +5,7 @@ from rest_framework import generics
 from rest_framework import permissions
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework.parsers import MultiPartParser, FormParser
 
 from .serializers import CopyFpcItemSerializer, FileUploadSerializer, CopyFpcTriggerSerializer
 from .validators import InputValidatorCopyFPC
@@ -47,6 +48,7 @@ class CopyfpcItemView(generics.RetrieveUpdateDestroyAPIView):
 class FileUploadView(generics.CreateAPIView):
     serializer_class = FileUploadSerializer
     permission_classes = [permissions.AllowAny]
+    parser_classes = [MultiPartParser, FormParser]
 
     def create(self, request, *args, **kwargs):
         # Use serializer for initial file handling
@@ -57,13 +59,26 @@ class FileUploadView(generics.CreateAPIView):
         file = file_serializer.validated_data['file']
         department = request.data.get('department')
         change_request = request.data.get('change_request')
+        filename = request.data.get('filename')
         user_id = request.data.get('user_id')
 
+        # validate filename
+        if not filename:
+            filename = f"copyfpc_{user_id}_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        if CopyFpcItem.objects.filter(filename=filename).exists():
+            return Response({"error": f"File {filename} already exists. Choose different name or leave blank"}, status=400)
+
         # Instantiate and use the custom validator
-        validator = InputValidatorCopyFPC(file)
-        errors = validator.validate()
+        try:
+            validator = InputValidatorCopyFPC(file)
+            print('Validator created.')
+            errors = validator.validate()
+            print(errors)
+        except Exception as e:
+            return Response({"error": str(e),
+                             "hint": f"Validator error. Make sure you used the official template."},
+                            status=400)
         dict_data = validator.parse_df_to_dict()
-        filename = f"copyfpc_{user_id}_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}"
 
         try:
             if not errors:
@@ -177,6 +192,7 @@ class TriggerCopyfpc(APIView):
         # Set all items as 'Queued'
         for item in queryset:
             item.status = 'Queued'
+            item.details = ''
             item.save()
 
         # build labvantage class before triggering
