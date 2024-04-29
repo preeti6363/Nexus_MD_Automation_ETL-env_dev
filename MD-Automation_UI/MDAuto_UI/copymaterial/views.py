@@ -71,7 +71,7 @@ class FileUploadView(generics.CreateAPIView):
                 new_objects = []
                 for _, row in validator.df.iterrows():
                     obj = CopyMaterialItem(
-                        change_request=row['Change Request'],
+                        change_request=change_request,
                         product_id=row['Product ID'],
                         enovia_product_revision=row['Enovia Product Revision'],
                         source_site=row['Source Site'],
@@ -177,6 +177,7 @@ class TriggerCopymaterial(APIView):
         # Set all items as 'Queued'
         for item in queryset:
             item.status = 'Queued'
+            item.details = ''
             item.save()
 
         # build labvantage class before triggering

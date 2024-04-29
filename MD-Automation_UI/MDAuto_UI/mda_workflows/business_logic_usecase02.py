@@ -72,11 +72,12 @@ class UseCase02LocalizeMaterial:
             self.LV.create_categories_if_not_existing(catagoryid, sdcids, changerequestid, targetsite)
 
         # Fetches the Valid Supplier Site IDs from Enovia.
+        self.testrun = testrun
         self.enovia_target_site_supplierids = []
-        if not testrun:
-            self.enovia_target_site_supplierids = self.get_envoia_supplierids_for_target_site(self.productid,
-                                                                                              self.productrevision,
-                                                                                              self.targetsite)
+        # if not testrun:
+        #     self.enovia_target_site_supplierids = self.get_envoia_supplierids_for_target_site(self.productid,
+        #                                                                                       self.productrevision,
+        #                                                                                       self.targetsite)
 
         print('Object Created')
 
@@ -91,6 +92,11 @@ class UseCase02LocalizeMaterial:
         log = self.log
         log.method_name = self.run_businesslogic.__name__
 
+        # fetch suppliers
+        if not self.testrun:
+            self.enovia_target_site_supplierids = self.get_envoia_supplierids_for_target_site(self.productid,
+                                                                                              self.productrevision,
+                                                                                              self.targetsite)
         # Verify Data is Valid before altering any of the data.
         sublog = self.run_prechecks()
         print('Verify Data is Valid before altering any of the data.')

@@ -45,7 +45,7 @@ class CopyMaterialItem(models.Model):
     sampling_plan_version_status = models.CharField(max_length=1, choices=FPP_STATUS_CHOICES, default='P')
     ou = models.CharField(max_length=50, choices=OU_CHOICES, blank=True)
     created = models.DateTimeField(auto_now_add=True)
-    created_by = models.EmailField()
+    created_by = models.CharField(max_length=256, null=True, blank=True)
     status = models.CharField(max_length=50, choices=STATUS_CHOICES, default='New')
     details = models.TextField(max_length=10000, null=True, blank=True)
     filename = models.CharField(max_length=50, default=generate_fpc_string)
