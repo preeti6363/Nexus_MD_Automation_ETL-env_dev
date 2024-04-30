@@ -1,0 +1,153 @@
+<div class="content" role="main">
+  <h2> Copy Material </h2>
+  <br/>
+  <mat-tab-group (selectedTabChange)="selectTab($event)">
+  <mat-tab label="Completed Template(s)" id="completed-templates">
+    <h3> Select Data </h3>
+    <form [formGroup]="CompletedTemplate" (ngSubmit)="onSubmit()" name="CompletedTemplate">
+      <table style="margin-right: auto;">
+      <tr>
+        <td>
+          <div *ngIf="!isCRLoaded" class="lds-spinner">
+            <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+          </div>
+          <label>CR change request</label>
+        </td>
+        <td>
+          <label>Name your template</label>
+        </td>
+        <td>
+          <div *ngIf="!isSitesLoaded" class="lds-spinner">
+            <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+          </div>
+          <label>Site</label>
+        </td>
+      </tr>
+        <tr>
+          <td>
+            <mat-form-field class="form-control" *ngIf="isCRLoaded">
+              <mat-select placeholder = "" formControlName="cr"
+                          [(ngModel)] = "selectedCr" name = "changerequests">
+                <mat-option *ngFor = "let cr of changerequest.result"  style="background-color:white"
+                            [value] = "cr">
+                  {{cr}}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+          </td>
+          <td>
+            <input class="form-control" name="TemlateName" formControlName="templateName" placeholder="Template Name" [ngClass]="(CompletedTemplate.controls['templateName'].invalid && CompletedTemplate.controls['templateName'].touched && CompletedTemplate.controls['templateName'].errors!.required)? 'alert-danger':'defaultStyle'">
+          </td>
+          <td><mat-form-field class="form-control" *ngIf="isSitesLoaded">
+            <mat-select placeholder = "" formControlName="site"
+                        [(ngModel)] = "selectedSite" name = "sites">
+              <mat-option *ngFor = "let site of sites.result"  style="background-color:white"
+                          [value] = "site">
+                {{site}}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+          </td>
+        </tr>
+      </table>
+      <table>
+        <tr>
+        <td>
+          <button type="button" style="display:ruby-text">
+            <a href="assets/Template.xlsx" download>
+            <span class="material-symbols-outlined">Download</span>
+            <span style="vertical-align: super">Download Template</span>
+            </a>
+          </button>
+        <td style="text-align: center;">OR</td>
+        <td>
+          <button type="button" style="display:ruby-text" (click)="fileInput.click()">
+            <span class="material-symbols-outlined">upload</span>
+            <span style="vertical-align: super">Upload template file</span>
+            <input #fileInput type="file"
+                   (change)="upload(fileInput)" style="display:none;"  formControlName="fileTemplate"/>
+          </button>
+        </td>
+          <td>
+            <button type="button" class="btn btn-primary" style="vertical-align: middle; margin-left:10px;background-color:darkgrey" [disabled]="!validationEnabled()" (click)="validate()">
+              <span>Validate</span>
+            </button>
+          </td>
+      </tr>
+        <tr>
+          <td></td>
+          <td></td>
+          <td>
+            <!--droped image preview-->
+            <div *ngFor="let file of files">
+              <a (click)="removeFile(file.name)">
+                {{file.name}} <b>X</b>
+                <!--img *ngIf="file" [src]="file.url" width="100px" height="100px"-->
+              </a>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="2">
+            <!-- <router-outlet></router-outlet> -->
+
+            <div *ngIf="!files.length" class="col-12 rmpm dropzone" appDrag (files)="filesDropped($event)">
+              <div class="text-wrapper">
+                <span class="material-symbols-outlined" style="text-align: center">upload_2</span>
+                <div class="centered">Drop your file here!</div>
+              </div>
+            </div>
+
+          </td>
+        </tr>
+    </table>
+    </form>
+  </mat-tab>
+  <mat-tab label="New Template" id="new-template">
+    <h3> Select Data </h3>
+    <form [formGroup]="NewTemplate" (ngSubmit)="onSubmit()" name="CompletedTemplate">
+      <table style="width: 90%">
+      <tr>
+        <td style="width: 30%">Title <span><input class="form-control" formControlName="title" placeholder="Title"/></span></td>
+        <td style="width: 30%">Old FPP GCAS<span><input class="form-control" formControlName="oldFppGcas" placeholder="Old FPP GCAS"/></span></td>
+        <td style="width: 30%">Change Request<span><input class="form-control" formControlName="changeRequest" placeholder="Change Request"/></span></td>
+      </tr>
+      <tr>
+        <td style="width: 30%">New FPP GCAS*<span>
+          <input class="form-control" name="New FPP GCAS" formControlName="newFppGcas" placeholder="New FPP GCAS" [ngClass]="(NewTemplate.controls['newFppGcas'].invalid && NewTemplate.controls['newFppGcas'].touched && NewTemplate.controls['newFppGcas'].errors!.required)? 'alert-danger':'defaultStyle'">
+        </span>
+        </td>
+        <td style="width: 30%">Old FPP Revision<span><input class="form-control" formControlName="oldFppRevision" placeholder="Old FPP Revision"/></span></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td style="width: 30%">New FPP Revision<span><input class="form-control" formControlName="newFppRevision" placeholder="New FPP Revision"/></span></td>
+        <td style="width: 30%">Old Controlled<span><input class="form-control" formControlName="oldControlled" placeholder="Old Controller"/></span></td>
+        <td style="width: 30%"></td>
+      </tr>
+      <tr>
+        <td style="width: 30%">New Controlled<span><input class="form-control" formControlName="newControlled" placeholder="New Controlled"/></span></td>
+        <td style="width: 30%">Category<span><input class="form-control" formControlName="category" placeholder="Category"/></span></td>
+        <td></td>
+      </tr>
+    </table>
+    </form>
+  </mat-tab>
+  </mat-tab-group>
+  <footer>
+    <mat-toolbar class="toolbarNav" style="width:95%">
+      <button fxFlex [routerLink]="['/home/material']" type="button" class="btn btn-primary"
+              style="width:10%;vertical-align: middle; margin-left:10px;background-color:darkgrey">
+        <span>Back</span>
+      </button>
+      <span class="spacing"></span>
+      <button type="button" class="btn btn-primary" style="width:10%;vertical-align: middle; margin-left:10px;background-color:darkgrey">
+        <span>Cancel</span>
+      </button>
+      <button fxFlex fxLayoutAlign="flex-end center" type="button" class="btn btn-primary" style="width:10%;vertical-align: middle; margin-left:10px;background-color:darkgrey"
+              [disabled]="!validationEnabled()" (click)="onSubmit()">
+        <span>Upload</span>
+      </button>
+    </mat-toolbar>
+  </footer>
+</div>

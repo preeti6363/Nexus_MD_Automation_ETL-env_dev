@@ -57,6 +57,7 @@ import {HelpDeskComponent} from './help-desk/help-desk.component';
 import {ProfileComponent} from './profile/profile.component';
 import {FpcTemplateSingleComponent} from './fpc-template-single/fpc-template-single.component';
 import {DragDirective} from './services/drag.dropdown';
+import {MaterialTemplateSingleComponent} from './material-template-single/material-template-single.component';
 
 @NgModule({
   declarations: [
@@ -80,6 +81,7 @@ import {DragDirective} from './services/drag.dropdown';
     FpcComponent,
     FpcTemplateSingleComponent,
     MaterialComponent,
+    MaterialTemplateSingleComponent,
     HelpDeskComponent,
     ProfileComponent,
     DragDirective
