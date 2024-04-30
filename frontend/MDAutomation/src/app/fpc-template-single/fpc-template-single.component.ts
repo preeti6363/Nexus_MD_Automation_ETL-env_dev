@@ -110,7 +110,6 @@ export class FpcTemplateSingleComponent {
 
       dialogRef.afterClosed().subscribe(result => {
         if(result==true){
-          console.log("Upload file from tab"+this.selectedtab);
           if(this.selectedtab == 0){
             this.res = this.CompletedTemplate.value;
             this.loading=true;

@@ -8,14 +8,18 @@
       <table style="margin-right: auto;">
       <tr>
         <td>
-          <div *ngIf="loading" class="lds-spinner">
-            <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+          <div *ngIf="!isCRLoaded" class="lds-spinner">
+            <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+          </div>
           <label>CR change request</label>
         </td>
         <td>
           <label>Name your template</label>
         </td>
         <td>
+          <div *ngIf="!isSitesLoaded" class="lds-spinner">
+            <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+          </div>
           <label>Site</label>
         </td>
       </tr>
