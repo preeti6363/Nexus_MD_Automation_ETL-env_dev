@@ -22,6 +22,7 @@ import {MaterialComponent} from './material/material.component';
 import {ProfileComponent} from './profile/profile.component';
 import {HelpDeskComponent} from './help-desk/help-desk.component';
 import {FpcTemplateSingleComponent} from './fpc-template-single/fpc-template-single.component';
+import {MaterialTemplateSingleComponent} from './material-template-single/material-template-single.component';
 
 const routes: Routes = [
   {path: 'home/enovia/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review/sme-review/model-assign/data-load', component: DataLoadComponent},
@@ -41,6 +42,7 @@ const routes: Routes = [
   {path: 'home/fpc', component: FpcComponent},
   {path: 'home/fpc/fpc-template-single', component: FpcTemplateSingleComponent},
   {path: 'home/material', component: MaterialComponent},
+  {path: 'home/material/material-template-single', component: MaterialTemplateSingleComponent},
   {path: 'home/profile', component: ProfileComponent},
   {path: 'home/help-desk', component: HelpDeskComponent},
   {path: 'home', component: PreviousRunsComponent},

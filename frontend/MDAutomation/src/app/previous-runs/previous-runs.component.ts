@@ -43,7 +43,6 @@ export class PreviousRunsComponent {
       //the code below
       this.productservice.fetchPreviousRuns().subscribe(
         data => {
-          console.log(data)
           this.items=data;
           this.dataSource=this.items;
         });

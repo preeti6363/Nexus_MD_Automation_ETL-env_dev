@@ -72,6 +72,15 @@ export class ProductService {
     formData.append('user_id', user_id);
     return this.httpClient.post(url, formData)
   }
+  public materialupload(file: File, cr: string, user_id: string, department: string){
+    const url = environment.apiUrl + 'api/copymateriol/upload/';
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('change_request', cr);
+    formData.append('department', department);
+    formData.append('user_id', user_id);
+    return this.httpClient.post(url, formData)
+  }
   public postPreviousRuns(body: prodDetails){
     const url = environment.apiUrl + 'api/copyfpc/items/';
     return this.httpClient.post(url, body);

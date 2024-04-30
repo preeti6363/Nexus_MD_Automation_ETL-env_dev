@@ -39,6 +39,17 @@
             <span class="material-symbols-outlined">content_copy</span>
             <span mat-line class="sidenav_center_align" *ngIf="isExpanded">Copy from Material</span>
           </a>
+            <br/>
+            <a mat-list-item href="/home/material/material-template-single#completed-templates">
+              <span [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '20px'}" class="material-symbols-outlined padding_top">format_list_bulleted</span>
+              <span mat-line class="sidenav_center_align" [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '0px'}" *ngIf="isExpanded">Completed Template(s)</span>
+            </a>
+            <br>
+            <a mat-list-item href="/home/material/material-template-single#new-template">
+              <span [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '20px'}" class="material-symbols-outlined padding_top">post_add</span>
+              <span mat-line class="sidenav_center_align" [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '0px'}" *ngIf="isExpanded">New Template</span>
+            </a>
+            <br>
           </div>
           <div class='bottomStick'>
           <a mat-list-item [routerLink]="['/home/help-desk']">

@@ -41,7 +41,7 @@ class CopyFpcItem(models.Model):
     is_old_fpp_in_controlled_release = models.BooleanField()
     category = models.CharField(max_length=50, null=True, blank=True)
     created = models.DateTimeField(auto_now_add=True)
-    created_by = models.EmailField()
+    created_by = models.CharField(max_length=256, null=True, blank=True)
     ou = models.CharField(max_length=50, choices=OU_CHOICES, blank=True)
     status = models.CharField(max_length=50, choices=STATUS_CHOICES, default='New')
     details = models.TextField(max_length=10000, null=True, blank=True)
