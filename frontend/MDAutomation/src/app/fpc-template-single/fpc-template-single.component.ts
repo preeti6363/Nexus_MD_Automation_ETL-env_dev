@@ -16,6 +16,7 @@ import {MatInputModule} from '@angular/material/input';
 import {MatButtonModule} from '@angular/material/button';
 import {ProductService} from '../services/product.service';
 import {SESSION_STORAGE, StorageService} from 'ngx-webstorage-service';
+import {Router} from '@angular/router';
 
 export interface DialogData {
   name: string;
@@ -62,7 +63,15 @@ export class FpcTemplateSingleComponent {
         this.loading=!(this.isSitesLoaded&&this.isCRLoaded);
       });
   }
-  constructor(private sanitizer: DomSanitizer, public dialog: MatDialog,public productservice: ProductService,  private formBuilder: FormBuilder, @Inject(SESSION_STORAGE) private storage: StorageService) {
+  constructor(private sanitizer: DomSanitizer, public dialog: MatDialog,
+              public productservice: ProductService,  private formBuilder: FormBuilder,
+              @Inject(SESSION_STORAGE) private storage: StorageService, public router: Router) {
+    console.log(this.router.url);
+    if(this.router.url == '/home/fpc/fpc-template-single/completed-templates'){
+      this.selectedtab=0;
+    } else {
+      this.selectedtab=1;
+    }
     this.CompletedTemplate = this.formBuilder.group({
       cr: [{value: '', disabled: false}, Validators.required],
       site: [{value: '', disabled: false}, Validators.required],
@@ -150,6 +159,12 @@ export class FpcTemplateSingleComponent {
   }
   selectTab($event: any) : void{
     this.selectedtab = $event.index;
+    if(this.selectedtab==0){
+      this.router.navigate(['/home/fpc/fpc-template-single/completed-templates']);
+    }
+    else {
+      this.router.navigate(['/home/fpc/fpc-template-single/new-template']);
+    }
   }
 }
 

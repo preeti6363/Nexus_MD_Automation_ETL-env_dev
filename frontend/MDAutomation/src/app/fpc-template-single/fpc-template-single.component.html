@@ -1,8 +1,12 @@
 <div class="content" role="main">
   <h2> Copy FPC </h2>
   <br/>
-  <mat-tab-group (selectedTabChange)="selectTab($event)">
-  <mat-tab label="Completed Template(s)" id="completed-templates">
+  <mat-tab-group (selectedTabChange)="selectTab($event)"  animationDuration="1500ms" [(selectedIndex)]="selectedtab">
+  <mat-tab
+    routerLink="/home/fpc/fpc-template-single/completed-templates"
+           routerLinkActive="active-list-item"
+           [routerLinkActiveOptions]="{exact: true}"
+           label="Completed Template(s)" id="completed-templates">
     <h3> Select Data </h3>
     <form [formGroup]="CompletedTemplate" (ngSubmit)="onSubmit()" name="CompletedTemplate">
       <table style="margin-right: auto;">
@@ -78,19 +82,15 @@
           <td></td>
           <td></td>
           <td>
-            <!--droped image preview-->
             <div *ngFor="let file of files">
               <a (click)="removeFile(file.name)">
                 {{file.name}} <b>X</b>
-                <!--img *ngIf="file" [src]="file.url" width="100px" height="100px"-->
               </a>
             </div>
           </td>
         </tr>
         <tr>
           <td colspan="2">
-            <!-- <router-outlet></router-outlet> -->
-
             <div *ngIf="!files.length" class="col-12 rmpm dropzone" appDrag (files)="filesDropped($event)">
               <div class="text-wrapper">
                 <span class="material-symbols-outlined" style="text-align: center">upload_2</span>
@@ -103,7 +103,10 @@
     </table>
     </form>
   </mat-tab>
-  <mat-tab label="New Template" id="new-template">
+  <mat-tab label="New Template" id="new-template"
+           routerLink="/home/fpc/fpc-template-single/new-template"
+           routerLinkActive="active-list-item"
+           [routerLinkActiveOptions]="{exact: true}">
     <h3> Select Data </h3>
     <form [formGroup]="NewTemplate" (ngSubmit)="onSubmit()" name="CompletedTemplate">
       <table style="width: 90%">
@@ -151,3 +154,4 @@
     </mat-toolbar>
   </footer>
 </div>
+<router-outlet></router-outlet>
