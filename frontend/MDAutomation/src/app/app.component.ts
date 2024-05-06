@@ -1,7 +1,7 @@
 import { Component,Inject } from '@angular/core';
 import {FormGroup, FormControl } from '@angular/forms';
 import { ProductService } from './services/product.service';
-import { Router } from '@angular/router';
+import {Router} from '@angular/router';
 import {DOCUMENT} from '@angular/common';
 import { environment } from 'src/environments/environment';
 import { trigger, state, style, transition, animate } from '@angular/animations';
@@ -37,7 +37,7 @@ export class AppComponent {
 
   title = 'MDAutomation';
   public Productdetails: FormGroup;
-  constructor(public productservice: ProductService, private router: Router,@Inject(DOCUMENT) private document: Document,
+  constructor(public productservice: ProductService, public router: Router,@Inject(DOCUMENT) private document: Document,
               private matIconRegistry: MatIconRegistry,
               private domSanitizer: DomSanitizer,  private AuditTrailService: AuditTrailService,@Inject(SESSION_STORAGE) private storage: StorageService){
 
@@ -59,7 +59,9 @@ export class AppComponent {
   returnWelcome() {
     this.router.navigate(['/home']);
   }
-
+  tabSwitch(url: string){
+    this.router.navigate([url]);
+  }
   public toggle() {
     this.isExpanded = !this.isExpanded;
     this.menuState = this.menuState === 'out' ? 'in' : 'out';

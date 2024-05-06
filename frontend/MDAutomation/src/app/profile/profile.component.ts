@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import {Component, Inject} from '@angular/core';
+import {SESSION_STORAGE, StorageService} from 'ngx-webstorage-service';
 
 @Component({
   selector: 'profile',
@@ -7,4 +8,8 @@ import { Component } from '@angular/core';
 })
 export class ProfileComponent {
 
+  username: any = '';
+  constructor(@Inject(SESSION_STORAGE) private storage: StorageService) {
+    this.username=storage.get('userid');
+  }
 }

@@ -15,54 +15,74 @@
 
         <mat-nav-list>
           <div class="">
-          <a mat-list-item [routerLink]="['/home/enovia']">
+          <a mat-list-item [routerLink]="['/home/enovia']" routerLinkActive="active-list-item">
             <span class="material-symbols-outlined">folder_copy</span>
             <span mat-line class="sidenav_center_align" *ngIf="isExpanded">Copy from Enovia</span>
           </a>
           <br>
-          <a mat-list-item [routerLink]="['/home/fpc']">
+          <a mat-list-item [routerLink]="['/home/fpc']"
+             [routerLinkActiveOptions]="{exact: true}"
+             routerLinkActive="active-list-item">
             <span class="material-symbols-outlined">file_copy</span>
             <span mat-line class="sidenav_center_align" *ngIf="isExpanded">Copy from FPC</span>
           </a>
           <br/>
-          <a mat-list-item href="/home/fpc/fpc-template-single#completed-templates">
+          <a style="height: 30px" mat-list-item
+             href="/home/fpc/fpc-template-single/completed-templates"
+             [routerLink]="['/home/fpc/fpc-template-single/completed-templates']"
+             [routerLinkActiveOptions]="{exact: true}"
+             routerLinkActive="active-list-item">
             <span [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '20px'}" class="material-symbols-outlined padding_top">format_list_bulleted</span>
             <span mat-line class="sidenav_center_align" [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '0px'}" *ngIf="isExpanded">Completed Template(s)</span>
           </a>
           <br>
-          <a mat-list-item href="/home/fpc/fpc-template-single#new-template">
+          <a style="height: 30px" mat-list-item
+             routerLinkActive="active"
+             href="/home/fpc/fpc-template-single/new-template"
+             [routerLink]="['/home/fpc/fpc-template-single/new-template']"
+
+             [routerLinkActiveOptions]="{exact: true}"
+             routerLinkActive="active-list-item">
             <span [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '20px'}" class="material-symbols-outlined padding_top">post_add</span>
             <span mat-line class="sidenav_center_align" [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '0px'}" *ngIf="isExpanded">New Template</span>
           </a>
           <br>
-          <a mat-list-item [routerLink]="['/home/material']">
+          <a mat-list-item [routerLink]="['/home/material']"
+             [routerLinkActiveOptions]="{exact: true}"
+             routerLinkActive="active-list-item">
             <span class="material-symbols-outlined">content_copy</span>
             <span mat-line class="sidenav_center_align" *ngIf="isExpanded">Copy from Material</span>
           </a>
             <br/>
-            <a mat-list-item href="/home/material/material-template-single#completed-templates">
+            <a style="height: 30px" mat-list-item href="/home/material/material-template-single/completed-templates"
+               [routerLink]="['/home/material/material-template-single/completed-templates']"
+               [routerLinkActiveOptions]="{exact: true}"
+               routerLinkActive="active-list-item">
               <span [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '20px'}" class="material-symbols-outlined padding_top">format_list_bulleted</span>
               <span mat-line class="sidenav_center_align" [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '0px'}" *ngIf="isExpanded">Completed Template(s)</span>
             </a>
             <br>
-            <a mat-list-item href="/home/material/material-template-single#new-template">
+            <a style="height: 30px" mat-list-item href="/home/material/material-template-single/new-template"
+               [routerLink]="['/home/material/material-template-single/new-template']"
+               [routerLinkActiveOptions]="{exact: true}"
+               routerLinkActive="active-list-item">
               <span [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '20px'}" class="material-symbols-outlined padding_top">post_add</span>
               <span mat-line class="sidenav_center_align" [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '0px'}" *ngIf="isExpanded">New Template</span>
             </a>
             <br>
           </div>
           <div class='bottomStick'>
-          <a mat-list-item [routerLink]="['/home/help-desk']">
+          <a mat-list-item [routerLink]="['/home/help-desk']" routerLinkActive="active-list-item">
             <span class="material-symbols-outlined padding_top">help_outline</span>
             <span mat-line class="sidenav_center_align" *ngIf="isExpanded">Help Desk</span>
           </a>
           <br>
-          <a mat-list-item [routerLink]="['/home/profile']">
+          <a mat-list-item [routerLink]="['/home/profile']" routerLinkActive="active-list-item">
             <span class="material-symbols-outlined padding_top">person</span>
             <span mat-line class="sidenav_center_align" *ngIf="isExpanded">Profile</span>
           </a>
           <br>
-          <a mat-list-item (click)="logout()">
+          <a mat-list-item (click)="logout()" routerLinkActive="active-list-item">
             <span mat-line class="material-symbols-outlined padding_top">logout</span>
             <span mat-line class="sidenav_center_align" *ngIf="isExpanded">Logout</span>
           </a>
