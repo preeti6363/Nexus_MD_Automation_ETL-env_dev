@@ -62,9 +62,9 @@ export class PreviousRunsComponent implements AfterViewInit{
 
             this.productservice.fetchPreviousRuns().subscribe(
               data => {
-                console.log(data)
                 this.items=data;
-                this.dataSource=this.items;
+                this.dataSource=new MatTableDataSource(this.items);
+                this.dataSource.sort = this.sort;
               });
           },
           error => {
