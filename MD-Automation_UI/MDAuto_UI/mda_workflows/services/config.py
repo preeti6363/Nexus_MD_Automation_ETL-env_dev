@@ -34,8 +34,7 @@ class MdmaConfig():
             'nexus': 'NEXUS-D',
             'storage': 'fpdlasadev',
             'nexus_cert': 'nexus-dev.pem',
-            'enovia_env': 'enovia-sit',
-            'enovia_cert': 'servicesboomiazuredevrt-pg-com-chain.pem'
+            'fpm_creds': 'FPM-CREDS-DEV',
         },
         'nx-q.pg.com': {
             'nx': 'NX-CREDS',
@@ -43,6 +42,7 @@ class MdmaConfig():
             'nexus': 'NEXUS-QA',
             'storage': 'fpdlasadev',
             'nexus_cert': 'nexus-qa.pem',
+            'fpm_creds': 'FPM-CREDS-DEV',
             'enovia_env': 'enovia-qa',
             'enovia_cert': 'servicesboomiazureqart-pg-com-chain.pem'
         },
@@ -51,6 +51,7 @@ class MdmaConfig():
             'mssql': 'MSSQL-MDPS',
             'nexus': 'NEXUS-MDPS',
             'storage': 'fpdlasadev',
+            'fpm_creds': 'FPM-CREDS-DEV',
             'enovia_env': 'enovia-prod'
         }
     }
@@ -65,12 +66,13 @@ class MdmaConfig():
         self.client_secret = get_credential("AZURE_CLIENT_SECRET")
         self.tenant_id = get_credential("AZURE_TENANT_ID")
         self.keyvault = get_credential("KEYVAULT")
-        self.enovia_env = self.config.get('enovia_env')
+        # self.enovia_env = self.config.get('enovia_env')
 
         # Secrets
         self.labvantage = self.get_secret_value(self.config['nexus'])
+        self.fpm_creds = self.get_secret_value(self.config['fpm_creds'])
         # azure = json.loads(self.__get_keyvault_secret('azure'))
-        enovia = self.get_secret_value(self.enovia_env)
+        # enovia = self.get_secret_value(self.enovia_env)
 
         # Labvantage (Oracle) Database Credentials
         self.labvantage_database_username = self.labvantage.get('user')
@@ -81,12 +83,8 @@ class MdmaConfig():
         self.labvantage_rest_token = self.labvantage.get('token')
 
         # Enovia Credentials
-        self.enovia_username = enovia.get('un')
-        self.enovia_usertn = enovia.get('tn')
-        self.enovia_password = enovia.get('pw')
-        self.enovia_sysname = enovia.get('sys_un')
-        self.enovia_syspass = enovia.get('sys_pw')
-        self.enovia_url = enovia.get('url')
+        self.fpm_url = self.fpm_creds.get('fpm_url')
+        self.fpm_token = self.fpm_creds.get('fpm_token')
 
         # Storage
         sa_secret = self.get_secret_value('storage')
@@ -94,8 +92,6 @@ class MdmaConfig():
         self.sa_account_key = sa_secret.get('sa_account_key')
         self.nexus_cert = self.config.get('nexus_cert')
         self.nexus_cert_path = self.download_blob_from_sa('certs', self.nexus_cert) if not RUN_LOCAL else None
-        self.enovia_cert = self.config.get('enovia_cert')
-        self.enovia_cert_path = self.download_blob_from_sa('certs', self.enovia_cert) if not RUN_LOCAL else None
 
     def download_blob_from_sa(self, container, blob):
         """
