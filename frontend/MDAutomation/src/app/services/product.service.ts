@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
-import { Body, tmFrame, matchingFrame, productFrame, selectProduct, user, SiteCode, FpGCAS, prodDetails } from '../model/body';
+import {Body, tmFrame, matchingFrame, productFrame, selectProduct, user, SiteCode, FpGCAS, prodDetails, previousRuns} from '../model/body';
 import { selectedTestMethods, rawiProduct, selectedMM, modelAssignFrame, reviewFrame, login, masterFrame } from '../model/body';
 import { mastermatch, masterReview } from '../model/body';
 import { environment } from 'src/environments/environment';
@@ -53,7 +53,7 @@ export class ProductService {
   }
   public fetchPreviousRuns(){
     const url = environment.apiUrl + 'api/copyfpc/items/';
-    return this.httpClient.get(url);
+    return this.httpClient.get<previousRuns>(url);
   }
   public fetchChangeRequests(){
     const url = environment.apiUrl + 'api/nexus/change_request_list';

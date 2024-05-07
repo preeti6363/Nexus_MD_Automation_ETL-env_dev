@@ -1,4 +1,4 @@
-import {Component, OnInit, Injectable, Inject, APP_ID, ViewChild} from '@angular/core';
+import {Component, OnInit, Injectable, Inject, APP_ID, ViewChild, AfterViewInit} from '@angular/core';
 import {ParamMap, Router, ActivatedRoute} from '@angular/router';
 import {environment} from '../../environments/environment';
 import {SESSION_STORAGE, StorageService} from 'ngx-webstorage-service';
@@ -15,7 +15,7 @@ import {LiveAnnouncer} from '@angular/cdk/a11y';
   templateUrl: './previous-runs.component.html',
   styleUrl: './previous-runs.component.css'
 })
-export class PreviousRunsComponent {
+export class PreviousRunsComponent implements AfterViewInit{
   res : any = [];
   body : any = [];
   items: any = [];
@@ -24,13 +24,11 @@ export class PreviousRunsComponent {
   //public dataSource = new MatTableDataSource(PreviousRunsJson);
   public dataSource = new MatTableDataSource<previousRuns>();
 
-  @ViewChild(MatSort) sort: MatSort;
-  ngAfterViewInit(): void {
-    this.dataSource.sort = this.sort;
-  }
+  @ViewChild(MatSort, { static: true }) sort: MatSort;
+
   constructor(public productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService,private route: ActivatedRoute, private _liveAnnouncer: LiveAnnouncer) {}
 
-  ngOnInit(): void {
+  ngAfterViewInit(): void {
     console.log("PreviousRunsComponent details ---"+this.storage.get('userid'))
     this.username=this.storage.get('userid');
     this.body="{ \"shortname\": \""+this.route.snapshot.queryParamMap.get('shortname')+"\", \"userid\": \""+this.storage.get('userid')+"\"}";
@@ -44,7 +42,8 @@ export class PreviousRunsComponent {
       this.productservice.fetchPreviousRuns().subscribe(
         data => {
           this.items=data;
-          this.dataSource=this.items;
+          this.dataSource=new MatTableDataSource(this.items);
+          this.dataSource.sort = this.sort;
         });
       //to be moved inside the following block
       return;
