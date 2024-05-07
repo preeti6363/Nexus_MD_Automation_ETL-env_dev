@@ -45,7 +45,36 @@ export class FpcTemplateSingleComponent {
   selectedtab = 0;
   file: File; // Variable to store file
   shortLink: string = "";
-
+  isNewFppControlledRelease = [
+    { catalogname: 'Yes', value:'Yes'},
+    { catalogname: 'No', value:'No'}
+  ];
+  isOldFppControlledRelease = [
+    { catalogname: 'Yes', value:'Yes'},
+    { catalogname: 'No', value:'No'}
+  ];
+  fppFinalVersionStatus = [
+    { catalogname: 'P', value:'Provisional'},
+    { catalogname: 'C', value:'Current'}
+  ];
+  ouOptions = [
+    { catalogname: 'Baby', value:'Baby'},
+    { catalogname: 'Beauty', value:'Beauty'},
+    { catalogname: 'Corporate', value:'Corporate'},
+    { catalogname: 'Fabric&Home', value:'Fabric & Home'},
+    { catalogname: 'Family', value:'Family'},
+    { catalogname: 'Feminine', value:'Feminine'},
+    { catalogname: 'Grooming', value:'Grooming'},
+    { catalogname: 'Health', value:'Health'}
+  ];
+  selectedOUOptions: any;
+  selectedFppFinalVersionStatus: any;
+  selectedOldFppControlledRelease:any;
+  selectedNewFppControlledRelease:any;
+  newFPPRevision: any = [];
+  oldFPPRevision: any = [];
+  selectedOldFppRevision: any;
+  selectedNewFppRevision: any;
   ngOnInit(): void{
     this.loading = true;
     this.productservice.fetchChangeRequests().subscribe(
@@ -72,6 +101,18 @@ export class FpcTemplateSingleComponent {
     } else {
       this.selectedtab=1;
     }
+    for(var i=1;i<=100;i++){
+      if(i<10){
+        this.newFPPRevision.push({id:i,value:'00'+i});
+        this.oldFPPRevision.push({id:i,value:'00'+i});
+      } else if(i<100) {
+        this.newFPPRevision.push({id:i,value:'0'+i});
+        this.oldFPPRevision.push({id:i,value:'0'+i});
+      } else{
+        this.newFPPRevision.push({id:i,value:i});
+        this.oldFPPRevision.push({id:i,value:i});
+      }
+    }
     this.CompletedTemplate = this.formBuilder.group({
       cr: [{value: '', disabled: false}, Validators.required],
       site: [{value: '', disabled: false}, Validators.required],
@@ -82,9 +123,9 @@ export class FpcTemplateSingleComponent {
       title: [{value: '', disabled: false}, Validators.required],
       oldFppGcas: [{value: '', disabled: false}, Validators.required],
       changeRequest: [{value: '', disabled: false}, Validators.required],
-      oldFppRevision: [{value: '', disabled: false}, Validators.required],
+      oldFppRevision: this.isOldFppControlledRelease,
       newFppGcas: [{value: '', disabled: false}, Validators.required],
-      newFppRevision: [{value: '', disabled: false}, Validators.required],
+      newFppRevision: this.isNewFppControlledRelease,
       oldControlled: [{value: '', disabled: false}, Validators.required]
     });
   }

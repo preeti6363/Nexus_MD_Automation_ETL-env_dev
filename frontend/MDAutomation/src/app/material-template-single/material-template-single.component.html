@@ -110,26 +110,93 @@
     <form [formGroup]="NewTemplate" (ngSubmit)="onSubmit()" name="CompletedTemplate">
       <table style="width: 90%">
       <tr>
-        <td style="width: 30%">Title <span><input class="form-control" formControlName="title" placeholder="Title"/></span></td>
-        <td style="width: 30%">Old FPP GCAS<span><input class="form-control" formControlName="oldFppGcas" placeholder="Old FPP GCAS"/></span></td>
-        <td style="width: 30%">Change Request<span><input class="form-control" formControlName="changeRequest" placeholder="Change Request"/></span></td>
+        <td style="width: 30%">
+          <span>Title</span>
+          <span style="padding-bottom: 20px;"><input maxlength="255" class="form-control" formControlName="title" placeholder="Title" [ngClass]="(NewTemplate.controls['title'].invalid && NewTemplate.controls['title'].touched && NewTemplate.controls['title'].errors!.required)? 'alert-danger':'defaultStyle'"/></span></td>
+        <td style="width: 30%">Old FPP GCAS<span style="padding-bottom: 20px;"><input type="number" maxlength="8" class="form-control" formControlName="oldFppGcas" placeholder="Old FPP GCAS"/></span></td>
+        <td style="width: 30%">Change Request<span style="padding-bottom: 20px;"><input class="form-control" formControlName="changeRequest" placeholder="Change Request"/></span></td>
       </tr>
       <tr>
-        <td style="width: 30%">New FPP GCAS*<span>
-          <input class="form-control" name="New FPP GCAS" formControlName="newFppGcas" placeholder="New FPP GCAS" [ngClass]="(NewTemplate.controls['newFppGcas'].invalid && NewTemplate.controls['newFppGcas'].touched && NewTemplate.controls['newFppGcas'].errors!.required)? 'alert-danger':'defaultStyle'">
+        <td style="width: 30%;">
+          <span>New FPP GCAS*</span>
+          <span style="padding-bottom: 20px;"><input type="number" maxlength="8" class="form-control" name="New FPP GCAS" formControlName="newFppGcas" placeholder="New FPP GCAS" [ngClass]="(NewTemplate.controls['newFppGcas'].invalid && NewTemplate.controls['newFppGcas'].touched && NewTemplate.controls['newFppGcas'].errors!.required)? 'alert-danger':'defaultStyle'">
         </span>
         </td>
-        <td style="width: 30%">Old FPP Revision<span><input class="form-control" formControlName="oldFppRevision" placeholder="Old FPP Revision"/></span></td>
-        <td></td>
+        <td style="width: 30%"><span>Old FPP Revision</span><span>
+          <mat-form-field class="form-control">
+                <mat-select placeholder = "" formControlName="oldFPPRevision"
+                            [(ngModel)] = "selectedOldFppRevision" name = "oldFppRevision">
+                   <mat-option *ngFor = "let catalog of oldFPPRevision" style="background-color:white"
+                               [value] = "catalog.catalogname">
+                   {{catalog.value}}
+                   </mat-option>
+                </mat-select>
+              </mat-form-field>
+        </span>
+        </td>
+        <td>
+          <span>FPP Final Version Status</span>
+          <span>
+          <mat-form-field class="form-control">
+                <mat-select placeholder = "" formControlName="fppFinalVersionStatus"
+                            [(ngModel)] = "selectedFppFinalVersionStatus" name = "fppFinalVersionStatus">
+                   <mat-option *ngFor = "let catalog of fppFinalVersionStatus" style="background-color:white"
+                               [value] = "catalog.catalogname">
+                   {{catalog.value}}
+                   </mat-option>
+                </mat-select>
+              </mat-form-field>
+        </span></td>
       </tr>
       <tr>
-        <td style="width: 30%">New FPP Revision<span><input class="form-control" formControlName="newFppRevision" placeholder="New FPP Revision"/></span></td>
-        <td style="width: 30%">Old Controlled<span><input class="form-control" formControlName="oldControlled" placeholder="Old Controller"/></span></td>
-        <td style="width: 30%"></td>
+        <td style="width: 30%"><span>New FPP Revision</span><span>
+          <mat-form-field class="form-control">
+                <mat-select placeholder = "" formControlName="newFPPRevision"
+                            [(ngModel)] = "selectedNewFppRevision" name = "newFppRevision">
+                   <mat-option *ngFor = "let catalog of newFPPRevision" style="background-color:white"
+                               [value] = "catalog.catalogname">
+                   {{catalog.value}}
+                   </mat-option>
+                </mat-select>
+              </mat-form-field>
+        </span></td>
+        <td style="width: 30%"><span>Is Old FPP In Controlled Release?</span><span>
+          <mat-form-field class="form-control">
+                <mat-select placeholder = "" formControlName="oldFppControlled"
+                            [(ngModel)] = "selectedOldFppControlledRelease" name = "oldFppControlled">
+                   <mat-option *ngFor = "let catalog of isOldFppControlledRelease" style="background-color:white"
+                               [value] = "catalog.catalogname">
+                   {{catalog.value}}
+                   </mat-option>
+                </mat-select>
+              </mat-form-field>
+        </span></td>
+        <td style="width: 30%"><span>OU</span>
+          <span>
+          <mat-form-field class="form-control">
+                <mat-select placeholder = "" formControlName="ouOptions"
+                            [(ngModel)] = "selectedOUOptions" name = "ouOptions">
+                   <mat-option *ngFor = "let catalog of ouOptions" style="background-color:white"
+                               [value] = "catalog.catalogname">
+                   {{catalog.value}}
+                   </mat-option>
+                </mat-select>
+              </mat-form-field>
+        </span></td>
       </tr>
       <tr>
-        <td style="width: 30%">New Controlled<span><input class="form-control" formControlName="newControlled" placeholder="New Controlled"/></span></td>
-        <td style="width: 30%">Category<span><input class="form-control" formControlName="category" placeholder="Category"/></span></td>
+        <td style="width: 30%"><span>Is New FPP In Controlled Release?</span><span>
+          <mat-form-field class="form-control">
+                <mat-select placeholder = "" formControlName="newControlled"
+                            [(ngModel)] = "selectedNewFppControlledRelease" name = "newControlled">
+                   <mat-option *ngFor = "let catalog of isNewFppControlledRelease" style="background-color:white"
+                               [value] = "catalog.catalogname">
+                   {{catalog.value}}
+                   </mat-option>
+                </mat-select>
+              </mat-form-field>
+        </span></td>
+        <td style="width: 30%"><span>Category</span><span style="padding-bottom: 20px;"><input maxlength="40" class="form-control" formControlName="category" placeholder="Category"/></span></td>
         <td></td>
       </tr>
     </table>
