@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, Inject} from '@angular/core';
+import {AfterViewInit, ChangeDetectorRef, Component, Inject} from '@angular/core';
 import {FormBuilder, FormGroup, FormsModule, Validators} from '@angular/forms';
 import {FileHandle} from '../services/drag.dropdown';
 import {DomSanitizer} from '@angular/platform-browser';
@@ -78,25 +78,46 @@ export class FpcTemplateSingleComponent implements AfterViewInit{
   selectedOldFppRevision: any;
   selectedNewFppRevision: any;
   ngAfterViewInit(): void{
-    this.loading = true;
-    this.productservice.fetchChangeRequests().subscribe(
-      data => {
-        this.changerequest = data;
-        this.selectedCr = this.changerequest[0];
-        this.isCRLoaded=true;
-        this.loading=!(this.isSitesLoaded&&this.isCRLoaded);
-      });
-    this.productservice.fetchSitesOptions().subscribe(
-      data => {
-        this.sites = data;
-        this.selectedSite = this.sites[0];
-        this.isSitesLoaded=true;
-        this.loading=!(this.isSitesLoaded&&this.isCRLoaded);
-      });
+
+    if(this.storage.get("copy_fpc_cr")){
+      this.changerequest=this.storage.get("copy_fpc_cr");
+      console.log(this.changerequest);
+      this.selectedCr = this.changerequest[0];
+      this.isCRLoaded=true;
+    } else {
+      this.loading = true;
+      console.log('loaded from api');
+      this.productservice.fetchChangeRequests().subscribe(
+        data => {
+          this.changerequest = data;
+          this.storage.set("copy_fpc_cr",this.changerequest);
+          this.selectedCr = this.changerequest[0];
+          this.isCRLoaded=true;
+          this.loading=!(this.isSitesLoaded&&this.isCRLoaded);
+        });
+    }
+
+    if(this.storage.get("copy_fpc_sites")){
+      this.sites=this.storage.get("copy_fpc_sites");
+      this.selectedSite = this.sites[0];
+      this.isSitesLoaded=true;
+    } else{
+      this.loading = true;
+      this.productservice.fetchSitesOptions().subscribe(
+        data => {
+          this.sites = data;
+          this.storage.set("copy_fpc_sites",this.sites);
+          this.selectedSite = this.sites[0];
+          this.isSitesLoaded=true;
+          this.loading=!(this.isSitesLoaded&&this.isCRLoaded);
+        });
+    }
+
+    this.cdr.detectChanges();
   }
   constructor(private sanitizer: DomSanitizer, public dialog: MatDialog,
               public productservice: ProductService,  private formBuilder: FormBuilder,
-              @Inject(SESSION_STORAGE) private storage: StorageService, public router: Router) {
+              @Inject(SESSION_STORAGE) private storage: StorageService, public router: Router, private cdr: ChangeDetectorRef) {
     console.log(this.router.url);
     this.CompletedTemplate = this.formBuilder.group({
       cr: [{value: '', disabled: false}, Validators.required],
@@ -111,7 +132,8 @@ export class FpcTemplateSingleComponent implements AfterViewInit{
       oldFppRevision: this.isOldFppControlledRelease,
       newFppGcas: [{value: '', disabled: false}, Validators.required],
       newFppRevision: this.isNewFppControlledRelease,
-      oldControlled: [{value: '', disabled: false}, Validators.required]
+      oldControlled: [{value: '', disabled: false}, Validators.required],
+      category: [{value: '', disabled: false}, Validators.required]
     });
     if(this.router.url == '/home/fpc/fpc-template-single/completed-templates'){
       this.selectedtab=0;

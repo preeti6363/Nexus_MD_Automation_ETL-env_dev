@@ -39,7 +39,7 @@
             </mat-form-field>
           </td>
           <td>
-            <input *ngIf="!isSitesLoaded || !isCRLoaded" class="form-control" name="TemlateName" formControlName="templateName" placeholder="Template Name"
+            <input class="form-control" name="TemlateName" formControlName="templateName" placeholder="Template Name"
                    [ngClass]="(CompletedTemplate.controls['templateName'].invalid && CompletedTemplate.controls['templateName'].touched
                    && CompletedTemplate.controls['templateName'].errors!.required)? 'alert-danger':'defaultStyle'">
           </td>
@@ -200,7 +200,7 @@
         </span></td>
         <td style="width: 30%"><span>Category</span>
           <span style="padding-bottom: 20px;">
-            <input maxlength="40" formControlName="category" placeholder="Category"/>
+            <input maxlength="40" class="form-control" formControlName="category" placeholder="Category"/>
           </span>
         </td>
         <td></td>
