@@ -40,7 +40,9 @@
             </mat-form-field>
           </td>
           <td>
-            <input class="form-control" name="TemlateName" formControlName="templateName" placeholder="Template Name" [ngClass]="(CompletedTemplate.controls['templateName'].invalid && CompletedTemplate.controls['templateName'].touched && CompletedTemplate.controls['templateName'].errors!.required)? 'alert-danger':'defaultStyle'">
+            <input *ngIf="!isSitesLoaded || !isCRLoaded" class="form-control" name="TemlateName" formControlName="templateName" placeholder="Template Name"
+                   [ngClass]="(CompletedTemplate.controls['templateName'].invalid && CompletedTemplate.controls['templateName'].touched
+                   && CompletedTemplate.controls['templateName'].errors!.required)? 'alert-danger':'defaultStyle'">
           </td>
           <td><mat-form-field class="form-control" *ngIf="isSitesLoaded">
             <mat-select placeholder = "" formControlName="site"
@@ -65,7 +67,7 @@
           </button>
         <td style="text-align: center;">OR</td>
         <td>
-          <button type="button" style="display:ruby-text" (click)="fileInput.click()">
+          <button type="button" style="display:ruby-text" (click)="fileInput.click()" [disabled]="validationEnabled()">
             <span class="material-symbols-outlined">upload</span>
             <span style="vertical-align: super">Upload template file</span>
             <input #fileInput type="file"
@@ -73,8 +75,8 @@
           </button>
         </td>
           <td>
-            <button type="button" class="btn btn-primary" style="vertical-align: middle; margin-left:10px;background-color:darkgrey" [disabled]="!validationEnabled()" (click)="validate()">
-              <span>Validate</span>
+            <button type="button" style="display:ruby-text" [disabled]="!validationEnabled() || isValidateInProcess" (click)="validate()">
+              <Label>Validate</Label>
             </button>
           </td>
       </tr>
@@ -113,18 +115,18 @@
       <tr>
         <td style="width: 30%">
           <span>Title</span>
-          <span style="padding-bottom: 20px;"><input maxlength="255" class="form-control" formControlName="title" placeholder="Title" [ngClass]="(NewTemplate.controls['title'].invalid && NewTemplate.controls['title'].touched && NewTemplate.controls['title'].errors!.required)? 'alert-danger':'defaultStyle'"/></span></td>
-        <td style="width: 30%">Old FPP GCAS<span style="padding-bottom: 20px;"><input type="number" maxlength="8" class="form-control" formControlName="oldFppGcas" placeholder="Old FPP GCAS"/></span></td>
-        <td style="width: 30%">Change Request<span style="padding-bottom: 20px;"><input class="form-control" formControlName="changeRequest" placeholder="Change Request"/></span></td>
+          <span style="padding-bottom: 20px;"><input *ngIf="isNewTemplateDataLoaded" maxlength="255" class="form-control" formControlName="title" placeholder="Title" [ngClass]="(NewTemplate.controls['title'].invalid && NewTemplate.controls['title'].touched && NewTemplate.controls['title'].errors!.required)? 'alert-danger':'defaultStyle'"/></span></td>
+        <td style="width: 30%">Old FPP GCAS<span style="padding-bottom: 20px;"><input *ngIf="isNewTemplateDataLoaded" type="number" maxlength="8" class="form-control" formControlName="oldFppGcas" placeholder="Old FPP GCAS"/></span></td>
+        <td style="width: 30%">Change Request<span style="padding-bottom: 20px;"><input *ngIf="isNewTemplateDataLoaded" class="form-control" formControlName="changeRequest" placeholder="Change Request"/></span></td>
       </tr>
       <tr>
         <td style="width: 30%;">
           <span>New FPP GCAS*</span>
-          <span style="padding-bottom: 20px;"><input type="number" maxlength="8" class="form-control" name="New FPP GCAS" formControlName="newFppGcas" placeholder="New FPP GCAS" [ngClass]="(NewTemplate.controls['newFppGcas'].invalid && NewTemplate.controls['newFppGcas'].touched && NewTemplate.controls['newFppGcas'].errors!.required)? 'alert-danger':'defaultStyle'">
+          <span style="padding-bottom: 20px;"><input *ngIf="isNewTemplateDataLoaded" type="number" maxlength="8" class="form-control" name="New FPP GCAS" formControlName="newFppGcas" placeholder="New FPP GCAS" [ngClass]="(NewTemplate.controls['newFppGcas'].invalid && NewTemplate.controls['newFppGcas'].touched && NewTemplate.controls['newFppGcas'].errors!.required)? 'alert-danger':'defaultStyle'">
         </span>
         </td>
         <td style="width: 30%"><span>Old FPP Revision</span><span>
-          <mat-form-field class="form-control">
+          <mat-form-field class="form-control" *ngIf="isNewTemplateDataLoaded" >
                 <mat-select placeholder = "" formControlName="oldFPPRevision"
                             [(ngModel)] = "selectedOldFppRevision" name = "oldFppRevision">
                    <mat-option *ngFor = "let catalog of oldFPPRevision" style="background-color:white"
@@ -138,7 +140,7 @@
         <td>
           <span>FPP Final Version Status</span>
           <span>
-          <mat-form-field class="form-control">
+          <mat-form-field class="form-control" *ngIf="isNewTemplateDataLoaded" >
                 <mat-select placeholder = "" formControlName="fppFinalVersionStatus"
                             [(ngModel)] = "selectedFppFinalVersionStatus" name = "fppFinalVersionStatus">
                    <mat-option *ngFor = "let catalog of fppFinalVersionStatus" style="background-color:white"
@@ -151,7 +153,7 @@
       </tr>
       <tr>
         <td style="width: 30%"><span>New FPP Revision</span><span>
-          <mat-form-field class="form-control">
+          <mat-form-field class="form-control" *ngIf="isNewTemplateDataLoaded" >
                 <mat-select placeholder = "" formControlName="newFPPRevision"
                             [(ngModel)] = "selectedNewFppRevision" name = "newFppRevision">
                    <mat-option *ngFor = "let catalog of newFPPRevision" style="background-color:white"
@@ -162,7 +164,7 @@
               </mat-form-field>
         </span></td>
         <td style="width: 30%"><span>Is Old FPP In Controlled Release?</span><span>
-          <mat-form-field class="form-control">
+          <mat-form-field class="form-control" *ngIf="isNewTemplateDataLoaded" >
                 <mat-select placeholder = "" formControlName="oldFppControlled"
                             [(ngModel)] = "selectedOldFppControlledRelease" name = "oldFppControlled">
                    <mat-option *ngFor = "let catalog of isOldFppControlledRelease" style="background-color:white"
@@ -174,7 +176,7 @@
         </span></td>
         <td style="width: 30%"><span>OU</span>
           <span>
-          <mat-form-field class="form-control">
+          <mat-form-field class="form-control" *ngIf="isNewTemplateDataLoaded" >
                 <mat-select placeholder = "" formControlName="ouOptions"
                             [(ngModel)] = "selectedOUOptions" name = "ouOptions">
                    <mat-option *ngFor = "let catalog of ouOptions" style="background-color:white"
@@ -187,7 +189,7 @@
       </tr>
       <tr>
         <td style="width: 30%"><span>Is New FPP In Controlled Release?</span><span>
-          <mat-form-field class="form-control">
+          <mat-form-field class="form-control" *ngIf="isNewTemplateDataLoaded" >
                 <mat-select placeholder = "" formControlName="newControlled"
                             [(ngModel)] = "selectedNewFppControlledRelease" name = "newControlled">
                    <mat-option *ngFor = "let catalog of isNewFppControlledRelease" style="background-color:white"
@@ -197,7 +199,11 @@
                 </mat-select>
               </mat-form-field>
         </span></td>
-        <td style="width: 30%"><span>Category</span><span style="padding-bottom: 20px;"><input maxlength="40" class="form-control" formControlName="category" placeholder="Category"/></span></td>
+        <td style="width: 30%"><span>Category</span>
+          <span style="padding-bottom: 20px;">
+            <input maxlength="40" formControlName="category" placeholder="Category"/>
+          </span>
+        </td>
         <td></td>
       </tr>
     </table>
@@ -215,7 +221,7 @@
         <span>Cancel</span>
       </button>
       <button fxFlex fxLayoutAlign="flex-end center" type="button" class="btn btn-primary" style="width:10%;vertical-align: middle; margin-left:10px;background-color:darkgrey"
-              [disabled]="!validationEnabled()" (click)="onSubmit()">
+              [disabled]="!isValidated" (click)="onSubmit()">
         <span>Upload</span>
       </button>
     </mat-toolbar>
