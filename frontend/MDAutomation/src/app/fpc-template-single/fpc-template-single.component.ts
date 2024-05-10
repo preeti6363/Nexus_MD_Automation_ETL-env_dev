@@ -1,4 +1,4 @@
-import {Component, Inject} from '@angular/core';
+import {AfterViewInit, Component, Inject} from '@angular/core';
 import {FormBuilder, FormGroup, FormsModule, Validators} from '@angular/forms';
 import {FileHandle} from '../services/drag.dropdown';
 import {DomSanitizer} from '@angular/platform-browser';
@@ -26,7 +26,7 @@ export interface DialogData {
   templateUrl: './fpc-template-single.component.html',
   styleUrl: './fpc-template-single.component.css'
 })
-export class FpcTemplateSingleComponent {
+export class FpcTemplateSingleComponent implements AfterViewInit{
   res: any;
   name: string;
   public CompletedTemplate: FormGroup;
@@ -42,6 +42,7 @@ export class FpcTemplateSingleComponent {
   selectedSite:any;
   isCRLoaded:boolean;
   isSitesLoaded:boolean;
+  isNewTemplateDataLoaded:boolean;
   loading = false;
   selectedtab = 0;
   file: File; // Variable to store file
@@ -76,7 +77,7 @@ export class FpcTemplateSingleComponent {
   oldFPPRevision: any = [];
   selectedOldFppRevision: any;
   selectedNewFppRevision: any;
-  ngOnInit(): void{
+  ngAfterViewInit(): void{
     this.loading = true;
     this.productservice.fetchChangeRequests().subscribe(
       data => {
@@ -97,6 +98,21 @@ export class FpcTemplateSingleComponent {
               public productservice: ProductService,  private formBuilder: FormBuilder,
               @Inject(SESSION_STORAGE) private storage: StorageService, public router: Router) {
     console.log(this.router.url);
+    this.CompletedTemplate = this.formBuilder.group({
+      cr: [{value: '', disabled: false}, Validators.required],
+      site: [{value: '', disabled: false}, Validators.required],
+      fileTemplate: [{value: null, disabled: false}, Validators.required],
+      templateName: [{value: '', disabled: false}, Validators.required],
+    });
+    this.NewTemplate = this.formBuilder.group({
+      title: [{value: '', disabled: false}, Validators.required],
+      oldFppGcas: [{value: '', disabled: false}, Validators.required],
+      changeRequest: [{value: '', disabled: false}, Validators.required],
+      oldFppRevision: this.isOldFppControlledRelease,
+      newFppGcas: [{value: '', disabled: false}, Validators.required],
+      newFppRevision: this.isNewFppControlledRelease,
+      oldControlled: [{value: '', disabled: false}, Validators.required]
+    });
     if(this.router.url == '/home/fpc/fpc-template-single/completed-templates'){
       this.selectedtab=0;
     } else {
@@ -114,21 +130,7 @@ export class FpcTemplateSingleComponent {
         this.oldFPPRevision.push({id:i,value:i});
       }
     }
-    this.CompletedTemplate = this.formBuilder.group({
-      cr: [{value: '', disabled: false}, Validators.required],
-      site: [{value: '', disabled: false}, Validators.required],
-      fileTemplate: [{value: null, disabled: false}, Validators.required],
-      templateName: [{value: '', disabled: false}, Validators.required],
-    });
-    this.NewTemplate = this.formBuilder.group({
-      title: [{value: '', disabled: false}, Validators.required],
-      oldFppGcas: [{value: '', disabled: false}, Validators.required],
-      changeRequest: [{value: '', disabled: false}, Validators.required],
-      oldFppRevision: this.isOldFppControlledRelease,
-      newFppGcas: [{value: '', disabled: false}, Validators.required],
-      newFppRevision: this.isNewFppControlledRelease,
-      oldControlled: [{value: '', disabled: false}, Validators.required]
-    });
+    this.isNewTemplateDataLoaded=true;
   }
 
   filesDropped(files: FileHandle[]): void {
