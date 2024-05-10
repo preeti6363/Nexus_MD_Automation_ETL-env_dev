@@ -65,7 +65,7 @@
           </button>
         <td style="text-align: center;">OR</td>
         <td>
-          <button type="button" style="display:ruby-text" (click)="fileInput.click()">
+          <button type="button" style="display:ruby-text" (click)="fileInput.click()" [disabled]="validationEnabled()">
             <span class="material-symbols-outlined">upload</span>
             <span style="vertical-align: super">Upload template file</span>
             <input #fileInput type="file"
@@ -73,8 +73,8 @@
           </button>
         </td>
           <td>
-            <button type="button" class="btn btn-primary" style="vertical-align: middle; margin-left:10px;background-color:darkgrey" [disabled]="!validationEnabled()" (click)="validate()">
-              <span>Validate</span>
+            <button type="button" style="display:ruby-text" [disabled]="!validationEnabled() || isValidateInProcess" (click)="validate()">
+              <Label>Validate</Label>
             </button>
           </td>
       </tr>
@@ -215,7 +215,7 @@
         <span>Cancel</span>
       </button>
       <button fxFlex fxLayoutAlign="flex-end center" type="button" class="btn btn-primary" style="width:10%;vertical-align: middle; margin-left:10px;background-color:darkgrey"
-              [disabled]="!validationEnabled()" (click)="onSubmit()">
+              [disabled]="!isValidated" (click)="onSubmit()">
         <span>Upload</span>
       </button>
     </mat-toolbar>

@@ -33,6 +33,7 @@ export class FpcTemplateSingleComponent {
   public NewTemplate: FormGroup;
   isDisabled=false;
   isValidated=false;
+  isValidateInProcess=false;
   files: FileHandle[] = [];
   fileInfo: string;
   changerequest:any;
@@ -196,6 +197,12 @@ export class FpcTemplateSingleComponent {
     }
   }
   validate(): void{
+    this.isValidateInProcess = true;
+    setTimeout(() => {
+      console.log('sleep');
+      this.isValidateInProcess = false;
+      // And any other code that should run only after 5s
+    }, 5000);
     this.isValidated=true;
   }
   selectTab($event: any) : void{
