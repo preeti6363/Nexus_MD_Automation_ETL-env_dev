@@ -108,7 +108,15 @@ export class LoginPageComponent implements OnInit {
     // console.log(this.res)
     this.login.disable();
     this.loading = true;
-
+    if(environment.skipSSO){
+      console.log("skipping SSO")
+      this.document.location.href = '/home';
+      this.AuditTrailService.storeOnLocalStorage('samltoken','123');
+      this.productservice.username='TestUser';
+      this.productservice.token = this.productservice.username;
+      this.AuditTrailService.storeOnLocalStorage("userid", 'TestUser');
+      return;
+    }
     this.productservice.postLogin(this.res)
       .subscribe(
         data => {
