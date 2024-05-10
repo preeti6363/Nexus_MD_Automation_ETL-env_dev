@@ -61,6 +61,14 @@
                 }
               ]
             },
+            "tst": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.tst.ts"
+                }
+              ]
+            },
             "dev": {
               "fileReplacements": [
                 {
@@ -97,6 +105,9 @@
             },
             "dev": {
               "buildTarget": "MDAutomation:build:dev"
+            },
+            "tst": {
+              "buildTarget": "MDAutomation:build:tst"
             }
           }
         },
