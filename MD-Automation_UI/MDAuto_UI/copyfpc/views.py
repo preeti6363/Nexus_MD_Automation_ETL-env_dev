@@ -61,6 +61,7 @@ class FileUploadView(generics.CreateAPIView):
         change_request = request.data.get('change_request')
         filename = request.data.get('filename')
         user_id = request.data.get('user_id')
+        upload = int(request.data.get('upload', 0))
 
         # validate filename
         if not filename:
@@ -81,7 +82,7 @@ class FileUploadView(generics.CreateAPIView):
         dict_data = validator.parse_df_to_dict()
 
         try:
-            if not errors:
+            if not errors and upload:
                 # save the file to the database in bulk
                 new_objects = []
                 for _, row in validator.df.iterrows():

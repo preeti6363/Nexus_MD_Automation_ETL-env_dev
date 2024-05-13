@@ -57,16 +57,31 @@ class FileUploadView(generics.CreateAPIView):
         # Access the file from the serializer
         file = file_serializer.validated_data['file']
         change_request = request.data.get('change_request')
+        filename = request.data.get('filename')
         user_id = request.data.get('user_id')
+        upload = int(request.data.get('upload', 0))
+
+        # validate filename
+        if not filename:
+            filename = f"copymaterial_{user_id}_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        if CopyMaterialItem.objects.filter(filename=filename).exists():
+            return Response({"error": f"File {filename} already exists. Choose different name or leave blank"}, status=400)
 
         # Instantiate and use the custom validator
-        validator = InputValidatorCopyMaterial(file)
-        errors = validator.validate()
+        try:
+            validator = InputValidatorCopyMaterial(file)
+            print('Validator created.')
+            errors = validator.validate()
+            print(errors)
+        except Exception as e:
+            return Response({"error": str(e),
+                             "hint": f"Validator error. Make sure you used the official template."},
+                            status=400)
         dict_data = validator.parse_df_to_dict()
-        filename = f"copymaterial_{user_id}_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}"
+
 
         try:
-            if not errors:
+            if not errors and upload:
                 # save the file to the database in bulk
                 new_objects = []
                 for _, row in validator.df.iterrows():
