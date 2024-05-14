@@ -42,17 +42,14 @@ class MdmaConfig():
             'nexus': 'NEXUS-QA',
             'storage': 'fpdlasadev',
             'nexus_cert': 'nexus-qa.pem',
-            'fpm_creds': 'FPM-CREDS-DEV',
-            'enovia_env': 'enovia-qa',
-            'enovia_cert': 'servicesboomiazureqart-pg-com-chain.pem'
+            'fpm_url': 'https://azw-nxfpmwinqa1.cloud-pg.com/api/',
         },
         'nx-m.pg.com': {
             'nx': 'NX-CREDS',
             'mssql': 'MSSQL-MDPS',
             'nexus': 'NEXUS-MDPS',
             'storage': 'fpdlasadev',
-            'fpm_creds': 'FPM-CREDS-DEV',
-            'enovia_env': 'enovia-prod'
+            'fpm_url': 'https://azw-nxfpmwinsrv.cloud-pg.com/api/',
         }
     }
 

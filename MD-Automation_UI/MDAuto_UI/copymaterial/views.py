@@ -143,12 +143,19 @@ def process_items(queryset, labvantage, enovia):
             labvantage=labvantage,  # Problem here'
             enovia=enovia  # Problem here
         )
-
+        # DEBUG
+        # run = workflow.run_businesslogic()
+        # print(run)
+        # item.status = 'Success' if run.success else 'Failed'
+        # item.details = run.message
+        # item.save()
         try:
             run = workflow.run_businesslogic()
+            print(run)
             item.status = 'Success' if run.success else 'Failed'
             item.details = run.message
         except Exception as e:
+            print(str(e))
             item.status = 'Failed'
             item.details = str(e)
         finally:
