@@ -34,7 +34,7 @@ class MdmaConfig():
             'nexus': 'NEXUS-D',
             'storage': 'fpdlasadev',
             'nexus_cert': 'nexus-dev.pem',
-            'fpm_creds': 'FPM-CREDS-DEV',
+            'fpm_url': 'https://azw-nxfpmwind01.cloud-pg.com/api/',
         },
         'nx-q.pg.com': {
             'nx': 'NX-CREDS',
@@ -70,7 +70,6 @@ class MdmaConfig():
 
         # Secrets
         self.labvantage = self.get_secret_value(self.config['nexus'])
-        self.fpm_creds = self.get_secret_value(self.config['fpm_creds'])
         # azure = json.loads(self.__get_keyvault_secret('azure'))
         # enovia = self.get_secret_value(self.enovia_env)
 
@@ -83,8 +82,7 @@ class MdmaConfig():
         self.labvantage_rest_token = self.labvantage.get('token')
 
         # Enovia Credentials
-        self.fpm_url = self.fpm_creds.get('fpm_url')
-        self.fpm_token = self.fpm_creds.get('fpm_token')
+        self.fpm_url = self.config.get('fpm_url')
 
         # Storage
         sa_secret = self.get_secret_value('storage')

@@ -14,14 +14,14 @@ from mda_workflows.utils.make_api_request import make_api_request
 
 
 class Enovia:
-    def __init__(self, mdma_config):
+    def __init__(self, mdma_config, fpm_token):
         # Pass in an instance of the MdmaConfig class.
         # NOTE:If it is not passed it, it will instantiate an instance of the config class which may slow down the application as this operation takes a few seconds.
         self.__config = mdma_config
 
         # Fetch Credentials
         self.fpm_url = self.__config.fpm_url
-        self.fpm_token = self.__config.fpm_token
+        self.fpm_token = f"Bearer {fpm_token}"
 
     def fetch_sites_suppliers(self, name, revision):
         """
@@ -29,8 +29,8 @@ class Enovia:
         where pln:Authorized is *Yes* or *True* and meps/seps state is *Release*, using productid and revision.
         """
         # Fetch Material Data
-        url = self.fpm_url + 'specifications/' + name + ',' + revision + ','
-        data = make_api_request(url, headers={"Authorization": self.fpm_token}).json()
+        url = self.fpm_url + 'specifications/' + name + ',' + revision + ',' + "Raw Material"
+        data = make_api_request(url, headers={"Authorization": self.fpm_token}, verify=False).json()
         suppliers = data["componentEquivalents"]["suppliers"]
         manufacturers = data["componentEquivalents"]["manufacturers"]
         elements = suppliers + manufacturers
@@ -43,6 +43,7 @@ class Enovia:
                             sites.add((plant['code'], element.get("manufacturerCode", element.get("supplierCode", None))))
         df_data = [{'site': site, 'supplier': mep} for site, mep in sites]
         df = pd.DataFrame(df_data)
+        print(df)
         return df
 
     def fetch_suppliers_for_site(self, name, revision, site, file=None):
@@ -52,8 +53,8 @@ class Enovia:
         # NOTE: Logic aboce moved to drilldown_mep(self, mep, site):
 
         # Fetch Material Data
-        url = self.fpm_url + 'specifications/' + name + ',' + revision + ','
-        data = make_api_request(url, headers={"Authorization": self.fpm_token}).json()
+        url = self.fpm_url + 'specifications/' + name + ',' + revision + ',' + "Raw Material"
+        data = make_api_request(url, headers={"Authorization": self.fpm_token}, verify=False).json()
         suppliers = data["componentEquivalents"]["suppliers"]
         manufacturers = data["componentEquivalents"]["manufacturers"]
         elements = suppliers + manufacturers

@@ -16,6 +16,9 @@ from mda_workflows.services.labvantage import Services
 from mda_workflows.business_logic_usecase02 import UseCase02LocalizeMaterial
 from mda_workflows.services.enovia import Enovia
 
+from MDAutomation_ETL.Config_FPM import Config_FPM
+from MDAutomation_ETL.fpm import FPM
+
 
 class CopyMaterialItemListView(APIView):
     serializer_class = CopyMaterialItemSerializer
@@ -195,9 +198,15 @@ class TriggerCopymaterial(APIView):
             item.details = ''
             item.save()
 
+        # build fpm for querying
+        mdma_config = MdmaConfig()
+        cf = Config_FPM()
+        my_fpm = FPM(cf.env(), cf.un(), cf.pw())
+        fpm_token = my_fpm.login(cf.un(), cf.pw())
+
         # build labvantage class before triggering
-        LV = Services(MdmaConfig())
-        E = Enovia(MdmaConfig())
+        LV = Services(mdma_config)
+        E = Enovia(mdma_config, fpm_token)
         if LV.rest_policy_connectivity_rest_test().ok:
             thread = threading.Thread(target=process_items, args=(queryset, LV, E))
             thread.start()
