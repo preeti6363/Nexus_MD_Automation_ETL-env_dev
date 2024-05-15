@@ -45,7 +45,7 @@ const routes: Routes = [
   {path: 'home/fpc/fpc-template-single/new-template', component: FpcTemplateSingleComponent},
   {path: 'home/fpc/fpc-template-single/completed-templates', component: FpcTemplateSingleComponent},
   {path: 'home/material', component: MaterialComponent},
-  {path: 'home/material/material-template-single', component: FpcTemplateSingleComponent},
+  {path: 'home/material/material-template-single', component: MaterialTemplateSingleComponent},
   {path: 'home/material/material-template-single/new-template', component: MaterialTemplateSingleComponent},
   {path: 'home/material/material-template-single/completed-templates', component: MaterialTemplateSingleComponent},
   {path: 'home/profile', component: ProfileComponent},

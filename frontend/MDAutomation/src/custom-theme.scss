@@ -13,3 +13,6 @@ $bluesky-theme: mat.define-light-theme((
     warn: $bluesky-warn,
   )
 ));
+:root {
+  @include mat.all-component-themes($bluesky-primary);
+}

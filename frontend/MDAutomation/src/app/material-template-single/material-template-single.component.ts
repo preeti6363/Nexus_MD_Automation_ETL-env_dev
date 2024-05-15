@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, Inject} from '@angular/core';
+import {AfterViewInit, ChangeDetectorRef, Component, Inject} from '@angular/core';
 import {FormBuilder, FormGroup, FormsModule, Validators} from '@angular/forms';
 import {FileHandle} from '../services/drag.dropdown';
 import {DomSanitizer} from '@angular/platform-browser';
@@ -17,6 +17,7 @@ import {MatButtonModule} from '@angular/material/button';
 import {ProductService} from '../services/product.service';
 import {SESSION_STORAGE, StorageService} from 'ngx-webstorage-service';
 import {Router} from '@angular/router';
+import {Observable, Observer} from 'rxjs';
 
 export interface DialogData {
   name: string;
@@ -26,7 +27,7 @@ export interface DialogData {
   templateUrl: './material-template-single.component.html',
   styleUrl: './material-template-single.component.css'
 })
-export class MaterialTemplateSingleComponent implements AfterViewInit{
+export class MaterialTemplateSingleComponent {
   res: any;
   name: string;
   public CompletedTemplate: FormGroup;
@@ -77,26 +78,57 @@ export class MaterialTemplateSingleComponent implements AfterViewInit{
   oldFPPRevision: any = [];
   selectedOldFppRevision: any;
   selectedNewFppRevision: any;
-  ngAfterViewInit(): void{
+  asyncTabs: Observable<DialogData[]>;
+
+  ngOnInit(): void{
+    this.asyncTabs = new Observable((observer: Observer<DialogData[]>) => {
+      setTimeout(() => {
+        observer.next([
+          {name: 'Completed Template(s)'},
+          {name: 'New Template'},
+        ]);
+      }, 1000);
+    });
+
+    if(this.storage.get("copy_fpc_cr")){
+      this.changerequest=this.storage.get("copy_material_cr");
+      console.log(this.changerequest);
+      this.selectedCr = this.changerequest[0];
+      this.isCRLoaded=true;
+    } else {
     this.loading = true;
+      console.log('loaded from api');
     this.productservice.fetchChangeRequests().subscribe(
       data => {
         this.changerequest = data;
+          this.storage.set("copy_material_cr",this.changerequest);
         this.selectedCr = this.changerequest[0];
         this.isCRLoaded=true;
         this.loading=!(this.isSitesLoaded&&this.isCRLoaded);
       });
+    }
+
+    if(this.storage.get("copy_material_sites")){
+      this.sites=this.storage.get("copy_fpc_sites");
+      this.selectedSite = this.sites[0];
+      this.isSitesLoaded=true;
+    } else{
+      this.loading = true;
     this.productservice.fetchSitesOptions().subscribe(
       data => {
         this.sites = data;
+          this.storage.set("copy_material_sites",this.sites);
         this.selectedSite = this.sites[0];
         this.isSitesLoaded=true;
         this.loading=!(this.isSitesLoaded&&this.isCRLoaded);
       });
   }
+
+    this.cdr.detectChanges();
+  }
   constructor(private sanitizer: DomSanitizer, public dialog: MatDialog,
               public productservice: ProductService,  private formBuilder: FormBuilder,
-              @Inject(SESSION_STORAGE) private storage: StorageService, public router: Router) {
+              @Inject(SESSION_STORAGE) private storage: StorageService, public router: Router, private cdr: ChangeDetectorRef) {
     console.log(this.router.url);
     this.CompletedTemplate = this.formBuilder.group({
       cr: [{value: '', disabled: false}, Validators.required],
@@ -111,7 +143,8 @@ export class MaterialTemplateSingleComponent implements AfterViewInit{
       oldFppRevision: this.isOldFppControlledRelease,
       newFppGcas: [{value: '', disabled: false}, Validators.required],
       newFppRevision: this.isNewFppControlledRelease,
-      oldControlled: [{value: '', disabled: false}, Validators.required]
+      oldControlled: [{value: '', disabled: false}, Validators.required],
+      category: [{value: '', disabled: false}, Validators.required]
     });
     if(this.router.url == '/home/material/material-template-single/completed-templates'){
       this.selectedtab=0;
@@ -159,7 +192,7 @@ export class MaterialTemplateSingleComponent implements AfterViewInit{
   }
   onSubmit() {
     if(!this.isValidated){
-      const dialogRef = this.dialog.open(UploadConfirmationDialog);
+      /*const dialogRef = this.dialog.open(UploadConfirmationDialog);
 
       dialogRef.afterClosed().subscribe(result => {
         if(result==true){
@@ -178,9 +211,21 @@ export class MaterialTemplateSingleComponent implements AfterViewInit{
           console.log("Wait for Validation");
         }
       });
-
+    */
+      console.log("is not validated");
     } else {
       console.log("File upload");
+      if(this.selectedtab == 0){
+        this.res = this.CompletedTemplate.value;
+        this.loading=true;
+        this.productservice.fpcupload(this.files[0].file, this.res.cr, this.storage.get('userid'), this.res.site).subscribe(
+          data => {
+            console.log(data)
+            this.loading=false;
+          });
+      } else {
+
+      }
     }
   }
   validationEnabled(): boolean{
@@ -203,9 +248,9 @@ export class MaterialTemplateSingleComponent implements AfterViewInit{
     setTimeout(() => {
       console.log('sleep');
       this.isValidateInProcess = false;
+      this.isValidated=true;
       // And any other code that should run only after 5s
     }, 5000);
-    this.isValidated=true;
   }
   selectTab($event: any) : void{
     this.selectedtab = $event.index;

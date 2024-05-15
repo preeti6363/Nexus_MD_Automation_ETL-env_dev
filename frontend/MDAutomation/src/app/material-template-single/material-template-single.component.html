@@ -1,11 +1,16 @@
-<div class="content" role="main">
+<div class="content mat-app-background basic-container" role="main">
   <h2> Copy Material </h2>
   <br/>
-  <mat-tab-group (selectedTabChange)="selectTab($event)" animationDuration="1500ms" [(selectedIndex)]="selectedtab">
-  <mat-tab routerLink="/home/material/material-template-single/completed-templates"
+  <!--@if ((asyncTabs | async) === null) {
+  Loading tabs...
+  }-->
+
+  <mat-tab-group backgroundColor="primary" #tabGroup (selectedTabChange)="selectTab($event)" [(selectedIndex)]="selectedtab" mat-stretch-tabs class='tab-subtitled'>
+  <mat-tab [ngStyle]="{'background-color': (selectedtab==0)? 'lightgrey' : 'white'}"
+           routerLink="/home/material/material-template-single/completed-templates"
            routerLinkActive="active-list-item"
            [routerLinkActiveOptions]="{exact: true}"
-           label="Completed Template(s)" id="completed-templates">
+           label="Completed Template(s)" id="completed-templates" class="tab-title">
     <h3> Select Data </h3>
     <form [formGroup]="CompletedTemplate" (ngSubmit)="onSubmit()" name="CompletedTemplate">
       <table style="margin-right: auto;">
@@ -39,7 +44,7 @@
             </mat-form-field>
           </td>
           <td>
-            <input *ngIf="!isSitesLoaded || !isCRLoaded" class="form-control" name="TemlateName" formControlName="templateName" placeholder="Template Name"
+            <input class="form-control" name="TemlateName" formControlName="templateName" placeholder="Template Name"
                    [ngClass]="(CompletedTemplate.controls['templateName'].invalid && CompletedTemplate.controls['templateName'].touched
                    && CompletedTemplate.controls['templateName'].errors!.required)? 'alert-danger':'defaultStyle'">
           </td>
@@ -114,14 +119,14 @@
       <tr>
         <td style="width: 30%">
           <span>Title</span>
-          <span style="padding-bottom: 20px;"><input *ngIf="isNewTemplateDataLoaded" maxlength="255" class="form-control" formControlName="title" placeholder="Title" [ngClass]="(NewTemplate.controls['title'].invalid && NewTemplate.controls['title'].touched && NewTemplate.controls['title'].errors!.required)? 'alert-danger':'defaultStyle'"/></span></td>
-        <td style="width: 30%">Old FPP GCAS<span style="padding-bottom: 20px;"><input *ngIf="isNewTemplateDataLoaded" type="number" maxlength="8" class="form-control" formControlName="oldFppGcas" placeholder="Old FPP GCAS"/></span></td>
-        <td style="width: 30%">Change Request<span style="padding-bottom: 20px;"><input *ngIf="isNewTemplateDataLoaded" class="form-control" formControlName="changeRequest" placeholder="Change Request"/></span></td>
+          <span style="padding-bottom: 20px;"><input maxlength="255" class="form-control" formControlName="title" placeholder="Title" [ngClass]="(NewTemplate.controls['title'].invalid && NewTemplate.controls['title'].touched && NewTemplate.controls['title'].errors!.required)? 'alert-danger':'defaultStyle'"/></span></td>
+        <td style="width: 30%">Old FPP GCAS<span style="padding-bottom: 20px;"><input type="number" maxlength="8" class="form-control" formControlName="oldFppGcas" placeholder="Old FPP GCAS"/></span></td>
+        <td style="width: 30%">Change Request<span style="padding-bottom: 20px;"><input class="form-control" formControlName="changeRequest" placeholder="Change Request"/></span></td>
       </tr>
       <tr>
         <td style="width: 30%;">
           <span>New FPP GCAS*</span>
-          <span style="padding-bottom: 20px;"><input *ngIf="isNewTemplateDataLoaded" type="number" maxlength="8" class="form-control" name="New FPP GCAS" formControlName="newFppGcas" placeholder="New FPP GCAS" [ngClass]="(NewTemplate.controls['newFppGcas'].invalid && NewTemplate.controls['newFppGcas'].touched && NewTemplate.controls['newFppGcas'].errors!.required)? 'alert-danger':'defaultStyle'">
+          <span style="padding-bottom: 20px;"><input type="number" maxlength="8" class="form-control" name="New FPP GCAS" formControlName="newFppGcas" placeholder="New FPP GCAS" [ngClass]="(NewTemplate.controls['newFppGcas'].invalid && NewTemplate.controls['newFppGcas'].touched && NewTemplate.controls['newFppGcas'].errors!.required)? 'alert-danger':'defaultStyle'">
         </span>
         </td>
         <td style="width: 30%"><span>Old FPP Revision</span><span>
@@ -200,7 +205,7 @@
         </span></td>
         <td style="width: 30%"><span>Category</span>
           <span style="padding-bottom: 20px;">
-            <input maxlength="40" formControlName="category" placeholder="Category"/>
+            <input maxlength="40" class="form-control" formControlName="category" placeholder="Category"/>
           </span>
         </td>
         <td></td>
@@ -210,19 +215,18 @@
   </mat-tab>
   </mat-tab-group>
   <footer>
-    <mat-toolbar class="toolbarNav" style="width:95%">
-      <button fxFlex [routerLink]="['/home/material']" type="button" class="btn btn-primary"
-              style="width:10%;vertical-align: middle; margin-left:10px;background-color:darkgrey">
+    <mat-toolbar class="toolbarNav card-container" style="width:90%">
+      <a class="card card-footer" [routerLink]="['/home/material']">
         <span>Back</span>
-      </button>
+      </a>
+
       <span class="spacing"></span>
-      <button type="button" class="btn btn-primary" style="width:10%;vertical-align: middle; margin-left:10px;background-color:darkgrey">
+      <a [routerLink]="['/home/material']" class="card card-footer">
         <span>Cancel</span>
-      </button>
-      <button fxFlex fxLayoutAlign="flex-end center" type="button" class="btn btn-primary" style="width:10%;vertical-align: middle; margin-left:10px;background-color:darkgrey"
-              [disabled]="!isValidated" (click)="onSubmit()">
-        <span>Upload</span>
-      </button>
+      </a>
+      <a fxFlex fxLayoutAlign="flex-end center" class="card card-footer" [ngClass]="{'adisabled': !isValidated}">
+        <span disabled="!isValidated" (click)="onSubmit()">Upload</span>
+      </a>
     </mat-toolbar>
   </footer>
 </div>

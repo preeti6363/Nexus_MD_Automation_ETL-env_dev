@@ -287,3 +287,10 @@ svg#clouds {
     visibility: hidden;
   }
 }
+.primary-blue-text {
+  color: #003DA5;
+}
+.primary-background-button{
+  color: #003DA5;
+  background-color: #8DD2ED;
+}
