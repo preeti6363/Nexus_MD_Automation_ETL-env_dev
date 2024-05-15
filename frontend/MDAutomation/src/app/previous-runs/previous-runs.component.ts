@@ -86,6 +86,20 @@ export class PreviousRunsComponent implements AfterViewInit{
             this.productservice.logout();
             this.router.navigate(['/']);
           });
+    } else {
+      if(this.storage.get("prvs_runs")) {
+        this.items=this.storage.get("prvs_runs");
+        this.dataSource = new MatTableDataSource(this.items);
+        this.dataSource.sort = this.sort;
+      }else {
+        this.productservice.fetchPreviousRuns().subscribe(
+          data => {
+            this.items = data;
+            this.dataSource = new MatTableDataSource(this.items);
+            this.dataSource.sort = this.sort;
+            this.storage.set("prvs_runs",this.items);
+          });
+      }
     }
 
     /*this.loginForm=this.AuditTrailService.getFromLocalStorage('userid');
