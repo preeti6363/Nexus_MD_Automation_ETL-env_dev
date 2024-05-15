@@ -1,12 +1,16 @@
-<div class="content" role="main">
+<div class="content mat-app-background basic-container" role="main">
   <h2> Copy FPC </h2>
   <br/>
-  <mat-tab-group (selectedTabChange)="selectTab($event)"  animationDuration="1500ms" [(selectedIndex)]="selectedtab">
-  <mat-tab
-    routerLink="/home/fpc/fpc-template-single/completed-templates"
+  <!--@if ((asyncTabs | async) === null) {
+  Loading tabs...
+  }-->
+
+  <mat-tab-group backgroundColor="primary" #tabGroup (selectedTabChange)="selectTab($event)" [(selectedIndex)]="selectedtab" mat-stretch-tabs class='tab-subtitled'>
+  <mat-tab [ngStyle]="{'background-color': (selectedtab==0)? 'lightgrey' : 'white'}"
+           routerLink="/home/fpc/fpc-template-single/completed-templates"
            routerLinkActive="active-list-item"
            [routerLinkActiveOptions]="{exact: true}"
-           label="Completed Template(s)" id="completed-templates">
+           label="Completed Template(s)" id="completed-templates" class="tab-title">
     <h3> Select Data </h3>
     <form [formGroup]="CompletedTemplate" (ngSubmit)="onSubmit()" name="CompletedTemplate">
       <table style="margin-right: auto;">
@@ -211,19 +215,18 @@
   </mat-tab>
   </mat-tab-group>
   <footer>
-    <mat-toolbar class="toolbarNav" style="width:95%">
-      <button fxFlex [routerLink]="['/home/fpc']" type="button" class="btn btn-primary"
-              style="width:10%;vertical-align: middle; margin-left:10px;background-color:darkgrey">
+    <mat-toolbar class="toolbarNav card-container" style="width:90%">
+      <a class="card card-footer" [routerLink]="['/home/fpc']">
         <span>Back</span>
-      </button>
+      </a>
+
       <span class="spacing"></span>
-      <button type="button" class="btn btn-primary" style="width:10%;vertical-align: middle; margin-left:10px;background-color:darkgrey">
+      <a [routerLink]="['/home/fpc']" class="card card-footer">
         <span>Cancel</span>
-      </button>
-      <button fxFlex fxLayoutAlign="flex-end center" type="button" class="btn btn-primary" style="width:10%;vertical-align: middle; margin-left:10px;background-color:darkgrey"
-              [disabled]="!isValidated" (click)="onSubmit()">
-        <span>Upload</span>
-      </button>
+      </a>
+      <a fxFlex fxLayoutAlign="flex-end center" class="card card-footer" [ngClass]="{'adisabled': !isValidated}">
+        <span disabled="!isValidated" (click)="onSubmit()">Upload</span>
+      </a>
     </mat-toolbar>
   </footer>
 </div>

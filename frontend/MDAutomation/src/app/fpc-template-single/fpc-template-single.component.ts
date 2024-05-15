@@ -17,6 +17,7 @@ import {MatButtonModule} from '@angular/material/button';
 import {ProductService} from '../services/product.service';
 import {SESSION_STORAGE, StorageService} from 'ngx-webstorage-service';
 import {Router} from '@angular/router';
+import {Observable, Observer} from 'rxjs';
 
 export interface DialogData {
   name: string;
@@ -26,7 +27,7 @@ export interface DialogData {
   templateUrl: './fpc-template-single.component.html',
   styleUrl: './fpc-template-single.component.css'
 })
-export class FpcTemplateSingleComponent implements AfterViewInit{
+export class FpcTemplateSingleComponent {
   res: any;
   name: string;
   public CompletedTemplate: FormGroup;
@@ -77,7 +78,17 @@ export class FpcTemplateSingleComponent implements AfterViewInit{
   oldFPPRevision: any = [];
   selectedOldFppRevision: any;
   selectedNewFppRevision: any;
-  ngAfterViewInit(): void{
+  asyncTabs: Observable<DialogData[]>;
+
+  ngOnInit(): void{
+    this.asyncTabs = new Observable((observer: Observer<DialogData[]>) => {
+      setTimeout(() => {
+        observer.next([
+          {name: 'Completed Template(s)'},
+          {name: 'New Template'},
+        ]);
+      }, 1000);
+    });
 
     if(this.storage.get("copy_fpc_cr")){
       this.changerequest=this.storage.get("copy_fpc_cr");
@@ -181,7 +192,7 @@ export class FpcTemplateSingleComponent implements AfterViewInit{
   }
   onSubmit() {
     if(!this.isValidated){
-      const dialogRef = this.dialog.open(UploadConfirmationDialog);
+      /*const dialogRef = this.dialog.open(UploadConfirmationDialog);
 
       dialogRef.afterClosed().subscribe(result => {
         if(result==true){
@@ -200,9 +211,21 @@ export class FpcTemplateSingleComponent implements AfterViewInit{
           console.log("Wait for Validation");
         }
       });
-
+    */
+      console.log("is not validated");
     } else {
       console.log("File upload");
+      if(this.selectedtab == 0){
+        this.res = this.CompletedTemplate.value;
+        this.loading=true;
+        this.productservice.fpcupload(this.files[0].file, this.res.cr, this.storage.get('userid'), this.res.site).subscribe(
+          data => {
+            console.log(data)
+            this.loading=false;
+          });
+      } else {
+
+      }
     }
   }
   validationEnabled(): boolean{
@@ -225,9 +248,9 @@ export class FpcTemplateSingleComponent implements AfterViewInit{
     setTimeout(() => {
       console.log('sleep');
       this.isValidateInProcess = false;
+      this.isValidated=true;
       // And any other code that should run only after 5s
     }, 5000);
-    this.isValidated=true;
   }
   selectTab($event: any) : void{
     this.selectedtab = $event.index;
