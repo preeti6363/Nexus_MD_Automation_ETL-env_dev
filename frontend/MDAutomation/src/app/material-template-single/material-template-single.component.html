@@ -5,7 +5,7 @@
   Loading tabs...
   }-->
 
-  <mat-tab-group backgroundColor="primary" #tabGroup (selectedTabChange)="selectTab($event)" [(selectedIndex)]="selectedtab" mat-stretch-tabs class='tab-subtitled'>
+  <mat-tab-group backgroundColor="primary" #tabGroup (selectedTabChange)="selectTab($event)" [(selectedIndex)]="selectedtab" class='tab-subtitled'>
   <mat-tab [ngStyle]="{'background-color': (selectedtab==0)? 'lightgrey' : 'white'}"
            routerLink="/home/material/material-template-single/completed-templates"
            routerLinkActive="active-list-item"

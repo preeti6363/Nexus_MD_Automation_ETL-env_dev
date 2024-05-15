@@ -262,12 +262,10 @@ a.adisabled:active { text-decoration: none; }
   border-bottom: 2px solid #fafafa;
 }
 
-.tab-subtitled ::ng-deep.mat-tab-label .mat-tab-label-content {
-  flex-wrap: wrap!important;
+::ng-deep .mat-mdc-tab-header {
+  border-bottom: 1px solid gray;
+  border-radius: 0px;
 }
-
-.tab-subtitled ::ng-deep.mat-tab-label .mat-tab-label-content span{
-  display: flex!important;
-  flex: 1 0 100%!important;
-  justify-content: center!important;
+::ng-deep .mat-mdc-tab.mdc-tab{
+  border-bottom: 1px;
 }

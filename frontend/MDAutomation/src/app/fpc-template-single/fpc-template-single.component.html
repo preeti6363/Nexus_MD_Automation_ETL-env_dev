@@ -5,12 +5,13 @@
   Loading tabs...
   }-->
 
-  <mat-tab-group backgroundColor="primary" #tabGroup (selectedTabChange)="selectTab($event)" [(selectedIndex)]="selectedtab" mat-stretch-tabs class='tab-subtitled'>
+  <mat-tab-group backgroundColor="primary" #tabGroup (selectedTabChange)="selectTab($event)" [(selectedIndex)]="selectedtab" class='tab-subtitled'>
   <mat-tab [ngStyle]="{'background-color': (selectedtab==0)? 'lightgrey' : 'white'}"
            routerLink="/home/fpc/fpc-template-single/completed-templates"
            routerLinkActive="active-list-item"
            [routerLinkActiveOptions]="{exact: true}"
-           label="Completed Template(s)" id="completed-templates" class="tab-title">
+           label="Completed Template(s)" id="completed-templates"
+           class="tab-title">
     <h3> Select Data </h3>
     <form [formGroup]="CompletedTemplate" (ngSubmit)="onSubmit()" name="CompletedTemplate">
       <table style="margin-right: auto;">
