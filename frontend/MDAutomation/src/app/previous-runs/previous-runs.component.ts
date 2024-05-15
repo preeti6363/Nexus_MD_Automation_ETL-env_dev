@@ -39,12 +39,19 @@ export class PreviousRunsComponent implements AfterViewInit{
       this.productservice.token = 'TestUser';
       this.AuditTrailService.storeOnLocalStorage('username',this.productservice.username);
       //the code below
-      this.productservice.fetchPreviousRuns().subscribe(
-        data => {
-          this.items=data;
-          this.dataSource=new MatTableDataSource(this.items);
-          this.dataSource.sort = this.sort;
-        });
+      if(this.storage.get("prvs_runs")) {
+        this.items=this.storage.get("prvs_runs");
+        this.dataSource = new MatTableDataSource(this.items);
+        this.dataSource.sort = this.sort;
+      }else {
+        this.productservice.fetchPreviousRuns().subscribe(
+          data => {
+            this.items = data;
+            this.dataSource = new MatTableDataSource(this.items);
+            this.dataSource.sort = this.sort;
+            this.storage.set("prvs_runs",this.items);
+          });
+      }
       //to be moved inside the following block
       return;
     }
@@ -60,12 +67,19 @@ export class PreviousRunsComponent implements AfterViewInit{
             this.productservice.username=this.username;
             this.productservice.token = this.productservice.username;
 
-            this.productservice.fetchPreviousRuns().subscribe(
-              data => {
-                this.items=data;
-                this.dataSource=new MatTableDataSource(this.items);
-                this.dataSource.sort = this.sort;
-              });
+            if(this.storage.get("prvs_runs")) {
+              this.items=this.storage.get("prvs_runs");
+              this.dataSource = new MatTableDataSource(this.items);
+              this.dataSource.sort = this.sort;
+            }else {
+              this.productservice.fetchPreviousRuns().subscribe(
+                data => {
+                  this.items = data;
+                  this.dataSource = new MatTableDataSource(this.items);
+                  this.dataSource.sort = this.sort;
+                  this.storage.set("prvs_runs",this.items);
+                });
+            }
           },
           error => {
             console.log('error in fetching token');
