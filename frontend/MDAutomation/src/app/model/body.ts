@@ -126,7 +126,7 @@ export class saveFrame{
 export interface previousRuns{
   category: String;
   change_request: String;
-  created: String;
+  created: string;
   created_by: String;
   department: String;
   details: String;
@@ -143,4 +143,18 @@ export interface previousRuns{
   status: String;
   title: String;
 }
-
+export interface fpc{
+  title: String;
+  department: String;
+  change_request: String;
+  new_fpp_gcas: String;
+  new_fpp_revision: String;
+  new_fpp_final_status: String;
+  is_new_fpp_in_controlled_release: Boolean;
+  old_fpp_gcas: String;
+  old_fpp_revision: String;
+  is_old_fpp_in_controlled_release: Boolean;
+  category: String;
+  created_by: String;
+  ou: String;
+}

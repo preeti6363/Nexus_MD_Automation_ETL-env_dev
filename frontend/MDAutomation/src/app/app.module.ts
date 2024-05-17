@@ -44,7 +44,7 @@ import {DragDropModule} from '@angular/cdk/drag-drop';
 import {MatRadioModule} from '@angular/material/radio';
 import {MatSliderModule} from '@angular/material/slider';
 import {MatDatepickerModule} from '@angular/material/datepicker';
-import {MatNativeDateModule} from '@angular/material/core';
+import {MatNativeDateModule, MatRippleModule} from '@angular/material/core';
 import {MatGridListModule} from '@angular/material/grid-list';
 import {MatTreeModule} from '@angular/material/tree';
 import {ScrollingModule} from '@angular/cdk/scrolling';
@@ -58,6 +58,7 @@ import {ProfileComponent} from './profile/profile.component';
 import {FpcTemplateSingleComponent} from './fpc-template-single/fpc-template-single.component';
 import {DragDirective} from './services/drag.dropdown';
 import {MaterialTemplateSingleComponent} from './material-template-single/material-template-single.component';
+import {MAT_FORM_FIELD_DEFAULT_OPTIONS} from '@angular/material/form-field';
 
 @NgModule({
   declarations: [
@@ -97,6 +98,7 @@ import {MaterialTemplateSingleComponent} from './material-template-single/materi
     MatSelectModule,
     RouterModule,
 
+    MatRippleModule,
     MatMenuModule,
     MatButtonModule,
     MatIconModule,
@@ -123,7 +125,7 @@ import {MaterialTemplateSingleComponent} from './material-template-single/materi
     MatTreeModule,
     ScrollingModule
   ],
-  providers: [ProductService],
+  providers: [ProductService, {provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: { appearance: 'fill' }}],
   bootstrap: [AppComponent]
 })
 export class AppModule { }
