@@ -81,7 +81,7 @@
           </button>
         </td>
           <td>
-            <button type="button" style="display:ruby-text" [disabled]="!validationEnabled() || isValidateInProcess" (click)="validate()">
+            <button type="button" style="display:ruby-text" [disabled]="(files.length == 0 || this.isValidated) || isValidateInProcess" (click)="validate()">
               <Label>Validate</Label>
             </button>
           </td>
@@ -108,7 +108,102 @@
 
           </td>
         </tr>
-    </table>
+      </table>
+
+      <div *ngIf="hasErrors">
+        <!--table class="table table-striped" class="mat-elevation-z8">
+          <thead>
+          <tr>
+            <th>Title</th>
+            <th>New FPP GCAS</th>
+            <th>Old FPP GCAS</th>
+            <th>Is New FPP In Controlled Release?</th>
+            <th>Is Old FPP In Controlled Release?</th>
+            <th>New FPP Revision</th>
+            <th>Old FPP Revision</th>
+            <th>Category</th>
+            <th>Change Request</th>
+            <th>Department</th>
+            <th>Created</th>
+            <th>Created By</th>
+            <th>Template Name</th>
+            <th>Template Version</th>
+            <th>OU</th>
+            <th>Target Env</th>
+            <th>Start Automation</th>
+            <th>Status</th>
+            <th>Details</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let student of students.data">
+            <td>{{ student.title }}</td>
+            <td>{{ student.new_fpp_gcas }}</td>
+            <td>{{ student.old_fpp_gcas }}</td>
+            <td>{{ student.is_new_fpp_in_controlled_release }}</td>
+            <td>{{ student.is_old_fpp_in_controlled_release }}</td>
+            <td>{{ student.new_fpp_revision }}</td>
+            <td>{{ student.old_fpp_revision }}</td>
+            <td>{{ student.category }}</td>
+            <td>{{ student.change_request }}</td>
+            <td>{{ student.department }}</td>
+            <td>{{ student.created }}</td>
+            <td>{{ student.created_by }}</td>
+            <td>{{ student.template_name }}</td>
+            <td>{{ student.template_version }}</td>
+            <td>{{ student.ou }}</td>
+            <td>{{ student.target_environment }}</td>
+            <td>{{ student.start_automation }}</td>
+            <td>{{ student.automation_status }}</td>
+            <td>{{ student.automation_details }}</td>
+          </tr>
+          </tbody>
+        </table-->
+        <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z8">
+          <ng-container matColumnDef="title">
+            <th mat-header-cell *matHeaderCellDef> Title </th>
+            <td mat-cell *matCellDef="let element"> {{element.title}} </td>
+          </ng-container>
+          <ng-container matColumnDef="new_fpp_gcas">
+            <th mat-header-cell *matHeaderCellDef> New FPP GCAS </th>
+            <td mat-cell *matCellDef="let element"> {{element.new_fpp_gcas}} </td>
+          </ng-container>
+          <ng-container matColumnDef="new_fpp_revision">
+            <th mat-header-cell *matHeaderCellDef> New FPP Revision </th>
+            <td mat-cell *matCellDef="let element"> {{element.new_fpp_revision}} </td>
+          </ng-container>
+          <ng-container matColumnDef="is_new_fpp_in_controlled_release">
+            <th mat-header-cell *matHeaderCellDef> New Controlled </th>
+            <td mat-cell *matCellDef="let element"> {{element.is_new_fpp_in_controlled_release}} </td>
+          </ng-container>
+          <ng-container matColumnDef="created">
+            <th mat-header-cell mat-sort-header *matHeaderCellDef sortActionDescription="Created"> Created </th>
+            <td mat-cell *matCellDef="let element"> {{element.created}} </td>
+          </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef> New FPP Status </th>
+            <td mat-cell *matCellDef="let element">
+              <mat-icon class="padding_top" *ngIf="element.status=='Ready'" mat-list-icon>flag</mat-icon>
+              <mat-icon class="padding_top" *ngIf="element.status=='Failed'"mat-list-icon>error</mat-icon>
+              <mat-icon class="padding_top" *ngIf="element.status=='In Progress'"mat-list-icon>rotate_right</mat-icon>
+              <mat-icon class="padding_top" *ngIf="element.status=='New'"mat-list-icon>fiber_new</mat-icon>
+              <span mat-line style="vertical-align: super">{{element.status}}</span>
+            </td>
+            <!--td mat-cell *matCellDef="let element">
+              <button mat-icon-button color="warn">
+                <mat-icon ></mat-icon>{{element.status}}
+              </button>
+            </td-->
+          </ng-container>
+          <ng-container matColumnDef="details">
+            <th mat-header-cell *matHeaderCellDef> Details </th>
+            <td mat-cell *matCellDef="let element"> {{element.details}} </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+      </div>
     </form>
   </mat-tab>
   <mat-tab label="New Template" id="new-template"

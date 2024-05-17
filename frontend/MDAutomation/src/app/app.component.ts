@@ -67,7 +67,7 @@ export class AppComponent {
     this.menuState = this.menuState === 'out' ? 'in' : 'out';
   }
   public checkLogin() : boolean{
-    if(this.storage.get('userid') === null || this.storage.get('userid') == undefined){
+    if(this.storage.get('samltoken') === null || this.storage.get('samltoken') == undefined){
       return false;
     } else{
       return true;

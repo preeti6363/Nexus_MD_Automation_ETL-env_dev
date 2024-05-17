@@ -1,6 +1,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,1,0" rel="stylesheet" />
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons&display=block" rel="stylesheet">
-<mat-sidenav-container class="my-container" fullscreen>
+<mat-sidenav-container class="my-container" fullscreen style="height: 80%">
   <!-- mat-drawer #drawer mode="side" disableClose="true" *ngIf = "productservice.username != null" opened="true" class="my-drawer"-->
       <mat-sidenav [@slideInOut]="menuState" #drawer mode="side" disableClose="true" opened="true"  class="mat-sidenav"
                    [ngStyle]="{'width': (!isExpanded)? '80px' : '250px'}" *ngIf = "checkLogin()"

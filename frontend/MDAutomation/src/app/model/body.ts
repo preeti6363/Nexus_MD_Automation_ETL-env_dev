@@ -158,3 +158,30 @@ export interface fpc{
   created_by: String;
   ou: String;
 }
+
+export class UploadResponse{
+  data: ResponseRows[];
+  filename: string;
+
+}
+export interface ResponseRows{
+  title: String;
+  new_fpp_gcas: String;
+  old_fpp_gcas: String;
+  is_new_fpp_in_controlled_release: String;
+  category: String;
+  change_request: String;
+  created: string;
+  created_by: String;
+  department: String;
+  is_old_fpp_in_controlled_release: String;
+  new_fpp_revision: String;
+  old_fpp_revision: String;
+  ou: String;
+  automation_status: String;
+  automation_details: String;
+  target_environment: String;
+  start_automation: String;
+  template_name: String,
+  template_version: String,
+}

@@ -1,4 +1,4 @@
-import {AfterViewInit, ChangeDetectorRef, Component, Inject} from '@angular/core';
+import {AfterViewInit, ChangeDetectorRef, Component, Inject, ViewChild} from '@angular/core';
 import {FormBuilder, FormGroup, FormsModule, Validators} from '@angular/forms';
 import {FileHandle} from '../services/drag.dropdown';
 import {DomSanitizer} from '@angular/platform-browser';
@@ -18,7 +18,10 @@ import {ProductService} from '../services/product.service';
 import {SESSION_STORAGE, StorageService} from 'ngx-webstorage-service';
 import {Router} from '@angular/router';
 import {Observable, Observer} from 'rxjs';
-import {fpc} from '../model/body';
+import {fpc, previousRuns, ResponseRows, UploadResponse} from '../model/body';
+import uploadResponse from './uploadResponse.json';
+import {MatTableDataSource} from '@angular/material/table';
+import {MatSort} from '@angular/material/sort';
 
 export interface DialogData {
   name: string;
@@ -29,7 +32,10 @@ export interface DialogData {
   styleUrl: './fpc-template-single.component.css'
 })
 export class FpcTemplateSingleComponent {
+  displayedColumns: string[] = ['title', 'new_fpp_gcas', 'new_fpp_revision', 'is_new_fpp_in_controlled_release', 'created', 'status', 'details'];
+  public dataSource:any;
   body: fpc;
+  hasErrors: boolean;
   res: any;
   name: string;
   public CompletedTemplate: FormGroup;
@@ -85,6 +91,7 @@ export class FpcTemplateSingleComponent {
   selectedNewFppRevision: any;
   asyncTabs: Observable<DialogData[]>;
 
+  @ViewChild(MatSort, { static: true }) sort: MatSort;
   ngOnInit(): void{
     this.asyncTabs = new Observable((observer: Observer<DialogData[]>) => {
       setTimeout(() => {
@@ -290,7 +297,12 @@ export class FpcTemplateSingleComponent {
     setTimeout(() => {
       console.log('sleep');
       this.isValidateInProcess = false;
-      this.isValidated=true;
+      //temp commentt
+      // this.isValidated=true;
+
+      this.hasErrors=true;
+      this.dataSource = new MatTableDataSource(uploadResponse.data);
+      this.dataSource.sort = this.sort;
       // And any other code that should run only after 5s
     }, 5000);
   }
