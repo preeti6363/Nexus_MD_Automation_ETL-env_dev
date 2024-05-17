@@ -20,6 +20,7 @@ export class PreviousRunsComponent implements AfterViewInit{
   body : any = [];
   items: any = [];
   username: any = '';
+  showAll: any;
   displayedColumns: string[] = ['title', 'new_fpp_gcas', 'new_fpp_revision', 'is_new_fpp_in_controlled_release', 'created', 'status', 'details'];
   //public dataSource = new MatTableDataSource(PreviousRunsJson);
   public dataSource = new MatTableDataSource<previousRuns>();
@@ -39,19 +40,18 @@ export class PreviousRunsComponent implements AfterViewInit{
       this.productservice.token = 'TestUser';
       this.AuditTrailService.storeOnLocalStorage('username',this.productservice.username);
       //the code below
-      if(this.storage.get("prvs_runs")) {
-        this.items=this.storage.get("prvs_runs");
-        this.dataSource = new MatTableDataSource(this.items);
-        this.dataSource.sort = this.sort;
-      }else {
-        this.productservice.fetchPreviousRuns().subscribe(
-          data => {
+      this.productservice.fetchPreviousRuns().subscribe(
+        data => {
             this.items = data;
             this.dataSource = new MatTableDataSource(this.items);
             this.dataSource.sort = this.sort;
-            this.storage.set("prvs_runs",this.items);
-          });
-      }
+
+            //filter
+            let aDate = new Date();
+            aDate.setDate(aDate.getDate() - 7);
+            this.dataSource.data =
+              this.dataSource.data.filter(e=> new Date(e.created) >= aDate && new Date(e.created) <= new Date());
+        });
       //to be moved inside the following block
       return;
     }
@@ -67,19 +67,17 @@ export class PreviousRunsComponent implements AfterViewInit{
             this.productservice.username=this.username;
             this.productservice.token = this.productservice.username;
 
-            if(this.storage.get("prvs_runs")) {
-              this.items=this.storage.get("prvs_runs");
-              this.dataSource = new MatTableDataSource(this.items);
-              this.dataSource.sort = this.sort;
-            }else {
-              this.productservice.fetchPreviousRuns().subscribe(
-                data => {
+            this.productservice.fetchPreviousRuns().subscribe(
+              data => {
                   this.items = data;
                   this.dataSource = new MatTableDataSource(this.items);
                   this.dataSource.sort = this.sort;
-                  this.storage.set("prvs_runs",this.items);
+
+                  let aDate = new Date();
+                  aDate.setDate(aDate.getDate() - 7);
+                  this.dataSource.data =
+                    this.dataSource.data.filter(e=> new Date(e.created) >= aDate && new Date(e.created) <= new Date());
                 });
-            }
           },
           error => {
             console.log('error in fetching token');
@@ -87,19 +85,12 @@ export class PreviousRunsComponent implements AfterViewInit{
             this.router.navigate(['/']);
           });
     } else {
-      if(this.storage.get("prvs_runs")) {
-        this.items=this.storage.get("prvs_runs");
-        this.dataSource = new MatTableDataSource(this.items);
-        this.dataSource.sort = this.sort;
-      }else {
         this.productservice.fetchPreviousRuns().subscribe(
           data => {
             this.items = data;
             this.dataSource = new MatTableDataSource(this.items);
             this.dataSource.sort = this.sort;
-            this.storage.set("prvs_runs",this.items);
           });
-      }
     }
 
     /*this.loginForm=this.AuditTrailService.getFromLocalStorage('userid');
@@ -129,7 +120,17 @@ export class PreviousRunsComponent implements AfterViewInit{
   }
   toggleControl(event: { target: { checked: any; }; }) {
     // variable passed into view variable (load_boolean)
-    console.log("Toggled");
+    this.showAll = !this.showAll;
+    if(this.showAll) {
+      let aDate = new Date();
+      aDate.setDate(aDate.getDate() - 90);
+      this.dataSource.data =this.items;
+    } else {
+      let aDate = new Date();
+      aDate.setDate(aDate.getDate() - 7);
+      this.dataSource.data =
+        this.dataSource.data.filter(e => new Date(e.created) >= aDate && new Date(e.created) <= new Date());
+    }
   }
   announceSortChange(sortState: Sort) {
     if (sortState.direction) {

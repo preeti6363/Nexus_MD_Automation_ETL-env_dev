@@ -18,6 +18,7 @@ import {ProductService} from '../services/product.service';
 import {SESSION_STORAGE, StorageService} from 'ngx-webstorage-service';
 import {Router} from '@angular/router';
 import {Observable, Observer} from 'rxjs';
+import {fpc} from '../model/body';
 
 export interface DialogData {
   name: string;
@@ -28,6 +29,7 @@ export interface DialogData {
   styleUrl: './fpc-template-single.component.css'
 })
 export class FpcTemplateSingleComponent {
+  body: fpc;
   res: any;
   name: string;
   public CompletedTemplate: FormGroup;
@@ -38,9 +40,12 @@ export class FpcTemplateSingleComponent {
   files: FileHandle[] = [];
   fileInfo: string;
   changerequest:any;
+  newFppGcas:any;
   selectedCr:any;
   sites:any;
   selectedSite:any;
+  selectedSiteFpc:any;
+  templateName:any;
   isCRLoaded:boolean;
   isSitesLoaded:boolean;
   isNewTemplateDataLoaded:boolean;
@@ -49,16 +54,16 @@ export class FpcTemplateSingleComponent {
   file: File; // Variable to store file
   shortLink: string = "";
   isNewFppControlledRelease = [
-    { catalogname: 'Yes', value:'Yes'},
-    { catalogname: 'No', value:'No'}
+    { catalogname: 'Yes', value:'Y'},
+    { catalogname: 'No', value:'N'}
   ];
   isOldFppControlledRelease = [
-    { catalogname: 'Yes', value:'Yes'},
-    { catalogname: 'No', value:'No'}
+    { catalogname: 'Yes', value:'Y'},
+    { catalogname: 'No', value:'N'}
   ];
   fppFinalVersionStatus = [
-    { catalogname: 'P', value:'Provisional'},
-    { catalogname: 'C', value:'Current'}
+    { catalogname: 'Provisional', value:'P'},
+    { catalogname: 'Current', value:'C'}
   ];
   ouOptions = [
     { catalogname: 'Baby', value:'Baby'},
@@ -138,13 +143,19 @@ export class FpcTemplateSingleComponent {
     });
     this.NewTemplate = this.formBuilder.group({
       title: [{value: '', disabled: false}, Validators.required],
-      oldFppGcas: [{value: '', disabled: false}, Validators.required],
-      changeRequest: [{value: '', disabled: false}, Validators.required],
-      oldFppRevision: this.isOldFppControlledRelease,
-      newFppGcas: [{value: '', disabled: false}, Validators.required],
-      newFppRevision: this.isNewFppControlledRelease,
-      oldControlled: [{value: '', disabled: false}, Validators.required],
-      category: [{value: '', disabled: false}, Validators.required]
+      old_fpp_gcas: [{value: '', disabled: false}, Validators.required],
+      change_request: [{value: '', disabled: false}, Validators.required],
+      old_fpp_revision: this.isOldFppControlledRelease,
+      new_fpp_gcas: [{value: '', disabled: false}, Validators.required],
+      new_fpp_revision: this.isNewFppControlledRelease,
+      is_old_fpp_in_controlled_release: this.selectedOldFppControlledRelease,
+      is_new_fpp_in_controlled_release: this.selectedNewFppControlledRelease,
+      category: [{value: '', disabled: false}, Validators.required],
+      ou: this.selectedOUOptions,
+      new_fpp_final_status: this.selectedFppFinalVersionStatus,
+      department: this.selectedSiteFpc,
+      created_by: this.productservice.username,
+      site: [{value: '', disabled: false}, Validators.required]
     });
     if(this.router.url == '/home/fpc/fpc-template-single/completed-templates'){
       this.selectedtab=0;
@@ -224,21 +235,52 @@ export class FpcTemplateSingleComponent {
             this.loading=false;
           });
       } else {
+        this.body=this.NewTemplate.value;
+        this.body.new_fpp_revision =this.selectedNewFppRevision;
+        this.body.old_fpp_revision = this.selectedOldFppRevision;
+        this.body.ou=this.selectedOUOptions;
+        this.body.new_fpp_final_status = this.selectedFppFinalVersionStatus;
+        this.body.created_by = this.storage.get("userid");
+        this.body.department = this.selectedSite
 
+        this.productservice.fpc(this.body).subscribe(
+          data => {
+            console.log(data)
+            this.loading=false;
+          });
       }
     }
   }
-  validationEnabled(): boolean{
-    if(this.selectedtab == 0) {
-      if (this.files.length == 0) {
-        return false;
-      } else {
-        return true;
-      }
+  uploadEnabled(): boolean{
+    if (this.files.length == 0 && !this.isValidated) {
+      return false;
     } else {
-      if(this.NewTemplate.value.newFppGcas==null || this.NewTemplate.value.newFppGcas==''){
+      return true;
+    }
+  }
+  validationEnabled(): boolean{
+    if (this.files.length == 0 && !this.isValidated) {
+      return false;
+    } else {
+      return true;
+    }
+  }
+  finalUplaodEnabled(): boolean{
+    if(this.selectedtab==0){
+     if (this.isValidated
+       && this.CompletedTemplate.value.cr!=null
+       && this.CompletedTemplate.value.site!=null
+       && this.CompletedTemplate.value.templateName!=null){
+       return true;
+     } else {
+       return false;
+     }
+    } else {
+      if (this.NewTemplate.value.new_fpp_gcas == null || this.NewTemplate.value.new_fpp_gcas == '') {
+        this.isValidated = false;
         return false;
       } else {
+        this.isValidated = true;
         return true;
       }
     }

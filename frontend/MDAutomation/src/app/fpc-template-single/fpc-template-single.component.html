@@ -49,7 +49,8 @@
                    [ngClass]="(CompletedTemplate.controls['templateName'].invalid && CompletedTemplate.controls['templateName'].touched
                    && CompletedTemplate.controls['templateName'].errors!.required)? 'alert-danger':'defaultStyle'">
           </td>
-          <td><mat-form-field class="form-control" *ngIf="isSitesLoaded">
+          <td>
+            <mat-form-field class="form-control" *ngIf="isSitesLoaded">
             <mat-select placeholder = "" formControlName="site"
                         [(ngModel)] = "selectedSite" name = "sites">
               <mat-option *ngFor = "let site of sites.result"  style="background-color:white"
@@ -72,7 +73,7 @@
           </button>
         <td style="text-align: center;">OR</td>
         <td>
-          <button type="button" style="display:ruby-text" (click)="fileInput.click()" [disabled]="validationEnabled()">
+          <button type="button" style="display:ruby-text" (click)="fileInput.click()" [disabled]="uploadEnabled()">
             <span class="material-symbols-outlined">upload</span>
             <span style="vertical-align: super">Upload template file</span>
             <input #fileInput type="file"
@@ -121,21 +122,21 @@
         <td style="width: 30%">
           <span>Title</span>
           <span style="padding-bottom: 20px;"><input maxlength="255" class="form-control" formControlName="title" placeholder="Title" [ngClass]="(NewTemplate.controls['title'].invalid && NewTemplate.controls['title'].touched && NewTemplate.controls['title'].errors!.required)? 'alert-danger':'defaultStyle'"/></span></td>
-        <td style="width: 30%">Old FPP GCAS<span style="padding-bottom: 20px;"><input type="number" maxlength="8" class="form-control" formControlName="oldFppGcas" placeholder="Old FPP GCAS"/></span></td>
-        <td style="width: 30%">Change Request<span style="padding-bottom: 20px;"><input class="form-control" formControlName="changeRequest" placeholder="Change Request"/></span></td>
+        <td style="width: 30%">Old FPP GCAS<span style="padding-bottom: 20px;"><input type="number" maxlength="8" class="form-control" formControlName="old_fpp_gcas" placeholder="Old FPP GCAS"/></span></td>
+        <td style="width: 30%">Change Request<span style="padding-bottom: 20px;"><input class="form-control" formControlName="change_request" placeholder="Change Request"/></span></td>
       </tr>
       <tr>
         <td style="width: 30%;">
           <span>New FPP GCAS*</span>
-          <span style="padding-bottom: 20px;"><input type="number" maxlength="8" class="form-control" name="New FPP GCAS" formControlName="newFppGcas" placeholder="New FPP GCAS" [ngClass]="(NewTemplate.controls['newFppGcas'].invalid && NewTemplate.controls['newFppGcas'].touched && NewTemplate.controls['newFppGcas'].errors!.required)? 'alert-danger':'defaultStyle'">
+          <span style="padding-bottom: 20px;"><input type="number" maxlength="8" class="form-control" name="New FPP GCAS" formControlName="new_fpp_gcas" placeholder="New FPP GCAS" [ngClass]="(NewTemplate.controls['new_fpp_gcas'].invalid && NewTemplate.controls['new_fpp_gcas'].touched && NewTemplate.controls['new_fpp_gcas'].errors!.required)? 'alert-danger':'defaultStyle'">
         </span>
         </td>
         <td style="width: 30%"><span>Old FPP Revision</span><span>
           <mat-form-field class="form-control" *ngIf="isNewTemplateDataLoaded" >
-                <mat-select placeholder = "" formControlName="oldFPPRevision"
-                            [(ngModel)] = "selectedOldFppRevision" name = "oldFppRevision">
+                <mat-select placeholder = "" formControlName="old_fpp_revision"
+                            [(ngModel)] = "selectedOldFppRevision" name = "old_fpp_revision">
                    <mat-option *ngFor = "let catalog of oldFPPRevision" style="background-color:white"
-                               [value] = "catalog.catalogname">
+                               [value] = "catalog.value">
                    {{catalog.value}}
                    </mat-option>
                 </mat-select>
@@ -146,11 +147,11 @@
           <span>FPP Final Version Status</span>
           <span>
           <mat-form-field class="form-control" *ngIf="isNewTemplateDataLoaded" >
-                <mat-select placeholder = "" formControlName="fppFinalVersionStatus"
-                            [(ngModel)] = "selectedFppFinalVersionStatus" name = "fppFinalVersionStatus">
+                <mat-select placeholder = "" formControlName="new_fpp_final_status"
+                            [(ngModel)] = "selectedFppFinalVersionStatus" name = "new_fpp_final_status">
                    <mat-option *ngFor = "let catalog of fppFinalVersionStatus" style="background-color:white"
-                               [value] = "catalog.catalogname">
-                   {{catalog.value}}
+                               [value] = "catalog.value">
+                   {{catalog.catalogname}}
                    </mat-option>
                 </mat-select>
               </mat-form-field>
@@ -159,10 +160,10 @@
       <tr>
         <td style="width: 30%"><span>New FPP Revision</span><span>
           <mat-form-field class="form-control" *ngIf="isNewTemplateDataLoaded" >
-                <mat-select placeholder = "" formControlName="newFPPRevision"
-                            [(ngModel)] = "selectedNewFppRevision" name = "newFppRevision">
+                <mat-select placeholder = "" formControlName="new_fpp_revision"
+                            [(ngModel)] = "selectedNewFppRevision" name = "new_fpp_revision">
                    <mat-option *ngFor = "let catalog of newFPPRevision" style="background-color:white"
-                               [value] = "catalog.catalogname">
+                               [value] = "catalog.value">
                    {{catalog.value}}
                    </mat-option>
                 </mat-select>
@@ -170,11 +171,11 @@
         </span></td>
         <td style="width: 30%"><span>Is Old FPP In Controlled Release?</span><span>
           <mat-form-field class="form-control" *ngIf="isNewTemplateDataLoaded" >
-                <mat-select placeholder = "" formControlName="oldFppControlled"
-                            [(ngModel)] = "selectedOldFppControlledRelease" name = "oldFppControlled">
+                <mat-select placeholder = "" formControlName="is_old_fpp_in_controlled_release"
+                            [(ngModel)] = "selectedOldFppControlledRelease" name = "is_old_fpp_in_controlled_release">
                    <mat-option *ngFor = "let catalog of isOldFppControlledRelease" style="background-color:white"
-                               [value] = "catalog.catalogname">
-                   {{catalog.value}}
+                               [value] = "catalog.value">
+                   {{catalog.catalogname}}
                    </mat-option>
                 </mat-select>
               </mat-form-field>
@@ -182,10 +183,10 @@
         <td style="width: 30%"><span>OU</span>
           <span>
           <mat-form-field class="form-control" *ngIf="isNewTemplateDataLoaded" >
-                <mat-select placeholder = "" formControlName="ouOptions"
-                            [(ngModel)] = "selectedOUOptions" name = "ouOptions">
+                <mat-select placeholder = "" formControlName="ou"
+                            [(ngModel)] = "selectedOUOptions" name = "ou">
                    <mat-option *ngFor = "let catalog of ouOptions" style="background-color:white"
-                               [value] = "catalog.catalogname">
+                               [value] = "catalog.value">
                    {{catalog.value}}
                    </mat-option>
                 </mat-select>
@@ -195,11 +196,11 @@
       <tr>
         <td style="width: 30%"><span>Is New FPP In Controlled Release?</span><span>
           <mat-form-field class="form-control" *ngIf="isNewTemplateDataLoaded" >
-                <mat-select placeholder = "" formControlName="newControlled"
-                            [(ngModel)] = "selectedNewFppControlledRelease" name = "newControlled">
+                <mat-select placeholder = "" formControlName="is_new_fpp_in_controlled_release"
+                            [(ngModel)] = "selectedNewFppControlledRelease" name = "is_new_fpp_in_controlled_release">
                    <mat-option *ngFor = "let catalog of isNewFppControlledRelease" style="background-color:white"
-                               [value] = "catalog.catalogname">
-                   {{catalog.value}}
+                               [value] = "catalog.value">
+                   {{catalog.catalogname}}
                    </mat-option>
                 </mat-select>
               </mat-form-field>
@@ -209,7 +210,18 @@
             <input maxlength="40" class="form-control" formControlName="category" placeholder="Category"/>
           </span>
         </td>
-        <td></td>
+        <td style="width: 30%">
+          <span>Site</span>
+          <mat-form-field class="form-control" *ngIf="isSitesLoaded">
+            <mat-select placeholder = "" formControlName="site"
+                        [(ngModel)] = "selectedSite" name = "sites">
+              <mat-option *ngFor = "let site of sites.result"  style="background-color:white"
+                          [value] = "site">
+                {{site}}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+        </td>
       </tr>
     </table>
     </form>
@@ -225,7 +237,7 @@
       <a [routerLink]="['/home/fpc']" class="card card-footer">
         <span>Cancel</span>
       </a>
-      <a fxFlex fxLayoutAlign="flex-end center" class="card card-footer" [ngClass]="{'adisabled': !isValidated}">
+      <a fxFlex fxLayoutAlign="flex-end center" class="card card-footer" [ngClass]="{'adisabled': !finalUplaodEnabled()}">
         <span disabled="!isValidated" (click)="onSubmit()">Upload</span>
       </a>
     </mat-toolbar>

@@ -1,6 +1,18 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
-import {Body, tmFrame, matchingFrame, productFrame, selectProduct, user, SiteCode, FpGCAS, prodDetails, previousRuns} from '../model/body';
+import {
+  Body,
+  tmFrame,
+  matchingFrame,
+  productFrame,
+  selectProduct,
+  user,
+  SiteCode,
+  FpGCAS,
+  prodDetails,
+  previousRuns,
+  fpc
+} from '../model/body';
 import { selectedTestMethods, rawiProduct, selectedMM, modelAssignFrame, reviewFrame, login, masterFrame } from '../model/body';
 import { mastermatch, masterReview } from '../model/body';
 import { environment } from 'src/environments/environment';
@@ -71,6 +83,10 @@ export class ProductService {
     formData.append('department', department);
     formData.append('user_id', user_id);
     return this.httpClient.post(url, formData)
+  }
+  public fpc(body: fpc){
+    const url = environment.apiUrl + 'api/copyfpc/items/';
+    return this.httpClient.post(url, body);
   }
   public materialupload(file: File, cr: string, user_id: string, department: string){
     const url = environment.apiUrl + 'api/copymateriol/upload/';
