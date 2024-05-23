@@ -547,5 +547,89 @@
       "automation_status": "null",
       "automation_details": "null"
     }
-  ]
+  ],
+  "errors": {
+    "null_errors": {
+      "title": [
+        1
+      ],
+      "new_fpp_gcas": [
+        3
+      ],
+      "new_fpp_final_status": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25
+      ]
+    },
+    "length_errors": {
+      "new_fpp_gcas": [
+        3
+      ]
+    },
+    "membership_errors": {
+      "new_fpp_final_status": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25
+      ]
+    },
+    "equality_errors": {
+      "is_new_fpp_in_controlled_release": [
+        1
+      ]
+    },
+    "uniqueness_error": {
+      "new_fpp_gcas": [
+        2,
+        4
+      ]
+    }
+  }
 }

@@ -5,14 +5,15 @@
   Loading tabs...
   }-->
 
-  <mat-tab-group backgroundColor="primary" #tabGroup (selectedTabChange)="selectTab($event)" [(selectedIndex)]="selectedtab" class='tab-subtitled'>
+  <mat-tab-group backgroundColor="primary" #tabGroup (selectedTabChange)="selectTab($event)" [(selectedIndex)]="selectedtab"
+                 [ngStyle]="{'height': (selectedtab==0 && hasErrors)?  '527px': '100%'}">
   <mat-tab [ngStyle]="{'background-color': (selectedtab==0)? 'lightgrey' : 'white'}"
            routerLink="/home/fpc/fpc-template-single/completed-templates"
            routerLinkActive="active-list-item"
            [routerLinkActiveOptions]="{exact: true}"
            label="Completed Template(s)" id="completed-templates"
            class="tab-title">
-    <h3> Select Data </h3>
+    <h3 style="margin-top:1px;"> Select Data </h3>
     <form [formGroup]="CompletedTemplate" (ngSubmit)="onSubmit()" name="CompletedTemplate">
       <table style="margin-right: auto;">
       <tr>
@@ -45,9 +46,11 @@
             </mat-form-field>
           </td>
           <td>
+            <span style="padding-bottom: 20px;">
             <input class="form-control" name="TemlateName" formControlName="templateName" placeholder="Template Name"
                    [ngClass]="(CompletedTemplate.controls['templateName'].invalid && CompletedTemplate.controls['templateName'].touched
                    && CompletedTemplate.controls['templateName'].errors!.required)? 'alert-danger':'defaultStyle'">
+            </span>
           </td>
           <td>
             <mat-form-field class="form-control" *ngIf="isSitesLoaded">
@@ -81,7 +84,7 @@
           </button>
         </td>
           <td>
-            <button type="button" style="display:ruby-text" [disabled]="(files.length == 0 || this.isValidated) || isValidateInProcess" (click)="validate()">
+            <button type="button" style="display:ruby-text" [disabled]="files.length == 0 || this.isValidated || isValidateInProcess || hasErrors" (click)="validate()">
               <Label>Validate</Label>
             </button>
           </td>
@@ -91,15 +94,17 @@
           <td></td>
           <td>
             <div *ngFor="let file of files">
+              <b>
               <a (click)="removeFile(file.name)">
-                {{file.name}} <b>X</b>
+                {{file.name}} X
               </a>
+              </b>
             </div>
           </td>
         </tr>
         <tr>
           <td colspan="2">
-            <div *ngIf="!files.length" class="col-12 rmpm dropzone" appDrag (files)="filesDropped($event)">
+            <div *ngIf="!files.length" class="col-10 rmpm dropzone" appDrag (files)="filesDropped($event)">
               <div class="text-wrapper">
                 <span class="material-symbols-outlined" style="text-align: center">upload_2</span>
                 <div class="centered">Drop your file here!</div>
@@ -111,98 +116,91 @@
       </table>
 
       <div *ngIf="hasErrors">
-        <!--table class="table table-striped" class="mat-elevation-z8">
-          <thead>
-          <tr>
-            <th>Title</th>
-            <th>New FPP GCAS</th>
-            <th>Old FPP GCAS</th>
-            <th>Is New FPP In Controlled Release?</th>
-            <th>Is Old FPP In Controlled Release?</th>
-            <th>New FPP Revision</th>
-            <th>Old FPP Revision</th>
-            <th>Category</th>
-            <th>Change Request</th>
-            <th>Department</th>
-            <th>Created</th>
-            <th>Created By</th>
-            <th>Template Name</th>
-            <th>Template Version</th>
-            <th>OU</th>
-            <th>Target Env</th>
-            <th>Start Automation</th>
-            <th>Status</th>
-            <th>Details</th>
-          </tr>
-          </thead>
-          <tbody>
-          <tr *ngFor="let student of students.data">
-            <td>{{ student.title }}</td>
-            <td>{{ student.new_fpp_gcas }}</td>
-            <td>{{ student.old_fpp_gcas }}</td>
-            <td>{{ student.is_new_fpp_in_controlled_release }}</td>
-            <td>{{ student.is_old_fpp_in_controlled_release }}</td>
-            <td>{{ student.new_fpp_revision }}</td>
-            <td>{{ student.old_fpp_revision }}</td>
-            <td>{{ student.category }}</td>
-            <td>{{ student.change_request }}</td>
-            <td>{{ student.department }}</td>
-            <td>{{ student.created }}</td>
-            <td>{{ student.created_by }}</td>
-            <td>{{ student.template_name }}</td>
-            <td>{{ student.template_version }}</td>
-            <td>{{ student.ou }}</td>
-            <td>{{ student.target_environment }}</td>
-            <td>{{ student.start_automation }}</td>
-            <td>{{ student.automation_status }}</td>
-            <td>{{ student.automation_details }}</td>
-          </tr>
-          </tbody>
-        </table-->
-        <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z8">
+        <table mat-table [dataSource]="dataSource" class="mat-elevation-z12">
           <ng-container matColumnDef="title">
             <th mat-header-cell *matHeaderCellDef> Title </th>
-            <td mat-cell *matCellDef="let element"> {{element.title}} </td>
+            <td mat-cell *matCellDef="let element;let i = index" [ngClass]="getClass('title', i)"> {{element.title}} </td>
           </ng-container>
           <ng-container matColumnDef="new_fpp_gcas">
             <th mat-header-cell *matHeaderCellDef> New FPP GCAS </th>
-            <td mat-cell *matCellDef="let element"> {{element.new_fpp_gcas}} </td>
+            <td mat-cell *matCellDef="let element;let i = index;" [ngClass]="getClass('new_fpp_gcas', i)"> {{element.new_fpp_gcas}} </td>
           </ng-container>
           <ng-container matColumnDef="new_fpp_revision">
             <th mat-header-cell *matHeaderCellDef> New FPP Revision </th>
-            <td mat-cell *matCellDef="let element"> {{element.new_fpp_revision}} </td>
+            <td mat-cell *matCellDef="let element;let i = index;" [ngClass]="getClass('new_fpp_revision', i)"> {{element.new_fpp_revision}} </td>
           </ng-container>
           <ng-container matColumnDef="is_new_fpp_in_controlled_release">
             <th mat-header-cell *matHeaderCellDef> New Controlled </th>
-            <td mat-cell *matCellDef="let element"> {{element.is_new_fpp_in_controlled_release}} </td>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('is_new_fpp_in_controlled_release', i)"> {{element.is_new_fpp_in_controlled_release}} </td>
+          </ng-container>
+          <ng-container matColumnDef="old_fpp_gcas">
+            <th mat-header-cell *matHeaderCellDef> Old FPP GCAS </th>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('new_fpp_revision', i)"> {{element.old_fpp_gcas}} </td>
+          </ng-container>
+          <ng-container matColumnDef="old_fpp_revision">
+            <th mat-header-cell *matHeaderCellDef> Old FPP Revision </th>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('old_fpp_revision', i)"> {{element.old_fpp_revision}} </td>
+          </ng-container>
+          <ng-container matColumnDef="is_old_fpp_in_controlled_release">
+            <th mat-header-cell *matHeaderCellDef> Old Controlled </th>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('is_old_fpp_in_controlled_release', i)"> {{element.is_old_fpp_in_controlled_release}} </td>
+          </ng-container>
+          <ng-container matColumnDef="category">
+            <th mat-header-cell *matHeaderCellDef> Category </th>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('category', i)"> {{element.category}} </td>
+          </ng-container>
+          <ng-container matColumnDef="change_request">
+            <th mat-header-cell *matHeaderCellDef> Change Request </th>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('change_request', i)"> {{element.change_request}} </td>
+          </ng-container>
+          <ng-container matColumnDef="department">
+            <th mat-header-cell *matHeaderCellDef> department </th>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('department', i)"> {{element.department}} </td>
           </ng-container>
           <ng-container matColumnDef="created">
-            <th mat-header-cell mat-sort-header *matHeaderCellDef sortActionDescription="Created"> Created </th>
+            <th mat-header-cell *matHeaderCellDef sortActionDescription="Created"> Created </th>
             <td mat-cell *matCellDef="let element"> {{element.created}} </td>
           </ng-container>
-          <ng-container matColumnDef="status">
-            <th mat-header-cell *matHeaderCellDef> New FPP Status </th>
-            <td mat-cell *matCellDef="let element">
-              <mat-icon class="padding_top" *ngIf="element.status=='Ready'" mat-list-icon>flag</mat-icon>
-              <mat-icon class="padding_top" *ngIf="element.status=='Failed'"mat-list-icon>error</mat-icon>
-              <mat-icon class="padding_top" *ngIf="element.status=='In Progress'"mat-list-icon>rotate_right</mat-icon>
-              <mat-icon class="padding_top" *ngIf="element.status=='New'"mat-list-icon>fiber_new</mat-icon>
-              <span mat-line style="vertical-align: super">{{element.status}}</span>
-            </td>
-            <!--td mat-cell *matCellDef="let element">
-              <button mat-icon-button color="warn">
-                <mat-icon ></mat-icon>{{element.status}}
-              </button>
-            </td-->
+          <ng-container matColumnDef="created_by">
+            <th mat-header-cell *matHeaderCellDef> Created By </th>
+            <td mat-cell *matCellDef="let element"> {{element.created_by}} </td>
           </ng-container>
-          <ng-container matColumnDef="details">
-            <th mat-header-cell *matHeaderCellDef> Details </th>
-            <td mat-cell *matCellDef="let element"> {{element.details}} </td>
+          <ng-container matColumnDef="template_name">
+            <th mat-header-cell *matHeaderCellDef> Template Name </th>
+            <td mat-cell *matCellDef="let element"> {{element.template_name}} </td>
           </ng-container>
-
+          <ng-container matColumnDef="template_version">
+            <th mat-header-cell *matHeaderCellDef> Template Version </th>
+            <td mat-cell *matCellDef="let element"> {{element.template_version}} </td>
+          </ng-container>
+          <ng-container matColumnDef="ou">
+            <th mat-header-cell *matHeaderCellDef> OU </th>
+            <td mat-cell *matCellDef="let element"> {{element.ou}} </td>
+          </ng-container>
+          <ng-container matColumnDef="target_environment">
+            <th mat-header-cell *matHeaderCellDef> Target Environment </th>
+            <td mat-cell *matCellDef="let element"> {{element.target_environment}} </td>
+          </ng-container>
+          <ng-container matColumnDef="start_automation">
+            <th mat-header-cell *matHeaderCellDef> Start Automation </th>
+            <td mat-cell *matCellDef="let element"> {{element.start_automation}} </td>
+          </ng-container>
+          <ng-container matColumnDef="automation_status">
+            <th mat-header-cell *matHeaderCellDef> Automation Status </th>
+            <td mat-cell *matCellDef="let element"> {{element.automation_status}} </td>
+          </ng-container>
+          <ng-container matColumnDef="automation_details">
+            <th mat-header-cell *matHeaderCellDef> Automation Details </th>
+            <td mat-cell *matCellDef="let element"> {{element.automation_details}} </td>
+          </ng-container>
+          <ng-container matColumnDef="new_fpp_final_status">
+            <th mat-header-cell *matHeaderCellDef> New Fpp Final Status </th>
+            <td mat-cell *matCellDef="let element"> {{element.new_fpp_final_status}} </td>
+          </ng-container>
           <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
           <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
         </table>
+        <mat-paginator [pageSizeOptions]="[1, 2, 3, 4]"></mat-paginator>
       </div>
     </form>
   </mat-tab>
@@ -210,7 +208,7 @@
            routerLink="/home/fpc/fpc-template-single/new-template"
            routerLinkActive="active-list-item"
            [routerLinkActiveOptions]="{exact: true}">
-    <h3> Select Data </h3>
+    <h3 style="margin-top:1px;"> Select Data </h3>
     <form [formGroup]="NewTemplate" (ngSubmit)="onSubmit()" name="CompletedTemplate">
       <table style="width: 90%">
       <tr>
