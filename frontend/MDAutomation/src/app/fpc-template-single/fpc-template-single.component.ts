@@ -319,7 +319,6 @@ export class FpcTemplateSingleComponent {
     }
   }
   fetchData(responsearray :any, paramname: string, errorsarray: Array<number>): Array<number>{
-    console.log('inside fetchData:'+errorsarray);
     var data = new Array<number>();
     if(responsearray.hasOwnProperty(paramname)==true) {
       if(!Array.isArray(errorsarray)){
@@ -499,8 +498,9 @@ export class FpcTemplateSingleComponent {
 
     if(arr != null && arr.find(x => x == index)){
       return 'make-red';
+    } else {
+      return 'normal-cells';
     }
-    return '';
   }
 }
 

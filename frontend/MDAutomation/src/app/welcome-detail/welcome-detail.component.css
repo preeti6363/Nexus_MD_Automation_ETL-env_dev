@@ -76,7 +76,7 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    margin-top: 16px;
+    margin-top: 45px;
   }
 
   .card {
@@ -97,6 +97,7 @@
   }
   .primary-blue-text {
     color: #003DA5;
+    padding-top: 20px;
   }
   .primary-background-button{
     color: #003DA5;

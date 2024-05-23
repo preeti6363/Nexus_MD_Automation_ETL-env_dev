@@ -279,3 +279,9 @@ table td, table th {
 .make-red {
   background-color: red;
 }
+.normal-cells{
+  background-color: inherit;
+}
+.mat-mdc-table thead, .mat-mdc-header-row, .mat-mdc-header-cell{
+  background: #8DD2ED;
+}

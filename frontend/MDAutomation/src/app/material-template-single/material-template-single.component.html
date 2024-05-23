@@ -5,13 +5,14 @@
   Loading tabs...
   }-->
 
-  <mat-tab-group backgroundColor="primary" #tabGroup (selectedTabChange)="selectTab($event)" [(selectedIndex)]="selectedtab" class='tab-subtitled'>
+  <mat-tab-group backgroundColor="primary" #tabGroup (selectedTabChange)="selectTab($event)" [(selectedIndex)]="selectedtab"
+                 [ngStyle]="{'height': (selectedtab==0 && hasErrors)?  '527px': '100%'}">
   <mat-tab [ngStyle]="{'background-color': (selectedtab==0)? 'lightgrey' : 'white'}"
            routerLink="/home/material/material-template-single/completed-templates"
            routerLinkActive="active-list-item"
            [routerLinkActiveOptions]="{exact: true}"
            label="Completed Template(s)" id="completed-templates" class="tab-title">
-    <h3> Select Data </h3>
+    <h3 style="margin-top:1px;"> Select Data </h3>
     <form [formGroup]="CompletedTemplate" (ngSubmit)="onSubmit()" name="CompletedTemplate">
       <table style="margin-right: auto;">
       <tr>
@@ -44,9 +45,11 @@
             </mat-form-field>
           </td>
           <td>
+            <span style="padding-bottom: 20px;">
             <input class="form-control" name="TemlateName" formControlName="templateName" placeholder="Template Name"
                    [ngClass]="(CompletedTemplate.controls['templateName'].invalid && CompletedTemplate.controls['templateName'].touched
                    && CompletedTemplate.controls['templateName'].errors!.required)? 'alert-danger':'defaultStyle'">
+            </span>
           </td>
           <td><mat-form-field class="form-control" *ngIf="isSitesLoaded">
             <mat-select placeholder = "" formControlName="site"
@@ -71,7 +74,7 @@
           </button>
         <td style="text-align: center;">OR</td>
         <td>
-          <button type="button" style="display:ruby-text" (click)="fileInput.click()" [disabled]="validationEnabled()">
+          <button type="button" style="display:ruby-text" (click)="fileInput.click()" [disabled]="uploadEnabled()">
             <span class="material-symbols-outlined">upload</span>
             <span style="vertical-align: super">Upload template file</span>
             <input #fileInput type="file"
@@ -79,7 +82,7 @@
           </button>
         </td>
           <td>
-            <button type="button" style="display:ruby-text" [disabled]="!validationEnabled() || isValidateInProcess" (click)="validate()">
+            <button type="button" style="display:ruby-text" [disabled]="files.length == 0 || this.isValidated || isValidateInProcess || hasErrors" (click)="validate()">
               <Label>Validate</Label>
             </button>
           </td>
@@ -89,15 +92,17 @@
           <td></td>
           <td>
             <div *ngFor="let file of files">
+              <b>
               <a (click)="removeFile(file.name)">
-                {{file.name}} <b>X</b>
+                {{file.name}} X
               </a>
+              </b>
             </div>
           </td>
         </tr>
         <tr>
           <td colspan="2">
-            <div *ngIf="!files.length" class="col-12 rmpm dropzone" appDrag (files)="filesDropped($event)">
+            <div *ngIf="!files.length" class="col-10 rmpm dropzone" appDrag (files)="filesDropped($event)">
               <div class="text-wrapper">
                 <span class="material-symbols-outlined" style="text-align: center">upload_2</span>
                 <div class="centered">Drop your file here!</div>
@@ -107,34 +112,122 @@
           </td>
         </tr>
     </table>
+
+      <div *ngIf="hasErrors">
+        <table mat-table [dataSource]="dataSource" class="mat-elevation-z12">
+          <ng-container matColumnDef="title">
+            <th mat-header-cell *matHeaderCellDef> Title </th>
+            <td mat-cell *matCellDef="let element;let i = index" [ngClass]="getClass('title', i)"> {{element.title}} </td>
+          </ng-container>
+          <ng-container matColumnDef="new_fpp_gcas">
+            <th mat-header-cell *matHeaderCellDef> New FPP GCAS </th>
+            <td mat-cell *matCellDef="let element;let i = index;" [ngClass]="getClass('new_fpp_gcas', i)"> {{element.new_fpp_gcas}} </td>
+          </ng-container>
+          <ng-container matColumnDef="new_fpp_revision">
+            <th mat-header-cell *matHeaderCellDef> New FPP Revision </th>
+            <td mat-cell *matCellDef="let element;let i = index;" [ngClass]="getClass('new_fpp_revision', i)"> {{element.new_fpp_revision}} </td>
+          </ng-container>
+          <ng-container matColumnDef="is_new_fpp_in_controlled_release">
+            <th mat-header-cell *matHeaderCellDef> New Controlled </th>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('is_new_fpp_in_controlled_release', i)"> {{element.is_new_fpp_in_controlled_release}} </td>
+          </ng-container>
+          <ng-container matColumnDef="old_fpp_gcas">
+            <th mat-header-cell *matHeaderCellDef> Old FPP GCAS </th>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('new_fpp_revision', i)"> {{element.old_fpp_gcas}} </td>
+          </ng-container>
+          <ng-container matColumnDef="old_fpp_revision">
+            <th mat-header-cell *matHeaderCellDef> Old FPP Revision </th>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('old_fpp_revision', i)"> {{element.old_fpp_revision}} </td>
+          </ng-container>
+          <ng-container matColumnDef="is_old_fpp_in_controlled_release">
+            <th mat-header-cell *matHeaderCellDef> Old Controlled </th>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('is_old_fpp_in_controlled_release', i)"> {{element.is_old_fpp_in_controlled_release}} </td>
+          </ng-container>
+          <ng-container matColumnDef="category">
+            <th mat-header-cell *matHeaderCellDef> Category </th>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('category', i)"> {{element.category}} </td>
+          </ng-container>
+          <ng-container matColumnDef="change_request">
+            <th mat-header-cell *matHeaderCellDef> Change Request </th>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('change_request', i)"> {{element.change_request}} </td>
+          </ng-container>
+          <ng-container matColumnDef="department">
+            <th mat-header-cell *matHeaderCellDef> department </th>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('department', i)"> {{element.department}} </td>
+          </ng-container>
+          <ng-container matColumnDef="created">
+            <th mat-header-cell *matHeaderCellDef sortActionDescription="Created"> Created </th>
+            <td mat-cell *matCellDef="let element"> {{element.created}} </td>
+          </ng-container>
+          <ng-container matColumnDef="created_by">
+            <th mat-header-cell *matHeaderCellDef> Created By </th>
+            <td mat-cell *matCellDef="let element"> {{element.created_by}} </td>
+          </ng-container>
+          <ng-container matColumnDef="template_name">
+            <th mat-header-cell *matHeaderCellDef> Template Name </th>
+            <td mat-cell *matCellDef="let element"> {{element.template_name}} </td>
+          </ng-container>
+          <ng-container matColumnDef="template_version">
+            <th mat-header-cell *matHeaderCellDef> Template Version </th>
+            <td mat-cell *matCellDef="let element"> {{element.template_version}} </td>
+          </ng-container>
+          <ng-container matColumnDef="ou">
+            <th mat-header-cell *matHeaderCellDef> OU </th>
+            <td mat-cell *matCellDef="let element"> {{element.ou}} </td>
+          </ng-container>
+          <ng-container matColumnDef="target_environment">
+            <th mat-header-cell *matHeaderCellDef> Target Environment </th>
+            <td mat-cell *matCellDef="let element"> {{element.target_environment}} </td>
+          </ng-container>
+          <ng-container matColumnDef="start_automation">
+            <th mat-header-cell *matHeaderCellDef> Start Automation </th>
+            <td mat-cell *matCellDef="let element"> {{element.start_automation}} </td>
+          </ng-container>
+          <ng-container matColumnDef="automation_status">
+            <th mat-header-cell *matHeaderCellDef> Automation Status </th>
+            <td mat-cell *matCellDef="let element"> {{element.automation_status}} </td>
+          </ng-container>
+          <ng-container matColumnDef="automation_details">
+            <th mat-header-cell *matHeaderCellDef> Automation Details </th>
+            <td mat-cell *matCellDef="let element"> {{element.automation_details}} </td>
+          </ng-container>
+          <ng-container matColumnDef="new_fpp_final_status">
+            <th mat-header-cell *matHeaderCellDef> New Fpp Final Status </th>
+            <td mat-cell *matCellDef="let element"> {{element.new_fpp_final_status}} </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+        <mat-paginator [pageSizeOptions]="[1, 2, 3, 4]"></mat-paginator>
+      </div>
     </form>
   </mat-tab>
   <mat-tab label="New Template" id="new-template"
            routerLink="/home/material/material-template-single/new-template"
            routerLinkActive="active-list-item"
            [routerLinkActiveOptions]="{exact: true}">
-    <h3> Select Data </h3>
+    <h3 style="margin-top:1px;"> Select Data </h3>
     <form [formGroup]="NewTemplate" (ngSubmit)="onSubmit()" name="CompletedTemplate">
       <table style="width: 90%">
       <tr>
         <td style="width: 30%">
           <span>Title</span>
           <span style="padding-bottom: 20px;"><input maxlength="255" class="form-control" formControlName="title" placeholder="Title" [ngClass]="(NewTemplate.controls['title'].invalid && NewTemplate.controls['title'].touched && NewTemplate.controls['title'].errors!.required)? 'alert-danger':'defaultStyle'"/></span></td>
-        <td style="width: 30%">Old FPP GCAS<span style="padding-bottom: 20px;"><input type="number" maxlength="8" class="form-control" formControlName="oldFppGcas" placeholder="Old FPP GCAS"/></span></td>
-        <td style="width: 30%">Change Request<span style="padding-bottom: 20px;"><input class="form-control" formControlName="changeRequest" placeholder="Change Request"/></span></td>
+        <td style="width: 30%">Old FPP GCAS<span style="padding-bottom: 20px;"><input type="number" maxlength="8" class="form-control" formControlName="old_fpp_gcas" placeholder="Old FPP GCAS"/></span></td>
+        <td style="width: 30%">Change Request<span style="padding-bottom: 20px;"><input class="form-control" formControlName="change_request" placeholder="Change Request"/></span></td>
       </tr>
       <tr>
         <td style="width: 30%;">
           <span>New FPP GCAS*</span>
-          <span style="padding-bottom: 20px;"><input type="number" maxlength="8" class="form-control" name="New FPP GCAS" formControlName="newFppGcas" placeholder="New FPP GCAS" [ngClass]="(NewTemplate.controls['newFppGcas'].invalid && NewTemplate.controls['newFppGcas'].touched && NewTemplate.controls['newFppGcas'].errors!.required)? 'alert-danger':'defaultStyle'">
+          <span style="padding-bottom: 20px;"><input type="number" maxlength="8" class="form-control" name="New FPP GCAS" formControlName="new_fpp_gcas" placeholder="New FPP GCAS" [ngClass]="(NewTemplate.controls['new_fpp_gcas'].invalid && NewTemplate.controls['new_fpp_gcas'].touched && NewTemplate.controls['new_fpp_gcas'].errors!.required)? 'alert-danger':'defaultStyle'">
         </span>
         </td>
         <td style="width: 30%"><span>Old FPP Revision</span><span>
           <mat-form-field class="form-control" *ngIf="isNewTemplateDataLoaded" >
-                <mat-select placeholder = "" formControlName="oldFPPRevision"
-                            [(ngModel)] = "selectedOldFppRevision" name = "oldFppRevision">
+                <mat-select placeholder = "" formControlName="old_fpp_revision"
+                            [(ngModel)] = "selectedOldFppRevision" name = "old_fpp_revision">
                    <mat-option *ngFor = "let catalog of oldFPPRevision" style="background-color:white"
-                               [value] = "catalog.catalogname">
+                               [value] = "catalog.value">
                    {{catalog.value}}
                    </mat-option>
                 </mat-select>
@@ -145,11 +238,11 @@
           <span>FPP Final Version Status</span>
           <span>
           <mat-form-field class="form-control" *ngIf="isNewTemplateDataLoaded" >
-                <mat-select placeholder = "" formControlName="fppFinalVersionStatus"
-                            [(ngModel)] = "selectedFppFinalVersionStatus" name = "fppFinalVersionStatus">
+                <mat-select placeholder = "" formControlName="new_fpp_final_status"
+                            [(ngModel)] = "selectedFppFinalVersionStatus" name = "new_fpp_final_status">
                    <mat-option *ngFor = "let catalog of fppFinalVersionStatus" style="background-color:white"
-                               [value] = "catalog.catalogname">
-                   {{catalog.value}}
+                               [value] = "catalog.value">
+                   {{catalog.catalogname}}
                    </mat-option>
                 </mat-select>
               </mat-form-field>
@@ -158,10 +251,10 @@
       <tr>
         <td style="width: 30%"><span>New FPP Revision</span><span>
           <mat-form-field class="form-control" *ngIf="isNewTemplateDataLoaded" >
-                <mat-select placeholder = "" formControlName="newFPPRevision"
-                            [(ngModel)] = "selectedNewFppRevision" name = "newFppRevision">
+                <mat-select placeholder = "" formControlName="new_fpp_revision"
+                            [(ngModel)] = "selectedNewFppRevision" name = "new_fpp_revision">
                    <mat-option *ngFor = "let catalog of newFPPRevision" style="background-color:white"
-                               [value] = "catalog.catalogname">
+                               [value] = "catalog.value">
                    {{catalog.value}}
                    </mat-option>
                 </mat-select>
@@ -169,11 +262,11 @@
         </span></td>
         <td style="width: 30%"><span>Is Old FPP In Controlled Release?</span><span>
           <mat-form-field class="form-control" *ngIf="isNewTemplateDataLoaded" >
-                <mat-select placeholder = "" formControlName="oldFppControlled"
-                            [(ngModel)] = "selectedOldFppControlledRelease" name = "oldFppControlled">
+                <mat-select placeholder = "" formControlName="is_old_fpp_in_controlled_release"
+                            [(ngModel)] = "selectedOldFppControlledRelease" name = "is_old_fpp_in_controlled_release">
                    <mat-option *ngFor = "let catalog of isOldFppControlledRelease" style="background-color:white"
-                               [value] = "catalog.catalogname">
-                   {{catalog.value}}
+                               [value] = "catalog.value">
+                   {{catalog.catalogname}}
                    </mat-option>
                 </mat-select>
               </mat-form-field>
@@ -181,10 +274,10 @@
         <td style="width: 30%"><span>OU</span>
           <span>
           <mat-form-field class="form-control" *ngIf="isNewTemplateDataLoaded" >
-                <mat-select placeholder = "" formControlName="ouOptions"
-                            [(ngModel)] = "selectedOUOptions" name = "ouOptions">
+                <mat-select placeholder = "" formControlName="ou"
+                            [(ngModel)] = "selectedOUOptions" name = "ou">
                    <mat-option *ngFor = "let catalog of ouOptions" style="background-color:white"
-                               [value] = "catalog.catalogname">
+                               [value] = "catalog.value">
                    {{catalog.value}}
                    </mat-option>
                 </mat-select>
@@ -194,11 +287,11 @@
       <tr>
         <td style="width: 30%"><span>Is New FPP In Controlled Release?</span><span>
           <mat-form-field class="form-control" *ngIf="isNewTemplateDataLoaded" >
-                <mat-select placeholder = "" formControlName="newControlled"
-                            [(ngModel)] = "selectedNewFppControlledRelease" name = "newControlled">
+                <mat-select placeholder = "" formControlName="is_new_fpp_in_controlled_release"
+                            [(ngModel)] = "selectedNewFppControlledRelease" name = "is_new_fpp_in_controlled_release">
                    <mat-option *ngFor = "let catalog of isNewFppControlledRelease" style="background-color:white"
-                               [value] = "catalog.catalogname">
-                   {{catalog.value}}
+                               [value] = "catalog.value">
+                   {{catalog.catalogname}}
                    </mat-option>
                 </mat-select>
               </mat-form-field>
@@ -208,7 +301,18 @@
             <input maxlength="40" class="form-control" formControlName="category" placeholder="Category"/>
           </span>
         </td>
-        <td></td>
+        <td style="width: 30%">
+          <span>Site</span>
+          <mat-form-field class="form-control" *ngIf="isSitesLoaded">
+            <mat-select placeholder = "" formControlName="site"
+                        [(ngModel)] = "selectedSite" name = "sites">
+              <mat-option *ngFor = "let site of sites.result"  style="background-color:white"
+                          [value] = "site">
+                {{site}}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+        </td>
       </tr>
     </table>
     </form>
@@ -224,7 +328,7 @@
       <a [routerLink]="['/home/material']" class="card card-footer">
         <span>Cancel</span>
       </a>
-      <a fxFlex fxLayoutAlign="flex-end center" class="card card-footer" [ngClass]="{'adisabled': !isValidated}">
+      <a fxFlex fxLayoutAlign="flex-end center" class="card card-footer" [ngClass]="{'adisabled': !finalUplaodEnabled()}">
         <span disabled="!isValidated" (click)="onSubmit()">Upload</span>
       </a>
     </mat-toolbar>
