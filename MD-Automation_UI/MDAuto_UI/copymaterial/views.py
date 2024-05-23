@@ -90,17 +90,17 @@ class FileUploadView(generics.CreateAPIView):
                 for _, row in validator.df.iterrows():
                     obj = CopyMaterialItem(
                         change_request=change_request,
-                        product_id=row['Product ID'],
-                        enovia_product_revision=row['Enovia Product Revision'],
-                        source_site=row['Source Site'],
-                        target_site=row['Target Site'],
-                        category=row['Category'],
-                        type_of_work=row['Type of Work'],
+                        product_id=row['product_id'],
+                        enovia_product_revision=row['enovia_product_revision'],
+                        source_site=row['source_site'],
+                        target_site=row['target_site'],
+                        category=row['category'],
+                        type_of_work=row['type_of_work'],
                         is_auto_batch_release=(
-                            False if row['Is Auto Batch Release'] == 'No' else bool(row['Is Auto Batch Release'])),
-                        spec_version_status=row['Spec Version Status'],
-                        sampling_plan_version_status=row['Sampling Plan Version Status'],
-                        ou=row['OU'],
+                            False if row['is_auto_batch_release'] == 'No' else bool(row['is_auto_batch_release'])),
+                        spec_version_status=row['spec_version_status'],
+                        sampling_plan_version_status=row['sampling_plan_version_status'],
+                        ou=row['ou'],
                         created_by=user_id,
                         filename=filename
                     )

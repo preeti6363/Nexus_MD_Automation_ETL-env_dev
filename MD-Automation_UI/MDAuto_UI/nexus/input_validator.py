@@ -16,6 +16,8 @@ class BaseInputValidator():
     equality_list = {}
     unique_list = []
     sheet_name = None
+    field_mapping = {}
+
 
     def __init__(self, input_file) -> None:
         sheet_name = self.sheet_name
@@ -104,6 +106,7 @@ class BaseInputValidator():
         return errors
 
     def parse_df_to_dict(self):
+        self.df.columns = self.df.columns.map(self.normalize_col_name)
         data = self.df.to_dict(orient='records')
         for record in data:
             for key, value in record.items():
