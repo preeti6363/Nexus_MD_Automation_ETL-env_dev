@@ -71,6 +71,7 @@
       <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
       <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
     </table>
+    <div *ngIf="dataSource.data.length === 0" style="margin-top: 10px; color:Red"><b>No records found</b></div>
   </div>
 </div>
 <router-outlet></router-outlet>
