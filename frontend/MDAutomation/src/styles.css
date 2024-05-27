@@ -3,8 +3,8 @@
 //@import "../node_modules/ag-grid-community/dist/styles/ag-theme-alpine.css";
 @import '~@angular/material/prebuilt-themes/pink-bluegrey.css';
 */
-@import "~ag-grid-community/styles//ag-grid.css";
-@import "~ag-grid-community/styles//ag-theme-alpine";
+@import "../node_modules/ag-grid-community/styles/ag-grid.css";
+@import "../node_modules/ag-grid-community/styles/ag-theme-alpine";
 
 html, body { height: 100%; }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif;}
