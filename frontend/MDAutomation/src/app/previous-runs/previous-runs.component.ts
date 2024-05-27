@@ -9,6 +9,7 @@ import {previousRuns} from '../model/body';
 import PreviousRunsJson from './mock-previous-runs.json';
 import {MatSort, Sort, MatSortModule} from '@angular/material/sort';
 import {LiveAnnouncer} from '@angular/cdk/a11y';
+import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 
 @Component({
   selector: 'app-previous-runs',
@@ -16,6 +17,7 @@ import {LiveAnnouncer} from '@angular/cdk/a11y';
   styleUrl: './previous-runs.component.css'
 })
 export class PreviousRunsComponent implements AfterViewInit{
+  loading: boolean = false;
   res : any = [];
   body : any = [];
   items: any = [];
@@ -34,6 +36,7 @@ export class PreviousRunsComponent implements AfterViewInit{
     this.username=this.storage.get('userid');
     this.body="{ \"shortname\": \""+this.route.snapshot.queryParamMap.get('shortname')+"\", \"userid\": \""+this.storage.get('userid')+"\"}";
     //this.AuditTrailService.storeOnLocalStorage('userid',this.username);
+    this.loading = true;
     if(environment.skipSSO){
       this.AuditTrailService.storeOnLocalStorage('samltoken','saml_response');
       this.productservice.username='TestUser';
@@ -51,6 +54,7 @@ export class PreviousRunsComponent implements AfterViewInit{
             aDate.setDate(aDate.getDate() - 7);
             this.dataSource.data =
               this.dataSource.data.filter(e=> new Date(e.created) >= aDate && new Date(e.created) <= new Date());
+            this.loading = false;
         });
       //to be moved inside the following block
       return;
@@ -77,6 +81,7 @@ export class PreviousRunsComponent implements AfterViewInit{
                   aDate.setDate(aDate.getDate() - 7);
                   this.dataSource.data =
                     this.dataSource.data.filter(e=> new Date(e.created) >= aDate && new Date(e.created) <= new Date());
+                  this.loading = false;
                 });
           },
           error => {
@@ -85,11 +90,13 @@ export class PreviousRunsComponent implements AfterViewInit{
             this.router.navigate(['/']);
           });
     } else {
+        this.loading=true;
         this.productservice.fetchPreviousRuns().subscribe(
           data => {
             this.items = data;
             this.dataSource = new MatTableDataSource(this.items);
             this.dataSource.sort = this.sort;
+            this.loading=false;
           });
     }
 
@@ -121,6 +128,7 @@ export class PreviousRunsComponent implements AfterViewInit{
   toggleControl(event: { target: { checked: any; }; }) {
     // variable passed into view variable (load_boolean)
     this.showAll = !this.showAll;
+    this.loading = true;
     if(this.showAll) {
       let aDate = new Date();
       aDate.setDate(aDate.getDate() - 90);
@@ -131,6 +139,7 @@ export class PreviousRunsComponent implements AfterViewInit{
       this.dataSource.data =
         this.dataSource.data.filter(e => new Date(e.created) >= aDate && new Date(e.created) <= new Date());
     }
+    this.loading = false;
   }
   announceSortChange(sortState: Sort) {
     if (sortState.direction) {
