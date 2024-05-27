@@ -295,10 +295,10 @@ mat-sidenav{
 
   svg#clouds {
     position: fixed;
-    bottom: -338px;
+    bottom: -160px;
+    left: -230px;
     z-index: -10;
-    padding-left: 16%;
-    opacity:1
+    width: 1920px;
   }
 
   .sidenav_center_align{
