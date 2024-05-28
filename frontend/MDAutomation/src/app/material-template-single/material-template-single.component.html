@@ -21,23 +21,35 @@
           <div *ngIf="!isCRLoaded" class="lds-spinner">
             <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
           </div>
+          <div class="tooltiplong">
           <label [ngClass]="(CompletedTemplate.controls['cr'].invalid && CompletedTemplate.controls['cr'].touched
                    && CompletedTemplate.controls['cr'].errors!.required)? 'alert-danger-label':'defaultStyle'">CR change request<i style="color: lightcoral;" *ngIf="(CompletedTemplate.controls['cr'].invalid && CompletedTemplate.controls['cr'].touched
             && CompletedTemplate.controls['cr'].errors!.required)">*</i></label>
+              <span class="tooltiptextlong" *ngIf="(CompletedTemplate.controls['cr'].invalid && CompletedTemplate.controls['cr'].touched
+              && CompletedTemplate.controls['cr'].errors!.required)">Please select a Change Request</span>
+          </div>
         </td>
         <td>
+          <div class="tooltiplong">
           <label [ngClass]="(CompletedTemplate.controls['templateName'].invalid && CompletedTemplate.controls['templateName'].touched
                    && CompletedTemplate.controls['templateName'].errors!.required)? 'alert-danger-label':'defaultStyle'">
             Name your template<i style="color: lightcoral;" *ngIf="(CompletedTemplate.controls['templateName'].invalid && CompletedTemplate.controls['templateName'].touched
             && CompletedTemplate.controls['templateName'].errors!.required)">*</i></label>
+            <span class="tooltiptextlong" *ngIf="(CompletedTemplate.controls['templateName'].invalid && CompletedTemplate.controls['templateName'].touched
+              && CompletedTemplate.controls['templateName'].errors!.required)">Please select a Template Name</span>
+          </div>
         </td>
         <td>
           <div *ngIf="!isSitesLoaded" class="lds-spinner">
             <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
           </div>
+          <div class="tooltipshort">
           <label [ngClass]="(CompletedTemplate.controls['site'].invalid && CompletedTemplate.controls['site'].touched
                    && CompletedTemplate.controls['site'].errors!.required)? 'alert-danger-label':'defaultStyle'">Site<i style="color: lightcoral;" *ngIf="(CompletedTemplate.controls['site'].invalid && CompletedTemplate.controls['site'].touched
             && CompletedTemplate.controls['site'].errors!.required)">*</i></label>
+          <span class="tooltiptextshort" *ngIf="(CompletedTemplate.controls['site'].invalid && CompletedTemplate.controls['site'].touched
+              && CompletedTemplate.controls['site'].errors!.required)">Please select a Site</span>
+        </div>
         </td>
       </tr>
         <tr>
@@ -69,10 +81,6 @@
               </mat-option>
             </mat-select>
           </mat-form-field>
-            <span class="alert-danger" *ngIf="(CompletedTemplate.controls['templateName'].invalid && CompletedTemplate.controls['templateName'].touched
-                   && CompletedTemplate.controls['templateName'].errors!.required)">
-              Department is required
-            </span>
           </td>
         </tr>
       </table>

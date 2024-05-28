@@ -288,3 +288,47 @@ table td, table th {
 .mat-mdc-table thead, .mat-mdc-header-row, .mat-mdc-header-cell{
   background: #8DD2ED;
 }
+.tooltipshort {
+  position: relative;
+  display: inline-block;
+}
+.tooltiplong {
+  position: relative;
+  display: inline-block;
+}
+.tooltipshort .tooltiptextshort {
+  visibility: hidden;
+  width: 140px;
+  background-color: lightcoral;
+  color: #fff;
+  text-align: center;
+  border-radius: 6px;
+  padding: 5px 0;
+
+  /* Position the tooltip */
+  position: absolute;
+  z-index: 1;
+  top: -5px;
+  left: 105%;
+}
+.tooltiplong .tooltiptextlong {
+  visibility: hidden;
+  width: 220px;
+  background-color: lightcoral;
+  color: #fff;
+  text-align: center;
+  border-radius: 6px;
+  padding: 5px 0;
+
+  /* Position the tooltip */
+  position: absolute;
+  z-index: 1;
+  top: -5px;
+  left: 105%;
+}
+.tooltipshort:hover .tooltiptextshort {
+  visibility: visible;
+}
+.tooltiplong:hover .tooltiptextlong {
+  visibility: visible;
+}
