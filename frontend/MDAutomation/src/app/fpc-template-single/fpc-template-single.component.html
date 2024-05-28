@@ -13,6 +13,7 @@
            [routerLinkActiveOptions]="{exact: true}"
            label="Completed Template(s)" id="completed-templates"
            class="tab-title">
+    <div style="background-color: white">
     <h3 style="margin-top:1px;"> Select Data </h3>
     <form [formGroup]="CompletedTemplate" (ngSubmit)="onSubmit()" name="CompletedTemplate">
       <table style="margin-right: auto;">
@@ -21,16 +22,35 @@
           <div *ngIf="!isCRLoaded" class="lds-spinner">
             <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
           </div>
-          <label>CR change request</label>
+          <div class="tooltiplong">
+            <label [ngClass]="(CompletedTemplate.controls['cr'].invalid && CompletedTemplate.controls['cr'].touched
+                     && CompletedTemplate.controls['cr'].errors!.required)? 'alert-danger-label':'defaultStyle'">CR change request<i style="color: lightcoral;" *ngIf="(CompletedTemplate.controls['cr'].invalid && CompletedTemplate.controls['cr'].touched
+              && CompletedTemplate.controls['cr'].errors!.required)">*</i></label>
+              <span class="tooltiptextlong" *ngIf="(CompletedTemplate.controls['cr'].invalid && CompletedTemplate.controls['cr'].touched
+              && CompletedTemplate.controls['cr'].errors!.required)">Please select a Change Request</span>
+          </div>
         </td>
         <td>
-          <label>Name your template</label>
+          <div class="tooltiplong">
+          <label [ngClass]="(CompletedTemplate.controls['templateName'].invalid && CompletedTemplate.controls['templateName'].touched
+                   && CompletedTemplate.controls['templateName'].errors!.required)? 'alert-danger-label':'defaultStyle'">
+            Name your template<i style="color: lightcoral;" *ngIf="(CompletedTemplate.controls['templateName'].invalid && CompletedTemplate.controls['templateName'].touched
+            && CompletedTemplate.controls['templateName'].errors!.required)">*</i></label>
+            <span class="tooltiptextlong" *ngIf="(CompletedTemplate.controls['templateName'].invalid && CompletedTemplate.controls['templateName'].touched
+              && CompletedTemplate.controls['templateName'].errors!.required)">Please select a Template Name</span>
+          </div>
         </td>
         <td>
           <div *ngIf="!isSitesLoaded" class="lds-spinner">
             <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
           </div>
-          <label>Site</label>
+          <div class="tooltipshort">
+            <label [ngClass]="(CompletedTemplate.controls['site'].invalid && CompletedTemplate.controls['site'].touched
+                   && CompletedTemplate.controls['site'].errors!.required)? 'alert-danger-label':'defaultStyle'">Site<i style="color: lightcoral;" *ngIf="(CompletedTemplate.controls['site'].invalid && CompletedTemplate.controls['site'].touched
+            && CompletedTemplate.controls['site'].errors!.required)">*</i></label>
+          <span class="tooltiptextshort" *ngIf="(CompletedTemplate.controls['site'].invalid && CompletedTemplate.controls['site'].touched
+              && CompletedTemplate.controls['site'].errors!.required)">Please select a Site</span>
+        </div>
         </td>
       </tr>
         <tr>
@@ -47,21 +67,21 @@
           </td>
           <td>
             <span style="padding-bottom: 20px;">
-            <input class="form-control" name="TemlateName" formControlName="templateName" placeholder="Template Name"
+            <input style="max-width: 136px;font-weight: bold" class="form-control" name="TemlateName" formControlName="templateName" placeholder="Template Name"
                    [ngClass]="(CompletedTemplate.controls['templateName'].invalid && CompletedTemplate.controls['templateName'].touched
                    && CompletedTemplate.controls['templateName'].errors!.required)? 'alert-danger':'defaultStyle'">
             </span>
           </td>
           <td>
             <mat-form-field class="form-control" *ngIf="isSitesLoaded">
-            <mat-select placeholder = "" formControlName="site"
-                        [(ngModel)] = "selectedSite" name = "sites">
-              <mat-option *ngFor = "let site of sites.result"  style="background-color:white"
-                          [value] = "site">
-                {{site}}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
+              <mat-select placeholder = "" formControlName="site"
+                          [(ngModel)] = "selectedSite" name = "sites">
+                <mat-option *ngFor = "let site of sites.result"  style="background-color:white"
+                            [value] = "site">
+                  {{site}}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
           </td>
         </tr>
       </table>
@@ -200,14 +220,16 @@
           <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
           <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
         </table>
-        <mat-paginator [pageSizeOptions]="[1, 2, 3, 4]"></mat-paginator>
+        <!--mat-paginator [pageSizeOptions]="[1, 2, 3, 4]"></mat-paginator-->
       </div>
     </form>
+    </div>
   </mat-tab>
   <mat-tab label="New Template" id="new-template"
            routerLink="/home/fpc/fpc-template-single/new-template"
            routerLinkActive="active-list-item"
            [routerLinkActiveOptions]="{exact: true}">
+    <div style="background-color: white">
     <h3 style="margin-top:1px;"> Select Data </h3>
     <form [formGroup]="NewTemplate" (ngSubmit)="onSubmit()" name="CompletedTemplate">
       <table style="width: 90%">
@@ -216,7 +238,20 @@
           <span>Title</span>
           <span style="padding-bottom: 20px;"><input maxlength="255" class="form-control" formControlName="title" placeholder="Title" [ngClass]="(NewTemplate.controls['title'].invalid && NewTemplate.controls['title'].touched && NewTemplate.controls['title'].errors!.required)? 'alert-danger':'defaultStyle'"/></span></td>
         <td style="width: 30%">Old FPP GCAS<span style="padding-bottom: 20px;"><input type="number" maxlength="8" class="form-control" formControlName="old_fpp_gcas" placeholder="Old FPP GCAS"/></span></td>
-        <td style="width: 30%">Change Request<span style="padding-bottom: 20px;"><input class="form-control" formControlName="change_request" placeholder="Change Request"/></span></td>
+        <td style="width: 30%">Change Request
+          <span>
+            <!--input class="form-control" formControlName="change_request" placeholder="Change Request"/-->
+            <mat-form-field class="form-control" *ngIf="isCRLoaded">
+              <mat-select placeholder = "" formControlName="change_request"
+                          [(ngModel)] = "selectedCr" name = "change_request">
+                <mat-option *ngFor = "let cr of changerequest.result"  style="background-color:white"
+                            [value] = "cr">
+                  {{cr}}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+          </span>
+        </td>
       </tr>
       <tr>
         <td style="width: 30%;">
@@ -318,6 +353,7 @@
       </tr>
     </table>
     </form>
+    </div>
   </mat-tab>
   </mat-tab-group>
   <footer>
@@ -330,9 +366,9 @@
       <a [routerLink]="['/home/fpc']" class="card card-footer">
         <span>Cancel</span>
       </a>
-      <a fxFlex fxLayoutAlign="flex-end center" class="card card-footer" [ngClass]="{'adisabled': !finalUplaodEnabled()}">
-        <span disabled="!isValidated" (click)="onSubmit()">Upload</span>
-      </a>
+        <a fxFlex fxLayoutAlign="flex-end center" class="card card-footer" [ngClass]="{'adisabled': !finalUplaodEnabled()}">
+          <span disabled="!isValidated" (click)="onSubmit()">Upload</span>
+        </a>
     </mat-toolbar>
   </footer>
 </div>

@@ -127,7 +127,7 @@ export class MaterialTemplateSingleComponent {
       }, 1000);
     });
 
-    if(this.storage.get("copy_fpc_cr")){
+    if(this.storage.get("copy_material_cr")){
       this.changerequest=this.storage.get("copy_material_cr");
       console.log(this.changerequest);
       this.selectedCr = this.changerequest[0];
@@ -146,7 +146,7 @@ export class MaterialTemplateSingleComponent {
     }
 
     if(this.storage.get("copy_material_sites")){
-      this.sites=this.storage.get("copy_fpc_sites");
+      this.sites=this.storage.get("copy_material_sites");
       this.selectedSite = this.sites[0];
       this.isSitesLoaded=true;
     } else{
@@ -498,7 +498,6 @@ export class MaterialTemplateSingleComponent {
     } else {
       return 'normal-cells';
     }
-    return '';
   }
 }
 

@@ -101,8 +101,12 @@ class FPM:
                 self.url = 'https://azw-nxfpmwinqa1.cloud-pg.com/api'
             elif (environment == 'DEV'):
                 # self.url = 'https://azw-nxfpmwinsrv.cloud-pg.com/api'
-                #self.url = 'https://azw-nxfpmwind01.cloud-pg.com/api'
-                self.url = 'https://azw-nx-fdmdev01.int.pg.com/api'
+                self.url = 'https://azw-nxfpmwind01.cloud-pg.com/api'
+                #self.url = 'https://azw-nx-fdmdev01.int.pg.com/api'
+            elif (environment == 'TEST'):
+                # self.url = 'https://azw-nxfpmwinsrv.cloud-pg.com/api'
+                self.url = 'https://azw-nxfpmwind01.cloud-pg.com/api'
+                # self.url = 'https://azw-nx-fdmdev01.int.pg.com/api'
             elif (environment == 'CSV'):
                 self.url = 'csv'
                 return

@@ -70,6 +70,8 @@ class Config_FPM():
             return 'QA'
         elif key.environment == 'nx-d.pg.com':
             return 'DEV'
+        elif key.environment == 'nx-t.pg.com':
+            return 'TEST'
 
     # Required method which will return a non-encrypted password.  This method leverages a encryption key stored as an environmenal variable, which is used to decrypt the password.
     def pw(self):
