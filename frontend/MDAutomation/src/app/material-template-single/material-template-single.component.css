@@ -243,6 +243,9 @@ button:hover{
   background-color: lightcoral;
   font: caption;
 }
+.alert-danger-label {
+  font-weight: bold;
+}
 defaultStyle{
   color: white;
 }
@@ -285,3 +288,4 @@ table td, table th {
 .mat-mdc-table thead, .mat-mdc-header-row, .mat-mdc-header-cell{
   background: #8DD2ED;
 }
+

@@ -243,6 +243,9 @@ button:hover{
   background-color: lightcoral;
   font: caption;
 }
+.alert-danger-label {
+  font-weight: bold;
+}
 defaultStyle{
   color: white;
 }
