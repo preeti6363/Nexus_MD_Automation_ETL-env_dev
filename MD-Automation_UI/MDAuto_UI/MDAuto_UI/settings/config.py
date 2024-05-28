@@ -31,6 +31,11 @@ class Config():
             'nx': 'NX-CREDS',
             'mssql': 'MSSQL-MDPS',
             'nexus': 'NEXUS-MDPS'
+        },
+        'nx-t.pg.com': {
+            'nx': 'NX-CREDS',
+            'mssql': 'MSSQL-TST',
+            'nexus': 'NEXUS-TST'
         }
     }
 
