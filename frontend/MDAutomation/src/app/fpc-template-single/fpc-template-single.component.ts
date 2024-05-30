@@ -17,7 +17,7 @@ import {MatButtonModule} from '@angular/material/button';
 import {ProductService} from '../services/product.service';
 import {SESSION_STORAGE, StorageService} from 'ngx-webstorage-service';
 import {Router} from '@angular/router';
-import {Observable, Observer} from 'rxjs';
+import {interval, Observable, Observer, Subscription} from 'rxjs';
 import {fpc} from '../model/body';
 import uploadResponse from './uploadResponse.json';
 import {MatTableDataSource} from '@angular/material/table';

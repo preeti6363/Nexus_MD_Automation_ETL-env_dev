@@ -19,44 +19,22 @@
       <table style="margin-right: auto;">
       <!--tr>
         <td style="width: 25%">
-          <div *ngIf="!isCRLoaded" class="lds-spinner">
+          <div style="align-content: flex-end" *ngIf="!isCRLoaded" class="lds-spinner">
             <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
           </div>
-          <div class="tooltiplong">
-            <label [ngClass]="(CompletedTemplate.controls['cr'].invalid && CompletedTemplate.controls['cr'].touched
-                     && CompletedTemplate.controls['cr'].errors!.required)? 'alert-danger-label':'defaultStyle'">CR change request<i style="color: lightcoral;" *ngIf="(CompletedTemplate.controls['cr'].invalid && CompletedTemplate.controls['cr'].touched
-              && CompletedTemplate.controls['cr'].errors!.required)">*</i></label>
-              <span class="tooltiptextlong" *ngIf="(CompletedTemplate.controls['cr'].invalid && CompletedTemplate.controls['cr'].touched
-              && CompletedTemplate.controls['cr'].errors!.required)">Please select a Change Request</span>
-          </div>
         </td>
+        <td style="width: 25%"></td>
         <td style="width: 25%">
-          <div class="tooltiplong">
-          <label [ngClass]="(CompletedTemplate.controls['templateName'].invalid && CompletedTemplate.controls['templateName'].touched
-                   && CompletedTemplate.controls['templateName'].errors!.required)? 'alert-danger-label':'defaultStyle'">
-            Name your template<i style="color: lightcoral;" *ngIf="(CompletedTemplate.controls['templateName'].invalid && CompletedTemplate.controls['templateName'].touched
-            && CompletedTemplate.controls['templateName'].errors!.required)">*</i></label>
-            <span class="tooltiptextlong" *ngIf="(CompletedTemplate.controls['templateName'].invalid && CompletedTemplate.controls['templateName'].touched
-              && CompletedTemplate.controls['templateName'].errors!.required)">Please select a Template Name</span>
-          </div>
-        </td>
-        <td style="width: 25%">
-          <div *ngIf="!isSitesLoaded" class="lds-spinner">
+          <div style="align-content: flex-end" *ngIf="!isSitesLoaded" class="lds-spinner">
             <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
           </div>
-          <div class="tooltipshort">
-            <label [ngClass]="(CompletedTemplate.controls['site'].invalid && CompletedTemplate.controls['site'].touched
-                   && CompletedTemplate.controls['site'].errors!.required)? 'alert-danger-label':'defaultStyle'">Site<i style="color: lightcoral;" *ngIf="(CompletedTemplate.controls['site'].invalid && CompletedTemplate.controls['site'].touched
-            && CompletedTemplate.controls['site'].errors!.required)">*</i></label>
-          <span class="tooltiptextshort" *ngIf="(CompletedTemplate.controls['site'].invalid && CompletedTemplate.controls['site'].touched
-              && CompletedTemplate.controls['site'].errors!.required)">Please select a Site</span>
-        </div>
         </td>
         <td  style="width: 25%"></td>
       </tr-->
         <tr>
           <td style="width: 25%">
             <span>Change Request</span>
+            <mat-spinner color="warn" style="height:50px;width:30px;" *ngIf="!isCRLoaded"></mat-spinner>
             <span>
             <mat-form-field class="form-control" *ngIf="isCRLoaded">
               <mat-select placeholder = "" formControlName="cr"
@@ -81,7 +59,9 @@
           </td>
           <td style="width: 25%">
             <span>Site</span>
-            <mat-form-field class="form-control" *ngIf="isSitesLoaded">
+            <mat-spinner color="warn"  style="height:50px;width:30px;" *ngIf="!isSitesLoaded"></mat-spinner>
+            <span>
+              <mat-form-field class="form-control" *ngIf="isSitesLoaded">
               <mat-select placeholder = "" formControlName="site"
                           [(ngModel)] = "selectedSite" name = "sites">
                 <mat-option *ngFor = "let site of sites.result"  style="background-color:white"
@@ -90,7 +70,8 @@
                 </mat-option>
               </mat-select>
             </mat-form-field>
-            <mat-error class="mat-error" *ngIf="isInvalid(CompletedTemplate,'site')">Site is required</mat-error>
+              <mat-error class="mat-error" *ngIf="isInvalid(CompletedTemplate,'site')">Site is required</mat-error>
+            </span>
           </td>
           <td style="width: 25%"></td>
         </tr>
@@ -317,6 +298,7 @@
         </td>
         <td style="width: 25%">
           <span>Site</span>
+          <mat-spinner color="warn"  style="height:50px;width:30px;margin-left:100px" *ngIf="!isSitesLoaded"></mat-spinner>
           <mat-form-field class="form-control" *ngIf="isSitesLoaded">
             <mat-select placeholder = "" formControlName="site"
                         [(ngModel)] = "selectedSite" name = "sites">
@@ -332,6 +314,7 @@
       <tr>
         <td style="width: 25%;">
           <span>Change Request</span>
+          <mat-spinner color="warn"  style="height:50px;width:30px;margin-left:100px" *ngIf="!isCRLoaded"></mat-spinner>
           <span>
             <mat-form-field class="form-control" *ngIf="isCRLoaded">
               <mat-select placeholder = "" formControlName="change_request"

@@ -31,6 +31,7 @@
         </td>
       </tr>
     </table>
+    <mat-spinner color="warn"  style="height:50px;width:30px;" *ngIf="loading"></mat-spinner>
     <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z8">
       <ng-container matColumnDef="title">
         <th mat-header-cell *matHeaderCellDef> Title </th>

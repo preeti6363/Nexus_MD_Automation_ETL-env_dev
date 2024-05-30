@@ -343,3 +343,6 @@ table td, table th {
   font-weight: bold;
   margin-left: -12px;
 }
+.mat-mdc-progress-spinner::ng-deep {
+  --mdc-circular-progress-active-indicator-color: #006FB9;
+}
