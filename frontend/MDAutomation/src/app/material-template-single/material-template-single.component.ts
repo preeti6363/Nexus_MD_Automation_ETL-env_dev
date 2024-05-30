@@ -84,6 +84,10 @@ export class MaterialTemplateSingleComponent {
   templateNameError: Array<number>;
   templateVersionError: Array<number>;
 
+  startAutomationOpt = [
+    { catalogname: 'Yes', value:'Y'},
+    { catalogname: 'No', value:'N'}
+  ];
   isNewFppControlledRelease = [
     { catalogname: 'Yes', value:'Y'},
     { catalogname: 'No', value:'N'}
@@ -110,6 +114,7 @@ export class MaterialTemplateSingleComponent {
   selectedFppFinalVersionStatus: any;
   selectedOldFppControlledRelease:any;
   selectedNewFppControlledRelease:any;
+  selectedStartAutomation:any;
   newFPPRevision: any = [];
   oldFPPRevision: any = [];
   selectedOldFppRevision: any;
@@ -177,17 +182,18 @@ export class MaterialTemplateSingleComponent {
       title: [{value: '', disabled: false}, Validators.required],
       old_fpp_gcas: [{value: '', disabled: false}, Validators.required],
       change_request: [{value: '', disabled: false}, Validators.required],
-      old_fpp_revision: this.isOldFppControlledRelease,
+      old_fpp_revision: [{value: '', disabled: false}, Validators.required],
       new_fpp_gcas: [{value: '', disabled: false}, Validators.required],
-      new_fpp_revision: this.isNewFppControlledRelease,
-      is_old_fpp_in_controlled_release: this.selectedOldFppControlledRelease,
-      is_new_fpp_in_controlled_release: this.selectedNewFppControlledRelease,
-      category: [{value: '', disabled: false}, Validators.required],
-      ou: this.selectedOUOptions,
-      new_fpp_final_status: this.selectedFppFinalVersionStatus,
-      department: this.selectedSiteFpc,
+      new_fpp_revision: [{value: '', disabled: false}, Validators.required],
+      is_old_fpp_in_controlled_release: [{value: '', disabled: false}, Validators.required],
+      is_new_fpp_in_controlled_release: [{value: '', disabled: false}, Validators.required],
+      category: [{value: '', disabled: false}],
+      ou: [{value: '', disabled: false}, Validators.required],
+      new_fpp_final_status: [{value: '', disabled: false}, Validators.required],
+      department: [{value: '', disabled: false}, Validators.required],
       created_by: this.productservice.username,
-      site: [{value: '', disabled: false}, Validators.required]
+      site: [{value: '', disabled: false}, Validators.required],
+      start_automation: [{value: '', disabled: false}, Validators.required]
     });
     if(this.router.url == '/home/material/material-template-single/completed-templates'){
       this.selectedtab=0;
@@ -215,8 +221,12 @@ export class MaterialTemplateSingleComponent {
   removeFile(filename: String): void {
     this.files.pop();
     this.isValidated=false;
+    this.hasErrors=false;
   }
-
+  isInvalid(form :FormGroup,paramname: string){
+    return (form.controls[paramname].invalid && form.controls[paramname].touched
+      && form.controls[paramname].errors!.required)
+  }
   upload(input: HTMLInputElement): void {
     //get image upload file obj;
     console.log("file " + input.files)

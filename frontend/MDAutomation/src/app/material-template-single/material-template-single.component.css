@@ -90,8 +90,7 @@ button:hover{
   padding-top: 0px;
 }
 .form-control {
-  width: -webkit-fill-available;
-  border-radius: 5px;
+  width: 300px;
 }
 .lds-spinner {
   color: official;
@@ -162,7 +161,7 @@ button:hover{
   animation-delay: 0s;
 }
 .basic-container {
-  padding: 30px;
+  margin-left: 15px;
 }
 .card svg.material-icons path {
   fill: #888;
@@ -277,7 +276,7 @@ table {
 }
 
 table td, table th {
-  padding: 2px 10px;
+  padding: 4px 4px;
 }
 .make-red {
   background-color: red;
@@ -331,4 +330,16 @@ table td, table th {
 }
 .tooltiplong:hover .tooltiptextlong {
   visibility: visible;
+}
+.mat-error{
+  color: lightcoral;
+  font-size: small;
+  font-weight: bold;
+  margin-top:-20px;
+}
+.mat-error-input{
+  color: lightcoral;
+  font-size: small;
+  font-weight: bold;
+  margin-left: -12px;
 }

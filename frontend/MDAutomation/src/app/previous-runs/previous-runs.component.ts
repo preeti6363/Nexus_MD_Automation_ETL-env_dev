@@ -10,6 +10,7 @@ import PreviousRunsJson from './mock-previous-runs.json';
 import {MatSort, Sort, MatSortModule} from '@angular/material/sort';
 import {LiveAnnouncer} from '@angular/cdk/a11y';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
+import {MatInputModule} from '@angular/material/input';
 
 @Component({
   selector: 'app-previous-runs',

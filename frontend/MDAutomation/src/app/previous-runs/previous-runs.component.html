@@ -4,13 +4,17 @@
     <table width="100%">
       <tr>
         <td width="30%">
-          <div class="example-container">
+          <div>
             <span><b>Copies/Products </b></span>
-            <input matInput class="left" (keyup)="applyFilter($event)" placeholder="Filter">
+            <span>
+                <mat-form-field class="form-control">
+                  <input matInput class="left" (keyup)="applyFilter($event)" class="form-control" placeholder="Filter"/>
+                </mat-form-field>
+            </span>
           </div>
         </td>
         <td width="30%">
-          <div class="example-container">
+          <div>
             <span><b>Recent copies  </b></span>
               <label class="switch">
                 <input type="checkbox" (change)="toggleControl($any($event))" id = "control">
