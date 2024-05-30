@@ -56,7 +56,7 @@
         <tr>
           <td style="width: 25%">
             <span>Change Request</span>
-            <mat-spinner color="warn" style="height:50px;width:30px;" *ngIf="!isCRLoaded"></mat-spinner>
+            <mat-spinner color="warn" style="height:50px;width:30px;;margin-left:100px" *ngIf="!isCRLoaded"></mat-spinner>
             <span>
             <mat-form-field class="form-control" *ngIf="isCRLoaded">
               <mat-select placeholder = "" formControlName="cr"
@@ -81,7 +81,7 @@
           </td>
           <td style="width: 25%">
             <span>Site</span>
-            <mat-spinner color="warn"  style="height:50px;width:30px;" *ngIf="!isSitesLoaded"></mat-spinner>
+            <mat-spinner color="warn"  style="height:50px;width:30px;;margin-left:100px" *ngIf="!isSitesLoaded"></mat-spinner>
             <span>
             <mat-form-field class="form-control" *ngIf="isSitesLoaded">
             <mat-select placeholder = "" formControlName="site"
