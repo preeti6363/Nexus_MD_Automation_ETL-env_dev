@@ -80,7 +80,7 @@ class FileUploadView(generics.CreateAPIView):
             return Response({"error": str(e),
                              "hint": f"Validator error. Make sure you used the official template."},
                             status=400)
-        dict_data = validator.parse_df_to_dict()
+        dict_data = validator.parse_df_to_dict() 
 
 
         try:

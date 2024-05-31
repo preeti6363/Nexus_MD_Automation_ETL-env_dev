@@ -43,7 +43,7 @@ def make_api_request(url, method='GET', max_retries=3, retry_delay=2, timeout=30
             if len(error_logs) < attempt-1:
                 error_logs.append(str(e))
             # Wait for the next response.
-            time.sleep(retry_delay) # FINISH THIS
+            time.sleep(retry_delay) 
             if attempt >= max_retries:
                 # Logs for developers.
                 caller_frame = inspect.currentframe().f_back
