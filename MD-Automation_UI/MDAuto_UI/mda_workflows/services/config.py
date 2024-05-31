@@ -34,7 +34,7 @@ class MdmaConfig():
             'nexus': 'NEXUS-D',
             'storage': 'fpdlasadev',
             'nexus_cert': 'nexus-dev.pem',
-            'fpm_url': 'https://azw-nxfpmwind01.cloud-pg.com/api/',
+            'fpm_url': 'https://azw-nx-fdmdev01.int.pg.com/api/',
         },
         'nx-q.pg.com': {
             'nx': 'NX-CREDS',
