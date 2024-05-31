@@ -16,6 +16,9 @@ from mda_workflows.services.labvantage import Services
 from mda_workflows.business_logic_usecase02 import UseCase02LocalizeMaterial
 from mda_workflows.services.enovia import Enovia
 
+from MDAutomation_ETL.Config_FPM import Config_FPM
+from MDAutomation_ETL.fpm import FPM
+
 
 class CopyMaterialItemListView(APIView):
     serializer_class = CopyMaterialItemSerializer
@@ -57,32 +60,47 @@ class FileUploadView(generics.CreateAPIView):
         # Access the file from the serializer
         file = file_serializer.validated_data['file']
         change_request = request.data.get('change_request')
+        filename = request.data.get('filename')
         user_id = request.data.get('user_id')
+        upload = int(request.data.get('upload', 0))
+
+        # validate filename
+        if not filename:
+            filename = f"copymaterial_{user_id}_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        if CopyMaterialItem.objects.filter(filename=filename).exists():
+            return Response({"error": f"File {filename} already exists. Choose different name or leave blank"}, status=400)
 
         # Instantiate and use the custom validator
-        validator = InputValidatorCopyMaterial(file)
-        errors = validator.validate()
+        try:
+            validator = InputValidatorCopyMaterial(file)
+            print('Validator created.')
+            errors = validator.validate()
+            print(errors)
+        except Exception as e:
+            return Response({"error": str(e),
+                             "hint": f"Validator error. Make sure you used the official template."},
+                            status=400)
         dict_data = validator.parse_df_to_dict()
-        filename = f"copymaterial_{user_id}_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}"
+
 
         try:
-            if not errors:
+            if not errors and upload:
                 # save the file to the database in bulk
                 new_objects = []
                 for _, row in validator.df.iterrows():
                     obj = CopyMaterialItem(
                         change_request=change_request,
-                        product_id=row['Product ID'],
-                        enovia_product_revision=row['Enovia Product Revision'],
-                        source_site=row['Source Site'],
-                        target_site=row['Target Site'],
-                        category=row['Category'],
-                        type_of_work=row['Type of Work'],
+                        product_id=row['product_id'],
+                        enovia_product_revision=row['enovia_product_revision'],
+                        source_site=row['source_site'],
+                        target_site=row['target_site'],
+                        category=row['category'],
+                        type_of_work=row['type_of_work'],
                         is_auto_batch_release=(
-                            False if row['Is Auto Batch Release'] == 'No' else bool(row['Is Auto Batch Release'])),
-                        spec_version_status=row['Spec Version Status'],
-                        sampling_plan_version_status=row['Sampling Plan Version Status'],
-                        ou=row['OU'],
+                            False if row['is_auto_batch_release'] == 'No' else bool(row['is_auto_batch_release'])),
+                        spec_version_status=row['spec_version_status'],
+                        sampling_plan_version_status=row['sampling_plan_version_status'],
+                        ou=row['ou'],
                         created_by=user_id,
                         filename=filename
                     )
@@ -125,12 +143,19 @@ def process_items(queryset, labvantage, enovia):
             labvantage=labvantage,  # Problem here'
             enovia=enovia  # Problem here
         )
-
+        # DEBUG
+        # run = workflow.run_businesslogic()
+        # print(run)
+        # item.status = 'Success' if run.success else 'Failed'
+        # item.details = run.message
+        # item.save()
         try:
             run = workflow.run_businesslogic()
+            print(run)
             item.status = 'Success' if run.success else 'Failed'
             item.details = run.message
         except Exception as e:
+            print(str(e))
             item.status = 'Failed'
             item.details = str(e)
         finally:
@@ -180,9 +205,15 @@ class TriggerCopymaterial(APIView):
             item.details = ''
             item.save()
 
+        # build fpm for querying
+        mdma_config = MdmaConfig()
+        cf = Config_FPM()
+        my_fpm = FPM(cf.env(), cf.un(), cf.pw())
+        fpm_token = my_fpm.login(cf.un(), cf.pw())
+
         # build labvantage class before triggering
-        LV = Services(MdmaConfig())
-        E = Enovia(MdmaConfig())
+        LV = Services(mdma_config)
+        E = Enovia(mdma_config, fpm_token)
         if LV.rest_policy_connectivity_rest_test().ok:
             thread = threading.Thread(target=process_items, args=(queryset, LV, E))
             thread.start()

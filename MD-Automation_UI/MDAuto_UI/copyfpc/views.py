@@ -61,6 +61,7 @@ class FileUploadView(generics.CreateAPIView):
         change_request = request.data.get('change_request')
         filename = request.data.get('filename')
         user_id = request.data.get('user_id')
+        upload = int(request.data.get('upload', 0))
 
         # validate filename
         if not filename:
@@ -81,28 +82,28 @@ class FileUploadView(generics.CreateAPIView):
         dict_data = validator.parse_df_to_dict()
 
         try:
-            if not errors:
+            if not errors and upload:
                 # save the file to the database in bulk
                 new_objects = []
                 for _, row in validator.df.iterrows():
                     obj = CopyFpcItem(
                         department=department,
                         change_request=change_request,
-                        title=row['Title'],
-                        new_fpp_gcas=row['NEW FPP GCAS'],
-                        new_fpp_revision=row['NEW FPP REVISION'],
-                        new_fpp_final_status=row['New FPP Final Status'],
+                        title=row['title'],
+                        new_fpp_gcas=row['new_fpp_gcas'],
+                        new_fpp_revision=row['new_fpp_revision'],
+                        new_fpp_final_status=row['new_fpp_final_status'],
                         is_new_fpp_in_controlled_release=(
-                            False if row['Is NEW FPP In Controlled Release?'] == 'No' else bool(
-                                row['Is NEW FPP In Controlled Release?'])),
-                        old_fpp_gcas=row['OLD FPP GCAS'],
-                        old_fpp_revision=row['OLD FPP REVISION'],
+                            False if row['is_new_fpp_in_controlled_release'] == 'No' else bool(
+                                row['is_new_fpp_in_controlled_release'])),
+                        old_fpp_gcas=row['old_fpp_gcas'],
+                        old_fpp_revision=row['old_fpp_revision'],
                         is_old_fpp_in_controlled_release=(
-                            False if row['Is OLD FPP In Controlled Release?'] == 'No' else bool(
-                                row['Is OLD FPP In Controlled Release?'])),
-                        category=row['Category'],
+                            False if row['is_old_fpp_in_controlled_release'] == 'No' else bool(
+                                row['is_old_fpp_in_controlled_release'])),
+                        category=row['category'],
                         created_by=user_id,
-                        ou=row['OU'],
+                        ou=row['ou'],
                         filename=filename
                     )
                     new_objects.append(obj)

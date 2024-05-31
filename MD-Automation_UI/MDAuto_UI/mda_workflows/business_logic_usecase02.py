@@ -126,41 +126,52 @@ class UseCase02LocalizeMaterial:
     def run_prechecks(self):
         log = self.log
         log.method_name = self.run_prechecks.__name__
+        print('Running prechecks UC2')
 
         sublog = self.verify_inputs()
+        print(sublog)
         if not sublog.success: return sublog
 
         sublog = self.verify_change_request(self.changerequestid)
+        print(sublog)
         if not sublog.success: return sublog
 
         sublog = self.verify_productid(self.productid)
+        print(sublog)
         if not sublog.success: return sublog
 
         sublog = self.verify_product_variants(self.productid, self.targetsite)
+        print(sublog)
         if sublog.success:
             sublog.success = False
             return sublog
 
         sublog = self.verify_productrevision(self.productid, self.productrevision)
+        print(sublog)
         if not sublog.success: return sublog
 
         sublog, samplingplanid, samplingplanversionid = self.verify_sampling_plan_for_source_site(self.productid,
                                                                                                   self.productrevision,
                                                                                                   self.sourcesite)
+        print(sublog)
         if not sublog.success: return sublog
 
         sublog = self.verify_department(self.sourcesite)
+        print(sublog)
         if not sublog.success: return sublog
 
         sublog = self.verify_department(self.targetsite)
+        print(sublog)
         if not sublog.success: return sublog
 
         # Tests to ensure only one valid record exists for source site.
         sublog, df = self.verify_spec_for_site(self.productid, self.productrevision, self.sourcesite)
+        print(sublog)
         if not sublog.success: return sublog
 
         # Tests to ensure no valid record exists for target site.
         sublog, df = self.verify_spec_for_site(self.productid, self.productrevision, self.targetsite)
+        print(sublog)
         if sublog.success:
             sublog.success = False
             return sublog
@@ -168,13 +179,16 @@ class UseCase02LocalizeMaterial:
         sublog = self.verify_sampling_plan_multi_spec(self.productid, self.sourcesite,
                                                       self.final_version_status_sampling_plan,
                                                       self.final_version_status_spec)
+        print(sublog)
         if not sublog.success:
             return sublog
 
         sublog = self.verify_enovia_mepsep(self.productid, self.productrevision)
+        print(sublog)
         if not sublog.success: return sublog
 
         sublog = self.verify_suppliers_are_in_labvantage(self.enovia_target_site_supplierids)
+        print(sublog)
         if not sublog.success: return sublog
 
         # Return Log Message
@@ -554,8 +568,9 @@ class UseCase02LocalizeMaterial:
             return log
 
         # Auto Batch Release
-        self.auto_batch_release = self.auto_batch_release[0].upper()
-        if self.auto_batch_release not in ['Y', 'N']:
+        # print(self.auto_batch_release)
+        # self.auto_batch_release = self.auto_batch_release[0].upper()
+        if self.auto_batch_release not in [True, False]:
             log.message = f'auto_batch_release of {self.auto_batch_release} not in ["Y","N"]'
             log.success = False
             return log
