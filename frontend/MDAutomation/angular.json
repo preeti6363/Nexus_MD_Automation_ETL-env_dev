@@ -61,6 +61,14 @@
                 }
               ]
             },
+            "local": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.local.ts"
+                }
+              ]
+            },
             "tst": {
               "fileReplacements": [
                 {
@@ -108,6 +116,9 @@
             },
             "tst": {
               "buildTarget": "MDAutomation:build:tst"
+            },
+            "local": {
+              "buildTarget": "MDAutomation:build:local"
             }
           }
         },

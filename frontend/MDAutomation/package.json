@@ -7,6 +7,7 @@
     "test": "ng test",
     "lint": "ng lint",
     "e2e": "ng e2e",
+    "local": "ng serve --configuration local --proxy-config proxy.conf.json",
     "dev": "ng serve --configuration dev --proxy-config proxy.conf.json --ssl --ssl-key %SSL_KEY_PATH%\\masterdata.key --ssl-cert %SSL_CERT_PATH%\\masterdata.crt",
     "tst": "ng serve --configuration tst --proxy-config proxy.conf.json",
     "qa": "ng serve --configuration qa --proxy-config proxy.conf.json --ssl --ssl-key %SSL_KEY_PATH%\\masterdata.key --ssl-cert %SSL_CERT_PATH%\\masterdata.crt",
