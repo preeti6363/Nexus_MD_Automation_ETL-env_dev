@@ -74,14 +74,14 @@
           <div class='bottomStick'>
           <a mat-list-item [routerLink]="['/home/help-desk']" routerLinkActive="active-list-item">
             <span class="material-symbols-outlined padding_top">help_outline</span>
-            <span mat-line class="sidenav_center_align" *ngIf="isExpanded">Help Desk</span>
+            <span mat-line class="sidenav_center_align" *ngIf="isExpanded">Support</span>
           </a>
           <br>
-          <a mat-list-item [routerLink]="['/home/profile']" routerLinkActive="active-list-item">
+          <!--a mat-list-item [routerLink]="['/home/profile']" routerLinkActive="active-list-item">
             <span class="material-symbols-outlined padding_top">person</span>
             <span mat-line class="sidenav_center_align" *ngIf="isExpanded">Profile</span>
           </a>
-          <br>
+          <br-->
           <a mat-list-item (click)="logout()" routerLinkActive="active-list-item">
             <span mat-line class="material-symbols-outlined padding_top">logout</span>
             <span mat-line class="sidenav_center_align" *ngIf="isExpanded">Logout</span>

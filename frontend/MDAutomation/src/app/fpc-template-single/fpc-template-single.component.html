@@ -236,7 +236,7 @@
         <td style="width: 25%">Old FPP GCAS
           <span>
             <mat-form-field class="form-control">
-              <input matInput maxlength="8" class="form-control" formControlName="old_fpp_gcas" placeholder="" style="margin-top:0px;"/>
+              <input matInput [maxLength]="8" class="form-control" formControlName="old_fpp_gcas" placeholder="" style="margin-top:0px;"/>
               <mat-error class="mat-error-input" *ngIf="isInvalid(NewTemplate,'old_fpp_gcas')">Old Fpp Gcas is required</mat-error>
             </mat-form-field>
         </span>
