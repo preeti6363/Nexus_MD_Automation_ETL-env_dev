@@ -228,7 +228,7 @@
         <td style="width: 25%">Title
           <span>
             <mat-form-field class="form-control">
-                <input matInput maxlength="255" class="form-control" formControlName="title" placeholder=""style="margin-top:0px;"/>
+                <input matInput [(ngModel)]="title" [maxlength]="255" class="form-control" formControlName="title" placeholder=""style="margin-top:0px;"/>
               <mat-error class="mat-error-input" *ngIf="isInvalid(NewTemplate,'title')">Title is required</mat-error>
             </mat-form-field>
           </span>
@@ -236,7 +236,7 @@
         <td style="width: 25%">Old FPP GCAS
           <span>
             <mat-form-field class="form-control">
-              <input matInput [maxLength]="8" class="form-control" formControlName="old_fpp_gcas" placeholder="" style="margin-top:0px;"/>
+              <input matInput [(ngModel)]="oldFppGcas" type="text" [maxLength]="8" onlyNumber class="form-control" formControlName="old_fpp_gcas" placeholder="" style="margin-top:0px;"/>
               <mat-error class="mat-error-input" *ngIf="isInvalid(NewTemplate,'old_fpp_gcas')">Old Fpp Gcas is required</mat-error>
             </mat-form-field>
         </span>
@@ -244,7 +244,7 @@
         <td style="width: 25%">New FPP GCAS
           <span>
             <mat-form-field class="form-control">
-              <input matInput maxlength="8" class="form-control" formControlName="new_fpp_gcas" placeholder="" style="margin-top:0px;"/>
+              <input matInput [(ngModel)]="newFppGcas" type="text" [maxlength]="8" onlyNumber class="form-control" formControlName="new_fpp_gcas" placeholder="" style="margin-top:0px;"/>
               <mat-error class="mat-error-input" *ngIf="isInvalid(NewTemplate,'new_fpp_gcas')">New Fpp Gcas is required</mat-error>
             </mat-form-field>
         </span>
@@ -252,7 +252,7 @@
         <td style="width: 25%">Category
           <span>
             <mat-form-field class="form-control">
-              <input matInput maxlength="40" class="form-control" formControlName="category" placeholder="" style="margin-top:0px;"/>
+              <input matInput [(ngModel)]="category" [maxlength]="40" class="form-control" formControlName="category" placeholder="" style="margin-top:0px;"/>
             </mat-form-field>
           </span>
         </td>
@@ -400,8 +400,9 @@
       <a [routerLink]="['/home/fpc']" class="card card-footer">
         <span>Cancel</span>
       </a>
-        <a fxFlex fxLayoutAlign="flex-end center" class="card card-footer" [ngClass]="{'adisabled': !finalUplaodEnabled()}">
-          <span disabled="!isValidated" (click)="onSubmit()">Upload</span>
+        <a fxFlex fxLayoutAlign="flex-end center" class="card card-footer" [ngClass]="{'adisabled': !finalUplaodEnabled() || loading}">
+          <div *ngIf="loading" class="lds-spinner"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div><div></div>
+          <span disabled="!isValidated || loading" (click)="onSubmit()">Upload</span>
         </a>
     </mat-toolbar>
   </footer>

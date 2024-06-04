@@ -59,6 +59,7 @@ import {FpcTemplateSingleComponent} from './fpc-template-single/fpc-template-sin
 import {DragDirective} from './services/drag.dropdown';
 import {MaterialTemplateSingleComponent} from './material-template-single/material-template-single.component';
 import {MAT_FORM_FIELD_DEFAULT_OPTIONS} from '@angular/material/form-field';
+import {OnlyNumberDirective} from './services/only-number.directive';
 
 @NgModule({
   declarations: [
@@ -85,7 +86,8 @@ import {MAT_FORM_FIELD_DEFAULT_OPTIONS} from '@angular/material/form-field';
     MaterialTemplateSingleComponent,
     HelpDeskComponent,
     ProfileComponent,
-    DragDirective
+    DragDirective,
+    OnlyNumberDirective
   ],
   imports: [
     BrowserModule,

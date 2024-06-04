@@ -17,7 +17,7 @@ import {MatButtonModule} from '@angular/material/button';
 import {ProductService} from '../services/product.service';
 import {SESSION_STORAGE, StorageService} from 'ngx-webstorage-service';
 import {Router} from '@angular/router';
-import {Observable, Observer} from 'rxjs';
+import {interval, Observable, Observer, Subscription} from 'rxjs';
 import {fpc} from '../model/body';
 import uploadResponse from './uploadResponse.json';
 import {MatTableDataSource} from '@angular/material/table';
@@ -50,7 +50,10 @@ export class MaterialTemplateSingleComponent {
   files: FileHandle[] = [];
   fileInfo: string;
   changerequest:any;
+  title: any;
+  oldFppGcas: any;
   newFppGcas:any;
+  category: any;
   selectedCr:any;
   sites:any;
   selectedSite:any;
@@ -271,12 +274,26 @@ export class MaterialTemplateSingleComponent {
       if(this.selectedtab == 0){
         this.res = this.CompletedTemplate.value;
         this.loading=true;
+        try {
         this.productservice.fpcupload(this.files[0].file, this.res.cr, this.storage.get('userid'), this.res.site).subscribe(
           data => {
             console.log(data)
             this.loading=false;
+              const dialogRef = this.dialog.open(UploadConfirmation);
+              dialogRef.afterClosed().subscribe(result => {
+                if (result == true) {
+                  console.log('---> File uploaded and clicked ok');
+                }
           });
+            }, error => {
+              console.log(error);
+              this.dialog.open(UploadConfirmationError);
+            });
+        }catch(err){
+          this.dialog.open(UploadConfirmationError);
+        }
       } else {
+        this.loading=true;
         this.body=this.NewTemplate.value;
         this.body.new_fpp_revision =this.selectedNewFppRevision;
         this.body.old_fpp_revision = this.selectedOldFppRevision;
@@ -284,12 +301,54 @@ export class MaterialTemplateSingleComponent {
         this.body.new_fpp_final_status = this.selectedFppFinalVersionStatus;
         this.body.created_by = this.storage.get("userid");
         this.body.department = this.selectedSite
-
+        try {
         this.productservice.fpc(this.body).subscribe(
           data => {
+              console.log('successfully uploaded single item')
             console.log(data)
             this.loading=false;
+              const dialogRef = this.dialog.open(SingleItemConfirmation);
+              dialogRef.afterClosed().subscribe(result => {
+                if (result == true) {
+                  console.log('---> File uploaded and clicked ok');
+                  this.NewTemplate.value.new_fpp_gcas = '';
+                  this.NewTemplate.value.old_fpp_gcas = '';
+                  this.NewTemplate.value.old_fpp_revision = '';
+                  this.NewTemplate.value.new_fpp_revision = '';
+                  this.NewTemplate.value.change_request = '';
+                  this.NewTemplate.value.is_old_fpp_in_controlled_release = '';
+                  this.NewTemplate.value.is_new_fpp_in_controlled_release = '';
+                  this.NewTemplate.value.ou = '';
+                  this.NewTemplate.value.new_fpp_final_status = '';
+                  this.NewTemplate.value.start_automation = '';
+                  this.NewTemplate.value.site = '';
+                  this.NewTemplate.value.title='';
+
+                  this.selectedNewFppRevision='';
+                  this.selectedOldFppRevision='';
+                  this.selectedOUOptions='';
+                  this.selectedFppFinalVersionStatus='';
+                  this.selectedSite='';
+                  this.selectedCr='';
+                  this.selectedOldFppControlledRelease='';
+                  this.selectedStartAutomation='';
+                  this.selectedNewFppControlledRelease='';
+                  this.title='';
+                  this.newFppGcas='';
+                  this.oldFppGcas='';
+                  this.category='';
+                }
           });
+            }, error => {
+              console.log('upload single item failed')
+              this.dialog.open(SingleItemConfirmationError);
+              this.loading = false;
+            });
+        }catch(err){
+          console.log('Exception single item')
+          this.dialog.open(SingleItemConfirmationError);
+          this.loading = false;
+        }
       }
     }
   }
@@ -318,7 +377,18 @@ export class MaterialTemplateSingleComponent {
        return false;
       }
     } else {
-      if (this.NewTemplate.value.new_fpp_gcas == null || this.NewTemplate.value.new_fpp_gcas == '') {
+      if (this.NewTemplate.value.new_fpp_gcas == null || this.NewTemplate.value.new_fpp_gcas == '' ||
+        this.NewTemplate.value.old_fpp_gcas == null || this.NewTemplate.value.old_fpp_gcas == '' ||
+        this.NewTemplate.value.old_fpp_revision == null || this.NewTemplate.value.old_fpp_revision == '' ||
+        this.NewTemplate.value.new_fpp_revision == null || this.NewTemplate.value.new_fpp_revision == '' ||
+        this.NewTemplate.value.change_request == null || this.NewTemplate.value.change_request == '' ||
+        this.NewTemplate.value.is_old_fpp_in_controlled_release == null || this.NewTemplate.value.is_old_fpp_in_controlled_release == '' ||
+        this.NewTemplate.value.is_new_fpp_in_controlled_release == null || this.NewTemplate.value.is_new_fpp_in_controlled_release == '' ||
+        this.NewTemplate.value.ou == null || this.NewTemplate.value.ou == '' ||
+        this.NewTemplate.value.new_fpp_final_status == null || this.NewTemplate.value.new_fpp_final_status == '' ||
+        this.NewTemplate.value.start_automation == null || this.NewTemplate.value.start_automation == '' ||
+        this.NewTemplate.value.site == null || this.NewTemplate.value.site == ''
+      ) {
         this.isValidated = false;
         return false;
       } else {
@@ -512,9 +582,33 @@ export class MaterialTemplateSingleComponent {
 }
 
 @Component({
-  selector: 'upload-confirmation-dialog',
-  templateUrl: 'upload-confirmation-dialog.html',
+  selector: 'single-item-confirmation',
+  templateUrl: 'single-item-confirmation.html',
   standalone: true,
   imports: [MatDialogModule, MatButtonModule]
 })
-export class UploadConfirmationDialog {}
+export class SingleItemConfirmation {}
+
+@Component({
+  selector: 'upload-template-confirmation',
+  templateUrl: 'upload-template-confirmation.html',
+  standalone: true,
+  imports: [MatDialogModule, MatButtonModule]
+})
+export class UploadConfirmation {}
+
+@Component({
+  selector: 'single-item-confirmation',
+  templateUrl: 'single-item-confirmation-error.html',
+  standalone: true,
+  imports: [MatDialogModule, MatButtonModule]
+})
+export class SingleItemConfirmationError {}
+
+@Component({
+  selector: 'upload-template-confirmation',
+  templateUrl: 'upload-template-confirmation-error.html',
+  standalone: true,
+  imports: [MatDialogModule, MatButtonModule]
+})
+export class UploadConfirmationError {}
