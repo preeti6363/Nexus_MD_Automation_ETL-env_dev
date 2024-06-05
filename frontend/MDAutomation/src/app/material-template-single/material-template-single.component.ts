@@ -19,7 +19,6 @@ import {SESSION_STORAGE, StorageService} from 'ngx-webstorage-service';
 import {Router} from '@angular/router';
 import {interval, Observable, Observer, Subscription} from 'rxjs';
 import {fpc} from '../model/body';
-import uploadResponse from './uploadResponse.json';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatSort} from '@angular/material/sort';
 
@@ -255,7 +254,7 @@ export class MaterialTemplateSingleComponent {
           if(this.selectedtab == 0){
             this.res = this.CompletedTemplate.value;
             this.loading=true;
-            this.productservice.fpcupload(this.files[0].file, this.res.cr, this.storage.get('userid'), this.res.site).subscribe(
+            this.productservice.materialupload(this.files[0].file, this.res.cr, this.storage.get('userid'), this.res.site).subscribe(
               data => {
                 console.log(data)
                 this.loading=false;
@@ -275,7 +274,7 @@ export class MaterialTemplateSingleComponent {
         this.res = this.CompletedTemplate.value;
         this.loading=true;
         try {
-        this.productservice.fpcupload(this.files[0].file, this.res.cr, this.storage.get('userid'), this.res.site).subscribe(
+        this.productservice.materialupload(this.files[0].file, this.res.selectedCr, this.storage.get('userid'), this.res.site,"1").subscribe(
           data => {
             console.log(data)
             this.loading=false;
@@ -412,15 +411,28 @@ export class MaterialTemplateSingleComponent {
     }
     return errorsarray;
   }
-
+  disableValidation(): boolean{
+    return (this.files.length == 0 || this.isValidated || this.isValidateInProcess || this.hasErrors
+    || (this.selectedCr==null
+      || this.selectedSite==null
+      || this.templateName==null || this.templateName==''));
+  }
   validate(): void{
     this.isValidateInProcess = true;
-    setTimeout(() => {
-      console.log('sleep');
+    /* send request */
+    this.productservice.materialupload(this.files[0].file, this.selectedCr, this.storage.get('userid'), this.selectedSite,"0").subscribe(
+      data => {
+        console.log(data)
+        this.loading = false;
+        const dialogRef = this.dialog.open(ValidationUploadConfirmation);
+        dialogRef.afterClosed().subscribe(result => {
+          if (result == true) {
+            console.log('---> File uploaded and clicked ok');
+            console.log(data);
+            this.response=data;
       this.isValidateInProcess = false;
       if(true){
         //hasErrors
-        this.response=uploadResponse;
         this.hasErrors=true;
         /* Null Errors */
         this.titleError = this.fetchData(this.response.errors.null_errors,"title",this.titleError);
@@ -522,8 +534,19 @@ export class MaterialTemplateSingleComponent {
       this.isValidated=true;
       }
 
-      this.dataSource = new MatTableDataSource(uploadResponse.data);
+            this.dataSource = new MatTableDataSource(this.response.data);
       this.dataSource.sort = this.sort;
+          }
+        });
+      }, error => {
+        console.log(error);
+        this.dialog.open(ValidationUploadConfirmationError);
+      });
+
+    /* static response */
+    setTimeout(() => {
+      console.log('sleep');
+
       // And any other code that should run only after 5s
     }, 5000);
   }
@@ -612,3 +635,19 @@ export class SingleItemConfirmationError {}
   imports: [MatDialogModule, MatButtonModule]
 })
 export class UploadConfirmationError {}
+
+@Component({
+  selector: 'validation-upload-template-confirmation',
+  templateUrl: 'validation-upload-template-confirmation.html',
+  standalone: true,
+  imports: [MatDialogModule, MatButtonModule]
+})
+export class ValidationUploadConfirmation {}
+
+@Component({
+  selector: 'validation-upload-template-confirmation-error',
+  templateUrl: 'validation-upload-template-confirmation-error.html',
+  standalone: true,
+  imports: [MatDialogModule, MatButtonModule]
+})
+export class ValidationUploadConfirmationError {}

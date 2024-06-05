@@ -74,7 +74,7 @@
             <span>Name your template</span>
             <span>
               <mat-form-field class="form-control">
-              <input matInput maxlength="8" class="form-control" formControlName="templateName" placeholder="" style="margin-top:0px;"/>
+              <input matInput [(ngModel)]="templateName" maxlength="8" class="form-control" formControlName="templateName" placeholder="" style="margin-top:0px;"/>
               <mat-error class="mat-error-input" *ngIf="isInvalid(CompletedTemplate,'templateName')">Template Name is required</mat-error>
               </mat-form-field>
             </span>
@@ -117,7 +117,7 @@
           </button>
         </td>
           <td style="width: 30%;">
-            <button type="button" style="margin-left:30px;display:ruby-text" [disabled]="files.length == 0 || this.isValidated || isValidateInProcess || hasErrors" (click)="validate()">
+            <button type="button" style="margin-left:30px;display:ruby-text" [disabled]="disableValidation()" (click)="validate()">
               <span class="material-symbols-outlined">search_check</span>
               <span style="vertical-align: super">Validate</span>
             </button>
@@ -251,7 +251,8 @@
         <td style="width: 25%">Title
           <span>
             <mat-form-field class="form-control">
-                <input matInput [(ngModel)]="title" [maxlength]="255" class="form-control" formControlName="title" placeholder=""style="margin-top:0px;"/>
+                <input matInput [(ngModel)]="title" [maxlength]="255" class="form-control"
+                       formControlName="title" placeholder=""style="margin-top:0px;"/>
               <mat-error class="mat-error-input" *ngIf="isInvalid(NewTemplate,'title')">Title is required</mat-error>
             </mat-form-field>
           </span>

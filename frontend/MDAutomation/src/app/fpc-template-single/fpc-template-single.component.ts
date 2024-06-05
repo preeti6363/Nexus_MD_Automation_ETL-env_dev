@@ -19,7 +19,6 @@ import {SESSION_STORAGE, StorageService} from 'ngx-webstorage-service';
 import {Router} from '@angular/router';
 import {interval, Observable, Observer, Subscription} from 'rxjs';
 import {fpc} from '../model/body';
-import uploadResponse from './uploadResponse.json';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatSort} from '@angular/material/sort';
 
@@ -276,7 +275,7 @@ export class FpcTemplateSingleComponent {
         this.res = this.CompletedTemplate.value;
         this.loading=true;
         try {
-          this.productservice.fpcupload(this.files[0].file, this.res.cr, this.storage.get('userid'), this.res.site).subscribe(
+          this.productservice.fpcupload(this.files[0].file, this.res.selectedCr, this.storage.get('userid'), this.res.site,"1").subscribe(
             data => {
               console.log(data)
               this.loading = false;
@@ -413,118 +412,142 @@ export class FpcTemplateSingleComponent {
     }
     return errorsarray;
   }
-
+  disableValidation(): boolean{
+    return (this.files.length == 0 || this.isValidated || this.isValidateInProcess || this.hasErrors
+    || (this.selectedCr==null
+      || this.selectedSite==null
+      || this.templateName==null || this.templateName==''));
+  }
   validate(): void{
     this.isValidateInProcess = true;
+    /* send request */
+    this.productservice.fpcupload(this.files[0].file, this.selectedCr, this.storage.get('userid'), this.selectedSite,"0").subscribe(
+      data => {
+        console.log(data)
+        this.loading = false;
+        const dialogRef = this.dialog.open(ValidationUploadConfirmation);
+        dialogRef.afterClosed().subscribe(result => {
+          if (result == true) {
+            console.log('---> File uploaded and clicked ok');
+            console.log(data);
+            this.response=data;
+            this.isValidateInProcess = false;
+            if(true){
+              //hasErrors
+              this.hasErrors=true;
+              /* Null Errors */
+              this.titleError = this.fetchData(this.response.errors.null_errors,"title",this.titleError);
+              this.newFppGcasError = this.fetchData(this.response.errors.null_errors,"new_fpp_gcas",this.newFppGcasError);
+              this.oldFppGcasError = this.fetchData(this.response.errors.null_errors,"old_fpp_gcas",this.oldFppGcasError);
+              this.isNewFppControlledReleaseError = this.fetchData(this.response.errors.null_errors,"is_new_fpp_in_controlled_release",this.isNewFppControlledReleaseError);
+              this.isOldFppControlledReleaseError = this.fetchData(this.response.errors.null_errors,"is_old_fpp_in_controlled_release",this.isOldFppControlledReleaseError);
+              this.categoryError = this.fetchData(this.response.errors.null_errors,"category",this.categoryError);
+              this.changeRequestError = this.fetchData(this.response.errors.null_errors,"change_request",this.changeRequestError);
+              this.createdByError = this.fetchData(this.response.errors.null_errors,"created_by",this.createdByError);
+              this.departmentError = this.fetchData(this.response.errors.null_errors,"department",this.departmentError);
+              this.newFppRevisionError = this.fetchData(this.response.errors.null_errors,"new_fpp_revision",this.newFppRevisionError);
+              this.ouError = this.fetchData(this.response.errors.null_errors,"ou",this.ouError);
+              this.automationStatusError = this.fetchData(this.response.errors.null_errors,"automation_status",this.automationStatusError);
+              this.automationDetailsError = this.fetchData(this.response.errors.null_errors,"automation_details",this.automationDetailsError );
+              this.targetEnvironmentError = this.fetchData(this.response.errors.null_errors,"target_environment",this.targetEnvironmentError);
+              this.startAutomationError = this.fetchData(this.response.errors.null_errors,"start_automation",this.startAutomationError);
+              this.templateVersionError = this.fetchData(this.response.errors.null_errors,"template_version",this.templateVersionError);
+              this.newFppFinaleStatusError = this.fetchData(this.response.errors.null_errors,"new_fpp_final_status",this.newFppFinaleStatusError);
+
+              /* Length Errors */
+              this.titleError = this.fetchData(this.response.errors.length_errors,"title",this.titleError);
+              this.newFppGcasError = this.fetchData(this.response.errors.length_errors,"new_fpp_gcas",this.newFppGcasError);
+              this.oldFppGcasError = this.fetchData(this.response.errors.length_errors,"old_fpp_gcas",this.oldFppGcasError);
+              this.isNewFppControlledReleaseError = this.fetchData(this.response.errors.length_errors,"is_new_fpp_in_controlled_release",this.isNewFppControlledReleaseError);
+              this.isOldFppControlledReleaseError = this.fetchData(this.response.errors.length_errors,"is_old_fpp_in_controlled_release",this.isOldFppControlledReleaseError);
+              this.categoryError = this.fetchData(this.response.errors.length_errors,"category",this.categoryError);
+              this.changeRequestError = this.fetchData(this.response.errors.length_errors,"change_request",this.changeRequestError);
+              this.createdByError = this.fetchData(this.response.errors.length_errors,"created_by",this.createdByError);
+              this.departmentError = this.fetchData(this.response.errors.length_errors,"department",this.departmentError);
+              this.newFppRevisionError = this.fetchData(this.response.errors.length_errors,"new_fpp_revision",this.newFppRevisionError);
+              this.ouError = this.fetchData(this.response.errors.length_errors,"ou",this.ouError);
+              this.automationStatusError = this.fetchData(this.response.errors.length_errors,"automation_status",this.automationStatusError);
+              this.automationDetailsError = this.fetchData(this.response.errors.length_errors,"automation_details",this.automationDetailsError );
+              this.targetEnvironmentError = this.fetchData(this.response.errors.length_errors,"target_environment",this.targetEnvironmentError);
+              this.startAutomationError = this.fetchData(this.response.errors.length_errors,"start_automation",this.startAutomationError);
+              this.templateVersionError = this.fetchData(this.response.errors.length_errors,"template_version",this.templateVersionError);
+              this.newFppFinaleStatusError = this.fetchData(this.response.errors.length_errors,"new_fpp_final_status",this.newFppFinaleStatusError);
+
+              /* membership_errors */
+              this.titleError = this.fetchData(this.response.errors.membership_errors,"title",this.titleError);
+              this.newFppGcasError = this.fetchData(this.response.errors.membership_errors,"new_fpp_gcas",this.newFppGcasError);
+              this.oldFppGcasError = this.fetchData(this.response.errors.membership_errors,"old_fpp_gcas",this.oldFppGcasError);
+              this.isNewFppControlledReleaseError = this.fetchData(this.response.errors.membership_errors,"is_new_fpp_in_controlled_release",this.isNewFppControlledReleaseError);
+              this.isOldFppControlledReleaseError = this.fetchData(this.response.errors.membership_errors,"is_old_fpp_in_controlled_release",this.isOldFppControlledReleaseError);
+              this.categoryError = this.fetchData(this.response.errors.membership_errors,"category",this.categoryError);
+              this.changeRequestError = this.fetchData(this.response.errors.membership_errors,"change_request",this.changeRequestError);
+              this.createdByError = this.fetchData(this.response.errors.membership_errors,"created_by",this.createdByError);
+              this.departmentError = this.fetchData(this.response.errors.membership_errors,"department",this.departmentError);
+              this.newFppRevisionError = this.fetchData(this.response.errors.membership_errors,"new_fpp_revision",this.newFppRevisionError);
+              this.ouError = this.fetchData(this.response.errors.membership_errors,"ou",this.ouError);
+              this.automationStatusError = this.fetchData(this.response.errors.membership_errors,"automation_status",this.automationStatusError);
+              this.automationDetailsError = this.fetchData(this.response.errors.membership_errors,"automation_details",this.automationDetailsError );
+              this.targetEnvironmentError = this.fetchData(this.response.errors.membership_errors,"target_environment",this.targetEnvironmentError);
+              this.startAutomationError = this.fetchData(this.response.errors.membership_errors,"start_automation",this.startAutomationError);
+              this.templateVersionError = this.fetchData(this.response.errors.membership_errors,"template_version",this.templateVersionError);
+              this.newFppFinaleStatusError = this.fetchData(this.response.errors.membership_errors,"new_fpp_final_status",this.newFppFinaleStatusError);
+
+              /* equality_errors */
+              this.titleError = this.fetchData(this.response.errors.equality_errors,"title",this.titleError);
+              this.newFppGcasError = this.fetchData(this.response.errors.equality_errors,"new_fpp_gcas",this.newFppGcasError);
+              this.oldFppGcasError = this.fetchData(this.response.errors.equality_errors,"old_fpp_gcas",this.oldFppGcasError);
+              this.isNewFppControlledReleaseError = this.fetchData(this.response.errors.equality_errors,"is_new_fpp_in_controlled_release",this.isNewFppControlledReleaseError);
+              this.isOldFppControlledReleaseError = this.fetchData(this.response.errors.equality_errors,"is_old_fpp_in_controlled_release",this.isOldFppControlledReleaseError);
+              this.categoryError = this.fetchData(this.response.errors.equality_errors,"category",this.categoryError);
+              this.changeRequestError = this.fetchData(this.response.errors.equality_errors,"change_request",this.changeRequestError);
+              this.createdByError = this.fetchData(this.response.errors.equality_errors,"created_by",this.createdByError);
+              this.departmentError = this.fetchData(this.response.errors.equality_errors,"department",this.departmentError);
+              this.newFppRevisionError = this.fetchData(this.response.errors.equality_errors,"new_fpp_revision",this.newFppRevisionError);
+              this.ouError = this.fetchData(this.response.errors.equality_errors,"ou",this.ouError);
+              this.automationStatusError = this.fetchData(this.response.errors.equality_errors,"automation_status",this.automationStatusError);
+              this.automationDetailsError = this.fetchData(this.response.errors.equality_errors,"automation_details",this.automationDetailsError );
+              this.targetEnvironmentError = this.fetchData(this.response.errors.equality_errors,"target_environment",this.targetEnvironmentError);
+              this.startAutomationError = this.fetchData(this.response.errors.equality_errors,"start_automation",this.startAutomationError);
+              this.templateVersionError = this.fetchData(this.response.errors.equality_errors,"template_version",this.templateVersionError);
+              this.newFppFinaleStatusError = this.fetchData(this.response.errors.equality_errors,"new_fpp_final_status",this.newFppFinaleStatusError);
+
+              /* uniqueness_error */
+              this.titleError = this.fetchData(this.response.errors.uniqueness_error,"title",this.titleError);
+              this.newFppGcasError = this.fetchData(this.response.errors.uniqueness_error,"new_fpp_gcas",this.newFppGcasError);
+              this.oldFppGcasError = this.fetchData(this.response.errors.uniqueness_error,"old_fpp_gcas",this.oldFppGcasError);
+              this.isNewFppControlledReleaseError = this.fetchData(this.response.errors.uniqueness_error,"is_new_fpp_in_controlled_release",this.isNewFppControlledReleaseError);
+              this.isOldFppControlledReleaseError = this.fetchData(this.response.errors.uniqueness_error,"is_old_fpp_in_controlled_release",this.isOldFppControlledReleaseError);
+              this.categoryError = this.fetchData(this.response.errors.uniqueness_error,"category",this.categoryError);
+              this.changeRequestError = this.fetchData(this.response.errors.uniqueness_error,"change_request",this.changeRequestError);
+              this.createdByError = this.fetchData(this.response.errors.uniqueness_error,"created_by",this.createdByError);
+              this.departmentError = this.fetchData(this.response.errors.uniqueness_error,"department",this.departmentError);
+              this.newFppRevisionError = this.fetchData(this.response.errors.uniqueness_error,"new_fpp_revision",this.newFppRevisionError);
+              this.ouError = this.fetchData(this.response.errors.uniqueness_error,"ou",this.ouError);
+              this.automationStatusError = this.fetchData(this.response.errors.uniqueness_error,"automation_status",this.automationStatusError);
+              this.automationDetailsError = this.fetchData(this.response.errors.uniqueness_error,"automation_details",this.automationDetailsError );
+              this.targetEnvironmentError = this.fetchData(this.response.errors.uniqueness_error,"target_environment",this.targetEnvironmentError);
+              this.startAutomationError = this.fetchData(this.response.errors.uniqueness_error,"start_automation",this.startAutomationError);
+              this.templateVersionError = this.fetchData(this.response.errors.uniqueness_error,"template_version",this.templateVersionError);
+              this.newFppFinaleStatusError = this.fetchData(this.response.errors.uniqueness_error,"new_fpp_final_status",this.newFppFinaleStatusError);
+
+            } else {
+              //validated request
+              this.isValidated=true;
+            }
+
+            this.dataSource = new MatTableDataSource(this.response.data);
+            this.dataSource.sort = this.sort;
+          }
+        });
+      }, error => {
+        console.log(error);
+        this.dialog.open(ValidationUploadConfirmationError);
+      });
+
+    /* static response */
     setTimeout(() => {
       console.log('sleep');
-      this.isValidateInProcess = false;
-      if(true){
-        //hasErrors
-        this.response=uploadResponse;
-        this.hasErrors=true;
-        /* Null Errors */
-        this.titleError = this.fetchData(this.response.errors.null_errors,"title",this.titleError);
-        this.newFppGcasError = this.fetchData(this.response.errors.null_errors,"new_fpp_gcas",this.newFppGcasError);
-        this.oldFppGcasError = this.fetchData(this.response.errors.null_errors,"old_fpp_gcas",this.oldFppGcasError);
-        this.isNewFppControlledReleaseError = this.fetchData(this.response.errors.null_errors,"is_new_fpp_in_controlled_release",this.isNewFppControlledReleaseError);
-        this.isOldFppControlledReleaseError = this.fetchData(this.response.errors.null_errors,"is_old_fpp_in_controlled_release",this.isOldFppControlledReleaseError);
-        this.categoryError = this.fetchData(this.response.errors.null_errors,"category",this.categoryError);
-        this.changeRequestError = this.fetchData(this.response.errors.null_errors,"change_request",this.changeRequestError);
-        this.createdByError = this.fetchData(this.response.errors.null_errors,"created_by",this.createdByError);
-        this.departmentError = this.fetchData(this.response.errors.null_errors,"department",this.departmentError);
-        this.newFppRevisionError = this.fetchData(this.response.errors.null_errors,"new_fpp_revision",this.newFppRevisionError);
-        this.ouError = this.fetchData(this.response.errors.null_errors,"ou",this.ouError);
-        this.automationStatusError = this.fetchData(this.response.errors.null_errors,"automation_status",this.automationStatusError);
-        this.automationDetailsError = this.fetchData(this.response.errors.null_errors,"automation_details",this.automationDetailsError );
-        this.targetEnvironmentError = this.fetchData(this.response.errors.null_errors,"target_environment",this.targetEnvironmentError);
-        this.startAutomationError = this.fetchData(this.response.errors.null_errors,"start_automation",this.startAutomationError);
-        this.templateVersionError = this.fetchData(this.response.errors.null_errors,"template_version",this.templateVersionError);
-        this.newFppFinaleStatusError = this.fetchData(this.response.errors.null_errors,"new_fpp_final_status",this.newFppFinaleStatusError);
 
-        /* Length Errors */
-        this.titleError = this.fetchData(this.response.errors.length_errors,"title",this.titleError);
-        this.newFppGcasError = this.fetchData(this.response.errors.length_errors,"new_fpp_gcas",this.newFppGcasError);
-        this.oldFppGcasError = this.fetchData(this.response.errors.length_errors,"old_fpp_gcas",this.oldFppGcasError);
-        this.isNewFppControlledReleaseError = this.fetchData(this.response.errors.length_errors,"is_new_fpp_in_controlled_release",this.isNewFppControlledReleaseError);
-        this.isOldFppControlledReleaseError = this.fetchData(this.response.errors.length_errors,"is_old_fpp_in_controlled_release",this.isOldFppControlledReleaseError);
-        this.categoryError = this.fetchData(this.response.errors.length_errors,"category",this.categoryError);
-        this.changeRequestError = this.fetchData(this.response.errors.length_errors,"change_request",this.changeRequestError);
-        this.createdByError = this.fetchData(this.response.errors.length_errors,"created_by",this.createdByError);
-        this.departmentError = this.fetchData(this.response.errors.length_errors,"department",this.departmentError);
-        this.newFppRevisionError = this.fetchData(this.response.errors.length_errors,"new_fpp_revision",this.newFppRevisionError);
-        this.ouError = this.fetchData(this.response.errors.length_errors,"ou",this.ouError);
-        this.automationStatusError = this.fetchData(this.response.errors.length_errors,"automation_status",this.automationStatusError);
-        this.automationDetailsError = this.fetchData(this.response.errors.length_errors,"automation_details",this.automationDetailsError );
-        this.targetEnvironmentError = this.fetchData(this.response.errors.length_errors,"target_environment",this.targetEnvironmentError);
-        this.startAutomationError = this.fetchData(this.response.errors.length_errors,"start_automation",this.startAutomationError);
-        this.templateVersionError = this.fetchData(this.response.errors.length_errors,"template_version",this.templateVersionError);
-        this.newFppFinaleStatusError = this.fetchData(this.response.errors.length_errors,"new_fpp_final_status",this.newFppFinaleStatusError);
-
-        /* membership_errors */
-        this.titleError = this.fetchData(this.response.errors.membership_errors,"title",this.titleError);
-        this.newFppGcasError = this.fetchData(this.response.errors.membership_errors,"new_fpp_gcas",this.newFppGcasError);
-        this.oldFppGcasError = this.fetchData(this.response.errors.membership_errors,"old_fpp_gcas",this.oldFppGcasError);
-        this.isNewFppControlledReleaseError = this.fetchData(this.response.errors.membership_errors,"is_new_fpp_in_controlled_release",this.isNewFppControlledReleaseError);
-        this.isOldFppControlledReleaseError = this.fetchData(this.response.errors.membership_errors,"is_old_fpp_in_controlled_release",this.isOldFppControlledReleaseError);
-        this.categoryError = this.fetchData(this.response.errors.membership_errors,"category",this.categoryError);
-        this.changeRequestError = this.fetchData(this.response.errors.membership_errors,"change_request",this.changeRequestError);
-        this.createdByError = this.fetchData(this.response.errors.membership_errors,"created_by",this.createdByError);
-        this.departmentError = this.fetchData(this.response.errors.membership_errors,"department",this.departmentError);
-        this.newFppRevisionError = this.fetchData(this.response.errors.membership_errors,"new_fpp_revision",this.newFppRevisionError);
-        this.ouError = this.fetchData(this.response.errors.membership_errors,"ou",this.ouError);
-        this.automationStatusError = this.fetchData(this.response.errors.membership_errors,"automation_status",this.automationStatusError);
-        this.automationDetailsError = this.fetchData(this.response.errors.membership_errors,"automation_details",this.automationDetailsError );
-        this.targetEnvironmentError = this.fetchData(this.response.errors.membership_errors,"target_environment",this.targetEnvironmentError);
-        this.startAutomationError = this.fetchData(this.response.errors.membership_errors,"start_automation",this.startAutomationError);
-        this.templateVersionError = this.fetchData(this.response.errors.membership_errors,"template_version",this.templateVersionError);
-        this.newFppFinaleStatusError = this.fetchData(this.response.errors.membership_errors,"new_fpp_final_status",this.newFppFinaleStatusError);
-
-        /* equality_errors */
-        this.titleError = this.fetchData(this.response.errors.equality_errors,"title",this.titleError);
-        this.newFppGcasError = this.fetchData(this.response.errors.equality_errors,"new_fpp_gcas",this.newFppGcasError);
-        this.oldFppGcasError = this.fetchData(this.response.errors.equality_errors,"old_fpp_gcas",this.oldFppGcasError);
-        this.isNewFppControlledReleaseError = this.fetchData(this.response.errors.equality_errors,"is_new_fpp_in_controlled_release",this.isNewFppControlledReleaseError);
-        this.isOldFppControlledReleaseError = this.fetchData(this.response.errors.equality_errors,"is_old_fpp_in_controlled_release",this.isOldFppControlledReleaseError);
-        this.categoryError = this.fetchData(this.response.errors.equality_errors,"category",this.categoryError);
-        this.changeRequestError = this.fetchData(this.response.errors.equality_errors,"change_request",this.changeRequestError);
-        this.createdByError = this.fetchData(this.response.errors.equality_errors,"created_by",this.createdByError);
-        this.departmentError = this.fetchData(this.response.errors.equality_errors,"department",this.departmentError);
-        this.newFppRevisionError = this.fetchData(this.response.errors.equality_errors,"new_fpp_revision",this.newFppRevisionError);
-        this.ouError = this.fetchData(this.response.errors.equality_errors,"ou",this.ouError);
-        this.automationStatusError = this.fetchData(this.response.errors.equality_errors,"automation_status",this.automationStatusError);
-        this.automationDetailsError = this.fetchData(this.response.errors.equality_errors,"automation_details",this.automationDetailsError );
-        this.targetEnvironmentError = this.fetchData(this.response.errors.equality_errors,"target_environment",this.targetEnvironmentError);
-        this.startAutomationError = this.fetchData(this.response.errors.equality_errors,"start_automation",this.startAutomationError);
-        this.templateVersionError = this.fetchData(this.response.errors.equality_errors,"template_version",this.templateVersionError);
-        this.newFppFinaleStatusError = this.fetchData(this.response.errors.equality_errors,"new_fpp_final_status",this.newFppFinaleStatusError);
-
-        /* uniqueness_error */
-        this.titleError = this.fetchData(this.response.errors.uniqueness_error,"title",this.titleError);
-        this.newFppGcasError = this.fetchData(this.response.errors.uniqueness_error,"new_fpp_gcas",this.newFppGcasError);
-        this.oldFppGcasError = this.fetchData(this.response.errors.uniqueness_error,"old_fpp_gcas",this.oldFppGcasError);
-        this.isNewFppControlledReleaseError = this.fetchData(this.response.errors.uniqueness_error,"is_new_fpp_in_controlled_release",this.isNewFppControlledReleaseError);
-        this.isOldFppControlledReleaseError = this.fetchData(this.response.errors.uniqueness_error,"is_old_fpp_in_controlled_release",this.isOldFppControlledReleaseError);
-        this.categoryError = this.fetchData(this.response.errors.uniqueness_error,"category",this.categoryError);
-        this.changeRequestError = this.fetchData(this.response.errors.uniqueness_error,"change_request",this.changeRequestError);
-        this.createdByError = this.fetchData(this.response.errors.uniqueness_error,"created_by",this.createdByError);
-        this.departmentError = this.fetchData(this.response.errors.uniqueness_error,"department",this.departmentError);
-        this.newFppRevisionError = this.fetchData(this.response.errors.uniqueness_error,"new_fpp_revision",this.newFppRevisionError);
-        this.ouError = this.fetchData(this.response.errors.uniqueness_error,"ou",this.ouError);
-        this.automationStatusError = this.fetchData(this.response.errors.uniqueness_error,"automation_status",this.automationStatusError);
-        this.automationDetailsError = this.fetchData(this.response.errors.uniqueness_error,"automation_details",this.automationDetailsError );
-        this.targetEnvironmentError = this.fetchData(this.response.errors.uniqueness_error,"target_environment",this.targetEnvironmentError);
-        this.startAutomationError = this.fetchData(this.response.errors.uniqueness_error,"start_automation",this.startAutomationError);
-        this.templateVersionError = this.fetchData(this.response.errors.uniqueness_error,"template_version",this.templateVersionError);
-        this.newFppFinaleStatusError = this.fetchData(this.response.errors.uniqueness_error,"new_fpp_final_status",this.newFppFinaleStatusError);
-
-      } else {
-        //validated request
-        this.isValidated=true;
-      }
-
-      this.dataSource = new MatTableDataSource(uploadResponse.data);
-      this.dataSource.sort = this.sort;
       // And any other code that should run only after 5s
     }, 5000);
   }
@@ -615,3 +638,19 @@ export class SingleItemConfirmationError {}
   imports: [MatDialogModule, MatButtonModule]
 })
 export class UploadConfirmationError {}
+
+@Component({
+  selector: 'validation-upload-template-confirmation',
+  templateUrl: 'validation-upload-template-confirmation.html',
+  standalone: true,
+  imports: [MatDialogModule, MatButtonModule]
+})
+export class ValidationUploadConfirmation {}
+
+@Component({
+  selector: 'validation-upload-template-confirmation-error',
+  templateUrl: 'validation-upload-template-confirmation-error.html',
+  standalone: true,
+  imports: [MatDialogModule, MatButtonModule]
+})
+export class ValidationUploadConfirmationError {}

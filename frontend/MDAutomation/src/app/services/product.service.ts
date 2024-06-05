@@ -75,26 +75,28 @@ export class ProductService {
     const url = environment.apiUrl + 'api/nexus/department_list/';
     return this.httpClient.get(url);
   }
-  public fpcupload(file: File, cr: string, user_id: string, department: string){
+  public fpcupload(file: File, cr: string, user_id: string, department: string, upload: string){
     const url = environment.apiUrl + 'api/copyfpc/upload/';
     const formData = new FormData();
     formData.append('file', file);
     formData.append('change_request', cr);
     formData.append('department', department);
     formData.append('user_id', user_id);
+    formData.append('upload', upload);
     return this.httpClient.post(url, formData)
   }
   public fpc(body: fpc){
     const url = environment.apiUrl + 'api/copyfpc/items/';
     return this.httpClient.post(url, body);
   }
-  public materialupload(file: File, cr: string, user_id: string, department: string){
+  public materialupload(file: File, cr: string, user_id: string, department: string, upload: string){
     const url = environment.apiUrl + 'api/copymateriol/upload/';
     const formData = new FormData();
     formData.append('file', file);
     formData.append('change_request', cr);
     formData.append('department', department);
     formData.append('user_id', user_id);
+    formData.append('upload', upload);
     return this.httpClient.post(url, formData)
   }
   public postPreviousRuns(body: prodDetails){
