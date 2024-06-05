@@ -149,7 +149,7 @@
         </tr>
     </table>
 
-      <div *ngIf="hasErrors">
+      <div *ngIf="hasErrors && isValidated">
         <table mat-table [dataSource]="dataSource" class="mat-elevation-z12">
           <ng-container matColumnDef="title">
             <th mat-header-cell *matHeaderCellDef> Title </th>
@@ -193,43 +193,43 @@
           </ng-container>
           <ng-container matColumnDef="created">
             <th mat-header-cell *matHeaderCellDef sortActionDescription="Created"> Created </th>
-            <td mat-cell *matCellDef="let element"> {{element.created}} </td>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('created', i)"> {{element.created}} </td>
           </ng-container>
           <ng-container matColumnDef="created_by">
             <th mat-header-cell *matHeaderCellDef> Created By </th>
-            <td mat-cell *matCellDef="let element"> {{element.created_by}} </td>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('created_by', i)"> {{element.created_by}} </td>
           </ng-container>
           <ng-container matColumnDef="template_name">
             <th mat-header-cell *matHeaderCellDef> Template Name </th>
-            <td mat-cell *matCellDef="let element"> {{element.template_name}} </td>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('template_name', i)"> {{element.template_name}} </td>
           </ng-container>
           <ng-container matColumnDef="template_version">
             <th mat-header-cell *matHeaderCellDef> Template Version </th>
-            <td mat-cell *matCellDef="let element"> {{element.template_version}} </td>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('template_version', i)"> {{element.template_version}} </td>
           </ng-container>
           <ng-container matColumnDef="ou">
             <th mat-header-cell *matHeaderCellDef> OU </th>
-            <td mat-cell *matCellDef="let element"> {{element.ou}} </td>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('ou', i)"> {{element.ou}} </td>
           </ng-container>
           <ng-container matColumnDef="target_environment">
             <th mat-header-cell *matHeaderCellDef> Target Environment </th>
-            <td mat-cell *matCellDef="let element"> {{element.target_environment}} </td>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('target_environment', i)"> {{element.target_environment}} </td>
           </ng-container>
           <ng-container matColumnDef="start_automation">
             <th mat-header-cell *matHeaderCellDef> Start Automation </th>
-            <td mat-cell *matCellDef="let element"> {{element.start_automation}} </td>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('start_automation', i)"> {{element.start_automation}} </td>
           </ng-container>
           <ng-container matColumnDef="automation_status">
             <th mat-header-cell *matHeaderCellDef> Automation Status </th>
-            <td mat-cell *matCellDef="let element"> {{element.automation_status}} </td>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('automation_status', i)"> {{element.automation_status}} </td>
           </ng-container>
           <ng-container matColumnDef="automation_details">
             <th mat-header-cell *matHeaderCellDef> Automation Details </th>
-            <td mat-cell *matCellDef="let element"> {{element.automation_details}} </td>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('automation_details', i)"> {{element.automation_details}} </td>
           </ng-container>
           <ng-container matColumnDef="new_fpp_final_status">
             <th mat-header-cell *matHeaderCellDef> New Fpp Final Status </th>
-            <td mat-cell *matCellDef="let element"> {{element.new_fpp_final_status}} </td>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('new_fpp_final_status', i)">{{element.new_fpp_final_status}} </td>
           </ng-container>
           <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
           <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>

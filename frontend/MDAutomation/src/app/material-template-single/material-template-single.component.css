@@ -279,7 +279,7 @@ table td, table th {
   padding: 4px 4px;
 }
 .make-red {
-  background-color: red;
+  background-color: lightcoral;
 }
 .normal-cells{
   background-color: inherit;
