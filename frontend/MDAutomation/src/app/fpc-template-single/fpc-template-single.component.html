@@ -52,7 +52,7 @@
             <span>Name your template</span>
             <span>
             <mat-form-field class="form-control">
-              <input matInput [(ngModel)]="templateName" maxlength="8" class="form-control" formControlName="templateName" placeholder="" style="margin-top:0px;"/>
+              <input matInput [(ngModel)]="templateName" maxlength="255" class="form-control" formControlName="templateName" placeholder="" style="margin-top:0px;"/>
               <mat-error class="mat-error-input" *ngIf="isInvalid(CompletedTemplate,'templateName')">Template Name is required</mat-error>
             </mat-form-field>
           </span>
@@ -298,7 +298,7 @@
         </span>
         </td>
         <td style="width: 25%">
-          <span>Site</span>
+          <span>Source Site</span>
           <mat-spinner color="warn"  style="height:50px;width:30px;margin-left:100px" *ngIf="!isSitesLoaded"></mat-spinner>
           <mat-form-field class="form-control" *ngIf="isSitesLoaded">
             <mat-select placeholder = "" formControlName="site"
