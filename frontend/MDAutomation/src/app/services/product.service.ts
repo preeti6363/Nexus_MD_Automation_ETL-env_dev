@@ -11,7 +11,7 @@ import {
   FpGCAS,
   prodDetails,
   previousRuns,
-  fpc
+  fpc, material
 } from '../model/body';
 import { selectedTestMethods, rawiProduct, selectedMM, modelAssignFrame, reviewFrame, login, masterFrame } from '../model/body';
 import { mastermatch, masterReview } from '../model/body';
@@ -89,8 +89,12 @@ export class ProductService {
     const url = environment.apiUrl + 'api/copyfpc/items/';
     return this.httpClient.post(url, body);
   }
+  public material(body: material){
+    const url = environment.apiUrl + 'api/copymaterial/items/';
+    return this.httpClient.post(url, body);
+  }
   public materialupload(file: File, cr: string, user_id: string, department: string, upload: string){
-    const url = environment.apiUrl + 'api/copymateriol/upload/';
+    const url = environment.apiUrl + 'api/copymaterial/upload/';
     const formData = new FormData();
     formData.append('file', file);
     formData.append('change_request', cr);

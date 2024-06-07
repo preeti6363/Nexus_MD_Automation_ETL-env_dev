@@ -157,4 +157,21 @@ export interface fpc{
   category: String;
   created_by: String;
   ou: String;
+  start_automation: Boolean;
+}
+export interface material{
+  title: String;
+  source_site: String;
+  target_site: String;
+  change_request: String;
+  product_id: String;
+  enovia_product_revision: String;
+  type_of_work: String;
+  spec_version_status: String;
+  sampling_plan_version_status: String;
+  is_auto_batch_release: Boolean;
+  category: String;
+  created_by: String;
+  ou: String;
+  start_automation: Boolean;
 }

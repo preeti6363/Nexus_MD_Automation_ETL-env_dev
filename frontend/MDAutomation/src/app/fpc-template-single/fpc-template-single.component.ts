@@ -275,9 +275,8 @@ export class FpcTemplateSingleComponent {
         this.res = this.CompletedTemplate.value;
         this.loading=true;
         try {
-          this.productservice.fpcupload(this.files[0].file, this.res.selectedCr, this.storage.get('userid'), this.res.site,"1").subscribe(
+          this.productservice.fpcupload(this.files[0].file, this.res.selectedCr, this.storage.get('username'), this.res.site,"1").subscribe(
             data => {
-              console.log(data)
               this.loading = false;
               const dialogRef = this.dialog.open(UploadConfirmation);
               dialogRef.afterClosed().subscribe(result => {
@@ -299,13 +298,12 @@ export class FpcTemplateSingleComponent {
         this.body.old_fpp_revision = this.selectedOldFppRevision;
         this.body.ou=this.selectedOUOptions;
         this.body.new_fpp_final_status = this.selectedFppFinalVersionStatus;
-        this.body.created_by = this.storage.get("userid");
+        this.body.created_by = this.storage.get("username");
         this.body.department = this.selectedSite
         try {
           this.productservice.fpc(this.body).subscribe(
             data => {
               console.log('successfully uploaded single item')
-              console.log(data)
               this.loading = false;
               const dialogRef = this.dialog.open(SingleItemConfirmation);
               dialogRef.afterClosed().subscribe(result => {
@@ -371,7 +369,8 @@ export class FpcTemplateSingleComponent {
      if (this.isValidated
        && this.CompletedTemplate.value.cr!=null
        && this.CompletedTemplate.value.site!=null
-       && this.CompletedTemplate.value.templateName!=null){
+       && this.CompletedTemplate.value.templateName!=null
+       && !this.hasErrors){
        return true;
      } else {
        return false;
@@ -422,7 +421,7 @@ export class FpcTemplateSingleComponent {
     this.isValidateInProcess = true;
     /* send request */
     try {
-      this.productservice.fpcupload(this.files[0].file, this.selectedCr, this.storage.get('userid'), this.selectedSite, "0").subscribe(
+      this.productservice.fpcupload(this.files[0].file, this.selectedCr, this.storage.get('username'), this.selectedSite, "0").subscribe(
         data => {
           this.loading = false;
           const dialogRef = this.dialog.open(ValidationUploadConfirmation);
@@ -461,7 +460,6 @@ export class FpcTemplateSingleComponent {
                   }
                   /* Length Errors */
                   if (this.response.errors.hasOwnProperty("length_errors") == true) {
-                    console.log('has errors');
                     this.titleError = this.fetchData(this.response.errors.length_errors, "title", this.titleError);
                     this.newFppGcasError = this.fetchData(this.response.errors.length_errors, "new_fpp_gcas", this.newFppGcasError);
                     this.oldFppGcasError = this.fetchData(this.response.errors.length_errors, "old_fpp_gcas", this.oldFppGcasError);

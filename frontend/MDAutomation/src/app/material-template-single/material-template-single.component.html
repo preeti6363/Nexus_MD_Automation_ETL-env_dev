@@ -257,20 +257,26 @@
             </mat-form-field>
           </span>
         </td>
-        <td style="width: 25%">Old FPP GCAS
+        <td style="width: 25%">Product ID
           <span>
             <mat-form-field class="form-control">
-              <input matInput [(ngModel)]="oldFppGcas" type="text" [maxLength]="8" onlyNumber class="form-control" formControlName="old_fpp_gcas" placeholder="" style="margin-top:0px;"/>
-              <mat-error class="mat-error-input" *ngIf="isInvalid(NewTemplate,'old_fpp_gcas')">Old Fpp Gcas is required</mat-error>
+              <input matInput [(ngModel)]="productId" type="text" [maxLength]="8" onlyNumber class="form-control" formControlName="product_id" placeholder="" style="margin-top:0px;"/>
+              <mat-error class="mat-error-input" *ngIf="isInvalid(NewTemplate,'product_id')">Product ID is required</mat-error>
             </mat-form-field>
         </span>
         </td>
-        <td style="width: 25%">New FPP GCAS
+        <td style="width: 25%">Type of Work
           <span>
             <mat-form-field class="form-control">
-              <input matInput [(ngModel)]="newFppGcas" type="text" [maxlength]="8" onlyNumber class="form-control" formControlName="new_fpp_gcas" placeholder="" style="margin-top:0px;"/>
-              <mat-error class="mat-error-input" *ngIf="isInvalid(NewTemplate,'new_fpp_gcas')">New Fpp Gcas is required</mat-error>
+              <mat-select placeholder = "" formControlName="type_of_work"
+                          [(ngModel)] = "selectedTypeOfWorks" name = "type_of_work">
+                <mat-option *ngFor = "let catalog of typeOfWorks"  style="background-color:white"
+                                 [value] = "catalog.catalogname">
+                     {{catalog.value}}
+                </mat-option>
+              </mat-select>
             </mat-form-field>
+            <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'type_of_work')">Type Of Works is required</mat-error>
           </span>
         </td>
         <td style="width: 25%">Category
@@ -283,92 +289,84 @@
       </tr>
       <tr>
         <td style="width: 25%">
-          <span>Old FPP Revision</span>
+          <span>Is Auto Batch Release</span>
           <span>
-          <mat-form-field class="form-control" *ngIf="isNewTemplateDataLoaded" >
-                <mat-select placeholder = "" formControlName="old_fpp_revision"
-                            [(ngModel)] = "selectedOldFppRevision" name = "old_fpp_revision">
-                   <mat-option *ngFor = "let catalog of oldFPPRevision" style="background-color:white"
+          <mat-form-field class="form-control">
+                <mat-select placeholder = "" formControlName="is_auto_batch_release"
+                            [(ngModel)] = "selectedAutoBatchRelease" name = "is_auto_batch_release">
+                   <mat-option *ngFor = "let catalog of isAutoBatchReleaseOpt" style="background-color:white"
                                [value] = "catalog.value">
-                   {{catalog.value}}
+                   {{catalog.catalogname}}
                    </mat-option>
                 </mat-select>
               </mat-form-field>
-          <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'old_fpp_revision')">Old Fpp Revision is required</mat-error>
-        </span></td>
-        <td style="width: 25%">New FPP Revision
+            <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'is_auto_batch_release')">Auto Batch Release is required</mat-error>
+        </span>
+        </td>
+        <td style="width: 25%">Enovia Product Revision
           <span>
-          <mat-form-field class="form-control" *ngIf="isNewTemplateDataLoaded" >
-            <mat-select placeholder = "" formControlName="new_fpp_revision" [(ngModel)] = "selectedNewFppRevision" name = "new_fpp_revision">
-              <mat-option *ngFor = "let catalog of newFPPRevision" style="background-color:white" [value] = "catalog.value">
+          <mat-form-field class="form-control">
+            <mat-select placeholder = "" formControlName="enovia_product_revision" [(ngModel)] = "selectedEnoviaProductRevision" name = "enovia_product_revision">
+              <mat-option *ngFor = "let catalog of enoviaProductRevision" style="background-color:white" [value] = "catalog.value">
                 {{catalog.value}}
               </mat-option>
             </mat-select>
           </mat-form-field>
-          <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'new_fpp_revision')">New Fpp Final Status is required</mat-error>
-        </span></td>
+          <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'enovia_product_revision')">Enovia Product Revision is required</mat-error>
+        </span>
+        </td>
         <td style="width: 25%">
-          <span>FPP Final Version Status</span>
+          <span>Spec Version Status</span>
           <span>
-          <mat-form-field class="form-control" *ngIf="isNewTemplateDataLoaded" >
-                <mat-select placeholder = "" formControlName="new_fpp_final_status"
-                            [(ngModel)] = "selectedFppFinalVersionStatus" name = "new_fpp_final_status">
-                   <mat-option *ngFor = "let catalog of fppFinalVersionStatus" style="background-color:white"
+          <mat-form-field class="form-control">
+                <mat-select placeholder = "" formControlName="spec_version_status"
+                            [(ngModel)] = "selectedSpecVersionStatus" name = "spec_version_status">
+                   <mat-option *ngFor = "let catalog of specVersionStatusOpt" style="background-color:white"
                                [value] = "catalog.value">
                    {{catalog.catalogname}}
                    </mat-option>
                 </mat-select>
               </mat-form-field>
-            <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'new_fpp_final_status')">New Fpp Final Status is required</mat-error>
+            <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'spec_version_status')">Spec Version Status is required</mat-error>
         </span>
         </td>
         <td style="width: 25%">
-          <span>Site</span>
-          <mat-spinner color="warn"  style="height:50px;width:30px;margin-left:100px" *ngIf="!isSitesLoaded"></mat-spinner>
-          <mat-form-field class="form-control" *ngIf="isSitesLoaded">
-            <mat-select placeholder = "" formControlName="site"
-                        [(ngModel)] = "selectedSite" name = "sites">
-              <mat-option *ngFor = "let site of sites.result"  style="background-color:white"
-                          [value] = "site">
-                {{site}}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
-          <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'site')">Site is required</mat-error>
+          <span>Source Site</span>
+          <span>
+            <mat-spinner color="warn"  style="height:50px;width:30px;margin-left:100px" *ngIf="!isSitesLoaded"></mat-spinner>
+            <mat-form-field class="form-control" *ngIf="isSitesLoaded">
+              <mat-select placeholder = "" formControlName="source_site"
+                          [(ngModel)] = "selectedSite" name = "source_site">
+                <mat-option *ngFor = "let site of sites.result"  style="background-color:white"
+                            [value] = "site">
+                  {{site}}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'source_site')">Source Site is required</mat-error>
+          </span>
         </td>
       </tr>
       <tr>
         <td style="width: 25%;">
-          <span>Change Request</span>
-          <mat-spinner color="warn"  style="height:50px;width:30px;margin-left:100px" *ngIf="!isCRLoaded"></mat-spinner>
+          <span>Sampling Plan Version Status</span>
           <span>
-            <mat-form-field class="form-control" *ngIf="isCRLoaded">
-              <mat-select placeholder = "" formControlName="change_request"
-                          [(ngModel)] = "selectedCr" name = "change_request">
-                <mat-option *ngFor = "let cr of changerequest.result"  style="background-color:white"
-                            [value] = "cr">
-                  {{cr}}
+            <mat-form-field class="form-control">
+              <mat-select placeholder = "" formControlName="sampling_plan_version_status"
+                          [(ngModel)] = "selectedSamplingPlanVersionStatus" name = "sampling_plan_version_status">
+                <mat-option *ngFor = "let sp of samplingPlanVersionStatus"  style="background-color:white"
+                            [value] = "sp.value">
+                  {{sp.catalogname}}
                    </mat-option>
                 </mat-select>
               </mat-form-field>
-            <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'change_request')">Change Request is required</mat-error>
+            <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'sampling_plan_version_status')">Sampling Plan Version Status is required</mat-error>
           </span>
         </td>
-        <td style="width: 25%">Is Old FPP In Controlled Release?<span>
-          <mat-form-field class="form-control" *ngIf="isNewTemplateDataLoaded" >
-                <mat-select placeholder = "" formControlName="is_old_fpp_in_controlled_release"
-                            [(ngModel)] = "selectedOldFppControlledRelease" name = "is_old_fpp_in_controlled_release">
-                   <mat-option *ngFor = "let catalog of isOldFppControlledRelease" style="background-color:white"
-                               [value] = "catalog.value">
-                   {{catalog.catalogname}}
-                   </mat-option>
-                </mat-select>
-              </mat-form-field>
-          <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'is_old_fpp_in_controlled_release')">Old Fpp In Controlled Release is required</mat-error>
-        </span></td>
-        <td style="width: 25%">OU
+        <td style="width: 25%">
+          OU
           <span>
-          <mat-form-field class="form-control" *ngIf="isNewTemplateDataLoaded" >
+          <mat-form-field class="form-control">
                 <mat-select placeholder = "" formControlName="ou"
                             [(ngModel)] = "selectedOUOptions" name = "ou">
                    <mat-option *ngFor = "let catalog of ouOptions" style="background-color:white"
@@ -378,10 +376,46 @@
                 </mat-select>
               </mat-form-field>
             <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'ou')">OU is required</mat-error>
-        </span></td>
-        <td style="width: 25%">Start Automation
+        </span>
+        </td>
+        <td style="width: 25%">
+          <span>Change Request</span>
+          <mat-spinner color="warn"  style="height:50px;width:30px;margin-left:100px" *ngIf="!isCRLoaded"></mat-spinner>
           <span>
-          <mat-form-field class="form-control" *ngIf="isNewTemplateDataLoaded" >
+            <mat-form-field class="form-control" *ngIf="isCRLoaded">
+              <mat-select placeholder = "" formControlName="change_request"
+                          [(ngModel)] = "selectedCr" name = "change_request">
+                <mat-option *ngFor = "let cr of changerequest.result"  style="background-color:white"
+                            [value] = "cr">
+                  {{cr}}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'change_request')">Change Request is required</mat-error>
+          </span>
+        </td>
+        <td style="width: 25%">
+          <span>Target Site</span>
+          <span>
+            <mat-spinner color="warn"  style="height:50px;width:30px;margin-left:100px" *ngIf="!isSitesLoaded"></mat-spinner>
+            <mat-form-field class="form-control" *ngIf="isSitesLoaded">
+              <mat-select placeholder = "" formControlName="target_site"
+                          [(ngModel)] = "selectedTargetSite" name = "target_site">
+                <mat-option *ngFor = "let site of sites.result"  style="background-color:white"
+                            [value] = "site">
+                  {{site}}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'target_site')">Target Site is required</mat-error>
+          </span>
+        </td>
+      </tr>
+        <tr>
+        <td style="width: 25%">
+          Start Automation
+          <span>
+          <mat-form-field class="form-control">
                 <mat-select placeholder = "" formControlName="start_automation"
                             [(ngModel)] = "selectedStartAutomation" name = "start_automation">
                    <mat-option *ngFor = "let catalog of startAutomationOpt" style="background-color:white"
@@ -391,23 +425,8 @@
                 </mat-select>
               </mat-form-field>
           <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'start_automation')">Start Automation is required</mat-error>
-          </span>
+        </span>
         </td>
-      </tr>
-        <tr>
-        <td style="width: 25%">Is New FPP In Controlled Release?
-          <span>
-          <mat-form-field class="form-control" *ngIf="isNewTemplateDataLoaded" >
-                <mat-select placeholder = "" formControlName="is_new_fpp_in_controlled_release"
-                            [(ngModel)] = "selectedNewFppControlledRelease" name = "is_new_fpp_in_controlled_release">
-                   <mat-option *ngFor = "let catalog of isNewFppControlledRelease" style="background-color:white"
-                               [value] = "catalog.value">
-                   {{catalog.catalogname}}
-                   </mat-option>
-                </mat-select>
-              </mat-form-field>
-          <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'is_new_fpp_in_controlled_release')">New Fpp In Controlled Release is required</mat-error>
-        </span></td>
         <td style="width: 25%"></td>
         <td style="width: 25%"></td>
         </tr>

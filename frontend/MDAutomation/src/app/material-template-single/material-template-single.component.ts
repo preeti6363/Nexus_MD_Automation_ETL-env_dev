@@ -18,7 +18,7 @@ import {ProductService} from '../services/product.service';
 import {SESSION_STORAGE, StorageService} from 'ngx-webstorage-service';
 import {Router} from '@angular/router';
 import {interval, Observable, Observer, Subscription} from 'rxjs';
-import {fpc} from '../model/body';
+import {fpc, material} from '../model/body';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatSort} from '@angular/material/sort';
 
@@ -36,8 +36,9 @@ export class MaterialTemplateSingleComponent {
     'change_request','department', 'created', 'created_by','template_name','template_version','ou','target_environment',
     'start_automation','automation_status', 'automation_details','new_fpp_final_status'];
   public dataSource:any;
-  body: fpc;
-  hasErrors: boolean;res: any;
+  body: material;
+  hasErrors: boolean;
+  res: any;
   name: string;
   response: any;
 
@@ -50,17 +51,18 @@ export class MaterialTemplateSingleComponent {
   fileInfo: string;
   changerequest:any;
   title: any;
-  oldFppGcas: any;
+  productId: any;
   newFppGcas:any;
   category: any;
   selectedCr:any;
   sites:any;
   selectedSite:any;
+  selectedTargetSite:any;
   selectedSiteFpc:any;
+  selectedSpecVersionStatus:any;
   templateName:any;
   isCRLoaded:boolean;
   isSitesLoaded:boolean;
-  isNewTemplateDataLoaded:boolean;
   loading = false;
   selectedtab = 0;
   file: File; // Variable to store file
@@ -85,20 +87,24 @@ export class MaterialTemplateSingleComponent {
   startAutomationError: Array<number>;
   templateNameError: Array<number>;
   templateVersionError: Array<number>;
-
   startAutomationOpt = [
     { catalogname: 'Yes', value:'Y'},
     { catalogname: 'No', value:'N'}
   ];
-  isNewFppControlledRelease = [
+  typeOfWorks = [
+    { catalogname: 'GxP', value:'GxP'},
+    { catalogname: 'Non-GxP', value:'Non-GxP'},
+    { catalogname: 'Non-GxP with Approval', value:'Non-GxP with Approval'}
+  ];
+  isAutoBatchReleaseOpt = [
     { catalogname: 'Yes', value:'Y'},
     { catalogname: 'No', value:'N'}
   ];
-  isOldFppControlledRelease = [
-    { catalogname: 'Yes', value:'Y'},
-    { catalogname: 'No', value:'N'}
+  specVersionStatusOpt = [
+    { catalogname: 'Provisional', value:'P'},
+    { catalogname: 'Current', value:'C'}
   ];
-  fppFinalVersionStatus = [
+  samplingPlanVersionStatus = [
     { catalogname: 'Provisional', value:'P'},
     { catalogname: 'Current', value:'C'}
   ];
@@ -113,14 +119,15 @@ export class MaterialTemplateSingleComponent {
     { catalogname: 'Health', value:'Health'}
   ];
   selectedOUOptions: any;
-  selectedFppFinalVersionStatus: any;
+  selectedSamplingPlanVersionStatus: any;
   selectedOldFppControlledRelease:any;
+  selectedFppFinalVersionStatus:any;
   selectedNewFppControlledRelease:any;
   selectedStartAutomation:any;
-  newFPPRevision: any = [];
-  oldFPPRevision: any = [];
-  selectedOldFppRevision: any;
-  selectedNewFppRevision: any;
+  selectedAutoBatchRelease:any;
+  enoviaProductRevision: any = [];
+  selectedEnoviaProductRevision: any;
+  selectedTypeOfWorks:any;
   asyncTabs: Observable<DialogData[]>;
 
   @ViewChild(MatSort, { static: true }) sort: MatSort;
@@ -182,19 +189,18 @@ export class MaterialTemplateSingleComponent {
     });
     this.NewTemplate = this.formBuilder.group({
       title: [{value: '', disabled: false}, Validators.required],
-      old_fpp_gcas: [{value: '', disabled: false}, Validators.required],
-      change_request: [{value: '', disabled: false}, Validators.required],
-      old_fpp_revision: [{value: '', disabled: false}, Validators.required],
-      new_fpp_gcas: [{value: '', disabled: false}, Validators.required],
-      new_fpp_revision: [{value: '', disabled: false}, Validators.required],
-      is_old_fpp_in_controlled_release: [{value: '', disabled: false}, Validators.required],
-      is_new_fpp_in_controlled_release: [{value: '', disabled: false}, Validators.required],
+      product_id: [{value: '', disabled: false}, Validators.required],
+      is_auto_batch_release: [{value: '', disabled: false}, Validators.required],
+      enovia_product_revision: [{value: '', disabled: false}, Validators.required],
+      type_of_work: [{value: '', disabled: false}, Validators.required],
       category: [{value: '', disabled: false}],
       ou: [{value: '', disabled: false}, Validators.required],
-      new_fpp_final_status: [{value: '', disabled: false}, Validators.required],
-      department: [{value: '', disabled: false}, Validators.required],
+      sampling_plan_version_status: [{value: '', disabled: false}, Validators.required],
       created_by: this.productservice.username,
-      site: [{value: '', disabled: false}, Validators.required],
+      source_site: [{value: '', disabled: false}, Validators.required],
+      target_site: [{value: '', disabled: false}, Validators.required],
+      spec_version_status: [{value: '', disabled: false}, Validators.required],
+      change_request: [{value: '', disabled: false}, Validators.required],
       start_automation: [{value: '', disabled: false}, Validators.required]
     });
     if(this.router.url == '/home/material/material-template-single/completed-templates'){
@@ -204,17 +210,13 @@ export class MaterialTemplateSingleComponent {
     }
     for(var i=1;i<=100;i++){
       if(i<10){
-        this.newFPPRevision.push({id:i,value:'00'+i});
-        this.oldFPPRevision.push({id:i,value:'00'+i});
+        this.enoviaProductRevision.push({id:i,value:'00'+i});
       } else if(i<100) {
-        this.newFPPRevision.push({id:i,value:'0'+i});
-        this.oldFPPRevision.push({id:i,value:'0'+i});
+        this.enoviaProductRevision.push({id:i,value:'0'+i});
       } else{
-        this.newFPPRevision.push({id:i,value:i});
-        this.oldFPPRevision.push({id:i,value:i});
+        this.enoviaProductRevision.push({id:i,value:i});
       }
     }
-    this.isNewTemplateDataLoaded=true;
   }
 
   filesDropped(files: FileHandle[]): void {
@@ -274,7 +276,7 @@ export class MaterialTemplateSingleComponent {
         this.res = this.CompletedTemplate.value;
         this.loading=true;
         try {
-        this.productservice.materialupload(this.files[0].file, this.res.selectedCr, this.storage.get('userid'), this.res.site,"1").subscribe(
+        this.productservice.materialupload(this.files[0].file, this.res.selectedCr, this.storage.get('username'), this.res.site,"1").subscribe(
           data => {
             console.log(data)
             this.loading=false;
@@ -294,47 +296,43 @@ export class MaterialTemplateSingleComponent {
       } else {
         this.loading=true;
         this.body=this.NewTemplate.value;
-        this.body.new_fpp_revision =this.selectedNewFppRevision;
-        this.body.old_fpp_revision = this.selectedOldFppRevision;
         this.body.ou=this.selectedOUOptions;
-        this.body.new_fpp_final_status = this.selectedFppFinalVersionStatus;
-        this.body.created_by = this.storage.get("userid");
-        this.body.department = this.selectedSite
+        this.body.created_by = this.storage.get("username");
+        console.log('Request Body:'+this.body.created_by);
+        console.log(this.body);
         try {
-        this.productservice.fpc(this.body).subscribe(
+        this.productservice.material(this.body).subscribe(
           data => {
-              console.log('successfully uploaded single item')
+            console.log('successfully uploaded single item')
             console.log(data)
             this.loading=false;
               const dialogRef = this.dialog.open(SingleItemConfirmation);
               dialogRef.afterClosed().subscribe(result => {
                 if (result == true) {
                   console.log('---> File uploaded and clicked ok');
-                  this.NewTemplate.value.new_fpp_gcas = '';
-                  this.NewTemplate.value.old_fpp_gcas = '';
-                  this.NewTemplate.value.old_fpp_revision = '';
-                  this.NewTemplate.value.new_fpp_revision = '';
-                  this.NewTemplate.value.change_request = '';
-                  this.NewTemplate.value.is_old_fpp_in_controlled_release = '';
-                  this.NewTemplate.value.is_new_fpp_in_controlled_release = '';
+                  this.NewTemplate.value.product_id = '';
+                  this.NewTemplate.value.is_auto_batch_release = '';
                   this.NewTemplate.value.ou = '';
-                  this.NewTemplate.value.new_fpp_final_status = '';
-                  this.NewTemplate.value.start_automation = '';
-                  this.NewTemplate.value.site = '';
+                  this.NewTemplate.value.source_site = '';
+                  this.NewTemplate.value.target_site = '';
                   this.NewTemplate.value.title='';
+                  this.NewTemplate.value.sampling_plan_version_status='';
+                  this.NewTemplate.value.spec_version_status='';
+                  this.NewTemplate.value.start_automation='';
+                  this.NewTemplate.value.type_of_work='';
 
-                  this.selectedNewFppRevision='';
-                  this.selectedOldFppRevision='';
+                  this.selectedEnoviaProductRevision='';
                   this.selectedOUOptions='';
-                  this.selectedFppFinalVersionStatus='';
+                  this.selectedAutoBatchRelease='';
                   this.selectedSite='';
+                  this.selectedTargetSite='';
+                  this.selectedSamplingPlanVersionStatus='';
                   this.selectedCr='';
-                  this.selectedOldFppControlledRelease='';
+                  this.selectedSpecVersionStatus='';
+                  this.selectedTypeOfWorks='';
                   this.selectedStartAutomation='';
-                  this.selectedNewFppControlledRelease='';
                   this.title='';
-                  this.newFppGcas='';
-                  this.oldFppGcas='';
+                  this.productId='';
                   this.category='';
                 }
           });
@@ -370,23 +368,25 @@ export class MaterialTemplateSingleComponent {
      if (this.isValidated
        && this.CompletedTemplate.value.cr!=null
        && this.CompletedTemplate.value.site!=null
-       && this.CompletedTemplate.value.templateName!=null){
+       && this.CompletedTemplate.value.templateName!=null
+       && !this.hasErrors){
        return true;
      } else {
        return false;
       }
     } else {
-      if (this.NewTemplate.value.new_fpp_gcas == null || this.NewTemplate.value.new_fpp_gcas == '' ||
-        this.NewTemplate.value.old_fpp_gcas == null || this.NewTemplate.value.old_fpp_gcas == '' ||
-        this.NewTemplate.value.old_fpp_revision == null || this.NewTemplate.value.old_fpp_revision == '' ||
-        this.NewTemplate.value.new_fpp_revision == null || this.NewTemplate.value.new_fpp_revision == '' ||
-        this.NewTemplate.value.change_request == null || this.NewTemplate.value.change_request == '' ||
-        this.NewTemplate.value.is_old_fpp_in_controlled_release == null || this.NewTemplate.value.is_old_fpp_in_controlled_release == '' ||
-        this.NewTemplate.value.is_new_fpp_in_controlled_release == null || this.NewTemplate.value.is_new_fpp_in_controlled_release == '' ||
+      if (this.NewTemplate.value.title == null || this.NewTemplate.value.title == '' ||
+        this.NewTemplate.value.product_id == null || this.NewTemplate.value.product_id == '' ||
+        this.NewTemplate.value.is_auto_batch_release == null || this.NewTemplate.value.is_auto_batch_release == '' ||
+        this.NewTemplate.value.enovia_product_revision == null || this.NewTemplate.value.enovia_product_revision == '' ||
+        this.NewTemplate.value.type_of_work == null || this.NewTemplate.value.type_of_work == '' ||
+        this.NewTemplate.value.sampling_plan_version_status == null || this.NewTemplate.value.sampling_plan_version_status == '' ||
         this.NewTemplate.value.ou == null || this.NewTemplate.value.ou == '' ||
-        this.NewTemplate.value.new_fpp_final_status == null || this.NewTemplate.value.new_fpp_final_status == '' ||
-        this.NewTemplate.value.start_automation == null || this.NewTemplate.value.start_automation == '' ||
-        this.NewTemplate.value.site == null || this.NewTemplate.value.site == ''
+        this.NewTemplate.value.spec_version_status == null || this.NewTemplate.value.spec_version_status == '' ||
+        this.NewTemplate.value.change_request == null || this.NewTemplate.value.change_request == '' ||
+        this.NewTemplate.value.source_site == null || this.NewTemplate.value.source_site == '' ||
+        this.NewTemplate.value.target_site == null || this.NewTemplate.value.target_site == '' ||
+        this.NewTemplate.value.start_automation == null || this.NewTemplate.value.start_automation == ''
       ) {
         this.isValidated = false;
         return false;
@@ -421,7 +421,7 @@ export class MaterialTemplateSingleComponent {
     this.isValidateInProcess = true;
     /* send request */
     try {
-      this.productservice.fpcupload(this.files[0].file, this.selectedCr, this.storage.get('userid'), this.selectedSite, "0").subscribe(
+      this.productservice.materialupload(this.files[0].file, this.selectedCr, this.storage.get('username'), this.selectedSite, "0").subscribe(
       data => {
         this.loading = false;
         const dialogRef = this.dialog.open(ValidationUploadConfirmation);
@@ -442,14 +442,14 @@ export class MaterialTemplateSingleComponent {
               if (this.response.errors.hasOwnProperty("null_errors") == true) {
                 this.titleError = this.fetchData(this.response.errors.null_errors,"title",this.titleError);
                 this.newFppGcasError = this.fetchData(this.response.errors.null_errors,"new_fpp_gcas",this.newFppGcasError);
-                this.oldFppGcasError = this.fetchData(this.response.errors.null_errors,"old_fpp_gcas",this.oldFppGcasError);
+                this.oldFppGcasError = this.fetchData(this.response.errors.null_errors, "old_fpp_gcas", this.oldFppGcasError);
                 this.isNewFppControlledReleaseError = this.fetchData(this.response.errors.null_errors,"is_new_fpp_in_controlled_release",this.isNewFppControlledReleaseError);
                 this.isOldFppControlledReleaseError = this.fetchData(this.response.errors.null_errors,"is_old_fpp_in_controlled_release",this.isOldFppControlledReleaseError);
                 this.categoryError = this.fetchData(this.response.errors.null_errors,"category",this.categoryError);
                 this.changeRequestError = this.fetchData(this.response.errors.null_errors,"change_request",this.changeRequestError);
                 this.createdByError = this.fetchData(this.response.errors.null_errors,"created_by",this.createdByError);
                 this.departmentError = this.fetchData(this.response.errors.null_errors,"department",this.departmentError);
-                this.newFppRevisionError = this.fetchData(this.response.errors.null_errors,"new_fpp_revision",this.newFppRevisionError);
+                this.newFppRevisionError = this.fetchData(this.response.errors.null_errors, "new_fpp_revision", this.newFppRevisionError);
                 this.ouError = this.fetchData(this.response.errors.null_errors,"ou",this.ouError);
                 this.automationStatusError = this.fetchData(this.response.errors.null_errors,"automation_status",this.automationStatusError);
                 this.automationDetailsError = this.fetchData(this.response.errors.null_errors,"automation_details",this.automationDetailsError );
@@ -463,14 +463,14 @@ export class MaterialTemplateSingleComponent {
                 console.log('has errors');
                 this.titleError = this.fetchData(this.response.errors.length_errors,"title",this.titleError);
                 this.newFppGcasError = this.fetchData(this.response.errors.length_errors,"new_fpp_gcas",this.newFppGcasError);
-                this.oldFppGcasError = this.fetchData(this.response.errors.length_errors,"old_fpp_gcas",this.oldFppGcasError);
+                this.oldFppGcasError = this.fetchData(this.response.errors.length_errors, "old_fpp_gcas", this.oldFppGcasError);
                 this.isNewFppControlledReleaseError = this.fetchData(this.response.errors.length_errors,"is_new_fpp_in_controlled_release",this.isNewFppControlledReleaseError);
                 this.isOldFppControlledReleaseError = this.fetchData(this.response.errors.length_errors,"is_old_fpp_in_controlled_release",this.isOldFppControlledReleaseError);
                 this.categoryError = this.fetchData(this.response.errors.length_errors,"category",this.categoryError);
                 this.changeRequestError = this.fetchData(this.response.errors.length_errors,"change_request",this.changeRequestError);
                 this.createdByError = this.fetchData(this.response.errors.length_errors,"created_by",this.createdByError);
                 this.departmentError = this.fetchData(this.response.errors.length_errors,"department",this.departmentError);
-                this.newFppRevisionError = this.fetchData(this.response.errors.length_errors,"new_fpp_revision",this.newFppRevisionError);
+                this.newFppRevisionError = this.fetchData(this.response.errors.length_errors, "new_fpp_revision", this.newFppRevisionError);
                 this.ouError = this.fetchData(this.response.errors.length_errors,"ou",this.ouError);
                 this.automationStatusError = this.fetchData(this.response.errors.length_errors,"automation_status",this.automationStatusError);
                 this.automationDetailsError = this.fetchData(this.response.errors.length_errors,"automation_details",this.automationDetailsError );
@@ -483,14 +483,14 @@ export class MaterialTemplateSingleComponent {
               if (this.response.errors.hasOwnProperty("membership_errors") == true) {
                 this.titleError = this.fetchData(this.response.errors.membership_errors,"title",this.titleError);
                 this.newFppGcasError = this.fetchData(this.response.errors.membership_errors,"new_fpp_gcas",this.newFppGcasError);
-                this.oldFppGcasError = this.fetchData(this.response.errors.membership_errors,"old_fpp_gcas",this.oldFppGcasError);
+                this.oldFppGcasError = this.fetchData(this.response.errors.membership_errors, "old_fpp_gcas", this.oldFppGcasError);
                 this.isNewFppControlledReleaseError = this.fetchData(this.response.errors.membership_errors,"is_new_fpp_in_controlled_release",this.isNewFppControlledReleaseError);
                 this.isOldFppControlledReleaseError = this.fetchData(this.response.errors.membership_errors,"is_old_fpp_in_controlled_release",this.isOldFppControlledReleaseError);
                 this.categoryError = this.fetchData(this.response.errors.membership_errors,"category",this.categoryError);
                 this.changeRequestError = this.fetchData(this.response.errors.membership_errors,"change_request",this.changeRequestError);
                 this.createdByError = this.fetchData(this.response.errors.membership_errors,"created_by",this.createdByError);
                 this.departmentError = this.fetchData(this.response.errors.membership_errors,"department",this.departmentError);
-                this.newFppRevisionError = this.fetchData(this.response.errors.membership_errors,"new_fpp_revision",this.newFppRevisionError);
+                this.newFppRevisionError = this.fetchData(this.response.errors.membership_errors, "new_fpp_revision", this.newFppRevisionError);
                 this.ouError = this.fetchData(this.response.errors.membership_errors,"ou",this.ouError);
                 this.automationStatusError = this.fetchData(this.response.errors.membership_errors,"automation_status",this.automationStatusError);
                 this.automationDetailsError = this.fetchData(this.response.errors.membership_errors,"automation_details",this.automationDetailsError );
@@ -503,14 +503,14 @@ export class MaterialTemplateSingleComponent {
               if (this.response.errors.hasOwnProperty("equality_errors") == true) {
                 this.titleError = this.fetchData(this.response.errors.equality_errors,"title",this.titleError);
                 this.newFppGcasError = this.fetchData(this.response.errors.equality_errors,"new_fpp_gcas",this.newFppGcasError);
-                this.oldFppGcasError = this.fetchData(this.response.errors.equality_errors,"old_fpp_gcas",this.oldFppGcasError);
+                this.oldFppGcasError = this.fetchData(this.response.errors.equality_errors, "old_fpp_gcas", this.oldFppGcasError);
                 this.isNewFppControlledReleaseError = this.fetchData(this.response.errors.equality_errors,"is_new_fpp_in_controlled_release",this.isNewFppControlledReleaseError);
                 this.isOldFppControlledReleaseError = this.fetchData(this.response.errors.equality_errors,"is_old_fpp_in_controlled_release",this.isOldFppControlledReleaseError);
                 this.categoryError = this.fetchData(this.response.errors.equality_errors,"category",this.categoryError);
                 this.changeRequestError = this.fetchData(this.response.errors.equality_errors,"change_request",this.changeRequestError);
                 this.createdByError = this.fetchData(this.response.errors.equality_errors,"created_by",this.createdByError);
                 this.departmentError = this.fetchData(this.response.errors.equality_errors,"department",this.departmentError);
-                this.newFppRevisionError = this.fetchData(this.response.errors.equality_errors,"new_fpp_revision",this.newFppRevisionError);
+                this.newFppRevisionError = this.fetchData(this.response.errors.equality_errors, "new_fpp_revision", this.newFppRevisionError);
                 this.ouError = this.fetchData(this.response.errors.equality_errors,"ou",this.ouError);
                 this.automationStatusError = this.fetchData(this.response.errors.equality_errors,"automation_status",this.automationStatusError);
                 this.automationDetailsError = this.fetchData(this.response.errors.equality_errors,"automation_details",this.automationDetailsError );
