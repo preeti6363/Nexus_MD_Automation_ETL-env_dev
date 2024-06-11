@@ -6,7 +6,7 @@
   }-->
 
   <mat-tab-group backgroundColor="primary" #tabGroup (selectedTabChange)="selectTab($event)" [(selectedIndex)]="selectedtab"
-                 [ngStyle]="{'height': (selectedtab==1 || (selectedtab==0 && hasErrors))?  '527px': '100%'}">
+                 [ngStyle]="{'height': (selectedtab==1 || (selectedtab==0 && hasErrors))?  '80vh': '100%'}">
   <mat-tab [ngStyle]="{'background-color': (selectedtab==0)? 'lightgrey' : 'white'}"
            routerLink="/home/fpc/fpc-template-single/completed-templates"
            routerLinkActive="active-list-item"
@@ -52,7 +52,7 @@
             <span>Name your template</span>
             <span>
             <mat-form-field class="form-control">
-              <input matInput [(ngModel)]="templateName" maxlength="255" class="form-control" formControlName="templateName" placeholder="" style="margin-top:0px;"/>
+              <input matInput [(ngModel)]="templateName" maxlength="255" class="form-control" formControlName="templateName" placeholder="" style="margin-top:3px;"/>
               <mat-error class="mat-error-input" *ngIf="isInvalid(CompletedTemplate,'templateName')">Template Name is required</mat-error>
             </mat-form-field>
           </span>
@@ -120,6 +120,71 @@
                 <span class="material-symbols-outlined" style="text-align: center">upload_2</span>
                 <div class="centered">Drop your file here!</div>
               </div>
+            </div>
+            <div *ngIf="hasErrors">
+              <form (ngSubmit)="errorSubmit()">
+                <span class="fill-remaining-space">
+                  <button type="button" style="background-color: lightcoral;display:ruby-text;width:200px" [matMenuTriggerFor]="menu" #menuTrigger="matMenuTrigger" (click)="menuTrigger.openMenu()">
+                    <span class="material-symbols-outlined">warning</span>
+                    <span style="vertical-align: super">Validate</span>
+                    <span class="material-symbols-outlined">arrow_drop_down</span>
+                  </button>
+                  <mat-menu #menu="matMenu" [overlapTrigger]="false">
+                  <span (click)="menuTrigger.closeMenu()" class="menu">
+                    <button [matMenuTriggerFor]="nullerrors" type="button" mat-menu-item class="menuborder" *ngIf="null_errors_arr != undefined && null_errors_arr.length !== 0">
+                      <span style="margin-top:12px;">Check Null</span>
+                    </button>
+                    <button [matMenuTriggerFor]="lengtherrors" type="button" mat-menu-item class="menuborder" *ngIf="length_errors_arr != undefined && length_errors_arr.length !== 0">
+                      <span style="margin-top:12px;">Check Length</span>
+                    </button>
+                    <button [matMenuTriggerFor]="membershiperrors"  type="button" mat-menu-item class="menuborder" *ngIf="membership_errors_arr !=undefined &&membership_errors_arr.length !== 0">
+                      <span style="margin-top:12px;">Check Membership</span>
+                    </button>
+                    <button [matMenuTriggerFor]="uniquenesserrors" type="button" mat-menu-item class="menuborder" *ngIf="uniqueness_errors_arr != undefined && uniqueness_errors_arr.length !== 0">
+                      <span style="margin-top:12px;">Check Uniqueness</span>
+                    </button>
+                    <button [matMenuTriggerFor]="equalityerrors" type="button" mat-menu-item class="menuborder" *ngIf="equality_errors_arr != undefined && equality_errors_arr.length !== 0">
+                      <span style="margin-top:12px;">Check Equality</span>
+                    </button>
+                  </span>
+                </mat-menu>
+                  <mat-menu #nullerrors="matMenu">
+                    <span class="menu">
+                    <button mat-menu-item *ngFor = "let site of null_errors_arr" class="menuborder">
+                      <span class="submenu">{{site}}</span>
+                    </button>
+                    </span>
+                  </mat-menu>
+                  <mat-menu #membershiperrors="matMenu">
+                    <span class="menu">
+                    <button mat-menu-item *ngFor = "let site of membership_errors_arr" class="menuborder">
+                      <span class="submenu">{{site}}</span>
+                    </button>
+                    </span>
+                  </mat-menu>
+                  <mat-menu #uniquenesserrors="matMenu">
+                    <span class="menu">
+                    <button mat-menu-item *ngFor = "let site of uniqueness_errors_arr" class="menuborder">
+                      <span class="submenu">{{site}}</span>
+                    </button>
+                    </span>
+                  </mat-menu>
+                  <mat-menu #lengtherrors="matMenu">
+                    <span menu="menu">
+                    <button mat-menu-item *ngFor = "let site of length_errors_arr" class="menuborder">
+                      <span class="submenu">{{site}}</span>
+                    </button>
+                    </span>
+                  </mat-menu>
+                  <mat-menu #equalityerrors="matMenu">
+                    <span class="menu">
+                    <button mat-menu-item *ngFor = "let site of equality_errors_arr" class="menuborder">
+                      <span class="submenu">{{site}}</span>
+                    </button>
+                    </span>
+                  </mat-menu>
+                </span>
+              </form>
             </div>
           </td>
           <td></td>

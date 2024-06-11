@@ -207,7 +207,19 @@ button:hover{
 .card-container .card:not(.highlight-card) {
   cursor: pointer;
 }
-
+.menu{
+  background-color: white;
+  margin-top: -7px;
+  width: 200px;
+  border: 1px solid black;
+}
+.submenu{
+  margin-top: 10px;
+}
+.menuborder
+{
+  border: 1px solid lightgrey
+}
 .card-container .card:not(.highlight-card):hover {
   transform: translateY(-3px);
   box-shadow: 0 4px 17px rgba(0, 0, 0, 0.35);
@@ -345,4 +357,9 @@ table td, table th {
 }
 .mat-mdc-progress-spinner::ng-deep {
   --mdc-circular-progress-active-indicator-color: #006FB9;
+}
+.fill-remaining-space {
+  /* This fills the remaining space, by using flexbox.
+     Every toolbar row uses a flexbox row layout. */
+  flex: 1 1 auto;
 }
