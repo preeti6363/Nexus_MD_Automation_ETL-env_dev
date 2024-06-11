@@ -144,7 +144,6 @@ export class FpcTemplateSingleComponent {
 
     if(this.storage.get("copy_fpc_cr")){
       this.changerequest=this.storage.get("copy_fpc_cr");
-      console.log(this.changerequest);
       this.selectedCr = this.changerequest[0];
       this.isCRLoaded=true;
     } else {
@@ -494,8 +493,6 @@ export class FpcTemplateSingleComponent {
                     this.startAutomationError = this.fetchData(this.response.errors.membership_errors, "start_automation", this.startAutomationError, this.membership_errors_arr);
                     this.templateVersionError = this.fetchData(this.response.errors.membership_errors, "template_version", this.templateVersionError, this.membership_errors_arr);
                     this.newFppFinaleStatusError = this.fetchData(this.response.errors.membership_errors, "new_fpp_final_status", this.newFppFinaleStatusError, this.membership_errors_arr);
-                    console.log('errors array:-');
-                    console.log(this.membership_errors_arr);
                   }
                   /* equality_errors */
                   if (this.response.errors.hasOwnProperty("equality_errors") == true) {
@@ -540,8 +537,8 @@ export class FpcTemplateSingleComponent {
                     this.newFppFinaleStatusError = this.fetchData(this.response.errors.uniqueness_error, "new_fpp_final_status", this.newFppFinaleStatusError,this.uniqueness_errors_arr);
                   }
                   this.isValidateInProcess = false;
-                  this.isValidated = true;
                 }
+              this.isValidated = true;
               this.dataSource = new MatTableDataSource(this.response.data);
               this.dataSource.sort = this.sort;
             }
