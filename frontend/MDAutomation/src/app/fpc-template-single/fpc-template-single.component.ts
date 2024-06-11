@@ -253,7 +253,6 @@ export class FpcTemplateSingleComponent {
     }
   }
   errorSubmit(){
-    console.log('error');
   }
   onSubmit() {
     if(!this.isValidated){
