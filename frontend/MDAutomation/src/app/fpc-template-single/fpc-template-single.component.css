@@ -256,6 +256,7 @@ button:hover{
 }
 .alert-danger-label {
   font-weight: bold;
+  color: lightcoral;
 }
 defaultStyle{
   color: white;
@@ -347,13 +348,14 @@ table td, table th {
   color: lightcoral;
   font-size: small;
   font-weight: bold;
-  margin-top:-20px;
+  margin-top:-45px;
 }
 .mat-error-input{
   color: lightcoral;
   font-size: small;
   font-weight: bold;
   margin-left: -12px;
+  margin-top: 25px;
 }
 .mat-mdc-progress-spinner::ng-deep {
   --mdc-circular-progress-active-indicator-color: #006FB9;
@@ -362,4 +364,10 @@ table td, table th {
   /* This fills the remaining space, by using flexbox.
      Every toolbar row uses a flexbox row layout. */
   flex: 1 1 auto;
+}
+
+.card1 {
+  background: var(--surface-card);
+  margin-bottom: 4rem;
+  border-width: 1px;
 }

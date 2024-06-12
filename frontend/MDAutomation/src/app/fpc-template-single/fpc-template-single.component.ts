@@ -25,17 +25,26 @@ import {MatSort} from '@angular/material/sort';
 export interface DialogData {
   name: string;
 }
+interface City {
+  name: string;
+  code: string;
+}
 @Component({
   selector: 'app-fpc-template-single',
   templateUrl: './fpc-template-single.component.html',
   styleUrl: './fpc-template-single.component.css'
 })
 export class FpcTemplateSingleComponent {
+  cities: City[] | undefined;
+
+  selectedCity: City | undefined;
+
   displayedColumns: string[] = ['title', 'new_fpp_gcas', 'new_fpp_revision', 'is_new_fpp_in_controlled_release',
     'old_fpp_gcas','old_fpp_revision','is_old_fpp_in_controlled_release','category',
     'change_request','department', 'created', 'created_by','template_name','template_version','ou','target_environment',
     'start_automation','automation_status', 'automation_details','new_fpp_final_status'];
   public dataSource:any;
+  public dataSourceSites:any;
   body: fpc;
   hasErrors: boolean;
   res: any;
@@ -127,6 +136,14 @@ export class FpcTemplateSingleComponent {
 
   @ViewChild(MatSort, { static: true }) sort: MatSort;
   ngOnInit(): void{
+    this.cities = [
+      { name: 'New York', code: 'NY' },
+      { name: 'Rome', code: 'RM' },
+      { name: 'London', code: 'LDN' },
+      { name: 'Istanbul', code: 'IST' },
+      { name: 'Paris', code: 'PRS' }
+    ];
+
     this.asyncTabs = new Observable((observer: Observer<DialogData[]>) => {
       setTimeout(() => {
         observer.next([
@@ -155,6 +172,7 @@ export class FpcTemplateSingleComponent {
 
     if(this.storage.get("copy_fpc_sites")){
       this.sites=this.storage.get("copy_fpc_sites");
+      this.dataSourceSites=this.changerequest;
       this.selectedSite = this.sites[0];
       this.isSitesLoaded=true;
     } else{
@@ -162,6 +180,7 @@ export class FpcTemplateSingleComponent {
       this.productservice.fetchSitesOptions().subscribe(
         data => {
           this.sites = data;
+          this.dataSourceSites=data;
           this.storage.set("copy_fpc_sites",this.sites);
           this.selectedSite = this.sites[0];
           this.isSitesLoaded=true;
@@ -229,6 +248,21 @@ export class FpcTemplateSingleComponent {
   isInvalid(form :FormGroup,paramname: string){
     return (form.controls[paramname].invalid && form.controls[paramname].touched
       && form.controls[paramname].errors!.required)
+  }
+  isInvalidDropDown(form :FormGroup,paramname: string){
+    var resp=false;
+    if(paramname === 'cr'){
+      resp = this.changerequest.result.indexOf(this.selectedCr)> -1
+      console.log(this.changerequest.result.indexOf(this.selectedCr));
+      return !resp;
+    } else if(paramname === 'site'){
+      resp = this.sites.result.indexOf(this.selectedSite)> -1
+      console.log(this.sites.result.indexOf(this.selectedSite));
+      return !resp;
+    } else{
+      return (form.controls[paramname].invalid && form.controls[paramname].touched
+        && form.controls[paramname].errors!.required)
+    }
   }
   upload(input: HTMLInputElement): void {
     //get image upload file obj;
@@ -349,6 +383,8 @@ export class FpcTemplateSingleComponent {
      if (this.isValidated
        && this.CompletedTemplate.value.cr!=null
        && this.CompletedTemplate.value.site!=null
+       && this.sites.result.indexOf(this.selectedSite)> -1
+       && this.changerequest.result.indexOf(this.selectedCr)> -1
        && this.CompletedTemplate.value.templateName!=null
        && !this.hasErrors){
        return true;
@@ -606,6 +642,11 @@ export class FpcTemplateSingleComponent {
         }
       return 'normal-cells';
     }
+  }
+  applyFilter(filterValue: any) {
+    filterValue = filterValue.target.value.trim(); // Remove whitespace
+    filterValue = filterValue.toLowerCase(); // MatTableDataSource defaults to lowercase matches
+    this.dataSourceSites.filter = filterValue;
   }
 }
 

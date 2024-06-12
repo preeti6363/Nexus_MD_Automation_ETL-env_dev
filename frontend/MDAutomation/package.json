@@ -15,6 +15,7 @@
   },
   "private": true,
   "dependencies": {
+    "primeng": "17.18.0",
     "ag-grid-angular": "^31.0.3",
     "ag-grid-community": "^31.0.3",
     "@angular/animations": "17.0.3",
@@ -35,7 +36,10 @@
     "moment": "^2.22.2",
     "rxjs": "6.5.4",
     "tslib": "^2.0.0",
-    "zone.js": "~0.14.2"
+    "zone.js": "~0.14.2",
+    "primeflex": "^3.3.1",
+    "primeicons": "^7.0.0",
+    "quill": "2.0.2"
   },
   "devDependencies": {
     "@angular-devkit/build-angular": "^17.0.1",

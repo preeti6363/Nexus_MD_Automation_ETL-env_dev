@@ -60,6 +60,7 @@ import {DragDirective} from './services/drag.dropdown';
 import {MaterialTemplateSingleComponent} from './material-template-single/material-template-single.component';
 import {MAT_FORM_FIELD_DEFAULT_OPTIONS} from '@angular/material/form-field';
 import {OnlyNumberDirective} from './services/only-number.directive';
+import { DropdownModule } from 'primeng/dropdown';
 
 @NgModule({
   declarations: [
@@ -125,7 +126,8 @@ import {OnlyNumberDirective} from './services/only-number.directive';
     MatNativeDateModule,
     MatGridListModule,
     MatTreeModule,
-    ScrollingModule
+    ScrollingModule,
+    DropdownModule
   ],
   providers: [ProductService, {provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: { appearance: 'fill' }}],
   bootstrap: [AppComponent]
