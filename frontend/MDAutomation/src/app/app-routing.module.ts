@@ -19,7 +19,7 @@ import { MasterSmeReviewComponent } from './master-sme-review/master-sme-review.
 import {PreviousRunsComponent} from './previous-runs/previous-runs.component';
 import {FpcComponent} from './fpc/fpc.component';
 import {MaterialComponent} from './material/material.component';
-import {ProfileComponent} from './profile/profile.component';
+import {HomeComponent} from './home/home.component';
 import {HelpDeskComponent} from './help-desk/help-desk.component';
 import {FpcTemplateSingleComponent} from './fpc-template-single/fpc-template-single.component';
 import {MaterialTemplateSingleComponent} from './material-template-single/material-template-single.component';
@@ -48,9 +48,9 @@ const routes: Routes = [
   {path: 'home/material/material-template-single', component: MaterialTemplateSingleComponent},
   {path: 'home/material/material-template-single/new-template', component: MaterialTemplateSingleComponent},
   {path: 'home/material/material-template-single/completed-templates', component: MaterialTemplateSingleComponent},
-  {path: 'home/profile', component: ProfileComponent},
+  {path: 'home/previous-runs', component: PreviousRunsComponent},
   {path: 'home/help-desk', component: HelpDeskComponent},
-  {path: 'home', component: PreviousRunsComponent},
+  {path: 'home', component: HomeComponent},
   {path: '**', component: LoginPageComponent}
   ];
 

@@ -478,19 +478,7 @@
       </tr>
         <tr>
         <td style="width: 25%">
-          Start Automation
-          <span>
-          <mat-form-field class="form-control">
-                <mat-select placeholder = "" formControlName="start_automation"
-                            [(ngModel)] = "selectedStartAutomation" name = "start_automation">
-                   <mat-option *ngFor = "let catalog of startAutomationOpt" style="background-color:white"
-                               [value] = "catalog.value">
-                   {{catalog.catalogname}}
-                   </mat-option>
-                </mat-select>
-              </mat-form-field>
-          <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'start_automation')">Start Automation is required</mat-error>
-        </span>
+
         </td>
         <td style="width: 25%"></td>
         <td style="width: 25%"></td>

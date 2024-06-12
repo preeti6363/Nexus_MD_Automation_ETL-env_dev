@@ -54,7 +54,7 @@ import {PreviousRunsComponent} from './previous-runs/previous-runs.component';
 import {FpcComponent} from './fpc/fpc.component';
 import {MaterialComponent} from './material/material.component';
 import {HelpDeskComponent} from './help-desk/help-desk.component';
-import {ProfileComponent} from './profile/profile.component';
+import {HomeComponent} from './home/home.component';
 import {FpcTemplateSingleComponent} from './fpc-template-single/fpc-template-single.component';
 import {DragDirective} from './services/drag.dropdown';
 import {MaterialTemplateSingleComponent} from './material-template-single/material-template-single.component';
@@ -85,7 +85,7 @@ import {OnlyNumberDirective} from './services/only-number.directive';
     MaterialComponent,
     MaterialTemplateSingleComponent,
     HelpDeskComponent,
-    ProfileComponent,
+    HomeComponent,
     DragDirective,
     OnlyNumberDirective
   ],

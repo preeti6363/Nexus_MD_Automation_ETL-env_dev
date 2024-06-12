@@ -90,14 +90,9 @@ export class FpcTemplateSingleComponent {
   automationStatusError: Array<number>;
   automationDetailsError: Array<number>;
   targetEnvironmentError: Array<number>;
-  startAutomationError: Array<number>;
   templateNameError: Array<number>;
   templateVersionError: Array<number>;
 
-  startAutomationOpt = [
-    { catalogname: 'Yes', value:'Y'},
-    { catalogname: 'No', value:'N'}
-  ];
   isNewFppControlledRelease = [
     { catalogname: 'Yes', value:'Y'},
     { catalogname: 'No', value:'N'}
@@ -124,7 +119,6 @@ export class FpcTemplateSingleComponent {
   selectedFppFinalVersionStatus: any;
   selectedOldFppControlledRelease:any;
   selectedNewFppControlledRelease:any;
-  selectedStartAutomation:any;
   newFPPRevision: any = [];
   oldFPPRevision: any = [];
   selectedOldFppRevision: any;
@@ -201,8 +195,7 @@ export class FpcTemplateSingleComponent {
       new_fpp_final_status: [{value: '', disabled: false}, Validators.required],
       department: [{value: '', disabled: false}, Validators.required],
       created_by: this.productservice.username,
-      site: [{value: '', disabled: false}, Validators.required],
-      start_automation: [{value: '', disabled: false}, Validators.required]
+      site: [{value: '', disabled: false}, Validators.required]
     });
     if(this.router.url == '/home/fpc/fpc-template-single/completed-templates'){
       this.selectedtab=0;
@@ -306,7 +299,6 @@ export class FpcTemplateSingleComponent {
                   this.NewTemplate.value.is_new_fpp_in_controlled_release = '';
                   this.NewTemplate.value.ou = '';
                   this.NewTemplate.value.new_fpp_final_status = '';
-                  this.NewTemplate.value.start_automation = '';
                   this.NewTemplate.value.site = '';
                   this.NewTemplate.value.title='';
 
@@ -317,7 +309,6 @@ export class FpcTemplateSingleComponent {
                   this.selectedSite='';
                   this.selectedCr='';
                   this.selectedOldFppControlledRelease='';
-                  this.selectedStartAutomation='';
                   this.selectedNewFppControlledRelease='';
                   this.title='';
                   this.newFppGcas='';
@@ -373,7 +364,6 @@ export class FpcTemplateSingleComponent {
         this.NewTemplate.value.is_new_fpp_in_controlled_release == null || this.NewTemplate.value.is_new_fpp_in_controlled_release == '' ||
         this.NewTemplate.value.ou == null || this.NewTemplate.value.ou == '' ||
         this.NewTemplate.value.new_fpp_final_status == null || this.NewTemplate.value.new_fpp_final_status == '' ||
-        this.NewTemplate.value.start_automation == null || this.NewTemplate.value.start_automation == '' ||
         this.NewTemplate.value.site == null || this.NewTemplate.value.site == ''
       ) {
         this.isValidated = false;
@@ -447,7 +437,7 @@ export class FpcTemplateSingleComponent {
                     this.automationStatusError = this.fetchData(this.response.errors.null_errors, "automation_status", this.automationStatusError,this.null_errors_arr);
                     this.automationDetailsError = this.fetchData(this.response.errors.null_errors, "automation_details", this.automationDetailsError,this.null_errors_arr);
                     this.targetEnvironmentError = this.fetchData(this.response.errors.null_errors, "target_environment", this.targetEnvironmentError,this.null_errors_arr);
-                    this.startAutomationError = this.fetchData(this.response.errors.null_errors, "start_automation", this.startAutomationError,this.null_errors_arr);
+                    //this.startAutomationError = this.fetchData(this.response.errors.null_errors, "start_automation", this.startAutomationError,this.null_errors_arr);
                     this.templateVersionError = this.fetchData(this.response.errors.null_errors, "template_version", this.templateVersionError,this.null_errors_arr);
                     this.newFppFinaleStatusError = this.fetchData(this.response.errors.null_errors, "new_fpp_final_status", this.newFppFinaleStatusError,this.null_errors_arr);
                   }
@@ -468,7 +458,7 @@ export class FpcTemplateSingleComponent {
                     this.automationStatusError = this.fetchData(this.response.errors.length_errors, "automation_status", this.automationStatusError,this.length_errors_arr);
                     this.automationDetailsError = this.fetchData(this.response.errors.length_errors, "automation_details", this.automationDetailsError,this.length_errors_arr);
                     this.targetEnvironmentError = this.fetchData(this.response.errors.length_errors, "target_environment", this.targetEnvironmentError,this.length_errors_arr);
-                    this.startAutomationError = this.fetchData(this.response.errors.length_errors, "start_automation", this.startAutomationError,this.length_errors_arr);
+                    //this.startAutomationError = this.fetchData(this.response.errors.length_errors, "start_automation", this.startAutomationError,this.length_errors_arr);
                     this.templateVersionError = this.fetchData(this.response.errors.length_errors, "template_version", this.templateVersionError,this.length_errors_arr);
                     this.newFppFinaleStatusError = this.fetchData(this.response.errors.length_errors, "new_fpp_final_status", this.newFppFinaleStatusError,this.length_errors_arr);
                   }
@@ -489,7 +479,7 @@ export class FpcTemplateSingleComponent {
                     this.automationStatusError = this.fetchData(this.response.errors.membership_errors, "automation_status", this.automationStatusError, this.membership_errors_arr);
                     this.automationDetailsError = this.fetchData(this.response.errors.membership_errors, "automation_details", this.automationDetailsError, this.membership_errors_arr);
                     this.targetEnvironmentError = this.fetchData(this.response.errors.membership_errors, "target_environment", this.targetEnvironmentError, this.membership_errors_arr);
-                    this.startAutomationError = this.fetchData(this.response.errors.membership_errors, "start_automation", this.startAutomationError, this.membership_errors_arr);
+                    //this.startAutomationError = this.fetchData(this.response.errors.membership_errors, "start_automation", this.startAutomationError, this.membership_errors_arr);
                     this.templateVersionError = this.fetchData(this.response.errors.membership_errors, "template_version", this.templateVersionError, this.membership_errors_arr);
                     this.newFppFinaleStatusError = this.fetchData(this.response.errors.membership_errors, "new_fpp_final_status", this.newFppFinaleStatusError, this.membership_errors_arr);
                   }
@@ -510,7 +500,7 @@ export class FpcTemplateSingleComponent {
                     this.automationStatusError = this.fetchData(this.response.errors.equality_errors, "automation_status", this.automationStatusError,this.equality_errors_arr);
                     this.automationDetailsError = this.fetchData(this.response.errors.equality_errors, "automation_details", this.automationDetailsError,this.equality_errors_arr);
                     this.targetEnvironmentError = this.fetchData(this.response.errors.equality_errors, "target_environment", this.targetEnvironmentError,this.equality_errors_arr);
-                    this.startAutomationError = this.fetchData(this.response.errors.equality_errors, "start_automation", this.startAutomationError,this.equality_errors_arr);
+                    //this.startAutomationError = this.fetchData(this.response.errors.equality_errors, "start_automation", this.startAutomationError,this.equality_errors_arr);
                     this.templateVersionError = this.fetchData(this.response.errors.equality_errors, "template_version", this.templateVersionError,this.equality_errors_arr);
                     this.newFppFinaleStatusError = this.fetchData(this.response.errors.equality_errors, "new_fpp_final_status", this.newFppFinaleStatusError,this.equality_errors_arr);
                   }
@@ -531,7 +521,7 @@ export class FpcTemplateSingleComponent {
                     this.automationStatusError = this.fetchData(this.response.errors.uniqueness_error, "automation_status", this.automationStatusError,this.uniqueness_errors_arr);
                     this.automationDetailsError = this.fetchData(this.response.errors.uniqueness_error, "automation_details", this.automationDetailsError,this.uniqueness_errors_arr);
                     this.targetEnvironmentError = this.fetchData(this.response.errors.uniqueness_error, "target_environment", this.targetEnvironmentError,this.uniqueness_errors_arr);
-                    this.startAutomationError = this.fetchData(this.response.errors.uniqueness_error, "start_automation", this.startAutomationError,this.uniqueness_errors_arr);
+                    //this.startAutomationError = this.fetchData(this.response.errors.uniqueness_error, "start_automation", this.startAutomationError,this.uniqueness_errors_arr);
                     this.templateVersionError = this.fetchData(this.response.errors.uniqueness_error, "template_version", this.templateVersionError,this.uniqueness_errors_arr);
                     this.newFppFinaleStatusError = this.fetchData(this.response.errors.uniqueness_error, "new_fpp_final_status", this.newFppFinaleStatusError,this.uniqueness_errors_arr);
                   }
@@ -597,8 +587,6 @@ export class FpcTemplateSingleComponent {
       arr=this.automationDetailsError;
     } else if(column === 'target_environment'){
       arr=this.targetEnvironmentError;
-    } else if(column === 'start_automation'){
-      arr=this.startAutomationError;
     } else if(column === 'template_name'){
       arr=this.templateNameError;
     } else if(column === 'template_version'){

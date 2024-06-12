@@ -111,10 +111,6 @@ export class MaterialTemplateSingleComponent {
   startAutomationError: Array<number>;
   templateNameError: Array<number>;
   templateVersionError: Array<number>;
-  startAutomationOpt = [
-    { catalogname: 'Yes', value:'Y'},
-    { catalogname: 'No', value:'N'}
-  ];
   typeOfWorks = [
     { catalogname: 'GxP', value:'GxP'},
     { catalogname: 'Non-GxP', value:'Non-GxP'},
@@ -147,7 +143,6 @@ export class MaterialTemplateSingleComponent {
   selectedOldFppControlledRelease:any;
   selectedFppFinalVersionStatus:any;
   selectedNewFppControlledRelease:any;
-  selectedStartAutomation:any;
   selectedAutoBatchRelease:any;
   enoviaProductRevision: any = [];
   selectedEnoviaProductRevision: any;
@@ -223,8 +218,7 @@ export class MaterialTemplateSingleComponent {
       source_site: [{value: '', disabled: false}, Validators.required],
       target_site: [{value: '', disabled: false}, Validators.required],
       spec_version_status: [{value: '', disabled: false}, Validators.required],
-      change_request: [{value: '', disabled: false}, Validators.required],
-      start_automation: [{value: '', disabled: false}, Validators.required]
+      change_request: [{value: '', disabled: false}, Validators.required]
     });
     if(this.router.url == '/home/material/material-template-single/completed-templates'){
       this.selectedtab=0;
@@ -320,7 +314,6 @@ export class MaterialTemplateSingleComponent {
                   this.NewTemplate.value.title='';
                   this.NewTemplate.value.sampling_plan_version_status='';
                   this.NewTemplate.value.spec_version_status='';
-                  this.NewTemplate.value.start_automation='';
                   this.NewTemplate.value.type_of_work='';
 
                   this.selectedEnoviaProductRevision='';
@@ -332,7 +325,6 @@ export class MaterialTemplateSingleComponent {
                   this.selectedCr='';
                   this.selectedSpecVersionStatus='';
                   this.selectedTypeOfWorks='';
-                  this.selectedStartAutomation='';
                   this.title='';
                   this.productId='';
                   this.category='';
@@ -387,8 +379,7 @@ export class MaterialTemplateSingleComponent {
         this.NewTemplate.value.spec_version_status == null || this.NewTemplate.value.spec_version_status == '' ||
         this.NewTemplate.value.change_request == null || this.NewTemplate.value.change_request == '' ||
         this.NewTemplate.value.source_site == null || this.NewTemplate.value.source_site == '' ||
-        this.NewTemplate.value.target_site == null || this.NewTemplate.value.target_site == '' ||
-        this.NewTemplate.value.start_automation == null || this.NewTemplate.value.start_automation == ''
+        this.NewTemplate.value.target_site == null || this.NewTemplate.value.target_site == ''
       ) {
         this.isValidated = false;
         return false;
@@ -462,7 +453,7 @@ export class MaterialTemplateSingleComponent {
                     this.automationStatusError = this.fetchData(this.response.errors.null_errors, "automation_status", this.automationStatusError,this.null_errors_arr);
                     this.automationDetailsError = this.fetchData(this.response.errors.null_errors, "automation_details", this.automationDetailsError,this.null_errors_arr);
                     this.targetEnvironmentError = this.fetchData(this.response.errors.null_errors, "target_environment", this.targetEnvironmentError,this.null_errors_arr);
-                    this.startAutomationError = this.fetchData(this.response.errors.null_errors, "start_automation", this.startAutomationError,this.null_errors_arr);
+                    //this.startAutomationError = this.fetchData(this.response.errors.null_errors, "start_automation", this.startAutomationError,this.null_errors_arr);
                     this.templateVersionError = this.fetchData(this.response.errors.null_errors, "template_version", this.templateVersionError,this.null_errors_arr);
                     this.templateDataCreatedError = this.fetchData(this.response.errors.null_errors, "template_data_created", this.templateDataCreatedError,this.null_errors_arr);
                     this.templateDataCreatedByError = this.fetchData(this.response.errors.null_errors, "template_data_created_by", this.templateDataCreatedByError,this.null_errors_arr);
@@ -486,7 +477,7 @@ export class MaterialTemplateSingleComponent {
                 this.automationStatusError = this.fetchData(this.response.errors.null_errors, "automation_status", this.automationStatusError,this.length_errors_arr);
                 this.automationDetailsError = this.fetchData(this.response.errors.null_errors, "automation_details", this.automationDetailsError,this.length_errors_arr);
                 this.targetEnvironmentError = this.fetchData(this.response.errors.null_errors, "target_environment", this.targetEnvironmentError,this.length_errors_arr);
-                this.startAutomationError = this.fetchData(this.response.errors.null_errors, "start_automation", this.startAutomationError,this.length_errors_arr);
+                //this.startAutomationError = this.fetchData(this.response.errors.null_errors, "start_automation", this.startAutomationError,this.length_errors_arr);
                 this.templateVersionError = this.fetchData(this.response.errors.null_errors, "template_version", this.templateVersionError,this.length_errors_arr);
                 this.templateDataCreatedError = this.fetchData(this.response.errors.null_errors, "template_data_created", this.templateDataCreatedError,this.length_errors_arr);
                 this.templateDataCreatedByError = this.fetchData(this.response.errors.null_errors, "template_data_created_by", this.templateDataCreatedByError,this.length_errors_arr);
@@ -510,7 +501,7 @@ export class MaterialTemplateSingleComponent {
                 this.automationStatusError = this.fetchData(this.response.errors.null_errors, "automation_status", this.automationStatusError,this.membership_errors_arr);
                 this.automationDetailsError = this.fetchData(this.response.errors.null_errors, "automation_details", this.automationDetailsError,this.membership_errors_arr);
                 this.targetEnvironmentError = this.fetchData(this.response.errors.null_errors, "target_environment", this.targetEnvironmentError,this.membership_errors_arr);
-                this.startAutomationError = this.fetchData(this.response.errors.null_errors, "start_automation", this.startAutomationError,this.membership_errors_arr);
+                //this.startAutomationError = this.fetchData(this.response.errors.null_errors, "start_automation", this.startAutomationError,this.membership_errors_arr);
                 this.templateVersionError = this.fetchData(this.response.errors.null_errors, "template_version", this.templateVersionError,this.membership_errors_arr);
                 this.templateDataCreatedError = this.fetchData(this.response.errors.null_errors, "template_data_created", this.templateDataCreatedError,this.membership_errors_arr);
                 this.templateDataCreatedByError = this.fetchData(this.response.errors.null_errors, "template_data_created_by", this.templateDataCreatedByError,this.membership_errors_arr);
@@ -534,7 +525,7 @@ export class MaterialTemplateSingleComponent {
                 this.automationStatusError = this.fetchData(this.response.errors.null_errors, "automation_status", this.automationStatusError,this.equality_errors_arr);
                 this.automationDetailsError = this.fetchData(this.response.errors.null_errors, "automation_details", this.automationDetailsError,this.equality_errors_arr);
                 this.targetEnvironmentError = this.fetchData(this.response.errors.null_errors, "target_environment", this.targetEnvironmentError,this.equality_errors_arr);
-                this.startAutomationError = this.fetchData(this.response.errors.null_errors, "start_automation", this.startAutomationError,this.equality_errors_arr);
+                //this.startAutomationError = this.fetchData(this.response.errors.null_errors, "start_automation", this.startAutomationError,this.equality_errors_arr);
                 this.templateVersionError = this.fetchData(this.response.errors.null_errors, "template_version", this.templateVersionError,this.equality_errors_arr);
                 this.templateDataCreatedError = this.fetchData(this.response.errors.null_errors, "template_data_created", this.templateDataCreatedError,this.equality_errors_arr);
                 this.templateDataCreatedByError = this.fetchData(this.response.errors.null_errors, "template_data_created_by", this.templateDataCreatedByError,this.equality_errors_arr);
@@ -558,7 +549,7 @@ export class MaterialTemplateSingleComponent {
                 this.automationStatusError = this.fetchData(this.response.errors.null_errors, "automation_status", this.automationStatusError,this.uniqueness_errors_arr);
                 this.automationDetailsError = this.fetchData(this.response.errors.null_errors, "automation_details", this.automationDetailsError,this.uniqueness_errors_arr);
                 this.targetEnvironmentError = this.fetchData(this.response.errors.null_errors, "target_environment", this.targetEnvironmentError,this.uniqueness_errors_arr);
-                this.startAutomationError = this.fetchData(this.response.errors.null_errors, "start_automation", this.startAutomationError,this.uniqueness_errors_arr);
+                //this.startAutomationError = this.fetchData(this.response.errors.null_errors, "start_automation", this.startAutomationError,this.uniqueness_errors_arr);
                 this.templateVersionError = this.fetchData(this.response.errors.null_errors, "template_version", this.templateVersionError,this.uniqueness_errors_arr);
                 this.templateDataCreatedError = this.fetchData(this.response.errors.null_errors, "template_data_created", this.templateDataCreatedError,this.uniqueness_errors_arr);
                 this.templateDataCreatedByError = this.fetchData(this.response.errors.null_errors, "template_data_created_by", this.templateDataCreatedByError,this.uniqueness_errors_arr);
