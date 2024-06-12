@@ -253,11 +253,9 @@ export class FpcTemplateSingleComponent {
     var resp=false;
     if(paramname === 'cr'){
       resp = this.changerequest.result.indexOf(this.selectedCr)> -1
-      console.log(this.changerequest.result.indexOf(this.selectedCr));
       return !resp;
     } else if(paramname === 'site'){
       resp = this.sites.result.indexOf(this.selectedSite)> -1
-      console.log(this.sites.result.indexOf(this.selectedSite));
       return !resp;
     } else{
       return (form.controls[paramname].invalid && form.controls[paramname].touched
