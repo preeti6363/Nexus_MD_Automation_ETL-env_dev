@@ -224,6 +224,7 @@ export class FpcTemplateSingleComponent {
     this.files.pop();
     this.isValidated=false;
     this.hasErrors=false;
+    this.isValidateInProcess=false;
   }
   isInvalid(form :FormGroup,paramname: string){
     return (form.controls[paramname].invalid && form.controls[paramname].touched
@@ -525,8 +526,8 @@ export class FpcTemplateSingleComponent {
                     this.templateVersionError = this.fetchData(this.response.errors.uniqueness_error, "template_version", this.templateVersionError,this.uniqueness_errors_arr);
                     this.newFppFinaleStatusError = this.fetchData(this.response.errors.uniqueness_error, "new_fpp_final_status", this.newFppFinaleStatusError,this.uniqueness_errors_arr);
                   }
-                  this.isValidateInProcess = false;
                 }
+              this.isValidateInProcess = false;
               this.isValidated = true;
               this.dataSource = new MatTableDataSource(this.response.data);
               this.dataSource.sort = this.sort;

@@ -555,8 +555,8 @@ export class MaterialTemplateSingleComponent {
                 this.templateDataCreatedByError = this.fetchData(this.response.errors.null_errors, "template_data_created_by", this.templateDataCreatedByError,this.uniqueness_errors_arr);
                 this.templateNameError = this.fetchData(this.response.errors.null_errors, "template_name", this.templateNameError,this.uniqueness_errors_arr);
               }
-              this.isValidateInProcess = false;
             }
+            this.isValidateInProcess = false;
             this.isValidated = true;
             this.dataSource = new MatTableDataSource(this.response.data);
             this.dataSource.sort = this.sort;
