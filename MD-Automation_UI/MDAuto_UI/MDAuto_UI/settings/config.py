@@ -34,7 +34,7 @@ class Config():
         },
         'nx-t.pg.com': {
             'nx': 'NX-CREDS',
-            'mssql': 'MSSQL-TST',
+            'mssql': 'MSSQL-DEV',
             'nexus': 'NEXUS-TST'
         }
     }

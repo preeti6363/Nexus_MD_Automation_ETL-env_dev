@@ -19,7 +19,9 @@ RUN_LOCAL = False
 
 def get_credential(name):
     config = dotenv_values(".env")
-    credential = config[name]
+    credential = config.get(name)
+    if not credential:
+        credential = os.environ.get(name)
     return credential
 
 
@@ -35,6 +37,14 @@ class MdmaConfig():
             'storage': 'fpdlasadev',
             'nexus_cert': 'nexus-dev.pem',
             'fpm_url': 'https://azw-nx-fdmdev01.int.pg.com/api/',
+        },
+        'nx-t.pg.com': {
+            'nx': 'NX-CREDS',
+            'mssql': 'MSSQL-DEV',
+            'nexus': 'NEXUS-TST',
+            'storage': 'fpdlasadev',
+            'nexus_cert': 'nexus-qa.pem',
+            'fpm_url': 'https://azw-nxfpmwinqa1.cloud-pg.com/api/',
         },
         'nx-q.pg.com': {
             'nx': 'NX-CREDS',
