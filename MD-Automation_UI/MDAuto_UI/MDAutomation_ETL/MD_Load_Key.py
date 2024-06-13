@@ -86,7 +86,7 @@ class MD_Load_Key():
         },
         'nx-t.pg.com': {
             'nx': 'NX-CREDS',
-            'mssql': 'MSSQL-DEV',
+            'mssql': 'MSSQL-TST',
             'nexus': 'NEXUS-TST',
             'storage': 'fpdlasadev'
         }

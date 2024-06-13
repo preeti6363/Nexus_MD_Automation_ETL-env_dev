@@ -418,7 +418,7 @@ class FPM:
                 r = self.query_api(request_type='get', url=url, headers=self.headers)
 
                 # If record cannot be found, return empty dataframes but return the part with the info passed to this method.
-                if ('404' in str(r)):
+                if ('404' in str(r)) | ('400' in str(r)):
                     return {
                         'df_part': df_part,
                         'df_specs': pd.DataFrame(),
