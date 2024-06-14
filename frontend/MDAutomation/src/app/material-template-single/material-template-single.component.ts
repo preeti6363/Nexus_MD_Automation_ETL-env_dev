@@ -327,8 +327,12 @@ export class MaterialTemplateSingleComponent {
       } else {
         this.loading=true;
         this.body=this.NewTemplate.value;
-        this.body.ou=this.selectedOUOptions;
-        this.body.enovia_product_revision=this.selectedEnoviaProductRevision;
+        this.body.ou=this.selectedOUOptions.value;
+        this.body.enovia_product_revision=this.selectedEnoviaProductRevision.value;
+        this.body.is_auto_batch_release=this.selectedAutoBatchRelease.value;
+        this.body.sampling_plan_version_status=this.selectedSamplingPlanVersionStatus.value;
+        this.body.spec_version_status=this.selectedSpecVersionStatus.value;
+        this.body.type_of_work=this.selectedTypeOfWorks.value;
         this.body.created_by = this.storage.get("username");
         try {
         this.productservice.material(this.body).subscribe(
