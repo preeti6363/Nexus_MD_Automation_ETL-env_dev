@@ -68,7 +68,7 @@
     margin-right: 8px;
   }
 
-  .card svg.material-icons path {
+  .card1 svg.material-icons path {
     fill: #888;
   }
 
@@ -79,11 +79,10 @@
     margin-top: 45px;
   }
 
-  .card {
+  .card1 {
     border-radius: 4px;
     border: 1px solid #eee;
     background-color: #fafafa;
-    height: 40px;
     width: 200px;
     margin: 0 8px 16px;
     padding: 16px;
@@ -104,29 +103,29 @@
     background-color: #8DD2ED;
     font-weight: bold;
   }
-  .card-container .card:not(:last-child) {
+  .card-container .card1:not(:last-child) {
     margin-right: 0;
   }
 
-  .card.card-small {
+  .card1.card-small {
     height: 16px;
     width: 168px;
   }
 
-  .card-container .card:not(.highlight-card) {
+  .card-container .card1:not(.highlight-card) {
     cursor: pointer;
   }
 
-  .card-container .card:not(.highlight-card):hover {
+  .card-container .card1:not(.highlight-card):hover {
     transform: translateY(-3px);
     box-shadow: 0 4px 17px rgba(0, 0, 0, 0.35);
   }
 
-  .card-container .card:not(.highlight-card):hover .material-icons path {
+  .card-container .card1:not(.highlight-card):hover .material-icons path {
     fill: rgb(105, 103, 103);
   }
 
-  .card.highlight-card {
+  .card1.highlight-card {
     background-color: #1976d2;
     color: white;
     font-weight: 600;
@@ -136,7 +135,7 @@
     position: relative;
   }
 
-  .card.card.highlight-card span {
+  .card1.card.highlight-card span {
     margin-left: 60px;
   }
 
@@ -270,12 +269,12 @@
       width: 100%;
     }
 
-    .card:not(.highlight-card) {
+    .card1:not(.highlight-card) {
       height: 16px;
       margin: 8px 0;
     }
 
-    .card.highlight-card span {
+    .card1.highlight-card span {
       margin-left: 72px;
     }
 

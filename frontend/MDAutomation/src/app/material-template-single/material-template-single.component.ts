@@ -21,6 +21,7 @@ import {interval, Observable, Observer, Subscription} from 'rxjs';
 import {fpc, material} from '../model/body';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatSort} from '@angular/material/sort';
+import {environment} from '../../environments/environment';
 
 export interface DialogData {
   name: string;
@@ -58,6 +59,7 @@ export class MaterialTemplateSingleComponent {
   name: string;
   response: any;
 
+  templatepath: any;
   public CompletedTemplate: FormGroup;
   public NewTemplate: FormGroup;
 
@@ -151,6 +153,7 @@ export class MaterialTemplateSingleComponent {
 
   @ViewChild(MatSort, { static: true }) sort: MatSort;
   ngOnInit(): void{
+    this.templatepath = environment.materialtemplate;
     this.asyncTabs = new Observable((observer: Observer<DialogData[]>) => {
       setTimeout(() => {
         observer.next([
@@ -247,6 +250,40 @@ export class MaterialTemplateSingleComponent {
   isInvalid(form :FormGroup,paramname: string){
     return (form.controls[paramname].invalid && form.controls[paramname].touched
       && form.controls[paramname].errors!.required)
+  }
+  isInvalidDropDown(form :FormGroup,paramname: string){
+    var resp=false;
+    if((paramname === 'cr' || paramname === 'change_request') && this.isCRLoaded){
+      resp = this.changerequest.result.indexOf(this.selectedCr)> -1
+      return !resp;
+    } else if((paramname === 'site'||paramname === 'source_site' )&& this.isSitesLoaded){
+      resp = this.sites.result.indexOf(this.selectedSite)> -1
+      return !resp;
+    } else if((paramname === 'target_site' )&& this.isSitesLoaded){
+      resp = this.sites.result.indexOf(this.selectedSite)> -1
+      return !resp;
+    } else if(paramname === 'type_of_work'){
+      resp = this.typeOfWorks.indexOf(this.selectedTypeOfWorks)> -1
+      return !resp;
+    } else if(paramname === 'is_auto_batch_release'){
+      resp = this.isAutoBatchReleaseOpt.indexOf(this.selectedAutoBatchRelease)> -1
+      return !resp;
+    } else if(paramname === 'enovia_product_revision'){
+      resp = this.enoviaProductRevision.indexOf(this.selectedEnoviaProductRevision)> -1
+      return !resp;
+    } else if(paramname === 'spec_version_status'){
+      resp = this.specVersionStatusOpt.indexOf(this.selectedSpecVersionStatus)> -1
+      return !resp;
+    } else if(paramname === 'ou'){
+      resp = this.ouOptions.indexOf(this.selectedOUOptions)> -1
+      return !resp;
+    } else if(paramname === 'sampling_plan_version_status'){
+      resp = this.samplingPlanVersionStatus.indexOf(this.selectedSamplingPlanVersionStatus)> -1
+      return !resp;
+    } else{
+      return (form.controls[paramname].invalid && form.controls[paramname].touched
+        && form.controls[paramname].errors!.required)
+    }
   }
   upload(input: HTMLInputElement): void {
     //get image upload file obj;

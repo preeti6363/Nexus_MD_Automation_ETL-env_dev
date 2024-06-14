@@ -7,7 +7,9 @@ export const environment = {
   apiUrl: 'https://azw-nxautomwt01.int.pg.com:8082/',
   redirectUrl: 'https://fedauthtst.pg.com/idp/startSSO.ping?PartnerSpId=FPDLA',
   logoutUrl: 'https://fedauthtst.pg.com/idp/startSLO.ping?TargetResource=https://fedauthtst.pg.com/ext/logout',
-  skipSSO: true
+  skipSSO: true,
+  fpctemplate: 'MDAutomationCopyFPCTemplateTEST_v003.xlsx',
+  materialtemplate: 'MDAUseCase2CopyMaterialTemplateTEST_v002.xlsx'
 };
 
 /*

@@ -6,7 +6,10 @@ export const environment = {
   production: false,
   apiUrl: 'https://azw-nxautomwinq.np-cloud-pg.com:8082/',
   redirectUrl: 'https://fedauth.pg.com/idp/startSSO.ping?PartnerSpId=FPDLA-QA',
-  logoutUrl: 'https://fedauth.pg.com/idp/startSLO.ping?TargetResource=https://fedauth.pg.com/ext/logout'
+  logoutUrl: 'https://fedauth.pg.com/idp/startSLO.ping?TargetResource=https://fedauth.pg.com/ext/logout',
+  skipSSO: false,
+  fpctemplate: 'MDAutomationCopyFPCTemplate_v003.xlsx',
+  materialtemplate: 'MDAUseCase2CopyMaterialTemplate_v002.xlsx'
 };
 
 /*

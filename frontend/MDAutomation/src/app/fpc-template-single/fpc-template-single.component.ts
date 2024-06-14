@@ -21,13 +21,10 @@ import {interval, Observable, Observer, Subscription} from 'rxjs';
 import {fpc} from '../model/body';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatSort} from '@angular/material/sort';
+import {environment} from '../../environments/environment';
 
 export interface DialogData {
   name: string;
-}
-interface City {
-  name: string;
-  code: string;
 }
 @Component({
   selector: 'app-fpc-template-single',
@@ -35,10 +32,6 @@ interface City {
   styleUrl: './fpc-template-single.component.css'
 })
 export class FpcTemplateSingleComponent {
-  cities: City[] | undefined;
-
-  selectedCity: City | undefined;
-
   displayedColumns: string[] = ['title', 'new_fpp_gcas', 'new_fpp_revision', 'is_new_fpp_in_controlled_release',
     'old_fpp_gcas','old_fpp_revision','is_old_fpp_in_controlled_release','category',
     'change_request','department', 'created', 'created_by','template_name','template_version','ou','target_environment',
@@ -50,6 +43,7 @@ export class FpcTemplateSingleComponent {
   res: any;
   name: string;
   response: any;
+  templatepath: any;
 
   public CompletedTemplate: FormGroup;
   public NewTemplate: FormGroup;
@@ -136,13 +130,7 @@ export class FpcTemplateSingleComponent {
 
   @ViewChild(MatSort, { static: true }) sort: MatSort;
   ngOnInit(): void{
-    this.cities = [
-      { name: 'New York', code: 'NY' },
-      { name: 'Rome', code: 'RM' },
-      { name: 'London', code: 'LDN' },
-      { name: 'Istanbul', code: 'IST' },
-      { name: 'Paris', code: 'PRS' }
-    ];
+    this.templatepath = environment.fpctemplate;
 
     this.asyncTabs = new Observable((observer: Observer<DialogData[]>) => {
       setTimeout(() => {
@@ -251,14 +239,24 @@ export class FpcTemplateSingleComponent {
   }
   isInvalidDropDown(form :FormGroup,paramname: string){
     var resp=false;
-    if(paramname === 'cr'){
+    if((paramname === 'cr' || paramname === 'change_request') && this.isCRLoaded){
       resp = this.changerequest.result.indexOf(this.selectedCr)> -1
-      return !resp;
-    } else if(paramname === 'site'){
+    } else if(paramname === 'site' && this.isSitesLoaded){
       resp = this.sites.result.indexOf(this.selectedSite)> -1
-      return !resp;
+    } else if(paramname === 'old_fpp_revision'){
+      resp = this.oldFPPRevision.indexOf(this.selectedOldFppRevision)> -1
+    } else if(paramname === 'new_fpp_revision'){
+      resp = this.newFPPRevision.indexOf(this.selectedNewFppRevision)> -1
+    } else if(paramname === 'new_fpp_final_status'){
+      resp = this.fppFinalVersionStatus.indexOf(this.selectedFppFinalVersionStatus)> -1
+    } else if(paramname === 'is_old_fpp_in_controlled_release'){
+      resp = this.isOldFppControlledRelease.indexOf(this.selectedOldFppControlledRelease)> -1
+    } else if(paramname === 'ou'){
+      resp = this.ouOptions.indexOf(this.selectedOUOptions)> -1
+    } else if(paramname === 'is_new_fpp_in_controlled_release'){
+      resp = this.isNewFppControlledRelease.indexOf(this.selectedNewFppControlledRelease)> -1
     } else{
-      return (form.controls[paramname].invalid && form.controls[paramname].touched
+      return (!resp && form.controls[paramname].invalid && form.controls[paramname].touched
         && form.controls[paramname].errors!.required)
     }
   }
