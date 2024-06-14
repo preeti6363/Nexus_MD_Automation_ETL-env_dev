@@ -598,7 +598,7 @@ export class FpcTemplateSingleComponent {
     }catch(err){
       this.res=err;
       const dialogRef = this.dialog.open(ValidationUploadConfirmationError);
-      dialogRef.componentInstance.msg = this.res;
+      dialogRef.componentInstance.msg = this.res.error;
 
       dialogRef.afterClosed().subscribe(result => {
         console.log("");
