@@ -311,10 +311,12 @@ export class FpcTemplateSingleComponent {
       } else {
         this.loading=true;
         this.body=this.NewTemplate.value;
-        this.body.new_fpp_revision =this.selectedNewFppRevision;
-        this.body.old_fpp_revision = this.selectedOldFppRevision;
-        this.body.ou=this.selectedOUOptions;
-        this.body.new_fpp_final_status = this.selectedFppFinalVersionStatus;
+        this.body.new_fpp_revision =this.selectedNewFppRevision.value;
+        this.body.old_fpp_revision = this.selectedOldFppRevision.value;
+        this.body.ou=this.selectedOUOptions.vlaue;
+        this.body.new_fpp_final_status = this.selectedFppFinalVersionStatus.value;
+        this.body.is_new_fpp_in_controlled_release=this.selectedNewFppControlledRelease.value;
+        this.body.is_old_fpp_in_controlled_release=this.selectedOldFppControlledRelease.value;
         this.body.created_by = this.storage.get("username");
         this.body.department = this.selectedSite
         try {
@@ -393,16 +395,17 @@ export class FpcTemplateSingleComponent {
        return false;
      }
     } else {
-      if (this.NewTemplate.value.new_fpp_gcas == null || this.NewTemplate.value.new_fpp_gcas == '' ||
+      if (this.NewTemplate.value.title == null || this.NewTemplate.value.title == '' ||
         this.NewTemplate.value.old_fpp_gcas == null || this.NewTemplate.value.old_fpp_gcas == '' ||
+        this.NewTemplate.value.new_fpp_gcas == null || this.NewTemplate.value.new_fpp_gcas == '' ||
         this.NewTemplate.value.old_fpp_revision == null || this.NewTemplate.value.old_fpp_revision == '' ||
         this.NewTemplate.value.new_fpp_revision == null || this.NewTemplate.value.new_fpp_revision == '' ||
+        this.NewTemplate.value.new_fpp_final_status == null || this.NewTemplate.value.new_fpp_final_status == '' ||
+        this.NewTemplate.value.site == null || this.NewTemplate.value.site == '' ||
         this.NewTemplate.value.change_request == null || this.NewTemplate.value.change_request == '' ||
         this.NewTemplate.value.is_old_fpp_in_controlled_release == null || this.NewTemplate.value.is_old_fpp_in_controlled_release == '' ||
         this.NewTemplate.value.is_new_fpp_in_controlled_release == null || this.NewTemplate.value.is_new_fpp_in_controlled_release == '' ||
-        this.NewTemplate.value.ou == null || this.NewTemplate.value.ou == '' ||
-        this.NewTemplate.value.new_fpp_final_status == null || this.NewTemplate.value.new_fpp_final_status == '' ||
-        this.NewTemplate.value.site == null || this.NewTemplate.value.site == ''
+        this.NewTemplate.value.ou == null || this.NewTemplate.value.ou == ''
       ) {
         this.isValidated = false;
         return false;

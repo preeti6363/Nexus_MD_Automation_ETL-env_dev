@@ -318,11 +318,6 @@
                    id="title"
                    aria-describedby="username-help"
                    [(ngModel)]="title" maxlength="255" formControlName="title"/>
-            <!--mat-form-field class="form-control">
-                <input matInput [(ngModel)]="title" [maxlength]="255" class="form-control"
-                       formControlName="title" placeholder=""style="margin-top:0px;"/>
-              <mat-error class="mat-error-input" *ngIf="isInvalid(NewTemplate,'title')">Title is required</--mat-error>
-            </mat-form-field-->
           </span>
         </td>
         <td style="width: 25%">
@@ -335,10 +330,6 @@
                    aria-describedby="username-help"
                    [(ngModel)]="oldFppGcas" maxlength="8" formControlName="old_fpp_gcas"
                    type="text" [maxLength]="8" onlyNumber/>
-            <!--mat-form-field class="form-control">
-              <input matInput [(ngModel)]="oldFppGcas" type="text" [maxLength]="8" onlyNumber class="form-control" formControlName="old_fpp_gcas" placeholder="" style="margin-top:0px;"/>
-              <mat-error class="mat-error-input" *ngIf="isInvalid(NewTemplate,'old_fpp_gcas')">Old Fpp Gcas is required</mat-error>
-            </mat-form-field-->
         </span>
         </td>
         <td style="width: 25%">
@@ -351,10 +342,6 @@
                    aria-describedby="username-help"
                    [(ngModel)]="newFppGcas" maxlength="8" formControlName="new_fpp_gcas"
                    type="text" [maxLength]="8" onlyNumber/>
-            <!--mat-form-field class="form-control">
-              <input matInput [(ngModel)]="newFppGcas" type="text" [maxlength]="8" onlyNumber class="form-control" formControlName="new_fpp_gcas" placeholder="" style="margin-top:0px;"/>
-              <mat-error class="mat-error-input" *ngIf="isInvalid(NewTemplate,'new_fpp_gcas')">New Fpp Gcas is required</mat-error>
-            </mat-form-field-->
         </span>
         </td>
         <td style="width: 25%">Category
@@ -365,9 +352,6 @@
                    aria-describedby="username-help"
                    [(ngModel)]="category" formControlName="category"
                    type="text" [maxLength]="40"/>
-            <!--mat-form-field class="form-control">
-              <input matInput [(ngModel)]="category" [maxlength]="40" class="form-control" formControlName="category" placeholder="" style="margin-top:0px;"/>
-            </mat-form-field-->
           </span>
         </td>
       </tr>
@@ -384,19 +368,7 @@
                               formControlName="old_fpp_revision"
                               optionLabel="value" />
               </div>
-            </span>
-          <!--span>
-          <mat-form-field class="form-control" *ngIf="isNewTemplateDataLoaded" >
-            <mat-select placeholder = "" formControlName="old_fpp_revision"
-                        [(ngModel)] = "selectedOldFppRevision" name = "old_fpp_revision">
-              <mat-option *ngFor = "let catalog of oldFPPRevision" style="background-color:white"
-                          [value] = "catalog.value">
-                   {{catalog.value}}
-                   </mat-option>
-                </mat-select>
-          </mat-form-field>
-          <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'old_fpp_revision')">Old Fpp Revision is required</mat-error>
-        </span-->
+          </span>
         </td>
         <td style="width: 25%">
           <span [ngClass]="isInvalidDropDown(NewTemplate,'new_fpp_revision')?
@@ -410,17 +382,7 @@
                               formControlName="new_fpp_revision"
                               optionLabel="value"/>
               </div>
-            </span>
-          <!--span>
-          <mat-form-field class="form-control" *ngIf="isNewTemplateDataLoaded" >
-            <mat-select placeholder = "" formControlName="new_fpp_revision" [(ngModel)] = "selectedNewFppRevision" name = "new_fpp_revision">
-              <mat-option *ngFor = "let catalog of newFPPRevision" style="background-color:white" [value] = "catalog.value">
-                {{catalog.value}}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
-          <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'new_fpp_revision')">New Fpp Final Status is required</mat-error>
-        </span-->
+          </span>
         </td>
         <td style="width: 25%">
           <span [ngClass]="isInvalidDropDown(NewTemplate,'new_fpp_final_status')?
@@ -435,16 +397,6 @@
                               optionLabel="catalogname"/>
               </div>
             </span>
-          <!--span>
-          <mat-form-field class="form-control" *ngIf="isNewTemplateDataLoaded" >
-            <mat-select placeholder = "" formControlName="new_fpp_final_status" [(ngModel)] = "selectedFppFinalVersionStatus" name = "new_fpp_final_status">
-              <mat-option *ngFor = "let catalog of fppFinalVersionStatus" style="background-color:white" [value] = "catalog.value">
-                   {{catalog.catalogname}}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
-            <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'new_fpp_final_status')">New Fpp Final Status is required</mat-error>
-        </span-->
         </td>
         <td style="width: 25%">
           <span [ngClass]="isInvalidDropDown(NewTemplate,'site')?
@@ -460,16 +412,6 @@
                               formControlName="site"/>
               </div>
             </span>
-          <!--mat-form-field class="form-control" *ngIf="isSitesLoaded">
-            <mat-select placeholder = "" formControlName="site"
-                        [(ngModel)] = "selectedSite" name = "sites">
-              <mat-option *ngFor = "let site of sites.result"  style="background-color:white"
-                          [value] = "site">
-                {{site}}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
-          <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'site')">Site is required</mat-error-->
         </td>
       </tr>
       <tr>
@@ -483,20 +425,8 @@
                         [(ngModel)]="selectedCr"
                         placeholder="Select a CR"
                         [editable]="true"
-                        formControlName="cr"/>
+                        formControlName="change_request"/>
           </div>
-          <!--span>
-            <mat-form-field class="form-control" *ngIf="isCRLoaded">
-              <mat-select placeholder = "" formControlName="change_request"
-                          [(ngModel)] = "selectedCr" name = "change_request">
-                <mat-option *ngFor = "let cr of changerequest.result"  style="background-color:white"
-                            [value] = "cr">
-                  {{cr}}
-                </mat-option>
-              </mat-select>
-            </mat-form-field>
-            <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'change_request')">Change Request is required</mat-error>
-          </span-->
         </td>
         <td style="width: 25%"><span [ngClass]="isInvalidDropDown(NewTemplate,'is_old_fpp_in_controlled_release')?
             'alert-danger-label':'defaultStyle'">Is Old FPP In Controlled Release?</span>
@@ -510,18 +440,6 @@
                               optionLabel="catalogname" />
               </div>
             </span>
-          <!--span>
-          <mat-form-field class="form-control" *ngIf="isNewTemplateDataLoaded" >
-                <mat-select placeholder = "" formControlName="is_old_fpp_in_controlled_release"
-                            [(ngModel)] = "selectedOldFppControlledRelease" name = "is_old_fpp_in_controlled_release">
-                   <mat-option *ngFor = "let catalog of isOldFppControlledRelease" style="background-color:white"
-                               [value] = "catalog.value">
-                   {{catalog.catalogname}}
-                   </mat-option>
-                </mat-select>
-              </mat-form-field>
-          <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'is_old_fpp_in_controlled_release')">Old Fpp In Controlled Release is required</mat-error>
-        </span-->
         </td>
         <td style="width: 25%"><span [ngClass]="isInvalidDropDown(NewTemplate,'ou')?
             'alert-danger-label':'defaultStyle'">OU</span>
@@ -535,18 +453,6 @@
                               optionLabel="catalogname"/>
               </div>
             </span>
-          <!--span>
-          <mat-form-field class="form-control" *ngIf="isNewTemplateDataLoaded" >
-                <mat-select placeholder = "" formControlName="ou"
-                            [(ngModel)] = "selectedOUOptions" name = "ou">
-                   <mat-option *ngFor = "let catalog of ouOptions" style="background-color:white"
-                               [value] = "catalog.value">
-                   {{catalog.value}}
-                   </mat-option>
-                </mat-select>
-              </mat-form-field>
-            <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'ou')">OU is required</mat-error>
-        </span-->
         </td>
         <td style="width: 25%"><span [ngClass]="isInvalidDropDown(NewTemplate,'is_new_fpp_in_controlled_release')?
             'alert-danger-label':'defaultStyle'">Is New FPP In Controlled Release?</span>
@@ -560,18 +466,6 @@
                               optionLabel="catalogname" />
               </div>
             </span>
-          <!--span>
-          <mat-form-field class="form-control" *ngIf="isNewTemplateDataLoaded" >
-                <mat-select placeholder = "" formControlName="is_new_fpp_in_controlled_release"
-                            [(ngModel)] = "selectedNewFppControlledRelease" name = "is_new_fpp_in_controlled_release">
-                   <mat-option *ngFor = "let catalog of isNewFppControlledRelease" style="background-color:white"
-                               [value] = "catalog.value">
-                   {{catalog.catalogname}}
-                   </mat-option>
-                </mat-select>
-              </mat-form-field>
-          <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'is_new_fpp_in_controlled_release')">New Fpp In Controlled Release is required</mat-error>
-        </span-->
         </td>
       </tr>
       <tr style="height: 14vh;">
