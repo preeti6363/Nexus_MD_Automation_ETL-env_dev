@@ -239,6 +239,7 @@ export class FpcTemplateSingleComponent {
   }
   isInvalidDropDown(form :FormGroup,paramname: string){
     var resp=false;
+    var defaultResp=(form.controls[paramname].invalid && form.controls[paramname].touched && form.controls[paramname].errors!.required);
     if((paramname === 'cr' || paramname === 'change_request') && this.isCRLoaded){
       resp = this.changerequest.result.indexOf(this.selectedCr)> -1
     } else if(paramname === 'site' && this.isSitesLoaded){
@@ -256,8 +257,12 @@ export class FpcTemplateSingleComponent {
     } else if(paramname === 'is_new_fpp_in_controlled_release'){
       resp = this.isNewFppControlledRelease.indexOf(this.selectedNewFppControlledRelease)> -1
     } else{
-      return (!resp && form.controls[paramname].invalid && form.controls[paramname].touched
-        && form.controls[paramname].errors!.required)
+      return defaultResp;
+    }
+    if(form.controls[paramname].touched && !resp){
+      return !resp;
+    } else {
+      defaultResp;
     }
   }
   upload(input: HTMLInputElement): void {

@@ -253,36 +253,32 @@ export class MaterialTemplateSingleComponent {
   }
   isInvalidDropDown(form :FormGroup,paramname: string){
     var resp=false;
+    var defaultResp=(form.controls[paramname].invalid && form.controls[paramname].touched && form.controls[paramname].errors!.required);
     if((paramname === 'cr' || paramname === 'change_request') && this.isCRLoaded){
       resp = this.changerequest.result.indexOf(this.selectedCr)> -1
-      return !resp;
     } else if((paramname === 'site'||paramname === 'source_site' )&& this.isSitesLoaded){
       resp = this.sites.result.indexOf(this.selectedSite)> -1
-      return !resp;
     } else if((paramname === 'target_site' )&& this.isSitesLoaded){
       resp = this.sites.result.indexOf(this.selectedSite)> -1
-      return !resp;
     } else if(paramname === 'type_of_work'){
       resp = this.typeOfWorks.indexOf(this.selectedTypeOfWorks)> -1
-      return !resp;
     } else if(paramname === 'is_auto_batch_release'){
       resp = this.isAutoBatchReleaseOpt.indexOf(this.selectedAutoBatchRelease)> -1
-      return !resp;
     } else if(paramname === 'enovia_product_revision'){
       resp = this.enoviaProductRevision.indexOf(this.selectedEnoviaProductRevision)> -1
-      return !resp;
     } else if(paramname === 'spec_version_status'){
       resp = this.specVersionStatusOpt.indexOf(this.selectedSpecVersionStatus)> -1
-      return !resp;
     } else if(paramname === 'ou'){
       resp = this.ouOptions.indexOf(this.selectedOUOptions)> -1
-      return !resp;
     } else if(paramname === 'sampling_plan_version_status'){
       resp = this.samplingPlanVersionStatus.indexOf(this.selectedSamplingPlanVersionStatus)> -1
-      return !resp;
     } else{
-      return (form.controls[paramname].invalid && form.controls[paramname].touched
-        && form.controls[paramname].errors!.required)
+      return defaultResp;
+    }
+    if(form.controls[paramname].touched && !resp){
+      return !resp;
+    } else {
+      defaultResp;
     }
   }
   upload(input: HTMLInputElement): void {
@@ -332,6 +328,7 @@ export class MaterialTemplateSingleComponent {
         this.loading=true;
         this.body=this.NewTemplate.value;
         this.body.ou=this.selectedOUOptions;
+        this.body.enovia_product_revision=this.selectedEnoviaProductRevision;
         this.body.created_by = this.storage.get("username");
         try {
         this.productservice.material(this.body).subscribe(

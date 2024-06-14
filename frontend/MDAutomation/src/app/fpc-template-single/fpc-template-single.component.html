@@ -376,7 +376,7 @@
           <span [ngClass]="isInvalidDropDown(NewTemplate,'old_fpp_revision')?
             'alert-danger-label':'defaultStyle'">Old FPP Revision</span>
           <span>
-              <div class="card1 flex">
+              <div class="card1 flex" style="margin-bottom:1rem">
                   <p-dropdown [options]="oldFPPRevision"
                               [(ngModel)]="selectedOldFppRevision"
                               placeholder="Select Old FPP Revision"
@@ -398,10 +398,11 @@
           <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'old_fpp_revision')">Old Fpp Revision is required</mat-error>
         </span-->
         </td>
-        <td style="width: 25%"><span [ngClass]="isInvalidDropDown(NewTemplate,'new_fpp_revision')?
+        <td style="width: 25%">
+          <span [ngClass]="isInvalidDropDown(NewTemplate,'new_fpp_revision')?
             'alert-danger-label':'defaultStyle'">New FPP Revision</span>
           <span>
-              <div class="card1 flex">
+              <div class="card1 flex" style="margin-bottom:1rem">
                   <p-dropdown [options]="newFPPRevision"
                               [(ngModel)]="selectedNewFppRevision"
                               placeholder="Select New FPP Revision"
@@ -425,7 +426,7 @@
           <span [ngClass]="isInvalidDropDown(NewTemplate,'new_fpp_final_status')?
             'alert-danger-label':'defaultStyle'">FPP Final Version Status</span>
           <span>
-              <div class="card1 flex">
+              <div class="card1 flex" style="margin-bottom:1rem">
                   <p-dropdown [options]="fppFinalVersionStatus"
                               [(ngModel)]="selectedFppFinalVersionStatus"
                               placeholder="Select FPP Final Version Status"
@@ -450,7 +451,7 @@
             'alert-danger-label':'defaultStyle'">Site</span>
           <mat-spinner color="warn"  style="height:50px;width:30px;;margin-left:100px" *ngIf="!isSitesLoaded"></mat-spinner>
           <span>
-              <div class="card1 flex">
+              <div class="card1 flex" style="margin-bottom:1rem">
                   <p-dropdown *ngIf="isSitesLoaded"
                               [options]="sites.result"
                               [(ngModel)]="selectedSite"
@@ -573,7 +574,8 @@
         </span-->
         </td>
       </tr>
-      <tr>
+      <tr style="height: 14vh;">
+        <td style="width: 25%"></td>
         <td style="width: 25%"></td>
         <td style="width: 25%"></td>
         <td style="width: 25%"></td>
