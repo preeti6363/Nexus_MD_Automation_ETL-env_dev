@@ -53,6 +53,7 @@ export class HomeComponent {
             console.log('saml fetch success');
             this.AuditTrailService.storeOnLocalStorage('samltoken', this.res.saml_response);
             this.productservice.username = this.username;
+            this.AuditTrailService.storeOnLocalStorage('username',this.username);
             this.productservice.token = this.productservice.username;
           });
     } else {
