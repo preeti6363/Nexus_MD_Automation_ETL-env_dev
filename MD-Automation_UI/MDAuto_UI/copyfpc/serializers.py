@@ -9,6 +9,15 @@ class CopyFpcItemSerializer(serializers.ModelSerializer):
         model = CopyFpcItem
         fields = '__all__'
 
+    def validate_new_fpp_gcas(self, value):
+        if len(value) != 8:
+            raise serializers.ValidationError("new_fpp_gcas must be exactly 8 characters long.")
+        return value
+
+    def validate_old_fpp_gcas(self, value):
+        if len(value) != 8:
+            raise serializers.ValidationError("old_fpp_gcas must be exactly 8 characters long.")
+        return value
 
 class CopyFpcTriggerSerializer(serializers.ModelSerializer):
     class Meta:

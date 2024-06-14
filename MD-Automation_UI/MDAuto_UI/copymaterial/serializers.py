@@ -8,6 +8,11 @@ class CopyMaterialItemSerializer(serializers.ModelSerializer):
         model = CopyMaterialItem
         fields = '__all__'
 
+    def validate_product_id(self, value):
+        if len(value) != 8:
+            raise serializers.ValidationError("product_id must be exactly 8 characters long.")
+        return value
+
 
 class CopyMaterialTriggerSerializer(serializers.ModelSerializer):
     class Meta:
