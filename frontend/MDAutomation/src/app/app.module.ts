@@ -50,7 +50,6 @@ import {MatTreeModule} from '@angular/material/tree';
 import {ScrollingModule} from '@angular/cdk/scrolling';
 import {MatListModule} from '@angular/material/list';
 import {MatDialogModule} from '@angular/material/dialog';
-import {PreviousRunsComponent} from './previous-runs/previous-runs.component';
 import {FpcComponent} from './fpc/fpc.component';
 import {MaterialComponent} from './material/material.component';
 import {HelpDeskComponent} from './help-desk/help-desk.component';
@@ -61,6 +60,9 @@ import {MaterialTemplateSingleComponent} from './material-template-single/materi
 import {MAT_FORM_FIELD_DEFAULT_OPTIONS} from '@angular/material/form-field';
 import {OnlyNumberDirective} from './services/only-number.directive';
 import { DropdownModule } from 'primeng/dropdown';
+import {FPCPreviousRunsComponent} from './previous-runs/fpc/previous-runs.component';
+import {MaterialPreviousRunsComponent} from './previous-runs/material/previous-runs.component';
+import {EnoviaPreviousRunsComponent} from './previous-runs/enovia/previous-runs.component';
 
 @NgModule({
   declarations: [
@@ -80,7 +82,9 @@ import { DropdownModule } from 'primeng/dropdown';
     MasterFrameComponent,
     MasterMethodMatchComponent,
     MasterSmeReviewComponent,
-    PreviousRunsComponent,
+    FPCPreviousRunsComponent,
+    EnoviaPreviousRunsComponent,
+    MaterialPreviousRunsComponent,
     FpcComponent,
     FpcTemplateSingleComponent,
     MaterialComponent,

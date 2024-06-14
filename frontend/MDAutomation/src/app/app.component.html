@@ -24,6 +24,16 @@
             <span mat-line class="sidenav_center_align" *ngIf="isExpanded">Copy from Enovia</span>
           </a>
           <br>
+            <a class="material-symbols-outlined-sec" mat-list-item
+               routerLinkActive="active"
+               href="/home/enovia/previous-runs"
+               [routerLink]="['/home/enovia/previous-runs']"
+               [routerLinkActiveOptions]="{exact: true}"
+               routerLinkActive="active-list-item">
+              <span style="color:#012169" [ngStyle]="{'margin-left': (!isExpanded)? '5px' : '20px'}" class="material-symbols-outlined padding_top">view_timeline</span>
+              <span mat-line class="sidenav_center_align" [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '0px'}" *ngIf="isExpanded">Recent Runs</span>
+            </a>
+            <br>
           <a mat-list-item [routerLink]="['/home/fpc']"
              [routerLinkActiveOptions]="{exact: true}"
              routerLinkActive="active-list-item">
@@ -50,6 +60,16 @@
             <span mat-line class="sidenav_center_align" [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '0px'}" *ngIf="isExpanded">Single Item</span>
           </a>
           <br>
+            <a class="material-symbols-outlined-sec" mat-list-item
+               routerLinkActive="active"
+               href="/home/fpc/previous-runs"
+               [routerLink]="['/home/fpc/previous-runs']"
+               [routerLinkActiveOptions]="{exact: true}"
+               routerLinkActive="active-list-item">
+              <span style="color:#012169" [ngStyle]="{'margin-left': (!isExpanded)? '5px' : '20px'}" class="material-symbols-outlined padding_top">view_timeline</span>
+              <span mat-line class="sidenav_center_align" [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '0px'}" *ngIf="isExpanded">Recent Runs</span>
+            </a>
+            <br>
           <a mat-list-item [routerLink]="['/home/material']"
              [routerLinkActiveOptions]="{exact: true}"
              routerLinkActive="active-list-item">
@@ -71,6 +91,16 @@
                routerLinkActive="active-list-item">
               <span style="color:#012169" [ngStyle]="{'margin-left': (!isExpanded)? '5px' : '20px'}" class="material-symbols-outlined padding_top">post_add</span>
               <span mat-line class="sidenav_center_align" [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '0px'}" *ngIf="isExpanded">Single Item</span>
+            </a>
+            <br>
+            <a class="material-symbols-outlined-sec" mat-list-item
+               routerLinkActive="active"
+               href="/home/material/previous-runs"
+               [routerLink]="['/home/material/previous-runs']"
+               [routerLinkActiveOptions]="{exact: true}"
+               routerLinkActive="active-list-item">
+              <span style="color:#012169" [ngStyle]="{'margin-left': (!isExpanded)? '5px' : '20px'}" class="material-symbols-outlined padding_top">view_timeline</span>
+              <span mat-line class="sidenav_center_align" [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '0px'}" *ngIf="isExpanded">Recent Runs</span>
             </a>
             <br>
           </div>

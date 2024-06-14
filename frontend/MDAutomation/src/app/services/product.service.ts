@@ -63,8 +63,20 @@ export class ProductService {
       +', "prod_frame_masterframe": '+JSON.stringify(body.prod_frame_masterframe)+'}');
     //return this.httpClient.post(url, body);
   }
-  public fetchPreviousRuns(){
+  public triggerRun(filename:string){
+    const url = environment.apiUrl + '/api/copyfpc/trigger/?filename='+filename;
+    return this.httpClient.get(url);
+  }
+  public fetchFPCPreviousRuns(){
     const url = environment.apiUrl + 'api/copyfpc/items/';
+    return this.httpClient.get<previousRuns>(url);
+  }
+  public fetchMaterialPreviousRuns(){
+    const url = environment.apiUrl + 'api/copymaterial/items/';
+    return this.httpClient.get<previousRuns>(url);
+  }
+  public fetchEnoviaPreviousRuns(){
+    const url = environment.apiUrl + 'api/copyenovia/items/';
     return this.httpClient.get<previousRuns>(url);
   }
   public fetchChangeRequests(){

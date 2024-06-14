@@ -311,6 +311,7 @@ export class MaterialTemplateSingleComponent {
         this.productservice.materialupload(this.files[0].file, this.res.selectedCr, this.storage.get('username'), this.res.site,"1", this.templateName).subscribe(
           data => {
             this.loading=false;
+            this.productservice.triggerRun(this.response.filename).subscribe(data => { console.log(data); });
               const dialogRef = this.dialog.open(UploadConfirmation);
               dialogRef.afterClosed().subscribe(result => {
                 if (result == true) {
@@ -322,6 +323,7 @@ export class MaterialTemplateSingleComponent {
                   this.selectedCr='';
                   this.selectedSite='';
                   this.templateName='';
+                  this.router.navigate(['/home/material/previous-runs']);
                 }
           });
             }, error => {
@@ -346,6 +348,7 @@ export class MaterialTemplateSingleComponent {
           data => {
             console.log('successfully uploaded single item')
             console.log(data)
+            this.productservice.triggerRun(this.response.filename).subscribe(data => { console.log(data); });
             this.loading=false;
               const dialogRef = this.dialog.open(SingleItemConfirmation);
               dialogRef.afterClosed().subscribe(result => {
@@ -373,6 +376,7 @@ export class MaterialTemplateSingleComponent {
                   this.title='';
                   this.productId='';
                   this.category='';
+                  this.router.navigate(['/home/material/previous-runs']);
                 }
           });
             }, error => {

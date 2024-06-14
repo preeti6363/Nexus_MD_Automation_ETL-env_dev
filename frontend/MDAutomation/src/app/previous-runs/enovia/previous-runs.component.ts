@@ -1,11 +1,11 @@
 import {Component, OnInit, Injectable, Inject, APP_ID, ViewChild, AfterViewInit} from '@angular/core';
 import {ParamMap, Router, ActivatedRoute} from '@angular/router';
-import {environment} from '../../environments/environment';
+import {environment} from '../../../environments/environment';
 import {SESSION_STORAGE, StorageService} from 'ngx-webstorage-service';
-import {AuditTrailService} from '../services/audit-trail.service';
-import {ProductService} from '../services/product.service';
+import {AuditTrailService} from '../../services/audit-trail.service';
+import {ProductService} from '../../services/product.service';
 import {MatTableDataSource} from '@angular/material/table';
-import {previousRuns} from '../model/body';
+import {previousRuns} from '../../model/body';
 import PreviousRunsJson from './mock-previous-runs.json';
 import {MatSort, Sort, MatSortModule} from '@angular/material/sort';
 import {LiveAnnouncer} from '@angular/cdk/a11y';
@@ -13,11 +13,11 @@ import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import {MatInputModule} from '@angular/material/input';
 
 @Component({
-  selector: 'app-previous-runs',
+  selector: 'app-enovia-previous-runs',
   templateUrl: './previous-runs.component.html',
   styleUrl: './previous-runs.component.css'
 })
-export class PreviousRunsComponent implements AfterViewInit{
+export class EnoviaPreviousRunsComponent implements AfterViewInit{
   loading: boolean = false;
   res : any = [];
   body : any = [];
@@ -44,7 +44,7 @@ export class PreviousRunsComponent implements AfterViewInit{
       this.productservice.token = 'TestUser';
       this.AuditTrailService.storeOnLocalStorage('username',this.productservice.username);
       //the code below
-      this.productservice.fetchPreviousRuns().subscribe(
+      this.productservice.fetchEnoviaPreviousRuns().subscribe(
         data => {
             this.items = data;
             this.dataSource = new MatTableDataSource(this.items);
@@ -72,7 +72,7 @@ export class PreviousRunsComponent implements AfterViewInit{
             this.productservice.username=this.username;
             this.productservice.token = this.productservice.username;
 
-            this.productservice.fetchPreviousRuns().subscribe(
+            this.productservice.fetchEnoviaPreviousRuns().subscribe(
               data => {
                   this.items = data;
                   this.dataSource = new MatTableDataSource(this.items);
@@ -92,7 +92,7 @@ export class PreviousRunsComponent implements AfterViewInit{
           });
     } else {
         this.loading=true;
-        this.productservice.fetchPreviousRuns().subscribe(
+        this.productservice.fetchEnoviaPreviousRuns().subscribe(
           data => {
             this.items = data;
             this.dataSource = new MatTableDataSource(this.items);

@@ -292,9 +292,12 @@ export class FpcTemplateSingleComponent {
         this.res = this.CompletedTemplate.value;
         this.loading=true;
         try {
-          this.productservice.fpcupload(this.files[0].file, this.res.selectedCr, this.storage.get('username'), this.res.site,"1", this.templateName).subscribe(
+          this.productservice.fpcupload(this.files[0].file, this.selectedCr, this.storage.get('username'), this.res.site,"1", this.templateName).subscribe(
             data => {
               this.loading = false;
+              this.response = data;
+              //send api request to trigger:-
+              this.productservice.triggerRun(this.response.filename).subscribe(data => { console.log(data); });
               const dialogRef = this.dialog.open(UploadConfirmation);
               dialogRef.afterClosed().subscribe(result => {
                 if (result == true) {
@@ -306,6 +309,7 @@ export class FpcTemplateSingleComponent {
                   this.selectedSite='';
                   this.selectedCr='';
                   this.templateName='';
+                  this.router.navigate(['/home/fpc/previous-runs']);
                 }
               });
             }, error => {
@@ -330,6 +334,7 @@ export class FpcTemplateSingleComponent {
           this.productservice.fpc(this.body).subscribe(
             data => {
               console.log('successfully uploaded single item')
+              this.productservice.triggerRun(this.response.filename).subscribe(data => { console.log(data); });
               this.loading = false;
               const dialogRef = this.dialog.open(SingleItemConfirmation);
               dialogRef.afterClosed().subscribe(result => {
@@ -359,6 +364,7 @@ export class FpcTemplateSingleComponent {
                   this.newFppGcas='';
                   this.oldFppGcas='';
                   this.category='';
+                  this.router.navigate(['/home/fpc/previous-runs']);
                 }
               });
             }, error => {
@@ -582,12 +588,18 @@ export class FpcTemplateSingleComponent {
           });
         }, error => {
           console.log(error);
-          this.dialog.open(ValidationUploadConfirmationError);
+          this.res=error;
+          console.log(this.res.error);
+          let dialogWindow= this.dialog.open(ValidationUploadConfirmationError);
+          dialogWindow.componentInstance.msg = this.res.error;
           this.loading = false;
           this.isValidateInProcess = false;
         });
     }catch(err){
+      this.res=err;
       const dialogRef = this.dialog.open(ValidationUploadConfirmationError);
+      dialogRef.componentInstance.msg = this.res;
+
       dialogRef.afterClosed().subscribe(result => {
         console.log("");
       });
@@ -707,4 +719,6 @@ export class ValidationUploadConfirmation {}
   standalone: true,
   imports: [MatDialogModule, MatButtonModule]
 })
-export class ValidationUploadConfirmationError {}
+export class ValidationUploadConfirmationError {
+  msg: string;
+}
