@@ -103,6 +103,7 @@ class FPM:
                 self.url = 'https://azw-nx-fdmdev01.int.pg.com/api'
             elif (environment == 'TEST'):
                 self.url = 'https://azw-nx-fdmdev01.int.pg.com/api'
+                #self.url = 'https://azw-nxfpmwinqa1.cloud-pg.com/api'
             elif (environment == 'CSV'):
                 self.url = 'csv'
                 return
@@ -413,11 +414,11 @@ class FPM:
             # Fetch JSON via FPM.
             if ONLINE:
                 url = self.url + '/specifications/' + str(name) + ',' + str(revision) + ',' + etype
-                #print('\nQuerying...  '+url)
+                print('\nQuerying...  '+url)
                 r = self.query_api(request_type='get', url=url, headers=self.headers)
 
                 # If record cannot be found, return empty dataframes but return the part with the info passed to this method.
-                if ('400' in str(r)):
+                if ('404' in str(r)) | ('400' in str(r)):
                     return {
                         'df_part': df_part,
                         'df_specs': pd.DataFrame(),

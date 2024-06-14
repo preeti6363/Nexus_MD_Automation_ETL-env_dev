@@ -139,6 +139,7 @@ class MD_Load_Key():
         self.login_password = creds.get("login-password")
 
     def _set_connection_mssql(self, creds):
+        print('cred', creds)
         self.server = creds.get('server')
         self.database = creds.get('database')
         self.user_azw = creds.get('user_azw')
