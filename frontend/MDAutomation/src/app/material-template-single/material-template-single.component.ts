@@ -308,7 +308,7 @@ export class MaterialTemplateSingleComponent {
         this.res = this.CompletedTemplate.value;
         this.loading=true;
         try {
-        this.productservice.materialupload(this.files[0].file, this.res.selectedCr, this.storage.get('username'), this.res.site,"1").subscribe(
+        this.productservice.materialupload(this.files[0].file, this.res.selectedCr, this.storage.get('username'), this.res.site,"1", this.templateName).subscribe(
           data => {
             this.loading=false;
               const dialogRef = this.dialog.open(UploadConfirmation);
@@ -463,7 +463,7 @@ export class MaterialTemplateSingleComponent {
     this.isValidateInProcess = true;
     /* send request */
     try {
-      this.productservice.materialupload(this.files[0].file, this.selectedCr, this.storage.get('username'), this.selectedSite, "0").subscribe(
+      this.productservice.materialupload(this.files[0].file, this.selectedCr, this.storage.get('username'), this.selectedSite, "0", this.templateName).subscribe(
       data => {
         this.loading = false;
         const dialogRef = this.dialog.open(ValidationUploadConfirmation);

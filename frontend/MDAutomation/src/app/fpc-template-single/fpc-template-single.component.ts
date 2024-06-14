@@ -292,7 +292,7 @@ export class FpcTemplateSingleComponent {
         this.res = this.CompletedTemplate.value;
         this.loading=true;
         try {
-          this.productservice.fpcupload(this.files[0].file, this.res.selectedCr, this.storage.get('username'), this.res.site,"1").subscribe(
+          this.productservice.fpcupload(this.files[0].file, this.res.selectedCr, this.storage.get('username'), this.res.site,"1", this.templateName).subscribe(
             data => {
               this.loading = false;
               const dialogRef = this.dialog.open(UploadConfirmation);
@@ -451,7 +451,7 @@ export class FpcTemplateSingleComponent {
     this.isValidateInProcess = true;
     /* send request */
     try {
-      this.productservice.fpcupload(this.files[0].file, this.selectedCr, this.storage.get('username'), this.selectedSite, "0").subscribe(
+      this.productservice.fpcupload(this.files[0].file, this.selectedCr, this.storage.get('username'), this.selectedSite, "0", this.templateName).subscribe(
         data => {
           this.loading = false;
           const dialogRef = this.dialog.open(ValidationUploadConfirmation);

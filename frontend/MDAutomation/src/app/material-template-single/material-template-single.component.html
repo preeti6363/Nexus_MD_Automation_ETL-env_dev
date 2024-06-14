@@ -41,20 +41,6 @@
                           [editable]="true"
                           formControlName="cr"/>
             </div>
-            <!--span>Change Request</span>
-            <mat-spinner color="warn" style="height:50px;width:30px;;margin-left:100px" *ngIf="!isCRLoaded"></mat-spinner>
-            <span>
-            <mat-form-field class="form-control" *ngIf="isCRLoaded">
-              <mat-select placeholder = "" formControlName="cr"
-                          [(ngModel)] = "selectedCr" name = "changerequests">
-                <mat-option *ngFor = "let cr of changerequest.result"  style="background-color:white"
-                            [value] = "cr">
-                  {{cr}}
-                </mat-option>
-              </mat-select>
-            </mat-form-field>
-            <mat-error class="mat-error" *ngIf="isInvalid(CompletedTemplate,'cr')">Change Request is required</mat-error>
-          </span-->
           </td>
           <td style="width: 25%">
             <div class="card1 flex flex-column gap-2">
@@ -64,13 +50,6 @@
                      aria-describedby="username-help"
                      [(ngModel)]="templateName" maxlength="255" formControlName="templateName"/>
             </div>
-            <!--span>Name your template</span>
-            <span>
-              <mat-form-field class="form-control">
-              <input matInput [(ngModel)]="templateName" maxlength="255" class="form-control" formControlName="templateName" placeholder="" style="margin-top:3px;"/>
-              <mat-error class="mat-error-input" *ngIf="isInvalid(CompletedTemplate,'templateName')">Template Name is required</mat-error>
-              </mat-form-field>
-            </span-->
           </td>
           <td style="width: 25%">
             <mat-spinner color="warn"  style="height:50px;width:30px;;margin-left:100px" *ngIf="!isSitesLoaded"></mat-spinner>
@@ -84,20 +63,6 @@
                               formControlName="site"/>
               </div>
             </span>
-            <!--span>Site</span>
-            <mat-spinner color="warn"  style="height:50px;width:30px;;margin-left:100px" *ngIf="!isSitesLoaded"></mat-spinner>
-            <span>
-            <mat-form-field class="form-control" *ngIf="isSitesLoaded">
-            <mat-select placeholder = "" formControlName="site"
-                        [(ngModel)] = "selectedSite" name = "sites">
-              <mat-option *ngFor = "let site of sites.result"  style="background-color:white"
-                          [value] = "site">
-                {{site}}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
-            <mat-error class="mat-error" *ngIf="isInvalid(CompletedTemplate,'site')">Site is required</mat-error>
-            </span-->
           </td>
           <td style="width: 25%"></td>
         </tr>

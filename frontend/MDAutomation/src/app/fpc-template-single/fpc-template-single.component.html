@@ -17,20 +17,6 @@
     <h3 style="margin-top:1px;"> Select Data </h3>
     <form [formGroup]="CompletedTemplate" (ngSubmit)="onSubmit()" name="CompletedTemplate">
       <table style="margin-right: auto;">
-      <!--tr>
-        <td style="width: 25%">
-          <div style="align-content: flex-end" *ngIf="!isCRLoaded" class="lds-spinner">
-            <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
-          </div>
-        </td>
-        <td style="width: 25%"></td>
-        <td style="width: 25%">
-          <div style="align-content: flex-end" *ngIf="!isSitesLoaded" class="lds-spinner">
-            <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
-          </div>
-        </td>
-        <td  style="width: 25%"></td>
-      </tr-->
         <tr>
           <td style="width: 25%">
             <span [ngClass]="isInvalidDropDown(CompletedTemplate,'cr')?
@@ -83,17 +69,6 @@
           </td>
           <td style="width: 25%"></td>
         </tr>
-        <!--tr>
-          <td style="width: 25%">
-            <mat-error class="mat-error" *ngIf="isInvalidDropDown(CompletedTemplate,'cr')">Change Request is required</mat-error>
-          </td>
-          <td style="width: 25%">
-            <mat-error class="mat-error" *ngIf="isInvalid(CompletedTemplate,'templateName')">Template Name is required</mat-error>
-          </td>
-          <td style="width: 25%">
-            <mat-error class="mat-error" *ngIf="isInvalidDropDown(CompletedTemplate,'site')">Site is required</mat-error>
-          </td>
-        </tr-->
       </table>
       <table>
         <tr>
