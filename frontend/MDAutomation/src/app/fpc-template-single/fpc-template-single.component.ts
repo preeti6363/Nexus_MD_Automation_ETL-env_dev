@@ -299,6 +299,13 @@ export class FpcTemplateSingleComponent {
               dialogRef.afterClosed().subscribe(result => {
                 if (result == true) {
                   console.log('---> File uploaded and clicked ok');
+                  this.files.pop();
+                  this.isValidated=false;
+                  this.hasErrors=false;
+                  this.isValidateInProcess=false;
+                  this.selectedSite='';
+                  this.selectedCr='';
+                  this.templateName='';
                 }
               });
             }, error => {
