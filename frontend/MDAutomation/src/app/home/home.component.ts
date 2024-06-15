@@ -58,6 +58,10 @@ export class HomeComponent implements OnInit {
           });
     } else {
       this.loading=true;
+      if (!this.productservice.token) {
+        this.productservice.logout()
+        this.router.navigate(['/'])
+      }
     }
     /*this.loginForm=this.AuditTrailService.getFromLocalStorage('userid');
     if (this.loginForm){
