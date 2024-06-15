@@ -22,7 +22,6 @@ import {HomeComponent} from './home/home.component';
 import {HelpDeskComponent} from './help-desk/help-desk.component';
 import {FpcTemplateSingleComponent} from './fpc-template-single/fpc-template-single.component';
 import {MaterialTemplateSingleComponent} from './material-template-single/material-template-single.component';
-import { CommonModule } from '@angular/common';
 import {FPCPreviousRunsComponent} from './previous-runs/fpc/previous-runs.component';
 import {MaterialPreviousRunsComponent} from './previous-runs/material/previous-runs.component';
 import {EnoviaPreviousRunsComponent} from './previous-runs/enovia/previous-runs.component';
@@ -59,7 +58,7 @@ const routes: Routes = [
   ];
 
 @NgModule({
-  imports: [RouterModule.forRoot(routes,{}),CommonModule],
+  imports: [RouterModule.forRoot(routes)],
   exports: [RouterModule]
 })
 export class AppRoutingModule { }

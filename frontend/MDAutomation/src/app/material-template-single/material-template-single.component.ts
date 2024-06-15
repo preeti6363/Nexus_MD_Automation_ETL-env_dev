@@ -1,4 +1,4 @@
-import {AfterViewInit, ChangeDetectorRef, Component, Inject, ViewChild} from '@angular/core';
+import {AfterViewInit, ChangeDetectorRef, Component, Inject, OnInit, ViewChild} from '@angular/core';
 import {FormBuilder, FormGroup, FormsModule, Validators} from '@angular/forms';
 import {FileHandle} from '../services/drag.dropdown';
 import {DomSanitizer} from '@angular/platform-browser';
@@ -31,7 +31,7 @@ export interface DialogData {
   templateUrl: './material-template-single.component.html',
   styleUrl: './material-template-single.component.css'
 })
-export class MaterialTemplateSingleComponent {
+export class MaterialTemplateSingleComponent implements OnInit {
   displayedColumns: string[] = ['title',
     'product_id',
     'enovia_product_revision',
@@ -165,6 +165,10 @@ export class MaterialTemplateSingleComponent {
 
   @ViewChild(MatSort, { static: true }) sort: MatSort;
   ngOnInit(): void{
+    if (!this.productservice.token) {
+      this.productservice.logout()
+      this.router.navigate(['/'])
+    }
     this.templatepath = environment.materialtemplate;
     this.asyncTabs = new Observable((observer: Observer<DialogData[]>) => {
       setTimeout(() => {

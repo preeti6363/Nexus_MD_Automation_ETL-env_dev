@@ -19,6 +19,10 @@ export class WelcomeDetailComponent implements OnInit {
   constructor(public productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService,private route: ActivatedRoute) { }
 
   ngOnInit(): void {
+    if (!this.productservice.token) {
+      this.productservice.logout()
+      this.router.navigate(['/'])
+    }
      /*console.log("wellcome details ---"+this.storage.get('userid'))
      this.username=this.storage.get('userid');
      this.body="{ \"shortname\": \""+this.route.snapshot.queryParamMap.get('shortname')+"\", \"userid\": \""+this.storage.get('userid')+"\"}";

@@ -143,7 +143,8 @@ export class LoginPageComponent implements OnInit {
           // }
           else {
           this.loading = false;
-          this.productservice.username = this.loginForm['user']
+          this.productservice.username = this.loginForm['user'];
+          this.productservice.token = this.productservice.username;
           this.productservice.setProductFrame(this.loginForm);
           console.log("url top test")
           this.AuditTrailService.storeOnLocalStorage("userid", this.loginForm['user']);

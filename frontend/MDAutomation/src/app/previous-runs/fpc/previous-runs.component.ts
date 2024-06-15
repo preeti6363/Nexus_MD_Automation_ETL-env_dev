@@ -33,6 +33,10 @@ export class FPCPreviousRunsComponent implements AfterViewInit{
   constructor(public productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService,private route: ActivatedRoute, private _liveAnnouncer: LiveAnnouncer) {}
 
   ngAfterViewInit(): void {
+    if (!this.productservice.token) {
+      this.productservice.logout()
+      this.router.navigate(['/'])
+    }
     console.log("PreviousRunsComponent details ---"+this.storage.get('userid'))
     this.username=this.storage.get('userid');
     this.body="{ \"shortname\": \""+this.route.snapshot.queryParamMap.get('shortname')+"\", \"userid\": \""+this.storage.get('userid')+"\"}";

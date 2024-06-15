@@ -1,4 +1,4 @@
-import {Component, Inject, ViewChild} from '@angular/core';
+import {Component, Inject, OnInit, ViewChild} from '@angular/core';
 import {SESSION_STORAGE, StorageService} from 'ngx-webstorage-service';
 import {MatTableDataSource} from '@angular/material/table';
 import {previousRuns} from '../model/body';
@@ -14,7 +14,7 @@ import {environment} from '../../environments/environment';
   templateUrl: './home.component.html',
   styleUrl: './home.component.css'
 })
-export class HomeComponent {
+export class HomeComponent implements OnInit {
   loading: boolean = false;
   res : any = [];
   body : any = [];
@@ -30,7 +30,7 @@ export class HomeComponent {
   constructor(public productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService,private route: ActivatedRoute, private _liveAnnouncer: LiveAnnouncer) {
     this.username=storage.get('userid');
   }
-  ngAfterViewInit(): void {
+  ngOnInit(): void {
     console.log("PreviousRunsComponent details ---"+this.storage.get('userid'))
     this.username=this.storage.get('userid');
     this.body="{ \"shortname\": \""+this.route.snapshot.queryParamMap.get('shortname')+"\", \"userid\": \""+this.storage.get('userid')+"\"}";

@@ -141,6 +141,10 @@ export class FpcTemplateSingleComponent {
 
   @ViewChild(MatSort, { static: true }) sort: MatSort;
   ngOnInit(): void{
+    if (!this.productservice.token) {
+      this.productservice.logout()
+      this.router.navigate(['/'])
+    }
     this.templatepath = environment.fpctemplate;
     this.asyncTabs = new Observable((observer: Observer<DialogData[]>) => {
       setTimeout(() => {
