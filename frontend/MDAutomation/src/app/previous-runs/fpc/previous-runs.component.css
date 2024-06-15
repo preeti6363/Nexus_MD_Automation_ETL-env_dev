@@ -145,3 +145,6 @@ input:checked+.slider:before {
 .header {
   height: 5vh;
 }
+.basic-container {
+  margin-left: 15px;
+}

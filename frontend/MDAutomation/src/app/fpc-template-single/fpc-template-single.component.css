@@ -368,7 +368,6 @@ table td, table th {
 
 .card1 {
   background: var(--surface-card);
-  margin-bottom: 4rem;
   border-width: 1px;
 }
 .inputbox{

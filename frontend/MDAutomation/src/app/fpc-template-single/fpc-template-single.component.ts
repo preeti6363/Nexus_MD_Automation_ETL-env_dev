@@ -37,13 +37,24 @@ export class FpcTemplateSingleComponent {
     'change_request','department', 'created', 'created_by','template_name','template_version','ou','target_environment',
     'start_automation','automation_status', 'automation_details','new_fpp_final_status'];
   public dataSource:any;
-  public dataSourceSites:any;
   body: fpc;
   hasErrors: boolean;
   res: any;
   name: string;
   response: any;
   templatepath: any;
+
+  uploadConfirmationTitle='File Uploaded';
+  uploadMsg='File has been uploaded';
+  uploadErrorTitle='File Upload Failed';
+
+  validationConfirmationTitle='File Validation';
+  validationMsg='File has been validated';
+  validationErrorTitle='File Validation Failed';
+
+  SingleItemConfirmationTitle='Item Uploaded';
+  SingleItemMsg='Single Item has been uploaded';
+  SingleItemErrorTitle='Single Item upload Failed';
 
   public CompletedTemplate: FormGroup;
   public NewTemplate: FormGroup;
@@ -131,7 +142,6 @@ export class FpcTemplateSingleComponent {
   @ViewChild(MatSort, { static: true }) sort: MatSort;
   ngOnInit(): void{
     this.templatepath = environment.fpctemplate;
-
     this.asyncTabs = new Observable((observer: Observer<DialogData[]>) => {
       setTimeout(() => {
         observer.next([
@@ -160,7 +170,6 @@ export class FpcTemplateSingleComponent {
 
     if(this.storage.get("copy_fpc_sites")){
       this.sites=this.storage.get("copy_fpc_sites");
-      this.dataSourceSites=this.changerequest;
       this.selectedSite = this.sites[0];
       this.isSitesLoaded=true;
     } else{
@@ -168,14 +177,12 @@ export class FpcTemplateSingleComponent {
       this.productservice.fetchSitesOptions().subscribe(
         data => {
           this.sites = data;
-          this.dataSourceSites=data;
           this.storage.set("copy_fpc_sites",this.sites);
           this.selectedSite = this.sites[0];
           this.isSitesLoaded=true;
           this.loading=!(this.isSitesLoaded&&this.isCRLoaded);
         });
     }
-
     this.cdr.detectChanges();
   }
   constructor(private sanitizer: DomSanitizer, public dialog: MatDialog,
@@ -291,14 +298,15 @@ export class FpcTemplateSingleComponent {
       if(this.selectedtab == 0){
         this.res = this.CompletedTemplate.value;
         this.loading=true;
-        try {
           this.productservice.fpcupload(this.files[0].file, this.selectedCr, this.storage.get('username'), this.res.site,"1", this.templateName).subscribe(
             data => {
               this.loading = false;
               this.response = data;
               //send api request to trigger:-
               this.productservice.triggerRun(this.response.filename).subscribe(data => { console.log(data); });
-              const dialogRef = this.dialog.open(UploadConfirmation);
+              const dialogRef = this.dialog.open(ConfirmationDialog);
+              dialogRef.componentInstance.title=this.uploadConfirmationTitle;
+              dialogRef.componentInstance.msg=this.uploadMsg;
               dialogRef.afterClosed().subscribe(result => {
                 if (result == true) {
                   console.log('---> File uploaded and clicked ok');
@@ -314,11 +322,11 @@ export class FpcTemplateSingleComponent {
               });
             }, error => {
               console.log(error);
-              this.dialog.open(UploadConfirmationError);
+              this.res=error.error;
+              const dialogRef=this.dialog.open(ErrorDialog);
+              dialogRef.componentInstance.title=this.uploadErrorTitle;
+              dialogRef.componentInstance.msg=this.res.error;
             });
-        }catch(err){
-          this.dialog.open(UploadConfirmationError);
-        }
       } else {
         this.loading=true;
         this.body=this.NewTemplate.value;
@@ -330,13 +338,15 @@ export class FpcTemplateSingleComponent {
         this.body.is_old_fpp_in_controlled_release=this.selectedOldFppControlledRelease.value;
         this.body.created_by = this.storage.get("username");
         this.body.department = this.selectedSite
-        try {
           this.productservice.fpc(this.body).subscribe(
             data => {
               console.log('successfully uploaded single item')
+              this.response=data;
               this.productservice.triggerRun(this.response.filename).subscribe(data => { console.log(data); });
               this.loading = false;
-              const dialogRef = this.dialog.open(SingleItemConfirmation);
+              const dialogRef = this.dialog.open(ConfirmationDialog);
+              dialogRef.componentInstance.title=this.SingleItemConfirmationTitle;
+              dialogRef.componentInstance.msg=this.SingleItemMsg;
               dialogRef.afterClosed().subscribe(result => {
                 if (result == true) {
                   console.log('---> File uploaded and clicked ok');
@@ -369,14 +379,12 @@ export class FpcTemplateSingleComponent {
               });
             }, error => {
               console.log('upload single item failed')
-              this.dialog.open(SingleItemConfirmationError);
+              this.res=error.error;
+              const dialogRef=this.dialog.open(ErrorDialog);
+              dialogRef.componentInstance.title=this.SingleItemErrorTitle;
+              dialogRef.componentInstance.msg=this.res.error;
               this.loading = false;
             });
-        }catch(err){
-          console.log('Exception single item')
-          this.dialog.open(SingleItemConfirmationError);
-          this.loading = false;
-        }
       }
     }
   }
@@ -456,11 +464,12 @@ export class FpcTemplateSingleComponent {
   validate(): void{
     this.isValidateInProcess = true;
     /* send request */
-    try {
       this.productservice.fpcupload(this.files[0].file, this.selectedCr, this.storage.get('username'), this.selectedSite, "0", this.templateName).subscribe(
         data => {
           this.loading = false;
-          const dialogRef = this.dialog.open(ValidationUploadConfirmation);
+          const dialogRef = this.dialog.open(ConfirmationDialog);
+          dialogRef.componentInstance.title=this.validationConfirmationTitle;
+          dialogRef.componentInstance.msg=this.validationMsg;``
           dialogRef.afterClosed().subscribe(result => {
             if (result == true) {
               this.response = data;
@@ -588,24 +597,13 @@ export class FpcTemplateSingleComponent {
           });
         }, error => {
           console.log(error);
-          this.res=error;
-          console.log(this.res.error);
-          let dialogWindow= this.dialog.open(ValidationUploadConfirmationError);
+          this.res=error.error;
+          let dialogWindow= this.dialog.open(ErrorDialog);
+          dialogWindow.componentInstance.title = this.validationErrorTitle;
           dialogWindow.componentInstance.msg = this.res.error;
           this.loading = false;
           this.isValidateInProcess = false;
         });
-    }catch(err){
-      this.res=err;
-      const dialogRef = this.dialog.open(ValidationUploadConfirmationError);
-      dialogRef.componentInstance.msg = this.res.error;
-
-      dialogRef.afterClosed().subscribe(result => {
-        console.log("");
-      });
-      this.loading = false;
-      this.isValidateInProcess = false;
-      }
   }
 
   selectTab($event: any) : void{
@@ -666,59 +664,26 @@ export class FpcTemplateSingleComponent {
       return 'normal-cells';
     }
   }
-  applyFilter(filterValue: any) {
-    filterValue = filterValue.target.value.trim(); // Remove whitespace
-    filterValue = filterValue.toLowerCase(); // MatTableDataSource defaults to lowercase matches
-    this.dataSourceSites.filter = filterValue;
-  }
 }
 
 @Component({
-  selector: 'single-item-confirmation',
-  templateUrl: 'single-item-confirmation.html',
+  selector: 'confirmation-template',
+  templateUrl: 'confirmation-template.html',
   standalone: true,
   imports: [MatDialogModule, MatButtonModule]
 })
-export class SingleItemConfirmation {}
+export class ConfirmationDialog {
+  title: string;
+  msg: string;
+}
 
 @Component({
-  selector: 'upload-template-confirmation',
-  templateUrl: 'upload-template-confirmation.html',
+  selector: 'error-template',
+  templateUrl: 'error-template.html',
   standalone: true,
   imports: [MatDialogModule, MatButtonModule]
 })
-export class UploadConfirmation {}
-
-@Component({
-  selector: 'single-item-confirmation',
-  templateUrl: 'single-item-confirmation-error.html',
-  standalone: true,
-  imports: [MatDialogModule, MatButtonModule]
-})
-export class SingleItemConfirmationError {}
-
-@Component({
-  selector: 'upload-template-confirmation',
-  templateUrl: 'upload-template-confirmation-error.html',
-  standalone: true,
-  imports: [MatDialogModule, MatButtonModule]
-})
-export class UploadConfirmationError {}
-
-@Component({
-  selector: 'validation-upload-template-confirmation',
-  templateUrl: 'validation-upload-template-confirmation.html',
-  standalone: true,
-  imports: [MatDialogModule, MatButtonModule]
-})
-export class ValidationUploadConfirmation {}
-
-@Component({
-  selector: 'validation-upload-template-confirmation-error',
-  templateUrl: 'validation-upload-template-confirmation-error.html',
-  standalone: true,
-  imports: [MatDialogModule, MatButtonModule]
-})
-export class ValidationUploadConfirmationError {
+export class ErrorDialog {
+  title: string;
   msg: string;
 }

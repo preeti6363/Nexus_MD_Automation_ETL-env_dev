@@ -59,6 +59,18 @@ export class MaterialTemplateSingleComponent {
   name: string;
   response: any;
 
+  uploadConfirmationTitle='File Uploaded';
+  uploadMsg='File has been uploaded';
+  uploadErrorTitle='File Upload Failed';
+
+  validationConfirmationTitle='File Validation';
+  validationMsg='File has been validated';
+  validationErrorTitle='File Validation Failed';
+
+  SingleItemConfirmationTitle='Item Uploaded';
+  SingleItemMsg='Single Item has been uploaded';
+  SingleItemErrorTitle='Single Item upload Failed';
+
   templatepath: any;
   public CompletedTemplate: FormGroup;
   public NewTemplate: FormGroup;
@@ -194,8 +206,7 @@ export class MaterialTemplateSingleComponent {
         this.isSitesLoaded=true;
         this.loading=!(this.isSitesLoaded&&this.isCRLoaded);
       });
-  }
-
+    }
     this.cdr.detectChanges();
   }
   constructor(private sanitizer: DomSanitizer, public dialog: MatDialog,
@@ -246,6 +257,7 @@ export class MaterialTemplateSingleComponent {
     this.files.pop();
     this.isValidated=false;
     this.hasErrors=false;
+    this.isValidateInProcess=false;
   }
   isInvalid(form :FormGroup,paramname: string){
     return (form.controls[paramname].invalid && form.controls[paramname].touched
@@ -307,12 +319,15 @@ export class MaterialTemplateSingleComponent {
       if(this.selectedtab == 0){
         this.res = this.CompletedTemplate.value;
         this.loading=true;
-        try {
         this.productservice.materialupload(this.files[0].file, this.res.selectedCr, this.storage.get('username'), this.res.site,"1", this.templateName).subscribe(
           data => {
             this.loading=false;
+              this.response = data;
+              //send api request to trigger:-
             this.productservice.triggerRun(this.response.filename).subscribe(data => { console.log(data); });
-              const dialogRef = this.dialog.open(UploadConfirmation);
+              const dialogRef = this.dialog.open(ConfirmationDialog);
+              dialogRef.componentInstance.title=this.uploadConfirmationTitle;
+              dialogRef.componentInstance.msg=this.uploadMsg;
               dialogRef.afterClosed().subscribe(result => {
                 if (result == true) {
                   console.log('---> File uploaded and clicked ok');
@@ -328,11 +343,11 @@ export class MaterialTemplateSingleComponent {
           });
             }, error => {
               console.log(error);
-              this.dialog.open(UploadConfirmationError);
+              this.res=error.error;
+              const dialogRef=this.dialog.open(ErrorDialog);
+              dialogRef.componentInstance.title=this.uploadErrorTitle;
+              dialogRef.componentInstance.msg=this.res.error;
             });
-        }catch(err){
-          this.dialog.open(UploadConfirmationError);
-        }
       } else {
         this.loading=true;
         this.body=this.NewTemplate.value;
@@ -343,14 +358,15 @@ export class MaterialTemplateSingleComponent {
         this.body.spec_version_status=this.selectedSpecVersionStatus.value;
         this.body.type_of_work=this.selectedTypeOfWorks.value;
         this.body.created_by = this.storage.get("username");
-        try {
         this.productservice.material(this.body).subscribe(
           data => {
             console.log('successfully uploaded single item')
-            console.log(data)
+              this.response=data;
             this.productservice.triggerRun(this.response.filename).subscribe(data => { console.log(data); });
             this.loading=false;
-              const dialogRef = this.dialog.open(SingleItemConfirmation);
+              const dialogRef = this.dialog.open(ConfirmationDialog);
+              dialogRef.componentInstance.title=this.SingleItemConfirmationTitle;
+              dialogRef.componentInstance.msg=this.SingleItemMsg;
               dialogRef.afterClosed().subscribe(result => {
                 if (result == true) {
                   console.log('---> File uploaded and clicked ok');
@@ -379,16 +395,14 @@ export class MaterialTemplateSingleComponent {
                   this.router.navigate(['/home/material/previous-runs']);
                 }
           });
-            }, error => {
+              }, error => {
               console.log('upload single item failed')
-              this.dialog.open(SingleItemConfirmationError);
-              this.loading = false;
-            });
-        }catch(err){
-          console.log('Exception single item')
-          this.dialog.open(SingleItemConfirmationError);
+              this.res=error.error;
+              const dialogRef=this.dialog.open(ErrorDialog);
+              dialogRef.componentInstance.title=this.SingleItemErrorTitle;
+              dialogRef.componentInstance.msg=this.res.error;
           this.loading = false;
-        }
+        });
       }
     }
   }
@@ -466,12 +480,13 @@ export class MaterialTemplateSingleComponent {
   validate(): void{
     this.isValidateInProcess = true;
     /* send request */
-    try {
       this.productservice.materialupload(this.files[0].file, this.selectedCr, this.storage.get('username'), this.selectedSite, "0", this.templateName).subscribe(
       data => {
         this.loading = false;
-        const dialogRef = this.dialog.open(ValidationUploadConfirmation);
-        dialogRef.afterClosed().subscribe(result => {
+          const dialogRef = this.dialog.open(ConfirmationDialog);
+          dialogRef.componentInstance.title=this.validationConfirmationTitle;
+          dialogRef.componentInstance.msg=this.validationMsg;``
+          dialogRef.afterClosed().subscribe(result => {
           if (result == true) {
             this.response=data;
             //hasErrors
@@ -613,18 +628,13 @@ export class MaterialTemplateSingleComponent {
         });
       }, error => {
         console.log(error);
-        this.dialog.open(ValidationUploadConfirmationError);
+          this.res=error.error;
+          let dialogWindow= this.dialog.open(ErrorDialog);
+          dialogWindow.componentInstance.title = this.validationErrorTitle;
+          dialogWindow.componentInstance.msg = this.res.error;
           this.loading = false;
           this.isValidateInProcess = false;
       });
-    }catch(err){
-      const dialogRef = this.dialog.open(ValidationUploadConfirmationError);
-      dialogRef.afterClosed().subscribe(result => {
-        console.log("");
-      });
-      this.loading = false;
-      this.isValidateInProcess = false;
-      }
   }
 
   selectTab($event: any) : void {
@@ -691,51 +701,24 @@ export class MaterialTemplateSingleComponent {
     }
   }
 }
-
 @Component({
-  selector: 'single-item-confirmation',
-  templateUrl: 'single-item-confirmation.html',
+  selector: 'confirmation-template',
+  templateUrl: 'confirmation-template.html',
   standalone: true,
   imports: [MatDialogModule, MatButtonModule]
 })
-export class SingleItemConfirmation {}
+export class ConfirmationDialog {
+  title: string;
+  msg: string;
+}
 
 @Component({
-  selector: 'upload-template-confirmation',
-  templateUrl: 'upload-template-confirmation.html',
+  selector: 'error-template',
+  templateUrl: 'error-template.html',
   standalone: true,
   imports: [MatDialogModule, MatButtonModule]
 })
-export class UploadConfirmation {}
-
-@Component({
-  selector: 'single-item-confirmation',
-  templateUrl: 'single-item-confirmation-error.html',
-  standalone: true,
-  imports: [MatDialogModule, MatButtonModule]
-})
-export class SingleItemConfirmationError {}
-
-@Component({
-  selector: 'upload-template-confirmation',
-  templateUrl: 'upload-template-confirmation-error.html',
-  standalone: true,
-  imports: [MatDialogModule, MatButtonModule]
-})
-export class UploadConfirmationError {}
-
-@Component({
-  selector: 'validation-upload-template-confirmation',
-  templateUrl: 'validation-upload-template-confirmation.html',
-  standalone: true,
-  imports: [MatDialogModule, MatButtonModule]
-})
-export class ValidationUploadConfirmation {}
-
-@Component({
-  selector: 'validation-upload-template-confirmation-error',
-  templateUrl: 'validation-upload-template-confirmation-error.html',
-  standalone: true,
-  imports: [MatDialogModule, MatButtonModule]
-})
-export class ValidationUploadConfirmationError {}
+export class ErrorDialog {
+  title: string;
+  msg: string;
+}
