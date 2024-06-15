@@ -26,7 +26,7 @@ export class ProductSelectComponent implements OnInit {
   isDisabled = false;
   autoBatchApproval: any = false;
   curTstMethodVersion: any = false;
-  control: any = false;
+  //control: any = false;
   selected:any;
   selectedTemplate:any;
   selectedSourceLabel:any;
@@ -56,7 +56,7 @@ export class ProductSelectComponent implements OnInit {
       SourceLabel: this.SourceLabel,
       autoBatchApproval: this.autoBatchApproval,
       curTstMethodVersion: this.curTstMethodVersion,
-      control: !this.control,
+      //control: !this.control,
       typeOfWorks: this.typeOfWorks,
       templates: this.templates
     });
@@ -229,10 +229,10 @@ export class ProductSelectComponent implements OnInit {
     // variable passed into view variable (load_boolean)
     this.curTstMethodVersion = !this.curTstMethodVersion;
   }
-  toggleControl(event: { target: { checked: any; }; }) {
+  /*toggleControl(event: { target: { checked: any; }; }) {
     // variable passed into view variable (load_boolean)
     this.control = !this.control;
-  }
+  }*/
   enable() {
     this.isEnabled=true;
   }
