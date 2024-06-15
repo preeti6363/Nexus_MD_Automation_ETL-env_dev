@@ -35,6 +35,8 @@ export class LoginPageComponent implements OnInit {
   public new_post: any;
 
   constructor(public productservice: ProductService, private router: Router, private formBuilder: FormBuilder, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService ,@Inject(DOCUMENT) private document: Document) {
+    console.log('Login page component');
+    this.productservice.logout();
     this.login = this.formBuilder.group({
       username: [{value: '', disabled: false}, Validators.required],
       //password: [{value: '', disabled: false}, Validators.required]
