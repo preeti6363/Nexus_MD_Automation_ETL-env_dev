@@ -8,6 +8,7 @@ import {ActivatedRoute, Router} from '@angular/router';
 import {LiveAnnouncer} from '@angular/cdk/a11y';
 import {AuditTrailService} from '../services/audit-trail.service';
 import {environment} from '../../environments/environment';
+import {ErrorDialog} from '../material-template-single/material-template-single.component';
 
 @Component({
   selector: 'home',
@@ -55,6 +56,12 @@ export class HomeComponent implements OnInit {
             this.productservice.username = this.username;
             this.AuditTrailService.storeOnLocalStorage('username',this.username);
             this.productservice.token = this.productservice.username;
+          }, error => {
+            console.log(error);
+            if (!this.productservice.token) {
+              this.productservice.logout()
+              this.router.navigate(['/'])
+            }
           });
     } else {
       this.loading=true;
