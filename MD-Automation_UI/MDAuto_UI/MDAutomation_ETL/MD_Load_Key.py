@@ -139,7 +139,6 @@ class MD_Load_Key():
         self.login_password = creds.get("login-password")
 
     def _set_connection_mssql(self, creds):
-        print('cred', creds)
         self.server = creds.get('server')
         self.database = creds.get('database')
         self.user_azw = creds.get('user_azw')
@@ -213,7 +212,6 @@ class MD_Load_Key():
             'username': username,
             'password': password,
         }
-        print(conn_prod_creds)
         dsn_tns = cx_Oracle.makedsn(server, port, sid)
         conn_prod = cx_Oracle.connect(user=username, password=password, dsn=dsn_tns, encoding='UTF-8')
         return conn_prod
@@ -226,33 +224,3 @@ class MD_Load_Key():
 
 if __name__ == '__main__':
     pass
-    # key = MD_Load_Key()
-
-    # nx = {
-    #     'server': key.makedsn1_nexus,
-    #     'port': key.makedsn2_nexus,
-    #     'sid': key.makedsn3_nexus,
-    #     'password': key.password_nexus,
-    #     'login_password': key.login_password
-    # }
-    # print(nx)
-    #
-    # print(key.server)
-    # print(key.database)
-    # print(key.user_azw)
-    # print(key.password_azw)
-    # print(key.redirect_url)
-    #
-    # mssql = {
-    #     'server': key.server,
-    #     'database': key.database,
-    #     'user_azw': key.user_azw,
-    #     'password_azw': key.password_azw,
-    #     'redirect_url': key.redirect_url
-    # }
-    # print(mssql)
-    #
-    # # test conn
-    # print(key.conn)
-    # result = 'Connection' in str(key.conn)
-    # print(result)

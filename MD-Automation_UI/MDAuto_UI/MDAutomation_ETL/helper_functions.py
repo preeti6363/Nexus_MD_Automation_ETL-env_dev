@@ -1,6 +1,4 @@
 import tempfile
-
-import cx_Oracle
 import numpy as np
 import pandas as pd
 import pickle
@@ -9,35 +7,23 @@ import sys
 import io
 import os
 from datetime import datetime
-# from .Site_Info import Site_Info
+
 import sqlalchemy as sa
-from sqlalchemy import exc
-from sqlalchemy import create_engine
-# from .MD_Load_Key import MD_Load_Key
-# from MDAutomation_ETL import Site_Info, MD_Load_Key
 from collections import Counter
 from fuzzywuzzy import process
 from fuzzywuzzy import fuzz
 import uuid
 from pathlib import Path
-import requests
 from io import BytesIO, StringIO
 import itertools
 from MDAutomation_ETL.Extraction_Verification import Extraction_Verification
-# from MDAutomation_ETL.Testing import Testing
 from MDAutomation_ETL.Site_Info import Site_Info
 from MDAutomation_ETL.MD_Load_Key import MD_Load_Key
 import requests
-from azure.storage.blob import BlobServiceClient, BlobClient, generate_blob_sas, BlobSasPermissions
-from azure.identity import DefaultAzureCredential
-from azure.storage.blob import BlobServiceClient, BlobClient, ContentSettings
+from azure.storage.blob import BlobServiceClient
 
 site_info = Site_Info()
-key = MD_Load_Key()  # add to security and path
-
-# site_info = Site_Info.Site_Info()
-# key = MD_Load_Key.MD_Load_Key()
-# test = Testing(help, key)
+key = MD_Load_Key()
 ev = Extraction_Verification(help, site_info, key)
 
 
@@ -64,14 +50,6 @@ class helper_functions:
             return (product_gcas + "_Common_STAB_" + sitecode)
         else:
             return (product_gcas + "_Common_All_" + sitecode)
-
-    def TEKO_datatype(self, dtype):
-        if dtype == 'Numeric':
-            return 'N'
-        elif dtype == 'Reference':
-            return 'V'
-        else:
-            return dtype
 
     def spec_operators(self, target, low, up):
         '''
@@ -176,32 +154,9 @@ class helper_functions:
         else:
             return
 
-    def supplierID(self, description, tm_name, char):
-        if description == 'SUPPLIER RESULTS':
-            id = tm_name + ' ' + char
-            return id
-        else:
-            id = tm_name + ' ' + description
-            return id
-
-    # Not currently being used
-    def sourceLabel_help(self, Label, isVendor, isMicro):
-        if isVendor == True:
-            return 'Vendor Data'
-        elif isMicro == True:
-            return 'Micro'
-        else:
-            return Label
-
-    def numberIso(self, inputColumn):
-        return re.sub('[^0-9]', '', inputColumn)
-
-    def datetime(self):
-        return datetime.now().strftime(" %m_%d %H_%M_%S")
-
     def excel(self, table, tag, extension='csv'):
         # TO AZURE STORAGE
-        #print(f'Creating in-memory file with extension {extension}...')
+        # print(f'Creating in-memory file with extension {extension}...')
         csv_buffer = StringIO()
         if extension == 'csv':
             table.to_csv(csv_buffer)
@@ -209,16 +164,14 @@ class helper_functions:
             table.to_excel(csv_buffer, encoding='utf-8')
         container_name = key.az_path
         blob_name = f"{tag}{datetime.now().strftime('%m_%d_%H_%M_%S')}.{extension}"
-        #print(f'Fetching blob {blob_name} from container {container_name} to update it...')
+        # print(f'Fetching blob {blob_name} from container {container_name} to update it...')
         account_url = f'https://{key.sa_account}.blob.core.windows.net'
         blob_service_client = BlobServiceClient(account_url=account_url,
-                                                credential={"account_name": key.sa_account, "account_key": key.sa_account_key})
+                                                credential={"account_name": key.sa_account,
+                                                            "account_key": key.sa_account_key})
         blob_client = blob_service_client.get_blob_client(container=container_name, blob=blob_name)
-        csv_buffer.seek(0)  # Rewind the buffer
-        #print('Appending...')
+        csv_buffer.seek(0)
         blob_client.upload_blob(csv_buffer.getvalue(), overwrite=True)
-        #print('Done.')
-        # table.to_csv(key.path + tag + datetime.now().strftime(" %m_%d %H_%M_%S") + '.csv')
 
     def create_review_file(self, pv_frame, prod_frame, tm_frame, new_arr, spec_frame_new_arr,
                            sampling_plan_frame_new_arr):
@@ -234,10 +187,8 @@ class helper_functions:
                      how='left').to_excel(writer, sheet_name='Test Method')
             spec_frame_new_arr.to_excel(writer, sheet_name='Specification')
             sampling_plan_frame_new_arr.to_excel(writer, sheet_name='Sampling Plan')
-        #pv_spec_ce.to_csv('C:\Cycle6\dev_setting\ppv_spec_ce.csv')
         self.upload_review_file_to_azure_blob_with_sas(temp_dir, file_name)
 
-    # Write CSV files to PG SharePoint drive and also add path in md_load_key file.
     def excel_PGDir(self, table, tag):
         # TO AZURE STORAGE
         csv_buffer = StringIO()
@@ -246,23 +197,13 @@ class helper_functions:
         blob_name = f"{tag}{datetime.now().strftime('%m_%d_%H_%M_%S')}.csv"
         account_url = f'https://{key.sa_account}.blob.core.windows.net'
         blob_service_client = BlobServiceClient(account_url=account_url,
-                                                credential={"account_name": key.sa_account, "account_key": key.sa_account_key})
+                                                credential={"account_name": key.sa_account,
+                                                            "account_key": key.sa_account_key})
         blob_client = blob_service_client.get_blob_client(container=container_name, blob=blob_name)
         csv_buffer.seek(0)  # Rewind the buffer
         blob_client.upload_blob(csv_buffer.getvalue(), overwrite=True)
 
         # table.to_csv(key.pg_output_dir + tag + datetime.now().strftime(" %m_%d %H_%M_%S") + '.csv')
-
-    # USED IN SQL MERGE TO REFORMAT VERSIONS
-    def version_formatter(self, version_in):
-        # if it ends with .0 remove the .0
-        if version_in[-2:] == '.0':
-            version_in = version_in[0:len(version_in) - 2]
-        # remove periods
-        version_in = version_in.replace('.', '')
-        # add zeros to beginning
-        version_in = version_in.zfill(3)
-        return version_in
 
     # TITLE CASE FUNCITONS
     def containsDigit(self, word):
@@ -316,7 +257,7 @@ class helper_functions:
     def tm_comp_naming(self, tm_origin, test_method_specifics, other_tm_num, characteristic, bap_sap_description,
                        characteristic_specifics, is_id):
         # account for test methods that have an other_tm_num in test method specifics
-        print('characteristic type' ,characteristic)
+        print('characteristic type', characteristic)
         if characteristic.lower() not in site_info.characteristic_list:
             name = self.origin_number_combo(tm_origin, other_tm_num, test_method_specifics,
                                             is_id) + ' ' + characteristic
@@ -379,22 +320,6 @@ class helper_functions:
         else:
             return characteristic + ' ' + characteristic_specifics
 
-    # INTELLIGENT TRIMMING FUNCTIONS
-    def abbreviator(self, replacement_arr, new_arr_input):  # this is presently unused
-        new_arr_in = new_arr_input.copy()
-        for i in range(0, len(replacement_arr)):
-            new_arr_in['BAT_SAP_DESCRIPTION'] = new_arr_in['BAT_SAP_DESCRIPTION'].str.replace(replacement_arr[i][0],
-                                                                                              replacement_arr[i][1])
-            new_arr_in['BAP_SAP_DESCRIPTION'] = new_arr_in['BAP_SAP_DESCRIPTION'].str.replace(replacement_arr[i][0],
-                                                                                              replacement_arr[i][1])
-            new_arr_in['BAT_DESCRIPTION'] = new_arr_in['BAT_DESCRIPTION'].str.replace(replacement_arr[i][0],
-                                                                                      replacement_arr[i][1])
-            new_arr_in['BAP_DESCRIPTION'] = new_arr_in['BAP_DESCRIPTION'].str.replace(replacement_arr[i][0],
-                                                                                      replacement_arr[i][1])
-            new_arr_in['S_CHARACTERISTIC'] = new_arr_in['S_CHARACTERISTIC'].str.replace(replacement_arr[i][0],
-                                                                                        replacement_arr[i][1])
-        return new_arr_in
-
     def column_abbreviator(self, replacement_arr, col_input, target_length):
         col_in = col_input.copy()
         col_in_short = col_in[col_in.str.len() <= target_length]  # divides column so as to only abbreviate long columns
@@ -403,25 +328,6 @@ class helper_functions:
             col_in_long = col_in_long.str.replace(replacement_arr.iloc[i]['Original'],
                                                   replacement_arr.iloc[i]['New'])  # applies abbreviations
         return pd.concat([col_in_short, col_in_long])
-
-    def wordFrequencies(self, target_series, max_cell_len, min_word_freq, min_word_len):
-        target_series = target_series[target_series.str.len() > max_cell_len]  # filters out short descriptions
-        wordList = sum(target_series.str.split().tolist(), [])
-        wordFreq = [wordList.count(w) for w in wordList]
-        wordDict = dict(list(zip(wordList, wordFreq)))  # joins frequencies with distinct words
-        wordDict = {key: val for key, val in wordDict.items() if val >= min_word_freq}  # filters out rare words
-        wordDict = {key: val for key, val in wordDict.items() if len(key) >= min_word_len}  # filters out short words
-        wordDict = [(wordDict[key], key) for key in wordDict]  # converts dictionary to array
-        wordDict.sort()
-        wordDict.reverse()
-        return wordDict
-
-    def trimming_report(self, length, new_arr_in):
-        print('Cells over ' + str(length) + ' characters \n')
-        print('BAP_SAP ', sum(new_arr_in['BAP_SAP_DESCRIPTION'].str.len() > length), ' / ', len(new_arr_in))
-        print('BAT_SAP ', sum(new_arr_in['BAT_SAP_DESCRIPTION'].str.len() > length), ' / ', len(new_arr_in))
-        print('BAP     ', sum(new_arr_in['BAP_DESCRIPTION'].str.len() > length), ' / ', len(new_arr_in))
-        print('BAT     ', sum(new_arr_in['BAT_DESCRIPTION'].str.len() > length), ' / ', len(new_arr_in))
 
     # applies abbreviations sequenitally and stops once the length threshold has been satisfied
     def column_abbreviator_driver(self, replacement_arr, col_input, target_length):
@@ -687,7 +593,8 @@ class helper_functions:
         print('Downloading blob')
         account_url = f'https://{key.sa_account}.blob.core.windows.net'
         blob_service_client = BlobServiceClient(account_url=account_url,
-                                                credential={"account_name": key.sa_account, "account_key": key.sa_account_key})
+                                                credential={"account_name": key.sa_account,
+                                                            "account_key": key.sa_account_key})
         blob_client = blob_service_client.get_blob_client(container=container_name, blob=blob_name)
         blob_data = blob_client.download_blob()
         print('Converting to df')
@@ -701,12 +608,6 @@ class helper_functions:
         # excel_df = pd.read_csv(input_filename, encoding='latin-1')
         return excel_df
 
-    def read_excel_file(self):
-        # TO AZURE STORAGE
-        # DEAD CODE
-        excel_df = pd.read_excel(key.cDrive, engine="openpyxl")
-        return excel_df
-
     def read_excel_tab(self, input_filename, tab_name):
         # TO AZURE STORAGE
         print('Extracting entities from', input_filename)
@@ -716,7 +617,8 @@ class helper_functions:
         print('Downloading blob')
         account_url = f'https://{key.sa_account}.blob.core.windows.net'
         blob_service_client = BlobServiceClient(account_url=account_url,
-                                                credential={"account_name": key.sa_account, "account_key": key.sa_account_key})
+                                                credential={"account_name": key.sa_account,
+                                                            "account_key": key.sa_account_key})
         blob_client = blob_service_client.get_blob_client(container=container_name, blob=blob_name)
         blob_data = blob_client.download_blob()
         print('Converting to df')
@@ -727,40 +629,6 @@ class helper_functions:
         excel_df = pd.read_excel(blob_stream, sheet_name=tab_name, skiprows=[1])
         excel_df = excel_df.fillna('')
         return excel_df
-
-    def clean_read_excel(self, input_frame, unique_database_keys):
-        # cast columns from excel read file to mactch data types on source dataframe
-        # All columns to string except columns index1 and isVenforMethod
-        input_frame = input_frame.astype(str)
-        input_frame["index1"] = input_frame["index1"].str.replace('.0', '')
-        input_frame["index1"] = self.cast_to_int(input_frame["index1"])
-        input_frame["isVendorMethod"] = input_frame["isVendorMethod"].astype(bool)
-        input_frame["isInternalMethod"] = input_frame["isInternalMethod"].astype(bool)
-        if unique_database_keys[0] != 'PGJoinIndex':
-            input_frame['JoinIndex'] = input_frame['JoinIndex'].astype(np.float64)
-        return input_frame
-
-    def create_micro_columns(self, new_arr):
-        # ASSIGN MICRO METHODS
-        # checks for micro or mct in test method id fields used for source label assignment
-        new_arr['MockTMName'] = (new_arr['S_CHARACTERISTIC'] + ' ' + new_arr['TEST_METHOD_ORIGIN'] + ' ' + new_arr[
-            'S_OTHER_TEST_METHOD_NUMBER'] + ' ' + new_arr['BAP_SAP_DESCRIPTION'] + ' ' + new_arr[
-                                     'BAT_SAP_DESCRIPTION']).fillna('')
-        new_arr.loc[new_arr['MockTMName'].str.lower().str.contains('mct|micro', regex=True), 'isMicroMethod'] = True
-        new_arr['isMicroMethod'] = new_arr['isMicroMethod'].fillna(False)
-        new_arr = new_arr.drop(['MockTMName'], axis=1)
-
-        return new_arr
-
-    def print_dataframe_info(self, dframe, dframe_name='n-a'):
-        # TO AZURE STORAGE
-        # DEAD CODE
-        buffer = io.StringIO()
-        dframe.info(verbose=True, buf=buffer)
-        s = buffer.getvalue()
-        with open((key.path + "df_" + dframe_name + "_info_" + datetime.now().strftime(" %m_%d %H_%M_%S.%f")[
-                                                               :-3] + ".txt"), "w", encoding="utf-8") as f:
-            f.write(s)
 
     def cleanup_dataframe(self, dframe):
         # Remove duplicates from dataframes
@@ -837,24 +705,6 @@ class helper_functions:
                        ._append(df.loc[lens == 0, idx_cols]).fillna(fill_value) \
                        .loc[:, df.columns]
 
-    # Inner merge on two columns containing Regex
-    def inner_merge_regex(self, df1, df2, left_on, right_on):
-        # left on should have the regex characters
-        # find indicies where regex matches
-        idx = [(i, j) for i, r in enumerate(df1[left_on]) for j, v in enumerate(df2[right_on]) if
-               re.match(r.lower().strip().replace('(', '').replace(')', ''),
-                        v.lower().strip().replace('(', '').replace(')', ''), re.IGNORECASE)]
-        # check for no matches
-        if len(idx) == 0:
-            # return empty data frame
-            return pd.DataFrame(columns=df1.columns._append(df2.columns))
-        # unpack tuple
-        df1_idx, df2_idx = zip(*idx)
-        # reset index and join dataframes
-        t = df1.iloc[list(df1_idx)].reset_index(drop=True)
-        t1 = df2.iloc[list(df2_idx)].reset_index(drop=True)
-        return pd.concat([t, t1], axis=1)  # Inner merge on two columns containing Regex
-
     def has_list(self, x):
         return any(isinstance(i, list) for i in x)
 
@@ -872,38 +722,6 @@ class helper_functions:
         # drop duplicates
         dataframe = dataframe.drop_duplicates(subset=dataframe.columns.difference(list_columns))
         return dataframe
-
-    def secondary_keys_main(self, param_match, unique_source_keys, unique_database_keys, database_match_name,
-                            keyword_list_column):
-
-        # example database keys = comp join index, modelIndex
-        # example unique source keys = join index, join key
-        # example database match name = workitemid
-        # example keyword list column = workitemdescarray, tm_id_array
-
-        # SECONDARY KEY MATCHING SCRIPT
-        # FIND SINGLE MATCHES
-        single_param_match_frame, multiple_param_match_frame = self.single_match_finder(param_match, unique_source_keys,
-                                                                                        database_match_name)
-
-        # checks if any multiple matches were found
-        if len(multiple_param_match_frame) > 0:
-            # PREPARE SECONDARY KEY PRIORITIZATION
-            sec_key_match_frame = self.secondary_keys_prepper(multiple_param_match_frame, keyword_list_column)
-            # PERFORM SECONDARY KEY PRIORITIZATION
-            sec_key_match_frame = self.secondary_keys_matcher(sec_key_match_frame, unique_database_keys,
-                                                              unique_source_keys)
-            # FIND SINGLE MATCHES
-            single_sec_key_match_frame, multiple_sec_key_match_frame = self.single_match_finder(sec_key_match_frame,
-                                                                                                unique_source_keys,
-                                                                                                database_match_name)
-            # Establish First Two output Frames
-            single_match_frame = pd.concat([single_sec_key_match_frame, single_param_match_frame])
-            multiple_match_frame = multiple_sec_key_match_frame.copy()
-            return single_match_frame, multiple_match_frame, sec_key_match_frame
-        else:
-            # returns single match and two empty dataframes
-            return single_param_match_frame, multiple_param_match_frame, multiple_param_match_frame
 
     def secondary_keys_matcher(self, multiple_match_frame, source_unique_cols, model_unique_cols):
         # This function takes muliple matches and returns those that either match on the most words or highest priority words, in that order
@@ -964,13 +782,6 @@ class helper_functions:
                      x['ID_Info'].strip().replace('(', '').replace(')', ''), re.IGNORECASE)), axis=1)
 
         return multiple_match_frame
-
-    def param_preferencer(self, multiple_match_frame, database_match_name):
-        # chooses from multiple matches, which ones can be prioritized because they contain a parameter match
-        # find rows that match on param
-        matched_on_params = self.param_matcher(multiple_match_frame)
-        single, multiple = self.generic_preferencer(multiple_match_frame, matched_on_params, database_match_name)
-        return single, multiple
 
     def generic_preferencer(self, input_frame, matched_frame, database_match_name):
         # takes an input dataframe "input_frame" that contains ALL multiple match rows to be considered
@@ -1072,29 +883,6 @@ class helper_functions:
 
         return param_match
 
-    def prepare_for_manual_intervention(self, single, unique_source_keys, unique_database_keys, database_match_name):
-        # database match name should be WORKITEMID as strings
-        # unique source keys = join index join key
-        # unique database keys = compjoinindex compjoin key  OR index1, S_GCAS @matt
-
-        # Seperate rows that are reportable parameters
-        # parameter match a characterisitic
-
-        # DISCERN PARAM MATCH ROWS
-        # check for param matches to determine how you treat the data
-        param_match = self.param_matcher(single)
-        # add those rows that only had one option for a param match
-        param_match = self.single_option_param_adder(single, param_match, unique_source_keys, unique_database_keys,
-                                                     database_match_name)
-        # find rows where one test method has multiple PCI's that match the PARAMID
-        param_match, multi_param_match = self.multi_param_match_finder(param_match, database_match_name)
-        # DISCERN PARAM PARTNERS and NON MATCHES
-        # it is understood that multi_partners are not used in this functions
-        partners, non_param_matches, multi_partners = self.partners_finder(single, param_match, multi_param_match,
-                                                                           unique_source_keys, unique_database_keys)
-
-        return param_match, partners, non_param_matches, multi_param_match
-
     def manage_column_ordering(self, input_frame, test_method_identifier):
         # formats the output for testing to be palateable
         col_order = ['EDIT Method Match Choice', 'VIEW ' + test_method_identifier, 'VIEW Workitem ID',
@@ -1111,48 +899,6 @@ class helper_functions:
         input_frame = input_frame.drop_duplicates(subset=match_columns)
         return input_frame
 
-    def output_manual_intervention(self, single, multiple, non_param_matches, multi_param_match, match_columns,
-                                   test_method_identifier, method_type):
-        # formats and writes the excel file outputs in such a way that the data is easily read and decisions are made
-        # this is the frame that is single matches but we're not sure which parameter is the reportable one
-        param_descision_frame = non_param_matches._append(multi_param_match)
-
-        # Order specific columns first that will be useful for offshore matching
-        single = self.manage_column_ordering(single, test_method_identifier)
-        multiple = self.manage_column_ordering(multiple, test_method_identifier)
-        param_descision_frame = self.manage_column_ordering(param_descision_frame, test_method_identifier)
-
-        single = self.manage_duplicated_info(single, match_columns)
-        multiple = self.manage_duplicated_info(multiple, match_columns)
-        param_descision_frame = self.manage_duplicated_info(param_descision_frame, match_columns)
-
-        # Create Excel Files to be edited manually
-        self.excel(single, method_type + '_single_matches_FOR_INTERVENTION')
-        self.excel(multiple, method_type + '_multiple_matches_FOR_INTERVENTION')
-        self.excel(param_descision_frame, method_type + '_param_decisions_FOR_INTERVENTION')
-
-    def add_missing_duplicates_from_manual(self, manual_input, original_input, match_columns):
-        manual_input = manual_input[manual_input['EDIT Method Match Choice'] == 'Y']
-        # tried this but duplicate axis problems occureed, the merge should do the trick
-        # output = original_input[original_input[unique_fields].isin(manual_input[unique_fields]).sum(axis = 1) == len(unique_fields)]
-        output = pd.merge(original_input, manual_input[match_columns])
-        return output
-
-    # ---------------------------------------------------------------------------
-    # DESCRIPTION: To properly assign display formats and transform rules
-    #              (applies to create_display_format and create_transform_rule below)
-    # INPUTS:
-    #     staging_df - the frame that is being loaded into labvantage (specparamitems, paramlistitem)
-    #     intermediate_df - the frame that was created by the transformation sections of the tool
-    # OUTPUTS:
-    #     staging_df - now with transform rules / displayformat added
-    # NOTES: The logic for assigning these two fields should be identical any changes to one should be reflected in the other
-    # REVISION HISTORY
-    # Name            Date         Reason                                   Github Commit
-    # Patrick Bray    09/10/2020  Created
-    # Patrick Bray    10/12/2020  missing transform rules from model        implement display format improvement
-    # Patrick Bray    10/14/2020  resolved error casting decimal place as int  cast decimal place as int
-    # ---------------------------------------------------------------------------
     def create_display_format(self, staging_df, intermediate_df):
         # Ensure that the dislayformat comes from the decimal place field, unless the method is matched to a model (suggested or approved)
         staging_df['zero_series'] = '0'
@@ -1260,67 +1006,6 @@ class helper_functions:
         pd_series.loc[pd_series != ''] = pd_series[pd_series != ''].astype(int)
         return pd_series
 
-    def load_checker(self):
-        # DESCRIPTION: manages input from user detecting a requested load
-        # INPUTS:
-        #     none
-        # OUTPUTS:
-        #     load_boolean - boolean variable, True if Loading, False if not
-        # NOTES: <any caveats to running of this script>
-        # REVISION HISTORY
-        # Name            Date         Reason    Github Commit
-        # Matt Stoddard                 created
-        # ---------------------------------------------------------------------------
-
-        load_check = True
-        while load_check:
-            load_choice = input("Do you want to load data to NEXUS? (Y/N): ")
-
-            if (load_choice == 'Y') | (load_choice == 'y'):
-
-                confirm = input(
-                    "ALL DATA WILL BE LOADED TO NEXUS after transformation. Proceed? (Y/N): ")
-
-                if (confirm == 'Y') | (confirm == 'y'):
-                    load_boolean = True
-                    load_check = False
-                    print("Proceeding WITH Data Load")
-                elif (confirm == 'N') | (confirm == 'n'):
-                    load_boolean = False
-                    load_check = False
-                    print("Running Tool WITHOUT Data Load")
-
-            elif (load_choice == 'N') | (load_choice == 'n'):
-                load_boolean = False
-                load_check = False
-                print("Running Tool WITHOUT Data Load")
-        return load_boolean
-
-    def point_to_environment(self, key):
-        # DESCRIPTION: aligns the destination credentials in md load key by user request
-        # INPUTS:
-        #     key - instance of MD Load Key Class
-        # OUTPUTS:
-        #     key - instance of MD Load Key Class with dest_cred variable possibly redefined
-        # REVISION HISTORY
-        # Name            Date         Reason              Github Commit
-        # Patrick Bray   12/4/2020     Created             Add Environment Pointing Capabilities, new MD_Load_Key Required
-        # ---------------------------------------------------------------------------
-        loop_check = True
-        while loop_check == True:
-            load_choice = input(
-                "To which environment would you like to load?\n Type 'n' for MD Release, 'm' for MD Prod Stage: ")
-            if load_choice.lower() == 'n':
-                loop_check = False
-                # Reset connections in Key file
-                key.ref_cred = key.mdr
-            elif load_choice.lower() == 'm':
-                key.ref_cred = key.mdps
-                loop_check = False
-            else:
-                print('Invalid Input\n')
-        return key
-
     def fuzzy_merge(self, df_1, df_2, key1, key2, threshold=90, limit=2):
         # DESCRIPTION: performs inner merge based on string similarities between two fields accross two dataframes
         # INPUTS:
@@ -1367,7 +1052,7 @@ class helper_functions:
             print('WARNING: Returning Empty String for SQL query IN')
             return ''
         # remove duplicates
-        #series = series.drop_duplicates()
+        # series = series.drop_duplicates()
         if are_strings:
             # add quotes
             series = "'" + series + "'"
@@ -1376,16 +1061,6 @@ class helper_functions:
         # convert to string
         id_str = series.str.cat(sep=sep)
         return id_str
-
-    def generate_unique_order_sql_string(self, series):
-        num = len(series)
-        # series = [series]
-        order_condition = ""
-        for (i, j) in itertools.zip_longest(series, range(0, num)):
-            t = f"""'{i}', {j} ,"""
-            order_condition = order_condition + t
-        condition = order_condition.rstrip(',')
-        return condition
 
     def match_best_keys(self, df, key1, key2, by):
         '''
@@ -1438,7 +1113,6 @@ class helper_functions:
             i += num
         return new_list
 
-    # S_QCMETHOD - API
     def qcmethod_addSDI_api_call(self, workitem_list, key_qcmethod_addsdi):
         '''
         AddSDI API call to create required format to process API POST requests
@@ -1581,7 +1255,6 @@ class helper_functions:
             nested_dict.append(dict(zip(key_col_changeLog, nested_list[i])))
         return nested_dict
 
-    # S_SAMPLINGPLAN TABLE API
     def samplingplan_addSDI_api_call(self, samplingplan_list, key_samplingplan_addsdi):
         '''
         AddSDI API call to create required format to process API POST requests
@@ -1782,45 +1455,6 @@ class helper_functions:
             nested_dict_addsdispec.append(dict(zip(key_productvariant_addsdispec, nested_val_addsdispec[i])))
         return nested_dict_addsdispec
 
-    def prodvariant_editSDISpec_api_call(self, prodvariantid_list, prodvariant_list, key_productvariant_addsdispec):
-        '''
-        AddSDISpec  API call to create additional spec in product variant
-        '''
-        list_val = []
-
-        for i in prodvariantid_list:
-            list_val.append('LV_ProdVariant')
-            list_val.append(i)
-            list_val.append(self.getscid(prodvariant_list))
-            list_val.append('Y')
-            list_val.append('C')
-            list_val.append('N')
-        num = len(key_productvariant_addsdispec)
-        nested_val_addsdispec = self.create_nested_lst(list_val, num)
-        nested_dict_addsdispec = []
-        for i in range(len(nested_val_addsdispec)):
-            nested_dict_addsdispec.append(dict(zip(key_productvariant_addsdispec, nested_val_addsdispec[i])))
-
-        return nested_dict_addsdispec
-
-    # Load a tm_frame via a csv before the spec is built
-    def tm_frame_selection(self, tm_frame):
-        # TO AZURE STORAGE
-        # DEAD CODE
-        '''
-        this method will choose tm_frame from input path if it exits with name tm_frame_template
-        '''
-        file_path = Path(self.key.input_path + 'tm_frame_template' + '.csv')
-        if file_path.is_file():
-            tm_frame = self.help.read_excel(key.input_path + 'tm_frame_template' + '.csv')
-            print('*** Choosen tm_frame template file ***')
-            return tm_frame.fillna('')
-        else:
-            print('*** tm_frame without change ***')
-            return tm_frame
-
-    # Parameter List API Load
-    # Paramlist, paramlistitem, param, paramlimits
     # paramlist TABLE API
     def paramlist_addSDI_api_call(self, paramlist_list, key_paramlist_addsdi):
         '''
@@ -2089,31 +1723,6 @@ class helper_functions:
             nested_dict.append(dict(zip(key_col_changeLog, nested_list[i])))
         return nested_dict
 
-    def tm_frame_casting(self, tm_frame):
-        tm_frame['TestMethodVersionID'] = tm_frame['TestMethodVersionID'].astype(int)
-        tm_frame['Department'] = tm_frame['Department'].astype(str)
-        tm_frame['ParamListVersionID'] = tm_frame['ParamListVersionID'].astype(int)
-        tm_frame['ParamSequence'] = tm_frame['ParamSequence'].astype(int)
-        return tm_frame
-
-    # def data_pull_multiple_fp(self, gcas_str, site_code_str, gcasversion_str, fptype_str):
-    #     print('data pull from helper')
-    #     new_arr_list = []
-    #     df_componentEquivalents_list = []
-    #     # iterates over 3 lists and till all are exhausted
-    #     for (a, b, c, d) in itertools.zip_longest(gcas_str, site_code_str, gcasversion_str, fptype_str):
-    #         print(a, b, c, d)
-    #         new_arr_new, units_dict_new, df_componentEquivalents_new = ev.data_pull(a, b, c, d, help, site_info,
-    #                                                                                 key)
-    #         new_arr_list.append(new_arr_new)
-    #         df_componentEquivalents_list.append(df_componentEquivalents_new)
-    #     final_new_arr = pd.concat(new_arr_list)
-    #     final_df_CE = pd.concat(df_componentEquivalents_list)
-    #     return final_new_arr, final_df_CE, units_dict_new
-
-    # Test Method API Load
-    # workitem, workitemitem
-    # workitem TABLE API
     def workitem_addSDI_api_call(self, workitem_list, key_workitem_addsdi):
         '''
         AddSDI API call to create required format to process API POST requests
@@ -2277,9 +1886,6 @@ class helper_functions:
 
         return nested_dict
 
-    # Specification API Load
-    # spec, speclimittype, specparamitems, specrule
-    # spec TABLE API
     def spec_addSDI_api_call(self, spec_list, key_spec_addsdi):
         '''
         AddSDI API call to create required format to process API POST requests
@@ -2451,18 +2057,6 @@ class helper_functions:
 
         return nested_dict
 
-    # Takes changerequest longdescription as input and returns CategoryID trimmed to 40 characters
-    def changerequest_input(self):
-        loop_check = True
-        while loop_check == True:
-            cr_desc = input("Enter Change Request Description: ")
-            if len(cr_desc) > 255:
-                print('Maximum character should be 255')
-            else:
-                loop_check = False
-        categoryid = cr_desc[0:40]
-        return categoryid, cr_desc
-
     # Categoryitem TABLE API
     def prodvariant_addCategoryItem_api_call(self, categoryid, prodvariantid_list, key_prodvariant_addcategoryitem):
         '''
@@ -2590,7 +2184,7 @@ class helper_functions:
                 finished_data.append(data)
 
         return finished_data
-#merge
+
     def get_PRODUCTIONSITEADDRESSID(self, new_arr, finished_product_list):
         id = []
         if finished_product_list != []:
@@ -2601,7 +2195,7 @@ class helper_functions:
             fp_code = new_arr['FP_SITECODE'].drop_duplicates()
             id.append(fp_code)
         return pd.DataFrame(id).reset_index(drop=True)
-#merge
+
     def get_version(self, version, finished_product_list):
         id = []
         if finished_product_list != []:
@@ -2611,18 +2205,6 @@ class helper_functions:
         else:
             version = version.drop_duplicates()
             id.append(version)
-        return pd.DataFrame(id).reset_index(drop=True)
-
-#tocheck
-    def get_U_PROCESSNUM(self, new_arr, finished_product_list):
-        id = []
-        if finished_product_list != []:
-            for fp in finished_product_list:
-                gcas_code = new_arr['S_GCAS'].drop_duplicates()
-                id.append(gcas_code)
-        else:
-            gcas_code = new_arr['S_GCAS'].drop_duplicates()
-            id.append(gcas_code)
         return pd.DataFrame(id).reset_index(drop=True)
 
     def get_product_id(self, new_arr, product_data, finished_product_list, product_api_call_list):
@@ -2652,14 +2234,13 @@ class helper_functions:
                 return list, pd_list
             else:
                 return new_arr['S_GCAS'], new_arr['S_GCAS'] + ' Common ' + new_arr['FP_SITECODE']
-#merge
+
     def get_prodvariant_type(self, new_arr, finished_product_list):
         if finished_product_list != []:
             return [x['PRODVARIANTTYPE'] for x in finished_product_list if type(x) == dict]
         else:
             return new_arr.apply(lambda x: self.rawmats(x['BAP_SAP_TYPE']), axis=1)
 
-#remain
     def get_product_list(self, result, finished_product_list):
         if finished_product_list != []:
             return [x['S_PRODUCTID'] for x in finished_product_list if type(x) == dict]
@@ -2667,7 +2248,6 @@ class helper_functions:
         else:
             return [x['U_REFERENCEKEY'] for x in result if type(x) == dict]
 
-#to implement
     def get_product_metadata(self, new_arr, finished_product_list, version):
         id = []
         productionsiteadd_id = []
@@ -2761,16 +2341,8 @@ class helper_functions:
         return pd.DataFrame(id).reset_index(drop=True)
 
     def sql_query_utility(self, sql):
-        # accepts a string to use as query from md_automation
-        # dsn_tns = cx_Oracle.makedsn(self.key.ref_cred.makedsn1, self.key.ref_cred.makedsn2,
-        #                             self.key.ref_cred.makedsn3)
-        # pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
-        # conn = pool.acquire(user=self.key.ref_cred.user, password=self.key.ref_cred.password)
-        #'oracle://' + self.user + ':' + self.password + '@' + self.makedsn1 + ':' + self.makedsn2 + '/' + self.makedsn3
-        oracle_db = sa.create_engine('oracle://' + self.key.ref_cred.user + ':' + self.key.ref_cred.password + '@' + self.key.ref_cred.makedsn1 + ':' + self.key.ref_cred.makedsn2 + '/' + self.key.ref_cred.makedsn3)
-        # engine = sa.create_engine("oracle+cx_oracle://usr:pswd@localhost/?service_name=orclpdb1",
-        #                                   arraysize=1000)
-
+        oracle_db = sa.create_engine(
+            'oracle://' + self.key.ref_cred.user + ':' + self.key.ref_cred.password + '@' + self.key.ref_cred.makedsn1 + ':' + self.key.ref_cred.makedsn2 + '/' + self.key.ref_cred.makedsn3)
         conn = oracle_db.connect()
         df = pd.read_sql(sql, con=conn)
         df.columns = df.columns.str.upper()
@@ -2782,7 +2354,7 @@ class helper_functions:
         id = []
         ver = []
         if id_var.empty:
-            id.append('1')  ,ver.append('P')
+            id.append('1'), ver.append('P')
         else:
 
             if 'SAMPLINGPLANVERSIONID' in id_var.columns:
@@ -2794,14 +2366,12 @@ class helper_functions:
                 VERSIONSTATUS = id_var['SPEC_VERSIONSTATUS']
 
             for pd_id, pd_ve in itertools.zip_longest(VERSIONID, VERSIONSTATUS):
-                # for pd_id, pd_ve in itertools.zip_longest(prod_id_var['PRODUCTVERSIONID'], prod_id_var['VERSIONSTATUS']):
                 if pd_ve == 'P':
-                    id.append(pd_id) ,ver.append('P')
+                    id.append(pd_id), ver.append('P')
                 elif pd_ve == 'C':
-                    id.append(pd_id)  ,ver.append('C')
+                    id.append(pd_id), ver.append('C')
                 else:
                     data = int(pd_id) + 1
                     data = str(data)
-                    id.append(data) ,ver.append('P')
-        return pd.DataFrame(id).reset_index(drop=True) , pd.DataFrame(ver).reset_index(drop=True)
-
+                    id.append(data), ver.append('P')
+        return pd.DataFrame(id).reset_index(drop=True), pd.DataFrame(ver).reset_index(drop=True)

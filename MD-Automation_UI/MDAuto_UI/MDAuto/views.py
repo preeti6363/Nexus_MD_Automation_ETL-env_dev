@@ -13,11 +13,11 @@ from urllib.parse import unquote
 pd.options.mode.chained_assignment = None
 from django.http import JsonResponse
 from MDAutomation_ETL import (Config_FPM, Extraction_Verification, helper_functions, Prod_Load_Staging, MD_Load_Key,
-                                 Specification_Transformation, Spec_Load_Staging, SamplingPlan_Transformation,
-                                 SP_Load_Staging, Category_Load_Staging)
+                              Specification_Transformation, Spec_Load_Staging, SamplingPlan_Transformation,
+                              SP_Load_Staging, Category_Load_Staging)
 from MDAutomation_ETL import (Site_Info, TestMethod_Transformation, TM_Load_Staging,
-                                 Matching_Engine,
-                                 TM_Template_Verification, TM_Template_Transformation, API_Load)
+                              Matching_Engine,
+                              TM_Template_Verification, TM_Template_Transformation, API_Load)
 from django.views.decorators.csrf import csrf_exempt
 import json
 import logging
@@ -29,7 +29,6 @@ from .utils import store_data, store_data_append
 from django_pandas.io import read_frame
 from datetime import datetime
 
-# Instantiate Base Classes
 key = MD_Load_Key.MD_Load_Key()
 help = helper_functions.helper_functions()
 logger = logging.getLogger()
@@ -98,6 +97,7 @@ class MDAutoPostViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
 
+
 @csrf_exempt
 def loginapi(request):
     try:
@@ -132,7 +132,6 @@ def retaintemplate(request):
         print('response_data:', response_data)
     return response
 
-
 @csrf_exempt
 def homepage(request):
     data = request.body.decode('UTF-8')
@@ -141,11 +140,8 @@ def homepage(request):
 
     saml_data = base64.b64decode(data).decode(('UTF-8'))
     saml_xml = f'''{saml_data}'''
-    # Parse the XML
     root = etree.fromstring(saml_xml)
-    # Define a dictionary to store attributes
     attributes = {}
-    # Iterate through Attribute elements in the Assertion
     for attribute_element in root.xpath('//saml:Attribute',
                                         namespaces={'saml': 'urn:oasis:names:tc:SAML:2.0:assertion'}):
         attribute_name = attribute_element.get('Name')
@@ -153,16 +149,12 @@ def homepage(request):
             attribute_element.xpath('saml:AttributeValue',
                                     namespaces={'saml': 'urn:oasis:names:tc:SAML:2.0:assertion'})[
                 0].text
-
-        # Store the attribute in the dictionary
         attributes[attribute_name] = attribute_value
 
-    # Print the extracted attributes
     result = urllib.parse.quote(attributes['shortname'])
     help.write_pickle_dataframe(data, f"""{attributes['shortname']}_{attributes['T-number']}.saml_token""")
     help.write_pickle_dataframe(data, f"""{attributes['shortname']}_{attributes['shortname']}.saml_token""")
     return redirect(f"""{key.redirect_url}/home?shortname={result}""")
-    #return redirect(f"""https://127.0.0.1:8000/home?shortname={result}""")
 
 
 @csrf_exempt
@@ -237,14 +229,6 @@ def productapi(request):
         new_arr, units_dict, df_componentEquivalents = ev.data_pull_multiple_fp(gcas_list, site_code_list, help,
                                                                                 site_info, key)
 
-        #new_arr, df_componentEquivalents = ev.ardf_pull('80333553')
-
-        # new_arr["finished_product"] = pd.Series([80333553 for x in range(len(new_arr.index))])
-        #print(df_componentEquivalents.types)
-        # ev.store_data_append(new_arr, 'a_new_arr')
-        #
-        # df_componentEquivalents.loc[:,'COMPONENT_EQUIVALENTS'] = df_componentEquivalents.loc[:, 'COMPONENT_EQUIVALENTS'].astype(str)
-        # ev.store_data(df_componentEquivalents, 'a_componentEquivalents')
         if (new_arr.__contains__('not found')):
             data = []
             data = json.loads(new_arr)
@@ -258,14 +242,10 @@ def productapi(request):
             return response
         # PERFORM PRODUCT STAGING
         ps = Prod_Load_Staging.Prod_Load_Staging(help, site_info, key)
-        # new = new_arr.drop_duplicates(
-        #     ['S_GCAS', 'OLD_TM_NAME', 'BAP_VERSION', 'BAP_TYPE', 'OLD_TM_NAME', 'BAP_DESCRIPTION', 'BAP_STATUS'])[
-        #     ['S_GCAS', 'OLD_TM_NAME', 'BAP_VERSION', 'BAP_TYPE', 'OLD_TM_NAME', 'BAP_DESCRIPTION', 'BAP_STATUS']]
         prod_frame = ps.prod_stage(result, new_arr, site_info.prod_version, help, site_info, key)
         # Inserts into dataload for Audit purpose
         rand = counter_pull(changeRequestID) + 1
         dataload = pd.DataFrame()
-        # counter_frame = pd.DataFrame()
         if (typeApprove):
             if ((prod_frame[(prod_frame['PRODUCTCLASSIFICATION'].str.contains('Packag'))]).empty == False):
                 DI1 = "DL_{0}_{1}_{2}".format(changeRequestID, 'PKG', rand)
@@ -418,6 +398,7 @@ def productapi(request):
         response.status_code = 400
         print('response_data:', response_data)
     return response
+
 
 @csrf_exempt
 def masterframeapi(request):
@@ -994,7 +975,6 @@ def transformapi(request):
             spec_frame = spec_frame_merged
             sampling_plan_frame = sampling_plan_frame_merged
 
-
         # REMOVE EXISTING RECORDS
         # remove existing LV test methods from the test method dataframe
         # we do not want these test methods to be loaded, because they already exist
@@ -1025,7 +1005,6 @@ def transformapi(request):
             # Add Report Group CoA Attributes to Parameter Lists
             attribute_frame_table = attribute_frame_table._append(
                 tms.sdi_attributes_stage(tm_frame, help, site_info, key), ignore_index=True)
-
 
         # SPEC LOAD TABLES
         ss = Spec_Load_Staging.Spec_Load_Staging(help, site_info, key)
@@ -1130,13 +1109,10 @@ def transformapi(request):
 
             print("-----------------------------------")
             print('* 4. Check if Sampling Plan Already Exists *')
-            # if ev.check_sampling_plan_id(samplingplan_table):
-            # print('* 4. Sampling Plan API Load Begins *')
-            api_ld.samplingplan_load(samplingplan_table_load, processstage_table_load, spdetail_table_load, spitem_table_load,
+
+            api_ld.samplingplan_load(samplingplan_table_load, processstage_table_load, spdetail_table_load,
+                                     spitem_table_load,
                                      spdetailitem_table_load, help, key, logger)
-            # else:
-            #     print('* 4. Sampling Plan Already Exist *')
-            # the "not" was added by yasir on 1/20
             if not tm_frame_model_matched_ui.empty:
                 print("-----------------------------------")
                 print('* 5. QC Method API Load Begins *')
@@ -1163,7 +1139,7 @@ def transformapi(request):
             spec_table = spec_table[spec_table['VERSIONSTATUS'] != 'C']
             api_ld.cmt_load(samplingplan_table, spec_table, workitem_table, paramlist_table, prod_frame, pv_frame,
                             update_pv_frame, site_code, categoryid, changeRequestID, help, key, logger)
-            # the "not" was added by yasir 1/20
+
             if not tm_frame_model_matched_ui.empty:
                 print("-----------------------------------")
                 print('* 10. LES Worksheet Template API *')
@@ -1192,19 +1168,12 @@ def transformapi(request):
 
 @csrf_exempt
 def dataloadapi(request):
-    # DESCRIPTION: Displays Dataload Audit table
-    # INPUTS:
-    #     fetch Dataload audit table from mssql DB
-    # OUTPUTS:
-    #     output Dataload table
-    # ---------------------------------------------------------------------------
     try:
         print("*** BEGIN DataLoad Audit Table Fetch ***")
         qs = ADataload.objects.all()
         dl_frame = read_frame(qs)
         new_json = dl_frame.to_json(orient='records')
         request.session['dl_frame'] = new_json
-        # parsing the DataFrame in json format.
         json_records = dl_frame.reset_index(drop=True).to_json(orient='records')
         data = []
         data = json.loads(json_records)
@@ -1221,12 +1190,6 @@ def dataloadapi(request):
 
 @csrf_exempt
 def savedataapi(request):
-    # DESCRIPTION: Displays Dataload Audit table
-    # INPUTS:
-    #     fetch Dataload audit table from mssql DB
-    # OUTPUTS:
-    #     output Dataload table
-    # ---------------------------------------------------------------------------
     try:
         print("*** BEGIN Data save for Audit Table ***")
         result = json.loads(request.body)
