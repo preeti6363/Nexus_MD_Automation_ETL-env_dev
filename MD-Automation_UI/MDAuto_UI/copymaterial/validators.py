@@ -16,12 +16,6 @@ class InputValidatorCopyMaterial(BaseInputValidator):
         'Is Auto Batch Release', 'Spec Version Status',
         'Sampling Plan Version Status', 'OU'
     ]
-    required_columns = [
-        'Title', 'Product ID', 'Enovia Product Revision', 'Source Site',
-        'Target Site', 'Category', 'Change Request', 'Type of Work',
-        'Is Auto Batch Release', 'Spec Version Status',
-        'Sampling Plan Version Status', 'OU'
-    ]
     non_null_columns = [
         'Title', 'Product ID', 'Enovia Product Revision', 'Source Site',
         'Target Site', 'Category', 'Change Request', 'Type of Work',
