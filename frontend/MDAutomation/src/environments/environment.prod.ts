@@ -5,6 +5,6 @@ export const environment = {
   logoutUrl: 'https://fedauth.pg.com/idp/startSLO.ping?TargetResource=https://fedauth.pg.com/ext/logout',
   //logoutUrl: 'http://azw-nxautomwin.np-cloud-pg.com:4200'
   skipSSO: false,
-  fpctemplate: 'MDAutomationCopyFPCTemplate_v003.xlsx',
-  materialtemplate: 'MDAUseCase2CopyMaterialTemplate_v002.xlsx'
+  fpctemplate: 'MD Automation CopyFPC Template_v003.xlsx',
+  materialtemplate: 'MDA UseCase2 CopyMaterial Template_v002.xlsx'
 };

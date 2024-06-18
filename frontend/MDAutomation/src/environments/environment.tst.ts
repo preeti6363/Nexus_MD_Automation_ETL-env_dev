@@ -8,8 +8,8 @@ export const environment = {
   redirectUrl: 'https://fedauthtst.pg.com/idp/startSSO.ping?PartnerSpId=FPDLA-TEST',
   logoutUrl: 'https://fedauthtst.pg.com/idp/startSLO.ping?TargetResource=https://fedauthtst.pg.com/ext/logout',
   skipSSO: false,
-  fpctemplate: 'MDAutomationCopyFPCTemplateTEST_v003.xlsx',
-  materialtemplate: 'MDAUseCase2CopyMaterialTemplateTEST_v002.xlsx'
+  fpctemplate: 'MD Automation CopyFPC Template TEST_v003.xlsx',
+  materialtemplate: 'MDA UseCase2 CopyMaterial Template TEST_v002.xlsx'
 };
 
 /*

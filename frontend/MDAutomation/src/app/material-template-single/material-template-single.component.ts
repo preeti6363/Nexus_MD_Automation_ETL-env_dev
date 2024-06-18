@@ -404,11 +404,41 @@ export class MaterialTemplateSingleComponent implements OnInit {
               this.res=error.error;
               const dialogRef=this.dialog.open(ErrorDialog);
               dialogRef.componentInstance.title=this.SingleItemErrorTitle;
-              dialogRef.componentInstance.msg=this.res.error;
-          this.loading = false;
+              dialogRef.componentInstance.msg=this.fetchErrorResponse(error);
+              this.loading = false;
         });
       }
     }
+  }
+  fetchErrorResponse(error: any){
+    var resp='';
+    resp=this.checkForParamError(resp,error,"title");
+    resp=this.checkForParamError(resp,error,"product_id");
+    resp=this.checkForParamError(resp,error,"is_auto_batch_release");
+    resp=this.checkForParamError(resp,error,"enovia_product_revision");
+    resp=this.checkForParamError(resp,error,"type_of_work");
+    resp=this.checkForParamError(resp,error,"ou");
+    resp=this.checkForParamError(resp,error,"sampling_plan_version_status");
+    resp=this.checkForParamError(resp,error,"created_by");
+    resp=this.checkForParamError(resp,error,"source_site");
+    resp=this.checkForParamError(resp,error,"department");
+    resp=this.checkForParamError(resp,error,"target_site");
+    resp=this.checkForParamError(resp,error,"spec_version_status");
+    resp=this.checkForParamError(resp,error,"change_request");
+    return resp;
+  }
+  checkForParamError(resp: any ,error: any, paramname: string){
+    if(error.error.hasOwnProperty(paramname)==true) {
+      if (!Array.isArray(error.error)) {
+        resp=paramname+ ': ' +error.error[paramname];
+        /*error.error[paramname].forEach((element: string) => {
+          console.log('----'+paramname + ' ' + element)
+        });*/
+      } else {
+        resp=paramname+ ': ' +error.error[paramname]
+      }
+    }
+    return resp;
   }
   uploadEnabled(): boolean{
     if (this.files.length == 0 && !this.isValidated) {
