@@ -354,7 +354,7 @@ export class FpcTemplateSingleComponent {
         this.body=this.NewTemplate.value;
         this.body.new_fpp_revision =this.selectedNewFppRevision.value;
         this.body.old_fpp_revision = this.selectedOldFppRevision.value;
-        this.body.ou=this.selectedOUOptions.vlaue;
+        this.body.ou=this.selectedOUOptions.value;
         this.body.new_fpp_final_status = this.selectedFppFinalVersionStatus.value;
         this.body.is_new_fpp_in_controlled_release=this.selectedNewFppControlledRelease.value;
         this.body.is_old_fpp_in_controlled_release=this.selectedOldFppControlledRelease.value;
