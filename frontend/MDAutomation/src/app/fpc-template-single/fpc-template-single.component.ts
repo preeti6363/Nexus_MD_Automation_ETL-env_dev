@@ -400,15 +400,44 @@ export class FpcTemplateSingleComponent {
                 }
               });
             }, error => {
-              console.log('upload single item failed'+this.res)
               this.res=error.error;
+              console.log(error.error);
               const dialogRef=this.dialog.open(ErrorDialog);
               dialogRef.componentInstance.title=this.SingleItemErrorTitle;
-              dialogRef.componentInstance.msg=this.res;
+              dialogRef.componentInstance.msg=this.fetchErrorResponse(error);
               this.loading = false;
             });
       }
     }
+  }
+  fetchErrorResponse(error: any){
+    var resp='';
+    resp=this.checkForParamError(resp,error,"title");
+    resp=this.checkForParamError(resp,error,"old_fpp_gcas");
+    resp=this.checkForParamError(resp,error,"change_request");
+    resp=this.checkForParamError(resp,error,"old_fpp_revision");
+    resp=this.checkForParamError(resp,error,"new_fpp_gcas");
+    resp=this.checkForParamError(resp,error,"is_old_fpp_in_controlled_release");
+    resp=this.checkForParamError(resp,error,"is_new_fpp_in_controlled_release");
+    resp=this.checkForParamError(resp,error,"ou");
+    resp=this.checkForParamError(resp,error,"new_fpp_final_status");
+    resp=this.checkForParamError(resp,error,"department");
+    resp=this.checkForParamError(resp,error,"created_by");
+    resp=this.checkForParamError(resp,error,"site");
+    return resp;
+  }
+  checkForParamError(resp: any ,error: any, paramname: string){
+    if(error.error.hasOwnProperty(paramname)==true) {
+      if (!Array.isArray(error.error)) {
+        resp=paramname+ ': ' +error.error[paramname];
+        /*error.error[paramname].forEach((element: string) => {
+          console.log('----'+paramname + ' ' + element)
+        });*/
+      } else {
+        resp=paramname+ ': ' +error.error[paramname]
+      }
+    }
+    return resp;
   }
   uploadEnabled(): boolean{
     if (this.files.length == 0 && !this.isValidated) {
