@@ -248,6 +248,24 @@ export class FpcTemplateSingleComponent {
     return (form.controls[paramname].invalid && form.controls[paramname].touched
       && form.controls[paramname].errors!.required)
   }
+  isInvalidLengthForGCAS(form :FormGroup,paramname: string){
+    var resp=false;
+    var defaultResp=(form.controls[paramname].invalid && form.controls[paramname].touched
+      && form.controls[paramname].errors!.required)
+    if(paramname === 'old_fpp_gcas' && this.oldFppGcas!=null && this.oldFppGcas.length<8){
+      resp=false;
+    } else if(paramname === 'new_fpp_gcas' && this.newFppGcas!=null && this.newFppGcas.length<8){
+      resp=false;
+    } else {
+      return defaultResp;
+    }
+
+    if(form.controls[paramname].touched && !resp){
+      return !resp;
+    } else {
+      defaultResp;
+    }
+  }
   isInvalidDropDown(form :FormGroup,paramname: string){
     var resp=false;
     var defaultResp=(form.controls[paramname].invalid && form.controls[paramname].touched && form.controls[paramname].errors!.required);
@@ -382,11 +400,11 @@ export class FpcTemplateSingleComponent {
                 }
               });
             }, error => {
-              console.log('upload single item failed')
+              console.log('upload single item failed'+this.res)
               this.res=error.error;
               const dialogRef=this.dialog.open(ErrorDialog);
               dialogRef.componentInstance.title=this.SingleItemErrorTitle;
-              dialogRef.componentInstance.msg=this.res.error;
+              dialogRef.componentInstance.msg=this.res;
               this.loading = false;
             });
       }
@@ -422,7 +440,9 @@ export class FpcTemplateSingleComponent {
     } else {
       if (this.NewTemplate.value.title == null || this.NewTemplate.value.title == '' ||
         this.NewTemplate.value.old_fpp_gcas == null || this.NewTemplate.value.old_fpp_gcas == '' ||
+        this.isInvalidLengthForGCAS(this.NewTemplate,'old_fpp_gcas') ||
         this.NewTemplate.value.new_fpp_gcas == null || this.NewTemplate.value.new_fpp_gcas == '' ||
+        this.isInvalidLengthForGCAS(this.NewTemplate,'new_fpp_gcas') ||
         this.NewTemplate.value.old_fpp_revision == null || this.NewTemplate.value.old_fpp_revision == '' ||
         this.NewTemplate.value.new_fpp_revision == null || this.NewTemplate.value.new_fpp_revision == '' ||
         this.NewTemplate.value.new_fpp_final_status == null || this.NewTemplate.value.new_fpp_final_status == '' ||

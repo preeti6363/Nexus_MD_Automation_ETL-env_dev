@@ -438,6 +438,7 @@ export class MaterialTemplateSingleComponent implements OnInit {
     } else {
       if (this.NewTemplate.value.title == null || this.NewTemplate.value.title == '' ||
         this.NewTemplate.value.product_id == null || this.NewTemplate.value.product_id == '' ||
+        this.isInvalidLengthForProduct(this.NewTemplate,'product_id') ||
         this.NewTemplate.value.is_auto_batch_release == null || this.NewTemplate.value.is_auto_batch_release == '' ||
         this.NewTemplate.value.enovia_product_revision == null || this.NewTemplate.value.enovia_product_revision == '' ||
         this.NewTemplate.value.type_of_work == null || this.NewTemplate.value.type_of_work == '' ||
@@ -454,6 +455,22 @@ export class MaterialTemplateSingleComponent implements OnInit {
         this.isValidated = true;
         return true;
       }
+    }
+  }
+  isInvalidLengthForProduct(form :FormGroup,paramname: string){
+    var resp=false;
+    var defaultResp=(form.controls[paramname].invalid && form.controls[paramname].touched
+      && form.controls[paramname].errors!.required)
+    if(paramname === 'product_id' && this.productId!=null && this.productId.length<8){
+      resp=false;
+    } else {
+      return defaultResp;
+    }
+
+    if(form.controls[paramname].touched && !resp){
+      return !resp;
+    } else {
+      defaultResp;
     }
   }
   fetchData(responsearray :any, paramname: string, errorsarray: Array<number>, errorsarraymenu: Array<string>): Array<number>{

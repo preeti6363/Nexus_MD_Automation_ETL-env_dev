@@ -302,7 +302,7 @@
           </span-->
         </td>
         <td style="width: 25%">
-          <span [ngClass]="isInvalid(NewTemplate,'product_id')?
+          <span [ngClass]="isInvalidLengthForProduct(NewTemplate,'product_id')?
             'alert-danger-label':'defaultStyle'">Product ID</span>
           <span>
           <input class="inputbox"
