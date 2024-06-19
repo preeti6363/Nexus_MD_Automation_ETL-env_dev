@@ -31,7 +31,7 @@ class InputValidatorCopyFPC(BaseInputValidator):
         'Is NEW FPP In Controlled Release?': 'Is OLD FPP In Controlled Release?'
     }
     unique_list = ['NEW FPP GCAS']
-    sheet_name = 'MD Automat UseCase1 CopyFPC'
+    sheet_name = 'MD Automation CopyFPC Template'
 
 
 if __name__ == '__main__':
