@@ -176,3 +176,16 @@
   padding-top: 10px;
   padding-left: 5px;
 }
+.inputbox{
+  border-radius:6px; height:46px;border-width:1px;width:297px;
+  font-family: var(--font-family);
+  font-feature-settings: var(--font-feature-settings, normal);
+  font-size: 1rem;
+  color: #4b5563;
+  background: #fff;
+  padding: .75rem;
+  border: 1px solid #d1d5db;
+  transition: background-color .2s, color .2s, border-color .2s, box-shadow .2s;
+  appearance: none;
+  border-radius: 6px;
+}

@@ -368,7 +368,7 @@ export class FpcTemplateSingleComponent {
               this.loading = false;
               const dialogRef = this.dialog.open(ConfirmationDialog);
               dialogRef.componentInstance.title=this.SingleItemConfirmationTitle;
-              dialogRef.componentInstance.msg=this.SingleItemMsg;
+              dialogRef.componentInstance.msg=this.SingleItemMsg+' : '+this.response.filename;;
               dialogRef.afterClosed().subscribe(result => {
                 if (result == true) {
                   console.log('---> File uploaded and clicked ok');
