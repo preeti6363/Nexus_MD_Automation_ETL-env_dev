@@ -364,13 +364,13 @@ export class MaterialTemplateSingleComponent implements OnInit {
         this.body.created_by = this.storage.get("username");
         this.productservice.material(this.body).subscribe(
           data => {
-            console.log('successfully uploaded single item')
+              console.log('successfully uploaded single item')
               this.response=data;
-            this.productservice.triggerMaterialRun(this.response.filename).subscribe(data => { console.log(data); });
-            this.loading=false;
+              this.productservice.triggerMaterialRun(this.response.filename).subscribe(data => { console.log(data); });
+              this.loading=false;
               const dialogRef = this.dialog.open(ConfirmationDialog);
               dialogRef.componentInstance.title=this.SingleItemConfirmationTitle;
-              dialogRef.componentInstance.msg=this.SingleItemMsg;
+              dialogRef.componentInstance.msg=this.SingleItemMsg+' : '+this.response.filename;
               dialogRef.afterClosed().subscribe(result => {
                 if (result == true) {
                   console.log('---> File uploaded and clicked ok');
