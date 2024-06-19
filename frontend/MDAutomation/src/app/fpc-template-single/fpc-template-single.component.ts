@@ -713,6 +713,8 @@ export class FpcTemplateSingleComponent {
       arr=this.templateVersionError;
     } else if(column === 'new_fpp_final_status'){
       arr=this.newFppFinaleStatusError;
+    } else if(column === 'department'){
+      arr=this.departmentError;
     } else {
       arr = new Array<number>();
     }
