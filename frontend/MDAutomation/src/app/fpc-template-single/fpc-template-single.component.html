@@ -122,7 +122,7 @@
                 <span class="fill-remaining-space">
                   <button type="button" style="background-color: lightcoral;display:ruby-text;width:200px" [matMenuTriggerFor]="menu" #menuTrigger="matMenuTrigger" (click)="menuTrigger.openMenu()">
                     <span class="material-symbols-outlined">warning</span>
-                    <span style="vertical-align: super">Validate</span>
+                    <span style="vertical-align: super">Validation Errors</span>
                     <span class="material-symbols-outlined">arrow_drop_down</span>
                   </button>
                   <mat-menu #menu="matMenu" [overlapTrigger]="false">
@@ -185,7 +185,7 @@
           </td>
           <td></td>
         </tr>
-        <tr style="height: 14vh;">
+        <tr *ngIf="!hasErrors || !isValidated" style="height: 14vh;">
           <td style="width: 25%"></td>
           <td style="width: 25%"></td>
           <td style="width: 25%"></td>
