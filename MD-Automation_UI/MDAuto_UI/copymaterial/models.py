@@ -4,7 +4,7 @@ from django.db import models
 
 def generate_fpc_string():
     now = datetime.datetime.now()
-    formatted_string = now.strftime('copyfpc_%Y%m%d_%H%M%S')
+    formatted_string = now.strftime('copymaterial_%Y%m%d_%H%M%S')
     return formatted_string
 
 
