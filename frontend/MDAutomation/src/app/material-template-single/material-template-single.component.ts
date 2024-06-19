@@ -513,19 +513,19 @@ export class MaterialTemplateSingleComponent implements OnInit {
       defaultResp;
     }
   }
-  fetchData(responsearray :any, paramname: string, errorsarray: Array<number>, errorsarraymenu: Array<string>): Array<number>{
+  fetchData(responsearray :any, paramname: string, errorsarray: Array<number>, errorsarraymenu: Array<string>, errorName: string): Array<number>{
     var data = new Array<number>();
     if(responsearray.hasOwnProperty(paramname)==true) {
       if(!Array.isArray(errorsarray)){
         responsearray[paramname].forEach( (element: number) => {
-          errorsarraymenu.push(paramname + ' ' + element)
+          errorsarraymenu.push(errorName + ' ' + element)
         });
         return responsearray[paramname];
       } else {
         data = responsearray[paramname];
         data.forEach( (element) => {
           errorsarray.push(element);
-          errorsarraymenu.push(paramname + ' ' + element)
+          errorsarraymenu.push(errorName + ' ' + element)
         });
         return errorsarray;
       }
@@ -565,122 +565,122 @@ export class MaterialTemplateSingleComponent implements OnInit {
               /* Null Errors */
               if (this.response.errors.hasOwnProperty("null_errors") == true) {
                     this.null_errors_arr=new Array<string>;
-                    this.titleError = this.fetchData(this.response.errors.null_errors, "title", this.titleError,this.null_errors_arr);
-                    this.productIdError = this.fetchData(this.response.errors.null_errors, "product_id", this.productIdError,this.null_errors_arr);
-                    this.enoviaProductRevisionError = this.fetchData(this.response.errors.null_errors, "enovia_product_revision", this.enoviaProductRevisionError,this.null_errors_arr);
-                    this.typeOfWorkError = this.fetchData(this.response.errors.null_errors, "type_of_work", this.typeOfWorkError,this.null_errors_arr);
-                    this.isAutoBatchReleaseError = this.fetchData(this.response.errors.null_errors, "is_auto_batch_release", this.isAutoBatchReleaseError,this.null_errors_arr);
-                    this.categoryError = this.fetchData(this.response.errors.null_errors, "category", this.categoryError,this.null_errors_arr);
-                    this.changeRequestError = this.fetchData(this.response.errors.null_errors, "change_request", this.changeRequestError,this.null_errors_arr);
-                    this.specVersionStatusError = this.fetchData(this.response.errors.null_errors, "spec_version_status", this.specVersionStatusError,this.null_errors_arr);
-                    this.sourceSiteError = this.fetchData(this.response.errors.null_errors, "source_site", this.sourceSiteError,this.null_errors_arr);
-                    this.targetSiteError = this.fetchData(this.response.errors.null_errors, "target_site", this.targetSiteError,this.null_errors_arr);
-                    this.samplingPlanVersionStatusError = this.fetchData(this.response.errors.null_errors, "sampling_plan_version_status", this.samplingPlanVersionStatusError,this.null_errors_arr);
-                    this.ouError = this.fetchData(this.response.errors.null_errors, "ou", this.ouError,this.null_errors_arr);
-                    this.automationStatusError = this.fetchData(this.response.errors.null_errors, "automation_status", this.automationStatusError,this.null_errors_arr);
-                    this.automationDetailsError = this.fetchData(this.response.errors.null_errors, "automation_details", this.automationDetailsError,this.null_errors_arr);
-                    this.targetEnvironmentError = this.fetchData(this.response.errors.null_errors, "target_environment", this.targetEnvironmentError,this.null_errors_arr);
+                    this.titleError = this.fetchData(this.response.errors.null_errors, "title", this.titleError,this.null_errors_arr,"Title");
+                    this.productIdError = this.fetchData(this.response.errors.null_errors, "product_id", this.productIdError,this.null_errors_arr,"Product ID");
+                    this.enoviaProductRevisionError = this.fetchData(this.response.errors.null_errors, "enovia_product_revision", this.enoviaProductRevisionError,this.null_errors_arr,"Enovia Product Revision");
+                    this.typeOfWorkError = this.fetchData(this.response.errors.null_errors, "type_of_work", this.typeOfWorkError,this.null_errors_arr, "Type Of Work");
+                    this.isAutoBatchReleaseError = this.fetchData(this.response.errors.null_errors, "is_auto_batch_release", this.isAutoBatchReleaseError,this.null_errors_arr,"Auto Batch Release");
+                    this.categoryError = this.fetchData(this.response.errors.null_errors, "category", this.categoryError,this.null_errors_arr,"Category");
+                    this.changeRequestError = this.fetchData(this.response.errors.null_errors, "change_request", this.changeRequestError,this.null_errors_arr,"Change Request");
+                    this.specVersionStatusError = this.fetchData(this.response.errors.null_errors, "spec_version_status", this.specVersionStatusError,this.null_errors_arr,"Spec Version Status");
+                    this.sourceSiteError = this.fetchData(this.response.errors.null_errors, "source_site", this.sourceSiteError,this.null_errors_arr,"Source Site");
+                    this.targetSiteError = this.fetchData(this.response.errors.null_errors, "target_site", this.targetSiteError,this.null_errors_arr,"Target Site");
+                    this.samplingPlanVersionStatusError = this.fetchData(this.response.errors.null_errors, "sampling_plan_version_status", this.samplingPlanVersionStatusError,this.null_errors_arr,"Sampling Plan Version Status");
+                    this.ouError = this.fetchData(this.response.errors.null_errors, "ou", this.ouError,this.null_errors_arr,"OU");
+                    this.automationStatusError = this.fetchData(this.response.errors.null_errors, "automation_status", this.automationStatusError,this.null_errors_arr,"Automation Status");
+                    this.automationDetailsError = this.fetchData(this.response.errors.null_errors, "automation_details", this.automationDetailsError,this.null_errors_arr,"Automation Details");
+                    this.targetEnvironmentError = this.fetchData(this.response.errors.null_errors, "target_environment", this.targetEnvironmentError,this.null_errors_arr, "Target Environment");
                     //this.startAutomationError = this.fetchData(this.response.errors.null_errors, "start_automation", this.startAutomationError,this.null_errors_arr);
-                    this.templateVersionError = this.fetchData(this.response.errors.null_errors, "template_version", this.templateVersionError,this.null_errors_arr);
-                    this.templateDataCreatedError = this.fetchData(this.response.errors.null_errors, "template_data_created", this.templateDataCreatedError,this.null_errors_arr);
-                    this.templateDataCreatedByError = this.fetchData(this.response.errors.null_errors, "template_data_created_by", this.templateDataCreatedByError,this.null_errors_arr);
-                    this.templateNameError = this.fetchData(this.response.errors.null_errors, "template_name", this.templateNameError,this.null_errors_arr);
+                    this.templateVersionError = this.fetchData(this.response.errors.null_errors, "template_version", this.templateVersionError,this.null_errors_arr, "Template Version");
+                    this.templateDataCreatedError = this.fetchData(this.response.errors.null_errors, "template_data_created", this.templateDataCreatedError,this.null_errors_arr, "Template Data Created");
+                    this.templateDataCreatedByError = this.fetchData(this.response.errors.null_errors, "template_data_created_by", this.templateDataCreatedByError,this.null_errors_arr, "Template Data Created By");
+                    this.templateNameError = this.fetchData(this.response.errors.null_errors, "template_name", this.templateNameError,this.null_errors_arr, "Template Name");
               }
               /* Length Errors */
               if (this.response.errors.hasOwnProperty("length_errors") == true) {
                 this.length_errors_arr=new Array<string>;
-                this.titleError = this.fetchData(this.response.errors.length_errors, "title", this.titleError,this.length_errors_arr);
-                this.productIdError = this.fetchData(this.response.errors.length_errors, "product_id", this.productIdError,this.length_errors_arr);
-                this.enoviaProductRevisionError = this.fetchData(this.response.errors.length_errors, "enovia_product_revision", this.enoviaProductRevisionError,this.length_errors_arr);
-                this.typeOfWorkError = this.fetchData(this.response.errors.length_errors, "type_of_work", this.typeOfWorkError,this.length_errors_arr);
-                this.isAutoBatchReleaseError = this.fetchData(this.response.errors.length_errors, "is_auto_batch_release", this.isAutoBatchReleaseError,this.length_errors_arr);
-                this.categoryError = this.fetchData(this.response.errors.length_errors, "category", this.categoryError,this.length_errors_arr);
-                this.changeRequestError = this.fetchData(this.response.errors.length_errors, "change_request", this.changeRequestError,this.length_errors_arr);
-                this.specVersionStatusError = this.fetchData(this.response.errors.length_errors, "spec_version_status", this.specVersionStatusError,this.length_errors_arr);
-                this.sourceSiteError = this.fetchData(this.response.errors.length_errors, "source_site", this.sourceSiteError,this.length_errors_arr);
-                this.targetSiteError = this.fetchData(this.response.errors.length_errors, "target_site", this.targetSiteError,this.length_errors_arr);
-                this.samplingPlanVersionStatusError = this.fetchData(this.response.errors.length_errors, "sampling_plan_version_status", this.samplingPlanVersionStatusError,this.length_errors_arr);
-                this.ouError = this.fetchData(this.response.errors.length_errors, "ou", this.ouError,this.length_errors_arr);
-                this.automationStatusError = this.fetchData(this.response.errors.length_errors, "automation_status", this.automationStatusError,this.length_errors_arr);
-                this.automationDetailsError = this.fetchData(this.response.errors.length_errors, "automation_details", this.automationDetailsError,this.length_errors_arr);
-                this.targetEnvironmentError = this.fetchData(this.response.errors.length_errors, "target_environment", this.targetEnvironmentError,this.length_errors_arr);
+                this.titleError = this.fetchData(this.response.errors.length_errors, "title", this.titleError,this.length_errors_arr,"Title");
+                this.productIdError = this.fetchData(this.response.errors.length_errors, "product_id", this.productIdError,this.length_errors_arr,"Product ID");
+                this.enoviaProductRevisionError = this.fetchData(this.response.errors.length_errors, "enovia_product_revision", this.enoviaProductRevisionError,this.length_errors_arr,"Enovia Product Revision");
+                this.typeOfWorkError = this.fetchData(this.response.errors.length_errors, "type_of_work", this.typeOfWorkError,this.length_errors_arr, "Type Of Work");
+                this.isAutoBatchReleaseError = this.fetchData(this.response.errors.length_errors, "is_auto_batch_release", this.isAutoBatchReleaseError,this.length_errors_arr,"Auto Batch Release");
+                this.categoryError = this.fetchData(this.response.errors.length_errors, "category", this.categoryError,this.length_errors_arr,"Category");
+                this.changeRequestError = this.fetchData(this.response.errors.length_errors, "change_request", this.changeRequestError,this.length_errors_arr,"Change REquest");
+                this.specVersionStatusError = this.fetchData(this.response.errors.length_errors, "spec_version_status", this.specVersionStatusError,this.length_errors_arr,"Spec Version Status");
+                this.sourceSiteError = this.fetchData(this.response.errors.length_errors, "source_site", this.sourceSiteError,this.length_errors_arr,"Source Site");
+                this.targetSiteError = this.fetchData(this.response.errors.length_errors, "target_site", this.targetSiteError,this.length_errors_arr,"Target Site");
+                this.samplingPlanVersionStatusError = this.fetchData(this.response.errors.length_errors, "sampling_plan_version_status", this.samplingPlanVersionStatusError,this.length_errors_arr,"Sampling Plan Version Status");
+                this.ouError = this.fetchData(this.response.errors.length_errors, "ou", this.ouError,this.length_errors_arr,"OU");
+                this.automationStatusError = this.fetchData(this.response.errors.length_errors, "automation_status", this.automationStatusError,this.length_errors_arr,"Automation Status");
+                this.automationDetailsError = this.fetchData(this.response.errors.length_errors, "automation_details", this.automationDetailsError,this.length_errors_arr,"Automation Details");
+                this.targetEnvironmentError = this.fetchData(this.response.errors.length_errors, "target_environment", this.targetEnvironmentError,this.length_errors_arr, "Target Environment");
                 //this.startAutomationError = this.fetchData(this.response.errors.null_errors, "start_automation", this.startAutomationError,this.length_errors_arr);
-                this.templateVersionError = this.fetchData(this.response.errors.length_errors, "template_version", this.templateVersionError,this.length_errors_arr);
-                this.templateDataCreatedError = this.fetchData(this.response.errors.length_errors, "template_data_created", this.templateDataCreatedError,this.length_errors_arr);
-                this.templateDataCreatedByError = this.fetchData(this.response.errors.length_errors, "template_data_created_by", this.templateDataCreatedByError,this.length_errors_arr);
-                this.templateNameError = this.fetchData(this.response.errors.length_errors, "template_name", this.templateNameError,this.length_errors_arr);
+                this.templateVersionError = this.fetchData(this.response.errors.length_errors, "template_version", this.templateVersionError,this.length_errors_arr, "Template Version");
+                this.templateDataCreatedError = this.fetchData(this.response.errors.length_errors, "template_data_created", this.templateDataCreatedError,this.length_errors_arr, "Template Data Created");
+                this.templateDataCreatedByError = this.fetchData(this.response.errors.length_errors, "template_data_created_by", this.templateDataCreatedByError,this.length_errors_arr, "Template Data Created By");
+                this.templateNameError = this.fetchData(this.response.errors.length_errors, "template_name", this.templateNameError,this.length_errors_arr, "Template Name");
               }
               /* membership_errors */
               if (this.response.errors.hasOwnProperty("membership_errors") == true) {
                 this.membership_errors_arr=new Array<string>;
-                this.titleError = this.fetchData(this.response.errors.membership_errors, "title", this.titleError,this.membership_errors_arr);
-                this.productIdError = this.fetchData(this.response.errors.membership_errors, "product_id", this.productIdError,this.membership_errors_arr);
-                this.enoviaProductRevisionError = this.fetchData(this.response.errors.membership_errors, "enovia_product_revision", this.enoviaProductRevisionError,this.membership_errors_arr);
-                this.typeOfWorkError = this.fetchData(this.response.errors.membership_errors, "type_of_work", this.typeOfWorkError,this.membership_errors_arr);
-                this.isAutoBatchReleaseError = this.fetchData(this.response.errors.membership_errors, "is_auto_batch_release", this.isAutoBatchReleaseError,this.membership_errors_arr);
-                this.categoryError = this.fetchData(this.response.errors.membership_errors, "category", this.categoryError,this.membership_errors_arr);
-                this.changeRequestError = this.fetchData(this.response.errors.membership_errors, "change_request", this.changeRequestError,this.membership_errors_arr);
-                this.specVersionStatusError = this.fetchData(this.response.errors.membership_errors, "spec_version_status", this.specVersionStatusError,this.membership_errors_arr);
-                this.sourceSiteError = this.fetchData(this.response.errors.membership_errors, "source_site", this.sourceSiteError,this.membership_errors_arr);
-                this.targetSiteError = this.fetchData(this.response.errors.membership_errors, "target_site", this.targetSiteError,this.membership_errors_arr);
-                this.samplingPlanVersionStatusError = this.fetchData(this.response.errors.membership_errors, "sampling_plan_version_status", this.samplingPlanVersionStatusError,this.membership_errors_arr);
-                this.ouError = this.fetchData(this.response.errors.membership_errors, "ou", this.ouError,this.membership_errors_arr);
-                this.automationStatusError = this.fetchData(this.response.errors.membership_errors, "automation_status", this.automationStatusError,this.membership_errors_arr);
-                this.automationDetailsError = this.fetchData(this.response.errors.membership_errors, "automation_details", this.automationDetailsError,this.membership_errors_arr);
-                this.targetEnvironmentError = this.fetchData(this.response.errors.membership_errors, "target_environment", this.targetEnvironmentError,this.membership_errors_arr);
+                this.titleError = this.fetchData(this.response.errors.membership_errors, "title", this.titleError,this.membership_errors_arr,"Title");
+                this.productIdError = this.fetchData(this.response.errors.membership_errors, "product_id", this.productIdError,this.membership_errors_arr,"Product ID");
+                this.enoviaProductRevisionError = this.fetchData(this.response.errors.membership_errors, "enovia_product_revision", this.enoviaProductRevisionError,this.membership_errors_arr,"Enovia Product Revision");
+                this.typeOfWorkError = this.fetchData(this.response.errors.membership_errors, "type_of_work", this.typeOfWorkError,this.membership_errors_arr, "Type Of Work");
+                this.isAutoBatchReleaseError = this.fetchData(this.response.errors.membership_errors, "is_auto_batch_release", this.isAutoBatchReleaseError,this.membership_errors_arr,"Auto Batch Release");
+                this.categoryError = this.fetchData(this.response.errors.membership_errors, "category", this.categoryError,this.membership_errors_arr,"Category");
+                this.changeRequestError = this.fetchData(this.response.errors.membership_errors, "change_request", this.changeRequestError,this.membership_errors_arr,"Change REquest");
+                this.specVersionStatusError = this.fetchData(this.response.errors.membership_errors, "spec_version_status", this.specVersionStatusError,this.membership_errors_arr,"Spec Version Status");
+                this.sourceSiteError = this.fetchData(this.response.errors.membership_errors, "source_site", this.sourceSiteError,this.membership_errors_arr,"Source Site");
+                this.targetSiteError = this.fetchData(this.response.errors.membership_errors, "target_site", this.targetSiteError,this.membership_errors_arr,"Target Site");
+                this.samplingPlanVersionStatusError = this.fetchData(this.response.errors.membership_errors, "sampling_plan_version_status", this.samplingPlanVersionStatusError,this.membership_errors_arr,"Sampling Plan Version Status");
+                this.ouError = this.fetchData(this.response.errors.membership_errors, "ou", this.ouError,this.membership_errors_arr,"OU");
+                this.automationStatusError = this.fetchData(this.response.errors.membership_errors, "automation_status", this.automationStatusError,this.membership_errors_arr,"Automation Status");
+                this.automationDetailsError = this.fetchData(this.response.errors.membership_errors, "automation_details", this.automationDetailsError,this.membership_errors_arr,"Automation Details");
+                this.targetEnvironmentError = this.fetchData(this.response.errors.membership_errors, "target_environment", this.targetEnvironmentError,this.membership_errors_arr, "Target Environment");
                 //this.startAutomationError = this.fetchData(this.response.errors.null_errors, "start_automation", this.startAutomationError,this.membership_errors_arr);
-                this.templateVersionError = this.fetchData(this.response.errors.membership_errors, "template_version", this.templateVersionError,this.membership_errors_arr);
-                this.templateDataCreatedError = this.fetchData(this.response.errors.membership_errors, "template_data_created", this.templateDataCreatedError,this.membership_errors_arr);
-                this.templateDataCreatedByError = this.fetchData(this.response.errors.membership_errors, "template_data_created_by", this.templateDataCreatedByError,this.membership_errors_arr);
-                this.templateNameError = this.fetchData(this.response.errors.membership_errors, "template_name", this.templateNameError,this.membership_errors_arr);
+                this.templateVersionError = this.fetchData(this.response.errors.membership_errors, "template_version", this.templateVersionError,this.membership_errors_arr, "Template Version");
+                this.templateDataCreatedError = this.fetchData(this.response.errors.membership_errors, "template_data_created", this.templateDataCreatedError,this.membership_errors_arr, "Template Data Created");
+                this.templateDataCreatedByError = this.fetchData(this.response.errors.membership_errors, "template_data_created_by", this.templateDataCreatedByError,this.membership_errors_arr, "Template Data Created By");
+                this.templateNameError = this.fetchData(this.response.errors.membership_errors, "template_name", this.templateNameError,this.membership_errors_arr, "Template Name");
               }
               /* equality_errors */
               if (this.response.errors.hasOwnProperty("equality_errors") == true) {
                 this.equality_errors_arr=new Array<string>;
-                this.titleError = this.fetchData(this.response.errors.equality_errors, "title", this.titleError,this.equality_errors_arr);
-                this.productIdError = this.fetchData(this.response.errors.equality_errors, "product_id", this.productIdError,this.equality_errors_arr);
-                this.enoviaProductRevisionError = this.fetchData(this.response.errors.equality_errors, "enovia_product_revision", this.enoviaProductRevisionError,this.equality_errors_arr);
-                this.typeOfWorkError = this.fetchData(this.response.errors.equality_errors, "type_of_work", this.typeOfWorkError,this.equality_errors_arr);
-                this.isAutoBatchReleaseError = this.fetchData(this.response.errors.equality_errors, "is_auto_batch_release", this.isAutoBatchReleaseError,this.equality_errors_arr);
-                this.categoryError = this.fetchData(this.response.errors.equality_errors, "category", this.categoryError,this.equality_errors_arr);
-                this.changeRequestError = this.fetchData(this.response.errors.equality_errors, "change_request", this.changeRequestError,this.equality_errors_arr);
-                this.specVersionStatusError = this.fetchData(this.response.errors.equality_errors, "spec_version_status", this.specVersionStatusError,this.equality_errors_arr);
-                this.sourceSiteError = this.fetchData(this.response.errors.equality_errors, "source_site", this.sourceSiteError,this.equality_errors_arr);
-                this.targetSiteError = this.fetchData(this.response.errors.equality_errors, "target_site", this.targetSiteError,this.equality_errors_arr);
-                this.samplingPlanVersionStatusError = this.fetchData(this.response.errors.equality_errors, "sampling_plan_version_status", this.samplingPlanVersionStatusError,this.equality_errors_arr);
-                this.ouError = this.fetchData(this.response.errors.equality_errors, "ou", this.ouError,this.equality_errors_arr);
-                this.automationStatusError = this.fetchData(this.response.errors.equality_errors, "automation_status", this.automationStatusError,this.equality_errors_arr);
-                this.automationDetailsError = this.fetchData(this.response.errors.equality_errors, "automation_details", this.automationDetailsError,this.equality_errors_arr);
-                this.targetEnvironmentError = this.fetchData(this.response.errors.equality_errors, "target_environment", this.targetEnvironmentError,this.equality_errors_arr);
+                this.titleError = this.fetchData(this.response.errors.equality_errors, "title", this.titleError,this.equality_errors_arr,"Title");
+                this.productIdError = this.fetchData(this.response.errors.equality_errors, "product_id", this.productIdError,this.equality_errors_arr,"Product ID");
+                this.enoviaProductRevisionError = this.fetchData(this.response.errors.equality_errors, "enovia_product_revision", this.enoviaProductRevisionError,this.equality_errors_arr,"Enovia Product Revision");
+                this.typeOfWorkError = this.fetchData(this.response.errors.equality_errors, "type_of_work", this.typeOfWorkError,this.equality_errors_arr, "Type Of Work");
+                this.isAutoBatchReleaseError = this.fetchData(this.response.errors.equality_errors, "is_auto_batch_release", this.isAutoBatchReleaseError,this.equality_errors_arr,"Auto Batch Release");
+                this.categoryError = this.fetchData(this.response.errors.equality_errors, "category", this.categoryError,this.equality_errors_arr,"Category");
+                this.changeRequestError = this.fetchData(this.response.errors.equality_errors, "change_request", this.changeRequestError,this.equality_errors_arr,"Change Request");
+                this.specVersionStatusError = this.fetchData(this.response.errors.equality_errors, "spec_version_status", this.specVersionStatusError,this.equality_errors_arr,"Spec Version Status");
+                this.sourceSiteError = this.fetchData(this.response.errors.equality_errors, "source_site", this.sourceSiteError,this.equality_errors_arr,"Source Site");
+                this.targetSiteError = this.fetchData(this.response.errors.equality_errors, "target_site", this.targetSiteError,this.equality_errors_arr,"Target Site");
+                this.samplingPlanVersionStatusError = this.fetchData(this.response.errors.equality_errors, "sampling_plan_version_status", this.samplingPlanVersionStatusError,this.equality_errors_arr,"Sampling Plan Version Status");
+                this.ouError = this.fetchData(this.response.errors.equality_errors, "ou", this.ouError,this.equality_errors_arr,"OU");
+                this.automationStatusError = this.fetchData(this.response.errors.equality_errors, "automation_status", this.automationStatusError,this.equality_errors_arr,"Automation Status");
+                this.automationDetailsError = this.fetchData(this.response.errors.equality_errors, "automation_details", this.automationDetailsError,this.equality_errors_arr,"Automation Details");
+                this.targetEnvironmentError = this.fetchData(this.response.errors.equality_errors, "target_environment", this.targetEnvironmentError,this.equality_errors_arr, "Target Environment");
                 //this.startAutomationError = this.fetchData(this.response.errors.null_errors, "start_automation", this.startAutomationError,this.equality_errors_arr);
-                this.templateVersionError = this.fetchData(this.response.errors.equality_errors, "template_version", this.templateVersionError,this.equality_errors_arr);
-                this.templateDataCreatedError = this.fetchData(this.response.errors.equality_errors, "template_data_created", this.templateDataCreatedError,this.equality_errors_arr);
-                this.templateDataCreatedByError = this.fetchData(this.response.errors.equality_errors, "template_data_created_by", this.templateDataCreatedByError,this.equality_errors_arr);
-                this.templateNameError = this.fetchData(this.response.errors.equality_errors, "template_name", this.templateNameError,this.equality_errors_arr);
+                this.templateVersionError = this.fetchData(this.response.errors.equality_errors, "template_version", this.templateVersionError,this.equality_errors_arr, "Template Version");
+                this.templateDataCreatedError = this.fetchData(this.response.errors.equality_errors, "template_data_created", this.templateDataCreatedError,this.equality_errors_arr, "Template Data Created");
+                this.templateDataCreatedByError = this.fetchData(this.response.errors.equality_errors, "template_data_created_by", this.templateDataCreatedByError,this.equality_errors_arr, "Template Data Created By");
+                this.templateNameError = this.fetchData(this.response.errors.equality_errors, "template_name", this.templateNameError,this.equality_errors_arr, "Template Name");
               }
               /* uniqueness_error */
               if (this.response.errors.hasOwnProperty("uniqueness_error") == true) {
                 this.uniqueness_errors_arr=new Array<string>;
-                this.titleError = this.fetchData(this.response.errors.uniqueness_error, "title", this.titleError,this.uniqueness_errors_arr);
-                this.productIdError = this.fetchData(this.response.errors.uniqueness_error, "product_id", this.productIdError,this.uniqueness_errors_arr);
-                this.enoviaProductRevisionError = this.fetchData(this.response.errors.uniqueness_error, "enovia_product_revision", this.enoviaProductRevisionError,this.uniqueness_errors_arr);
-                this.typeOfWorkError = this.fetchData(this.response.errors.uniqueness_error, "type_of_work", this.typeOfWorkError,this.uniqueness_errors_arr);
-                this.isAutoBatchReleaseError = this.fetchData(this.response.errors.uniqueness_error, "is_auto_batch_release", this.isAutoBatchReleaseError,this.uniqueness_errors_arr);
-                this.categoryError = this.fetchData(this.response.errors.uniqueness_error, "category", this.categoryError,this.uniqueness_errors_arr);
-                this.changeRequestError = this.fetchData(this.response.errors.uniqueness_error, "change_request", this.changeRequestError,this.uniqueness_errors_arr);
-                this.specVersionStatusError = this.fetchData(this.response.errors.uniqueness_error, "spec_version_status", this.specVersionStatusError,this.uniqueness_errors_arr);
-                this.sourceSiteError = this.fetchData(this.response.errors.uniqueness_error, "source_site", this.sourceSiteError,this.uniqueness_errors_arr);
-                this.targetSiteError = this.fetchData(this.response.errors.uniqueness_error, "target_site", this.targetSiteError,this.uniqueness_errors_arr);
-                this.samplingPlanVersionStatusError = this.fetchData(this.response.errors.uniqueness_error, "sampling_plan_version_status", this.samplingPlanVersionStatusError,this.uniqueness_errors_arr);
-                this.ouError = this.fetchData(this.response.errors.uniqueness_error, "ou", this.ouError,this.uniqueness_errors_arr);
-                this.automationStatusError = this.fetchData(this.response.errors.uniqueness_error, "automation_status", this.automationStatusError,this.uniqueness_errors_arr);
-                this.automationDetailsError = this.fetchData(this.response.errors.uniqueness_error, "automation_details", this.automationDetailsError,this.uniqueness_errors_arr);
-                this.targetEnvironmentError = this.fetchData(this.response.errors.uniqueness_error, "target_environment", this.targetEnvironmentError,this.uniqueness_errors_arr);
+                this.titleError = this.fetchData(this.response.errors.uniqueness_error, "title", this.titleError,this.uniqueness_errors_arr,"Title");
+                this.productIdError = this.fetchData(this.response.errors.uniqueness_error, "product_id", this.productIdError,this.uniqueness_errors_arr,"Product ID");
+                this.enoviaProductRevisionError = this.fetchData(this.response.errors.uniqueness_error, "enovia_product_revision", this.enoviaProductRevisionError,this.uniqueness_errors_arr,"Enovia Product Revision");
+                this.typeOfWorkError = this.fetchData(this.response.errors.uniqueness_error, "type_of_work", this.typeOfWorkError,this.uniqueness_errors_arr, "Type Of Work");
+                this.isAutoBatchReleaseError = this.fetchData(this.response.errors.uniqueness_error, "is_auto_batch_release", this.isAutoBatchReleaseError,this.uniqueness_errors_arr,"Auto Batch Release");
+                this.categoryError = this.fetchData(this.response.errors.uniqueness_error, "category", this.categoryError,this.uniqueness_errors_arr, "Category");
+                this.changeRequestError = this.fetchData(this.response.errors.uniqueness_error, "change_request", this.changeRequestError,this.uniqueness_errors_arr,"Change REquest");
+                this.specVersionStatusError = this.fetchData(this.response.errors.uniqueness_error, "spec_version_status", this.specVersionStatusError,this.uniqueness_errors_arr,"Spec Version Status");
+                this.sourceSiteError = this.fetchData(this.response.errors.uniqueness_error, "source_site", this.sourceSiteError,this.uniqueness_errors_arr,"Source Site");
+                this.targetSiteError = this.fetchData(this.response.errors.uniqueness_error, "target_site", this.targetSiteError,this.uniqueness_errors_arr,"Target Site");
+                this.samplingPlanVersionStatusError = this.fetchData(this.response.errors.uniqueness_error, "sampling_plan_version_status", this.samplingPlanVersionStatusError,this.uniqueness_errors_arr,"Sampling Plan Version Status");
+                this.ouError = this.fetchData(this.response.errors.uniqueness_error, "ou", this.ouError,this.uniqueness_errors_arr,"OU");
+                this.automationStatusError = this.fetchData(this.response.errors.uniqueness_error, "automation_status", this.automationStatusError,this.uniqueness_errors_arr,"Automation Status");
+                this.automationDetailsError = this.fetchData(this.response.errors.uniqueness_error, "automation_details", this.automationDetailsError,this.uniqueness_errors_arr, "Automation Details");
+                this.targetEnvironmentError = this.fetchData(this.response.errors.uniqueness_error, "target_environment", this.targetEnvironmentError,this.uniqueness_errors_arr, "Target Environment");
                 //this.startAutomationError = this.fetchData(this.response.errors.null_errors, "start_automation", this.startAutomationError,this.uniqueness_errors_arr);
-                this.templateVersionError = this.fetchData(this.response.errors.uniqueness_error, "template_version", this.templateVersionError,this.uniqueness_errors_arr);
-                this.templateDataCreatedError = this.fetchData(this.response.errors.uniqueness_error, "template_data_created", this.templateDataCreatedError,this.uniqueness_errors_arr);
-                this.templateDataCreatedByError = this.fetchData(this.response.errors.uniqueness_error, "template_data_created_by", this.templateDataCreatedByError,this.uniqueness_errors_arr);
-                this.templateNameError = this.fetchData(this.response.errors.uniqueness_error, "template_name", this.templateNameError,this.uniqueness_errors_arr);
+                this.templateVersionError = this.fetchData(this.response.errors.uniqueness_error, "template_version", this.templateVersionError,this.uniqueness_errors_arr, "Template Version");
+                this.templateDataCreatedError = this.fetchData(this.response.errors.uniqueness_error, "template_data_created", this.templateDataCreatedError,this.uniqueness_errors_arr, "Template Data Created");
+                this.templateDataCreatedByError = this.fetchData(this.response.errors.uniqueness_error, "template_data_created_by", this.templateDataCreatedByError,this.uniqueness_errors_arr,"Template Data Created By");
+                this.templateNameError = this.fetchData(this.response.errors.uniqueness_error, "template_name", this.templateNameError,this.uniqueness_errors_arr, "Template Name");
               }
             }
             this.isValidateInProcess = false;
