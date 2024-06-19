@@ -63,9 +63,13 @@ export class ProductService {
       +', "prod_frame_masterframe": '+JSON.stringify(body.prod_frame_masterframe)+'}');
     //return this.httpClient.post(url, body);
   }
-  public triggerRun(filename:string){
-    const url = environment.apiUrl + '/api/copyfpc/trigger/?filename='+filename;
-    return this.httpClient.get(url);
+  public triggerFPCRun(filename:string){
+    const url = environment.apiUrl + 'api/copyfpc/trigger/?filename='+filename;
+    return this.httpClient.post(url,'');
+  }
+  public triggerMaterialRun(filename:string){
+    const url = environment.apiUrl + 'api/copymaterial/trigger/?filename='+filename;
+    return this.httpClient.post(url, '');
   }
   public fetchFPCPreviousRuns(){
     const url = environment.apiUrl + 'api/copyfpc/items/';

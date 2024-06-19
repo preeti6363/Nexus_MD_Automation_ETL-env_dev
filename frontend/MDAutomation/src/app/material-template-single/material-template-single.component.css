@@ -276,6 +276,12 @@ a.adisabled:active { text-decoration: none; }
   font-weight: 900;
   border-radius: 5px;
   border-bottom: 2px solid #fafafa;
+
+  color: currentColor;
+  cursor: not-allowed;
+  pointer-events: none;
+  opacity: 0.5;
+  text-decoration: none;
 }
 
 ::ng-deep .mat-mdc-tab-header {
@@ -326,9 +332,6 @@ table td, table th {
 }
 .tooltiplong .tooltiptextlong {
   visibility: hidden;
-  width: 220px;
-  background-color: lightcoral;
-  color: #fff;
   text-align: center;
   border-radius: 6px;
   padding: 5px 0;

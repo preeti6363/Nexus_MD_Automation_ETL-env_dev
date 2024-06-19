@@ -313,7 +313,7 @@ export class FpcTemplateSingleComponent {
   errorSubmit(){
   }
   onSubmit() {
-    if(!this.isValidated){
+    if(!this.isValidated || this.hasErrors){
       console.log("is not validated");
     } else {
       console.log("File upload");
@@ -325,10 +325,10 @@ export class FpcTemplateSingleComponent {
               this.loading = false;
               this.response = data;
               //send api request to trigger:-
-              this.productservice.triggerRun(this.response.filename).subscribe(data => { console.log(data); });
+              this.productservice.triggerFPCRun(this.response.filename).subscribe(data => { console.log(data); });
               const dialogRef = this.dialog.open(ConfirmationDialog);
               dialogRef.componentInstance.title=this.uploadConfirmationTitle;
-              dialogRef.componentInstance.msg=this.uploadMsg;
+              dialogRef.componentInstance.msg=this.uploadMsg+' : '+this.response.filename;
               dialogRef.afterClosed().subscribe(result => {
                 if (result == true) {
                   console.log('---> File uploaded and clicked ok');
@@ -364,7 +364,7 @@ export class FpcTemplateSingleComponent {
             data => {
               console.log('successfully uploaded single item')
               this.response=data;
-              this.productservice.triggerRun(this.response.filename).subscribe(data => { console.log(data); });
+              this.productservice.triggerFPCRun(this.response.filename).subscribe(data => { console.log(data); });
               this.loading = false;
               const dialogRef = this.dialog.open(ConfirmationDialog);
               dialogRef.componentInstance.title=this.SingleItemConfirmationTitle;
@@ -522,7 +522,7 @@ export class FpcTemplateSingleComponent {
           this.loading = false;
           const dialogRef = this.dialog.open(ConfirmationDialog);
           dialogRef.componentInstance.title=this.validationConfirmationTitle;
-          dialogRef.componentInstance.msg=this.validationMsg;``
+          dialogRef.componentInstance.msg=this.validationMsg;
           dialogRef.afterClosed().subscribe(result => {
             if (result == true) {
               this.response = data;
