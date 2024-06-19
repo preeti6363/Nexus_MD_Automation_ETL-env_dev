@@ -459,6 +459,8 @@ export class MaterialTemplateSingleComponent implements OnInit {
      if (this.isValidated
        && this.CompletedTemplate.value.cr!=null
        && this.CompletedTemplate.value.site!=null
+       && this.sites.result.indexOf(this.selectedSite)> -1
+       && this.changerequest.result.indexOf(this.selectedCr)> -1
        && !this.hasErrors){
        return true;
      } else {
@@ -469,14 +471,23 @@ export class MaterialTemplateSingleComponent implements OnInit {
         this.NewTemplate.value.product_id == null || this.NewTemplate.value.product_id == '' ||
         this.isInvalidLengthForProduct(this.NewTemplate,'product_id') ||
         this.NewTemplate.value.is_auto_batch_release == null || this.NewTemplate.value.is_auto_batch_release == '' ||
+        this.isInvalidDropDown(this.NewTemplate,'is_auto_batch_release') ||
         this.NewTemplate.value.enovia_product_revision == null || this.NewTemplate.value.enovia_product_revision == '' ||
+        this.isInvalidDropDown(this.NewTemplate,'enovia_product_revision') ||
         this.NewTemplate.value.type_of_work == null || this.NewTemplate.value.type_of_work == '' ||
+        this.isInvalidDropDown(this.NewTemplate,'type_of_work') ||
         this.NewTemplate.value.sampling_plan_version_status == null || this.NewTemplate.value.sampling_plan_version_status == '' ||
+        this.isInvalidDropDown(this.NewTemplate,'sampling_plan_version_status') ||
         this.NewTemplate.value.ou == null || this.NewTemplate.value.ou == '' ||
+        this.isInvalidDropDown(this.NewTemplate,'ou') ||
         this.NewTemplate.value.spec_version_status == null || this.NewTemplate.value.spec_version_status == '' ||
+        this.isInvalidDropDown(this.NewTemplate,'spec_version_status') ||
         this.NewTemplate.value.change_request == null || this.NewTemplate.value.change_request == '' ||
+        this.isInvalidDropDown(this.NewTemplate,'change_request') ||
         this.NewTemplate.value.source_site == null || this.NewTemplate.value.source_site == '' ||
-        this.NewTemplate.value.target_site == null || this.NewTemplate.value.target_site == ''
+        this.isInvalidDropDown(this.NewTemplate,'source_site') ||
+        this.NewTemplate.value.target_site == null || this.NewTemplate.value.target_site == '' ||
+        this.isInvalidDropDown(this.NewTemplate,'target_site')
       ) {
         this.isValidated = false;
         return false;
@@ -523,8 +534,8 @@ export class MaterialTemplateSingleComponent implements OnInit {
   }
   disableValidation(): boolean{
     return (this.files.length == 0 || this.isValidated || this.isValidateInProcess || this.hasErrors
-    || (this.selectedCr==null
-      || this.selectedSite==null));
+    || (this.selectedCr==null || this.isInvalidDropDown(this.CompletedTemplate,'cr')
+      || this.selectedSite==null || this.isInvalidDropDown(this.CompletedTemplate,'site')));
   }
   validate(): void{
     this.isValidateInProcess = true;
@@ -708,7 +719,7 @@ export class MaterialTemplateSingleComponent implements OnInit {
     } else if(column === 'source_site'){
       arr=this.sourceSiteError;
     } else if(column === 'target_site'){
-      arr=this.sourceSiteError;
+      arr=this.targetSiteError;
     } else if(column === 'category'){
       arr=this.categoryError;
     } else if(column === 'change_request'){

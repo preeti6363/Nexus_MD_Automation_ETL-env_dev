@@ -472,13 +472,21 @@ export class FpcTemplateSingleComponent {
         this.NewTemplate.value.new_fpp_gcas == null || this.NewTemplate.value.new_fpp_gcas == '' ||
         this.isInvalidLengthForGCAS(this.NewTemplate,'new_fpp_gcas') ||
         this.NewTemplate.value.old_fpp_revision == null || this.NewTemplate.value.old_fpp_revision == '' ||
+        this.isInvalidDropDown(this.NewTemplate,'old_fpp_revision') ||
         this.NewTemplate.value.new_fpp_revision == null || this.NewTemplate.value.new_fpp_revision == '' ||
+        this.isInvalidDropDown(this.NewTemplate,'new_fpp_revision') ||
         this.NewTemplate.value.new_fpp_final_status == null || this.NewTemplate.value.new_fpp_final_status == '' ||
+        this.isInvalidDropDown(this.NewTemplate,'new_fpp_final_status') ||
         this.NewTemplate.value.site == null || this.NewTemplate.value.site == '' ||
+        this.isInvalidDropDown(this.NewTemplate,'site') ||
         this.NewTemplate.value.change_request == null || this.NewTemplate.value.change_request == '' ||
+        this.isInvalidDropDown(this.NewTemplate,'change_request') ||
         this.NewTemplate.value.is_old_fpp_in_controlled_release == null || this.NewTemplate.value.is_old_fpp_in_controlled_release == '' ||
+        this.isInvalidDropDown(this.NewTemplate,'is_old_fpp_in_controlled_release') ||
         this.NewTemplate.value.is_new_fpp_in_controlled_release == null || this.NewTemplate.value.is_new_fpp_in_controlled_release == '' ||
-        this.NewTemplate.value.ou == null || this.NewTemplate.value.ou == ''
+        this.isInvalidDropDown(this.NewTemplate,'is_new_fpp_in_controlled_release') ||
+        this.NewTemplate.value.ou == null || this.NewTemplate.value.ou == '' ||
+        this.isInvalidDropDown(this.NewTemplate,'ou')
       ) {
         this.isValidated = false;
         return false;
@@ -509,8 +517,8 @@ export class FpcTemplateSingleComponent {
   }
   disableValidation(): boolean{
     return (this.files.length == 0 || this.isValidated || this.isValidateInProcess || this.hasErrors
-    || (this.selectedCr==null
-      || this.selectedSite==null));
+    || (this.selectedCr==null || this.isInvalidDropDown(this.CompletedTemplate,'cr')
+      || this.selectedSite==null || this.isInvalidDropDown(this.CompletedTemplate,'site')));
   }
   validate(): void{
     this.isValidateInProcess = true;
