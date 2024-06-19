@@ -459,7 +459,6 @@ export class MaterialTemplateSingleComponent implements OnInit {
      if (this.isValidated
        && this.CompletedTemplate.value.cr!=null
        && this.CompletedTemplate.value.site!=null
-       && this.CompletedTemplate.value.templateName!=null
        && !this.hasErrors){
        return true;
      } else {
@@ -525,11 +524,13 @@ export class MaterialTemplateSingleComponent implements OnInit {
   disableValidation(): boolean{
     return (this.files.length == 0 || this.isValidated || this.isValidateInProcess || this.hasErrors
     || (this.selectedCr==null
-      || this.selectedSite==null
-      || this.templateName==null || this.templateName==''));
+      || this.selectedSite==null));
   }
   validate(): void{
     this.isValidateInProcess = true;
+    if(this.templateName==undefined){
+      this.templateName='';
+    }
     /* send request */
       this.productservice.materialupload(this.files[0].file, this.selectedCr, this.storage.get('username'), this.selectedSite, "0", this.templateName).subscribe(
       data => {
