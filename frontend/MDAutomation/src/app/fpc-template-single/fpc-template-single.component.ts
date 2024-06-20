@@ -326,7 +326,7 @@ export class FpcTemplateSingleComponent {
               this.response = data;
               //send api request to trigger:-
               this.productservice.triggerFPCRun(this.response.filename).subscribe(data => { console.log(data); });
-              const dialogRef = this.dialog.open(ConfirmationDialog);
+              const dialogRef = this.dialog.open(ConfirmationDialog,{ disableClose: true });
               dialogRef.componentInstance.title=this.uploadConfirmationTitle;
               dialogRef.componentInstance.msg=this.uploadMsg+' : '+this.response.filename;
               dialogRef.afterClosed().subscribe(result => {
@@ -345,7 +345,7 @@ export class FpcTemplateSingleComponent {
             }, error => {
               console.log(error);
               this.res=error.error;
-              const dialogRef=this.dialog.open(ErrorDialog);
+              const dialogRef=this.dialog.open(ErrorDialog,{ disableClose: true });
               dialogRef.componentInstance.title=this.uploadErrorTitle;
               dialogRef.componentInstance.msg=this.res.error;
             });
@@ -366,7 +366,7 @@ export class FpcTemplateSingleComponent {
               this.response=data;
               this.productservice.triggerFPCRun(this.response.filename).subscribe(data => { console.log(data); });
               this.loading = false;
-              const dialogRef = this.dialog.open(ConfirmationDialog);
+              const dialogRef = this.dialog.open(ConfirmationDialog,{ disableClose: true });
               dialogRef.componentInstance.title=this.SingleItemConfirmationTitle;
               dialogRef.componentInstance.msg=this.SingleItemMsg+' : '+this.response.filename;;
               dialogRef.afterClosed().subscribe(result => {
@@ -402,7 +402,7 @@ export class FpcTemplateSingleComponent {
             }, error => {
               this.res=error.error;
               console.log(error.error);
-              const dialogRef=this.dialog.open(ErrorDialog);
+              const dialogRef=this.dialog.open(ErrorDialog,{ disableClose: true });
               dialogRef.componentInstance.title=this.SingleItemErrorTitle;
               dialogRef.componentInstance.msg=this.fetchErrorResponse(error);
               this.loading = false;
@@ -529,7 +529,7 @@ export class FpcTemplateSingleComponent {
       this.productservice.fpcupload(this.files[0].file, this.selectedCr, this.storage.get('username'), this.selectedSite, "0", this.templateName).subscribe(
         data => {
           this.loading = false;
-          const dialogRef = this.dialog.open(ConfirmationDialog);
+          const dialogRef = this.dialog.open(ConfirmationDialog,{ disableClose: true });
           dialogRef.componentInstance.title=this.validationConfirmationTitle;
           dialogRef.componentInstance.msg=this.validationMsg;
           dialogRef.afterClosed().subscribe(result => {
@@ -660,7 +660,7 @@ export class FpcTemplateSingleComponent {
         }, error => {
           console.log(error);
           this.res=error.error;
-          let dialogWindow= this.dialog.open(ErrorDialog);
+          let dialogWindow= this.dialog.open(ErrorDialog,{ disableClose: true });
           dialogWindow.componentInstance.title = this.validationErrorTitle;
           dialogWindow.componentInstance.msg = this.res.error;
           this.loading = false;
