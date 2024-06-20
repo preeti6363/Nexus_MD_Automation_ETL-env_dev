@@ -32,7 +32,7 @@ class CopyMaterialItem(models.Model):
 
     FPP_STATUS_CHOICES = [('P', 'P'), ('C', 'C')]
 
-    title = models.CharField(max_length=50)
+    title = models.CharField(max_length=100)
     product_id = models.CharField(max_length=8)
     enovia_product_revision = models.CharField(max_length=3, choices=REVISION_CHOICES)
     source_site = models.CharField(max_length=50)  # CHOICES FROM REQUEST
