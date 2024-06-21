@@ -24,7 +24,7 @@ export class MaterialPreviousRunsComponent implements AfterViewInit{
   items: any = [];
   username: any = '';
   showAll: any;
-  displayedColumns: string[] = ['title', 'new_fpp_gcas', 'new_fpp_revision', 'is_new_fpp_in_controlled_release', 'created', 'status', 'details'];
+  displayedColumns: string[] = ['title', 'product_id', 'enovia_product_revision', 'change_request', 'created', 'status', 'details'];
   //public dataSource = new MatTableDataSource(PreviousRunsJson);
   public dataSource = new MatTableDataSource<previousRuns>();
 

@@ -182,7 +182,7 @@
           </td>
           <td></td>
         </tr>
-        <tr *ngIf="!hasErrors || !isValidated" style="height: 16vh;">
+        <tr *ngIf="!hasErrors || !isValidated" style="height: 1vh;">
           <td style="width: 25%"></td>
           <td style="width: 25%"></td>
           <td style="width: 25%"></td>
@@ -370,7 +370,7 @@
             <div class="card1 flex" style="margin-bottom:1rem">
                   <p-dropdown [options]="isAutoBatchReleaseOpt"
                               [(ngModel)]="selectedAutoBatchRelease"
-                              placeholder="Select selectedAutoBatchRelease"
+                              placeholder="Select Auto Batch Release"
                               [editable]="true"
                               formControlName="is_auto_batch_release"
                               optionLabel="value" />
@@ -394,7 +394,7 @@
             <div class="card1 flex" style="margin-bottom:1rem">
                   <p-dropdown [options]="enoviaProductRevision"
                               [(ngModel)]="selectedEnoviaProductRevision"
-                              placeholder="Select enoviaProductRevision"
+                              placeholder="Select Enovia Product Revision"
                               [editable]="true"
                               formControlName="enovia_product_revision"
                               optionLabel="value" />
@@ -416,10 +416,10 @@
             <div class="card1 flex" style="margin-bottom:1rem">
                   <p-dropdown [options]="specVersionStatusOpt"
                               [(ngModel)]="selectedSpecVersionStatus"
-                              placeholder="Select selectedSpecVersionStatus"
+                              placeholder="Select Spec Version Status"
                               [editable]="true"
                               formControlName="spec_version_status"
-                              optionLabel="catalogname" />
+                              optionLabel="value" />
               </div>
           <!--mat-form-field class="form-control">
                 <mat-select placeholder = "" formControlName="spec_version_status"
@@ -441,7 +441,7 @@
                   <p-dropdown *ngIf="isSitesLoaded"
                               [options]="sites.result"
                               [(ngModel)]="selectedSite"
-                              placeholder="Select Site"
+                              placeholder="Select Source Site"
                               [editable]="true"
                               formControlName="source_site"/>
               </div>
@@ -467,7 +467,7 @@
             <div class="card1 flex">
                   <p-dropdown [options]="samplingPlanVersionStatus"
                               [(ngModel)]="selectedSamplingPlanVersionStatus"
-                              placeholder="Select samplingPlanVersionStatus"
+                              placeholder="Select Sampling Plan Version Status"
                               [editable]="true"
                               formControlName="sampling_plan_version_status"
                               optionLabel="catalogname" />
@@ -491,10 +491,10 @@
             <div class="card1 flex">
                   <p-dropdown [options]="ouOptions"
                               [(ngModel)]="selectedOUOptions"
-                              placeholder="Select selectedOUOptions"
+                              placeholder="Select OU"
                               [editable]="true"
                               formControlName="ou"
-                              optionLabel="catalogname" />
+                              optionLabel="value" />
               </div>
           <!--mat-form-field class="form-control">
                 <mat-select placeholder = "" formControlName="ou"
@@ -542,7 +542,7 @@
                   <p-dropdown *ngIf="isSitesLoaded"
                               [options]="sites.result"
                               [(ngModel)]="selectedTargetSite"
-                              placeholder="Select a Target Site"
+                              placeholder="Select Target Site"
                               [editable]="true"
                               formControlName="target_site"/>
               </div>
@@ -560,7 +560,7 @@
           </span>
         </td>
       </tr>
-        <tr style="height: 15vh;">
+        <tr style="height: 27vh;">
           <td style="width: 25%"></td>
           <td style="width: 25%"></td>
           <td style="width: 25%"></td>
