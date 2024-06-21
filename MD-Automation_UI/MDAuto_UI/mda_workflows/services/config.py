@@ -77,8 +77,6 @@ class MdmaConfig():
 
         # Secrets
         self.labvantage = self.get_secret_value(self.config['nexus'])
-        # azure = json.loads(self.__get_keyvault_secret('azure'))
-        # enovia = self.get_secret_value(self.enovia_env)
 
         # Labvantage (Oracle) Database Credentials
         self.labvantage_database_username = self.labvantage.get('user')
@@ -86,7 +84,7 @@ class MdmaConfig():
         self.labvantage_database_server = self.labvantage.get('server')
         self.labvantage_database_port = self.labvantage.get('port')
         self.labvantage_database_sid = self.labvantage.get('sid')
-        self.labvantage_rest_token = self.labvantage.get('token')
+        self.labvantage_rest_token = self.labvantage.get('token').replace('Token ', '')
 
         # Enovia Credentials
         self.fpm_url = self.config.get('fpm_url')
