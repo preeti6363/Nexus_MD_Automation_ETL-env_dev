@@ -323,7 +323,7 @@ export class MaterialTemplateSingleComponent implements OnInit {
       if(this.selectedtab == 0){
         this.res = this.CompletedTemplate.value;
         this.loading=true;
-        this.productservice.materialupload(this.files[0].file, this.res.selectedCr, this.storage.get('username'), this.res.site,"1", this.templateName).subscribe(
+        this.productservice.materialupload(this.files[0].file, this.selectedCr, this.storage.get('username'), this.res.site,"1", this.templateName).subscribe(
           data => {
             this.loading=false;
               this.response = data;
