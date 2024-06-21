@@ -9,7 +9,8 @@ export const environment = {
   logoutUrl: 'https://fedauthtst.pg.com/idp/startSLO.ping?TargetResource=https://fedauthtst.pg.com/ext/logout',
   skipSSO: false,
   fpctemplate: 'MD Automation CopyFPC Template TEST_v003.xlsx',
-  materialtemplate: 'MDA UseCase2 CopyMaterial Template TEST_v002.xlsx'
+  materialtemplate: 'MDA UseCase2 CopyMaterial Template TEST_v002.xlsx',
+  supporturl: 'https://pgglobalenterprise.service-now.com/itsm?id=itsm_sc_cat_item&sys_id=f727b6e0db1860d860dda4ecd3961986'
 };
 
 /*
