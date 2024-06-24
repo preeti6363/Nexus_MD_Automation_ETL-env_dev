@@ -300,14 +300,6 @@
                    aria-describedby="username-help"
                    [(ngModel)]="title" maxlength="255" formControlName="title"/>
           </span>
-          <!--Title
-          <span>
-            <mat-form-field class="form-control">
-                <input matInput [(ngModel)]="title" [maxlength]="255" class="form-control"
-                       formControlName="title" placeholder=""style="margin-top:0px;"/>
-              <mat-error class="mat-error-input" *ngIf="isInvalid(NewTemplate,'title')">Title is required</mat-error>
-            </mat-form-field>
-          </span-->
         </td>
         <td style="width: 25%">
           <span [ngClass]="isInvalidLengthForProduct(NewTemplate,'product_id')?
@@ -318,10 +310,6 @@
                  id="productId"
                  aria-describedby="username-help"
                  [(ngModel)]="productId" maxlength="8" formControlName="product_id"/>
-            <!--mat-form-field class="form-control">
-              <input matInput [(ngModel)]="productId" type="text" [maxLength]="8" onlyNumber class="form-control" formControlName="product_id" placeholder="" style="margin-top:0px;"/>
-              <mat-error class="mat-error-input" *ngIf="isInvalid(NewTemplate,'product_id')">Product ID is required</mat-error>
-            </mat-form-field-->
         </span>
         </td>
         <td style="width: 25%">
@@ -331,21 +319,11 @@
               <div class="card1 flex">
                   <p-dropdown [options]="typeOfWorks"
                               [(ngModel)]="selectedTypeOfWorks"
-                              placeholder="Select Type Of Works"
+                              placeholder="Select Type Of Work"
                               [editable]="true"
                               formControlName="type_of_work"
                               optionLabel="catalogname" />
               </div>
-            <!--mat-form-field class="form-control">
-              <mat-select placeholder = "" formControlName="type_of_work"
-                          [(ngModel)] = "selectedTypeOfWorks" name = "type_of_work">
-                <mat-option *ngFor = "let catalog of typeOfWorks"  style="background-color:white"
-                                 [value] = "catalog.catalogname">
-                     {{catalog.value}}
-                </mat-option>
-              </mat-select>
-            </mat-form-field>
-            <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'type_of_work')">Type Of Works is required</mat-error-->
           </span>
         </td>
         <td style="width: 25%">Category
@@ -356,9 +334,6 @@
                    aria-describedby="username-help"
                    [(ngModel)]="category" formControlName="category"
                    type="text" [maxLength]="40"/>
-            <!--mat-form-field class="form-control">
-              <input matInput [(ngModel)]="category" [maxlength]="40" class="form-control" formControlName="category" placeholder="" style="margin-top:0px;"/>
-            </mat-form-field-->
         </span>
         </td>
       </tr>
@@ -375,16 +350,6 @@
                               formControlName="is_auto_batch_release"
                               optionLabel="value" />
               </div>
-            <!--mat-form-field class="form-control">
-                <mat-select placeholder = "" formControlName="is_auto_batch_release"
-                            [(ngModel)] = "selectedAutoBatchRelease" name = "is_auto_batch_release">
-                   <mat-option *ngFor = "let catalog of isAutoBatchReleaseOpt" style="background-color:white"
-                               [value] = "catalog.value">
-                   {{catalog.catalogname}}
-                   </mat-option>
-                </mat-select>
-              </mat-form-field>
-            <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'is_auto_batch_release')">Auto Batch Release is required</mat-error-->
         </span>
         </td>
         <td style="width: 25%">
@@ -399,14 +364,6 @@
                               formControlName="enovia_product_revision"
                               optionLabel="value" />
               </div>
-          <!--mat-form-field class="form-control">
-            <mat-select placeholder = "" formControlName="enovia_product_revision" [(ngModel)] = "selectedEnoviaProductRevision" name = "enovia_product_revision">
-              <mat-option *ngFor = "let catalog of enoviaProductRevision" style="background-color:white" [value] = "catalog.value">
-                {{catalog.value}}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
-          <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'enovia_product_revision')">Enovia Product Revision is required</mat-error-->
         </span>
         </td>
         <td style="width: 25%">
@@ -421,16 +378,6 @@
                               formControlName="spec_version_status"
                               optionLabel="value" />
               </div>
-          <!--mat-form-field class="form-control">
-                <mat-select placeholder = "" formControlName="spec_version_status"
-                            [(ngModel)] = "selectedSpecVersionStatus" name = "spec_version_status">
-                   <mat-option *ngFor = "let catalog of specVersionStatusOpt" style="background-color:white"
-                               [value] = "catalog.value">
-                   {{catalog.catalogname}}
-                   </mat-option>
-                </mat-select>
-              </mat-form-field>
-            <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'spec_version_status')">Spec Version Status is required</mat-error-->
         </span>
         </td>
         <td style="width: 25%">
@@ -445,17 +392,6 @@
                               [editable]="true"
                               formControlName="source_site"/>
               </div>
-            <!--mat-spinner color="warn"  style="height:50px;width:30px;margin-left:100px" *ngIf="!isSitesLoaded"></mat-spinner>
-            <mat-form-field class="form-control" *ngIf="isSitesLoaded">
-              <mat-select placeholder = "" formControlName="source_site"
-                          [(ngModel)] = "selectedSite" name = "source_site">
-                <mat-option *ngFor = "let site of sites.result"  style="background-color:white"
-                            [value] = "site">
-                  {{site}}
-                </mat-option>
-              </mat-select>
-            </mat-form-field>
-            <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'source_site')">Source Site is required</mat-error-->
           </span>
         </td>
       </tr>
@@ -472,16 +408,6 @@
                               formControlName="sampling_plan_version_status"
                               optionLabel="value" />
               </div>
-            <!--mat-form-field class="form-control">
-              <mat-select placeholder = "" formControlName="sampling_plan_version_status"
-                          [(ngModel)] = "selectedSamplingPlanVersionStatus" name = "sampling_plan_version_status">
-                <mat-option *ngFor = "let sp of samplingPlanVersionStatus"  style="background-color:white"
-                            [value] = "sp.value">
-                  {{sp.catalogname}}
-                   </mat-option>
-                </mat-select>
-              </mat-form-field>
-            <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'sampling_plan_version_status')">Sampling Plan Version Status is required</mat-error-->
           </span>
         </td>
         <td style="width: 25%">
@@ -496,16 +422,6 @@
                               formControlName="ou"
                               optionLabel="value" />
               </div>
-          <!--mat-form-field class="form-control">
-                <mat-select placeholder = "" formControlName="ou"
-                            [(ngModel)] = "selectedOUOptions" name = "ou">
-                   <mat-option *ngFor = "let catalog of ouOptions" style="background-color:white"
-                               [value] = "catalog.value">
-                   {{catalog.value}}
-                   </mat-option>
-                </mat-select>
-              </mat-form-field>
-            <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'ou')">OU is required</mat-error-->
         </span>
         </td>
         <td style="width: 25%">
@@ -517,20 +433,10 @@
                   <p-dropdown *ngIf="isCRLoaded"
                               [options]="changerequest.result"
                               [(ngModel)]="selectedCr"
-                              placeholder="Select Cr"
+                              placeholder="Select CR"
                               [editable]="true"
                               formControlName="change_request"/>
               </div>
-            <!--mat-form-field class="form-control" *ngIf="isCRLoaded">
-              <mat-select placeholder = "" formControlName="change_request"
-                          [(ngModel)] = "selectedCr" name = "change_request">
-                <mat-option *ngFor = "let cr of changerequest.result"  style="background-color:white"
-                            [value] = "cr">
-                  {{cr}}
-                </mat-option>
-              </mat-select>
-            </mat-form-field>
-            <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'change_request')">Change Request is required</mat-error-->
           </span>
         </td>
         <td style="width: 25%">
@@ -546,17 +452,6 @@
                               [editable]="true"
                               formControlName="target_site"/>
               </div>
-            <!--mat-spinner color="warn"  style="height:50px;width:30px;margin-left:100px" *ngIf="!isSitesLoaded"></mat-spinner>
-            <mat-form-field class="form-control" *ngIf="isSitesLoaded">
-              <mat-select placeholder = "" formControlName="target_site"
-                          [(ngModel)] = "selectedTargetSite" name = "target_site">
-                <mat-option *ngFor = "let site of sites.result"  style="background-color:white"
-                            [value] = "site">
-                  {{site}}
-                </mat-option>
-              </mat-select>
-            </mat-form-field>
-            <mat-error class="mat-error" *ngIf="isInvalid(NewTemplate,'target_site')">Target Site is required</mat-error-->
           </span>
         </td>
       </tr>
