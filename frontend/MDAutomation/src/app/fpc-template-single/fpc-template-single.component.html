@@ -392,7 +392,7 @@
                   <p-dropdown *ngIf="isSitesLoaded"
                               [options]="sites.result"
                               [(ngModel)]="selectedSite"
-                              placeholder="Select a Site"
+                              placeholder="Select Site"
                               [editable]="true"
                               formControlName="site"/>
               </div>
@@ -408,7 +408,7 @@
             <p-dropdown *ngIf="isCRLoaded"
                         [options]="changerequest.result"
                         [(ngModel)]="selectedCr"
-                        placeholder="Select a CR"
+                        placeholder="Select CR"
                         [editable]="true"
                         formControlName="change_request"/>
           </div>
