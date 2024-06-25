@@ -38,7 +38,7 @@
     <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z8">
       <ng-container matColumnDef="title">
         <th mat-header-cell *matHeaderCellDef> Title </th>
-        <td mat-cell *matCellDef="let element"> {{(element.title===''?element.filename:element.title)}} </td>
+        <td mat-cell *matCellDef="let element"> {{element.title}} </td>
       </ng-container>
       <ng-container matColumnDef="product_id">
         <th mat-header-cell *matHeaderCellDef> Product ID </th>
