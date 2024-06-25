@@ -1,4 +1,4 @@
-import {AfterViewInit, ChangeDetectorRef, Component, Inject, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, ChangeDetectorRef, Component, ElementRef, Inject, OnInit, ViewChild} from '@angular/core';
 import {FormBuilder, FormGroup, FormsModule, Validators} from '@angular/forms';
 import {FileHandle} from '../services/drag.dropdown';
 import {DomSanitizer} from '@angular/platform-browser';
@@ -32,6 +32,8 @@ export interface DialogData {
   styleUrl: './material-template-single.component.css'
 })
 export class MaterialTemplateSingleComponent implements OnInit {
+  @ViewChild('uploadTemplate') uploadElRef: ElementRef
+
   displayedColumns: string[] = ['title',
     'product_id',
     'enovia_product_revision',
@@ -258,6 +260,7 @@ export class MaterialTemplateSingleComponent implements OnInit {
     this.files = files;
   }
   removeFile(filename: String): void {
+    this.uploadElRef.nativeElement.value = ''
     this.files.pop();
     this.isValidated=false;
     this.hasErrors=false;

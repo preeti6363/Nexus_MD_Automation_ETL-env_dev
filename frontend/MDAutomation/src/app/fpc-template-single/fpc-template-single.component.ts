@@ -1,4 +1,4 @@
-import {AfterViewInit, ChangeDetectorRef, Component, Inject, ViewChild} from '@angular/core';
+import {AfterViewInit, ChangeDetectorRef, Component, ElementRef, Inject, ViewChild} from '@angular/core';
 import {FormBuilder, FormGroup, FormsModule, Validators} from '@angular/forms';
 import {FileHandle} from '../services/drag.dropdown';
 import {DomSanitizer} from '@angular/platform-browser';
@@ -32,6 +32,7 @@ export interface DialogData {
   styleUrl: './fpc-template-single.component.css'
 })
 export class FpcTemplateSingleComponent {
+  @ViewChild('uploadTemplate') uploadElRef: ElementRef
   displayedColumns: string[] = ['title', 'new_fpp_gcas', 'new_fpp_revision', 'is_new_fpp_in_controlled_release',
     'old_fpp_gcas','old_fpp_revision','is_old_fpp_in_controlled_release','category',
     'change_request','department', 'created', 'created_by','template_name','template_version','ou','target_environment',
@@ -239,6 +240,7 @@ export class FpcTemplateSingleComponent {
     this.files = files;
   }
   removeFile(filename: String): void {
+    this.uploadElRef.nativeElement.value = ''
     this.files.pop();
     this.isValidated=false;
     this.hasErrors=false;

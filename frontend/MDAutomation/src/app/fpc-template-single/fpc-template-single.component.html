@@ -83,7 +83,7 @@
             <button type="button" style="display:ruby-text" (click)="fileInput.click()" [disabled]="uploadEnabled()">
               <span class="material-symbols-outlined">upload</span>
               <span style="vertical-align: super">Upload template file</span>
-              <input #fileInput type="file"
+              <input #fileInput #uploadTemplate type="file"
                      (change)="upload(fileInput)" style="display:none;"  formControlName="fileTemplate"/>
             </button>
           </td>
