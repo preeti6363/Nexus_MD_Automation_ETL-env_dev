@@ -91,6 +91,7 @@ class FileUploadView(generics.CreateAPIView):
                     obj = CopyMaterialItem(
                         change_request=change_request,
                         product_id=row['product_id'],
+                        title=row['title'],
                         enovia_product_revision=row['enovia_product_revision'],
                         source_site=row['source_site'],
                         target_site=row['target_site'],
