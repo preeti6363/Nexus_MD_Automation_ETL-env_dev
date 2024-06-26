@@ -6,7 +6,10 @@ import time
 # sys.path.append('services')
 
 # import services.labvantage as LabVantage
-import mda_workflows.services.models as M
+try:
+    import mda_workflows.services.models as M
+except ImportError:
+    import services.models as M
 
 
 # import services.config as C

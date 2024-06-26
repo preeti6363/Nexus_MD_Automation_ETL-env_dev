@@ -211,6 +211,8 @@ class TriggerCopymaterial(APIView):
         cf = Config_FPM()
         my_fpm = FPM(cf.env(), cf.un(), cf.pw())
         fpm_token = my_fpm.login(cf.un(), cf.pw())
+        print("fpm_token")
+        print(fpm_token)
 
         # build labvantage class before triggering
         LV = Services(mdma_config)

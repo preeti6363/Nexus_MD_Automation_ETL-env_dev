@@ -10,8 +10,10 @@ from bs4 import BeautifulSoup
 CURRENT_PATH = os.path.dirname(os.path.realpath(__file__))
 PARENT_PATH = os.path.dirname(CURRENT_PATH)
 sys.path.append(PARENT_PATH)
-from mda_workflows.utils.make_api_request import make_api_request
-
+try:
+    from mda_workflows.utils.make_api_request import make_api_request
+except ImportError:
+    from utils.make_api_request import make_api_request
 
 class Enovia:
     def __init__(self, mdma_config, fpm_token):
