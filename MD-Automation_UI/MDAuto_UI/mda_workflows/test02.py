@@ -6,23 +6,20 @@ import random
 import os, sys
 
 CURRENT_PATH = os.path.dirname(os.path.realpath(__file__))
-PARENT_PATH = os.path.dirname(CURRENT_PATH)
-sys.path.append(PARENT_PATH)
+# PARENT_PATH = os.path.dirname(CURRENT_PATH)
+# sys.path.append(PARENT_PATH)
 import business_logic_usecase01 as BusinessLogic
 
-print('CURRENT_PATH:',CURRENT_PATH)
-print('PARENT_PATH:',PARENT_PATH)
+# print('CURRENT_PATH:',CURRENT_PATH)
+# print('PARENT_PATH:',PARENT_PATH)
 
-import business_logic.services.labvantage as LabVantage
-import business_logic.services.enovia as Enovia
-from business_logic.services.models import Log
-from business_logic.business_logic_usecase02 import UseCase02LocalizeMaterial
+import services.labvantage as LabVantage
+import services.enovia as Enovia
+from services.models import Log
+from business_logic_usecase02 import UseCase02LocalizeMaterial
 # import stcanalytics as StcAnatlyics
-import business_logic.services.models as Model
-try: # When run from this Module.
-    import business_logic.services.test_scripts.shared_methods as SM
-except: # When run from Business Logic Module
-    import business_logic.services.test_scripts.shared_methods as SM
+import services.models as Model
+
 
 class TestScripts02(UseCase02LocalizeMaterial):
     def __init__(
@@ -38,7 +35,8 @@ class TestScripts02(UseCase02LocalizeMaterial):
         , productvariant_distributionregion # Must be in valid list, check database for changes: Asia, EMEA, Greater China, GLOBAL, AMA, Latin America, North America, Western Europe
         , final_version_status_spec # Must be either "P" or "C"
         , final_version_status_sampling_plan # Must be either "P" or "C"
-        , mdma_config
+        , labvantage
+        , enovia
         ):
         super().__init__(
             productid
@@ -52,16 +50,18 @@ class TestScripts02(UseCase02LocalizeMaterial):
             , productvariant_distributionregion # Must be in valid list, check database for changes: Asia, EMEA, Greater China, GLOBAL, AMA, Latin America, Nort
             , final_version_status_spec # Must be either "P" or "C"
             , final_version_status_sampling_plan # Must be either "P" or "C"
-            , mdma_config
+            , labvantage
+            , enovia
             , testrun=True
         )
         print('Instantiating the Test Script Class 02 - Localization of a Raw Material, Intermediate, or Packaging Material from one site to another site.')
         
+        self.LV = labvantage
+        self.enovia = enovia
         self.categoryid = categoryid
+        self.new_specid = '0'
         self.eenovia_target_site_supplierids = ['15257622'] # [self.enovia_target_site_supplierids[0]]
         print(self.eenovia_target_site_supplierids)
-        self.new_specid = '0'
-        self.enovia = Enovia.Enovia(self.mdma_config)
     
         # Potentially separate object TestResults starts here
         self.temp_directory  = f'{CURRENT_PATH}/services/test_scripts/temp' 
@@ -153,7 +153,7 @@ class TestScripts02(UseCase02LocalizeMaterial):
     
     def test_enovia_conn(self):
         expected = True
-        actual = self.enovia.fetch_material_data('10090615', revision='008', save_json = False)
+        actual = self.enovia.fetch_sites_suppliers('10090615', revision='008')
         self.logs.append(('0b', 
                      f'Connectivity test: Enovia connection successfull.', 
                      expected == bool(actual)))
@@ -671,8 +671,12 @@ class TestScripts02(UseCase02LocalizeMaterial):
             self.test_results.to_csv(f'{self.temp_directory}/uc002ts017.csv')
 
 if __name__ == '__main__':
-    import business_logic.services.config as C
+    import services.config as C
     MDMA_Config = C.MdmaConfig()
+    LV = LabVantage.Services(MDMA_Config)
+    fpm_token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJuYS5wZy5jb21cXGFzaXNuZXh1cy5pbSIsImlzcyI6InBnLmNvbS9henctbngtZmRtZGV2MDEiLCJhdWQiOiJmcG0tdXNlcnMiLCJIaVJBY2Nlc3MiOiJUcnVlIiwiQWRtaW5BY2Nlc3MiOiJUcnVlIiwibmJmIjoxNzE5MzkyNjQ0LCJleHAiOjE3MTk5OTc0NDQsImlhdCI6MTcxOTM5MjY0NH0.kvd5aONCpVRET4pPo8vLpXEM-oHV_flVxjXezOQHctY'
+    E = Enovia.Enovia(MDMA_Config, fpm_token)
+
     TESTIDSUFFIX = datetime.datetime.today().strftime("%Y%m%d%H%M%S")
     UC = TestScripts02(
         productid = 'MDMAQA07', # 'MDA1_' + TESTIDSUFFIX, # '98725550', '99925428', '95482604', '10091950' 'MDMAQA06', #
@@ -686,7 +690,8 @@ if __name__ == '__main__':
         productvariant_distributionregion='',
         final_version_status_spec = 'C', # Must be either "P" or "C"
         final_version_status_sampling_plan = 'C', # Must be either "P" or "C"
-        mdma_config=MDMA_Config
+        labvantage=LV,
+        enovia=E
     )    
 
     UC.runtest()

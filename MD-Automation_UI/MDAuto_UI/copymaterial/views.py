@@ -91,6 +91,7 @@ class FileUploadView(generics.CreateAPIView):
                     obj = CopyMaterialItem(
                         change_request=change_request,
                         product_id=row['product_id'],
+                        title=row['title'],
                         enovia_product_revision=row['enovia_product_revision'],
                         source_site=row['source_site'],
                         target_site=row['target_site'],
@@ -210,6 +211,8 @@ class TriggerCopymaterial(APIView):
         cf = Config_FPM()
         my_fpm = FPM(cf.env(), cf.un(), cf.pw())
         fpm_token = my_fpm.login(cf.un(), cf.pw())
+        print("fpm_token")
+        print(fpm_token)
 
         # build labvantage class before triggering
         LV = Services(mdma_config)
