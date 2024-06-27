@@ -12,12 +12,17 @@ import {LiveAnnouncer} from '@angular/cdk/a11y';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import {MatInputModule} from '@angular/material/input';
 
+interface IProgressBar {
+  progress: number;
+}
 @Component({
   selector: 'app-fpc-previous-runs',
   templateUrl: './previous-runs.component.html',
   styleUrl: './previous-runs.component.css'
 })
 export class FPCPreviousRunsComponent implements AfterViewInit{
+  progressBars: IProgressBar = {progress: 0};
+
   loading: boolean = false;
   res : any = [];
   body : any = [];
@@ -33,6 +38,13 @@ export class FPCPreviousRunsComponent implements AfterViewInit{
   constructor(public productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService,private route: ActivatedRoute, private _liveAnnouncer: LiveAnnouncer) {}
 
   ngAfterViewInit(): void {
+    setInterval(() => this.addProgressBar(), 3000);
+
+    // dynamic updating progress
+    setTimeout(() => {
+          this.updateProgressBar(this.progressBars, this.progressBars.progress + 25);
+    }, 1000);
+
     if (!this.productservice.token) {
       this.productservice.logout()
       this.router.navigate(['/'])
@@ -48,8 +60,14 @@ export class FPCPreviousRunsComponent implements AfterViewInit{
       this.productservice.token = 'TestUser';
       this.AuditTrailService.storeOnLocalStorage('username',this.productservice.username);
       //the code below
+      setTimeout(() => {
+        this.updateProgressBar(this.progressBars, this.progressBars.progress + 25);
+      }, 1000);
       this.productservice.fetchFPCPreviousRuns().subscribe(
         data => {
+          setTimeout(() => {
+            this.updateProgressBar(this.progressBars, this.progressBars.progress + 50);
+          }, 1000);
             this.items = data;
             this.dataSource = new MatTableDataSource(this.items);
             this.dataSource.sort = this.sort;
@@ -59,6 +77,9 @@ export class FPCPreviousRunsComponent implements AfterViewInit{
             aDate.setDate(aDate.getDate() - 7);
             this.dataSource.data =
               this.dataSource.data.filter(e=> new Date(e.created) >= aDate && new Date(e.created) <= new Date());
+            setTimeout(() => {
+              this.updateProgressBar(this.progressBars, this.progressBars.progress + 100);
+            }, 1000);
             this.loading = false;
         });
       //to be moved inside the following block
@@ -157,5 +178,12 @@ export class FPCPreviousRunsComponent implements AfterViewInit{
     } else {
       this._liveAnnouncer.announce('Sorting cleared');
     }
+  }
+  addProgressBar() {
+    this.progressBars={ progress: 0 };
+  }
+
+  updateProgressBar(progressBar: IProgressBar, value: number) {
+      progressBar.progress = value;
   }
 }

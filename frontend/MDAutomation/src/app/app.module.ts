@@ -63,6 +63,7 @@ import { DropdownModule } from 'primeng/dropdown';
 import {FPCPreviousRunsComponent} from './previous-runs/fpc/previous-runs.component';
 import {MaterialPreviousRunsComponent} from './previous-runs/material/previous-runs.component';
 import {EnoviaPreviousRunsComponent} from './previous-runs/enovia/previous-runs.component';
+import {MatProgressBarModule} from '@angular/material/progress-bar';
 
 @NgModule({
   declarations: [
@@ -131,7 +132,8 @@ import {EnoviaPreviousRunsComponent} from './previous-runs/enovia/previous-runs.
     MatGridListModule,
     MatTreeModule,
     ScrollingModule,
-    DropdownModule
+    DropdownModule,
+    MatProgressBarModule
   ],
   providers: [ProductService, {provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: { appearance: 'fill' }}],
   bootstrap: [AppComponent]
