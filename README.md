@@ -38,7 +38,7 @@
 # Production purpose
 1. To start Django server
     cd /MD-Automation_ETL/MD-Automation_UI/MDAuto_UI
-    python manage.py runserver azw-nxautomwin:8082
+    python manage.py runserver azw-nxautomwinq:8082
 2. To start Angular serve 
     cd /MD-Automation_ETL/frontend/MDAutomation
     ng serve --prod --host 0.0.0.0 --disable-host-check

@@ -154,6 +154,9 @@ class helper_functions:
         else:
             return
 
+    def datetime(self):
+        return datetime.now().strftime(" %m_%d %H_%M_%S")
+
     def excel(self, table, tag, extension='csv'):
         # TO AZURE STORAGE
         # print(f'Creating in-memory file with extension {extension}...')
