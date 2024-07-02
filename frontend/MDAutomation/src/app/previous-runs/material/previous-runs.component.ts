@@ -97,6 +97,11 @@ export class MaterialPreviousRunsComponent implements AfterViewInit{
             this.items = data;
             this.dataSource = new MatTableDataSource(this.items);
             this.dataSource.sort = this.sort;
+
+            let aDate = new Date();
+            aDate.setDate(aDate.getDate() - 7);
+            this.dataSource.data =
+              this.dataSource.data.filter(e=> new Date(e.created) >= aDate && new Date(e.created) <= new Date());
             this.loading=false;
           });
     }

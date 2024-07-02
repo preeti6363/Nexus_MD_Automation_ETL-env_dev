@@ -3,7 +3,7 @@
   <div *ngIf="!loading" class="card-container">
     <a class="card" (click)="beginTransformLoad()">
       <div *ngIf="!isLoaded">
-        <span><b>Prepare data</b></span>
+        <span><b>Prepare Data</b></span>
       </div>
       <div *ngIf="isLoaded">
         <span><b>Begin</b></span>
@@ -11,13 +11,13 @@
     </a>
   </div>
   <div *ngIf="loadSuccess && !loading" class="card-container">
-    <a class="card" (click)="returnWelcome()">
-      <span>Return to Welcome Screen</span>
+    <a class="card" style="text-align:center" (click)="returnWelcome()">
+      <span><b>Return to Welcome Screen</b></span>
     </a>
   </div>
 </div>
 <div class="form-check" id = 'checkboxDiv'>
-  <label class="form-check-label" for="checkbox1" id = "loadLabel">Approve Load to MD </label>
+  <label class="form-check-label" for="checkbox1" id = "loadLabel"><b>Approve Load to MD </b></label>
   <label class="switch">
     <input type="checkbox" (change)="toggleLoad($any($event))" id = "loadCheckbox" [disabled]="loading">
     <span class="slider round"></span>
@@ -31,5 +31,5 @@
 </div>
 <div></div><div></div>
 <div style="text-align:center">
-  <h2>{{MsgToDisplay}}</h2>
+  <h1>{{MsgToDisplay}}</h1>
 </div>
