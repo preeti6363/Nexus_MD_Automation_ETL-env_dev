@@ -29,7 +29,7 @@ class CopyFpcItem(models.Model):
 
     FPP_STATUS_CHOICES = [('P', 'P'), ('C', 'C')]
 
-    title = models.CharField(max_length=100)
+    title = models.CharField(max_length=255)
     department = models.CharField(max_length=50)
     change_request = models.CharField(max_length=50)
     new_fpp_gcas = models.CharField(max_length=8)
