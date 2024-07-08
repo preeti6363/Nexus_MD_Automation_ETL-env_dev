@@ -48,7 +48,7 @@ class UseCase02LocalizeMaterial:
         self.productvariant_typeofwork = productvariant_typeofwork
         self.productvariant_distributionregion = productvariant_distributionregion
 
-        self.auto_batch_release = productvariant_autobatchapproval
+        self.auto_batch_release = 'Y' if productvariant_autobatchapproval else 'N'
         self.final_version_status_spec = final_version_status_spec
         self.final_version_status_sampling_plan = final_version_status_sampling_plan
 
@@ -573,7 +573,7 @@ class UseCase02LocalizeMaterial:
         # Auto Batch Release
         # print(self.auto_batch_release)
         # self.auto_batch_release = self.auto_batch_release[0].upper()
-        if self.auto_batch_release not in [True, False]:
+        if self.auto_batch_release not in ["Y","N"]:
             log.message = f'auto_batch_release of {self.auto_batch_release} not in ["Y","N"]'
             log.success = False
             return log
