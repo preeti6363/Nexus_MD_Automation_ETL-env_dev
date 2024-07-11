@@ -30,7 +30,6 @@ class SamplingPlan_Transformation:
                 if i["SamplingPlanId"] == "" and j["PRODVARIANTTYPE"] == "Finished":
                     for (k, l) in itertools.zip_longest(pl, sm):
                         d = k + '_Common_' + i["SiteCode"]
-                        #d = k + '_Common_' + new_arr['FP_SITECODE'].astype(str)
                         data.append(d)
                 else:
                     data.append(i["SamplingPlanId"])
@@ -272,9 +271,7 @@ class SamplingPlan_Transformation:
         y = sampling_plan_frame.assign(
             **{'SP_SourceLabel': sampling_plan_frame['SP_SourceLabel'].str.split(r",", expand=False)})
         sampling_plan_frame = y.explode('SP_SourceLabel')
-        # Sorts sampling plans by ID. For development clarity
-        #sampling_plan_frame.sort_values("SamplingPlanID", axis=0, ascending=True, inplace=True, na_position='last')
-        self.help.excel(sampling_plan_frame, 'sampling_plan_frame_version11')
+
         # Drop duplicates created during sampling plan creation process
         sampling_plan_frame = sampling_plan_frame.drop_duplicates(subset=
                                                                   ['SamplingPlanID', 'SamplingPlanDescription',
@@ -299,7 +296,6 @@ class SamplingPlan_Transformation:
         sampling_plan_frame = sampling_plan_frame.drop_duplicates()
         sampling_plan_frame = sampling_plan_frame.reset_index(drop=True)
 
-        self.help.excel(sampling_plan_frame, 'sampling_plan_frame_version')
         if len(sampling_plan_frame) > 0:
             samplingplanidSeries = sampling_plan_frame['SamplingPlanID']
             samplingplanid_sql_string = self.help.generate_unique_sql_string(samplingplanidSeries, sep=',', are_strings=True)
@@ -311,24 +307,14 @@ class SamplingPlan_Transformation:
             )  WHERE R = 1 '''.format(samplingplanid_sql_string)
 
             read_sampling_plan_version = help.sql_query_utility(sql_samplingplan_version_id)
-            print('read_sampling_plan_version' ,read_sampling_plan_version)
 
             samplingplan_version_frame = pd.DataFrame(columns=['SAMPLINGPLANID'])
-            #print('check values' ,sampling_plan_frame['SamplingPlanID'].reset_index(drop=True, inplace=True))
-            # print('check values', sampling_plan_frame['SamplingPlanID'].to_frame(name='SamplingPlanID'))
-            self.help.excel(sampling_plan_frame, '2sampling_plan_frame_version')
             samplingplan_version_frame['SAMPLINGPLANID'] = sampling_plan_frame['SamplingPlanID']
-            #print('values fr ' , samplingplan_version_frame)
             dfNew = pd.merge(samplingplan_version_frame, read_sampling_plan_version, how="left", left_on=['SAMPLINGPLANID'], right_on=['SAMPLINGPLANID'])
-            # dfNew.drop(dfNew.filter(regex='_1$').columns, axis=1, inplace=True)
-            #print('test passed')
             dfNew1 = dfNew.replace(np.nan, '0')
-            #print(dfNew1)
             sm_version ,version_status = help.get_version_status_id(dfNew1)
             sampling_plan_frame['S_SAMPLINGPLANVERSIONID'] = sm_version
             sampling_plan_frame['VERSIONSTATUS'] = version_status
-            self.help.excel(sampling_plan_frame, '3sampling_plan_frame_version')
-            #print('Sp version:' ,sampling_plan_frame['S_SAMPLINGPLANVERSIONID'])
 
         return sampling_plan_frame
 
@@ -347,11 +333,6 @@ class SamplingPlan_Transformation:
                                                                 categories=process_stage_order, ordered=True)
         sampling_plan_frame_sorted = sampling_plan_frame.sort_values(
             ['SamplingPlanID', 'SP_Linked_Item_ID', 'SP_ProcessStage'])
-        self.help.excel(sampling_plan_frame_sorted, 'sorted sampling_plan_frame_version')
-
-
-        self.help.excel(sampling_plan_frame, 'unsorted sampling_plan_frame_version')
-
         return sampling_plan_frame
 
     def assignProcessStageCompounding(self, sampling_plan_frame):

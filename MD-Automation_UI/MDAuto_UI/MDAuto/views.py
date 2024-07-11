@@ -987,10 +987,10 @@ def transformapi(request):
                                               how='left')
         sampling_plan_frame_new_arr = sampling_plan_frame.merge(new_arr, left_on=['JoinIndex', 'JoinKey'],
                                                                 right_on=['index1', 'S_GCAS'], how='left')
-        help.excel(spec_frame_new_arr, 'spec_frame_new_arr')
+
         sampling_plan_frame_new_arr['Template'] = sampling_plan_frame_new_arr['SP_SourceLabel'].map(
             lambda x: result["product_api_call"]['templates'] if x == 'Retain' else "ReceptReq")
-        help.excel(sampling_plan_frame_new_arr, 'sampling_plan_frame_new_arr')
+
 
         # sampling_plan_frame = ev.remove_existing_sampling_plans(sampling_plan_frame)
 
@@ -1012,12 +1012,6 @@ def transformapi(request):
             spec_frame, units_dict, site_info.spec_version, help, site_info, key)
         if not tm_frame_model_matched_ui.empty:
             param_limits_table = ss.param_limit_stage(param_limit_frame, help, site_info, key)
-            help.excel(param_limits_table, 'SPEC-param_limits_table')
-        help.excel(spec_table, 'SPEC-spec_table')
-        help.excel(specrule_table, 'SPEC-specrule_table')
-        help.excel(specparamitems_table, 'SPEC-specparamitems_table')
-        help.excel(specparamlimits_table, 'SPEC-specparamlimits_table')
-        help.excel(speclimittype_table, 'SPEC-speclimittype_table')
 
         # SAMPLING PLAN LOAD TABLES
         sps = SP_Load_Staging.SP_Load_Staging(help, site_info, key)
@@ -1026,16 +1020,6 @@ def transformapi(request):
         # check duplicate SP and remove them
         samplingplan_table_load, processstage_table_load, spdetail_table_load, spitem_table_load, spdetailitem_table_load = ev.remove_existing_sampling_plans(
             samplingplan_table, processstage_table, spdetail_table, spitem_table, spdetailitem_table)
-        help.excel(samplingplan_table, 'SP-samplingplan_table')
-        help.excel(samplingplan_table_load, 'SP-samplingplan_table_load')
-        help.excel(processstage_table, 'SP-processstage_table')
-        help.excel(spdetail_table, 'SP-spdetail_table')
-        help.excel(spitem_table, 'SP-spitem_table')
-        help.excel(spdetailitem_table, 'SP-spdetailitem_table')
-        help.excel(processstage_table_load, 'SP-processstage_table_load')
-        help.excel(spdetail_table_load, 'SP-spdetail_table_load')
-        help.excel(spitem_table_load, 'SP-spitem_table_load')
-        help.excel(spdetailitem_table_load, 'SP-spdetailitem_table_load')
 
         pv_frame, update_pv_frame, prod_frame, product_version = ps.pv_stage(new_arr, df_componentEquivalents,
                                                                              site_info.prod_version,
@@ -1043,9 +1027,6 @@ def transformapi(request):
                                                                              finished_product_list, sampling_plan_frame,
                                                                              help, site_info,
                                                                              key)
-        help.excel(prod_frame, 'P-prod_frame')
-        help.excel(pv_frame, 'P-pv_frame')
-        help.excel(update_pv_frame, 'P-update_pv_frame')
         # Create Review Data Before Load file for user
         help.create_review_file(pv_frame, prod_frame, tm_frame, new_arr, spec_frame_new_arr,
                                 sampling_plan_frame_new_arr)

@@ -1,5 +1,4 @@
 import logging
-import math
 import os
 import sys
 from datetime import date
@@ -7,7 +6,6 @@ import tempfile
 # from json.decoder import JSONDecodeError
 import pandas as pd
 import requests
-import numpy as np
 
 from azure.storage.blob import BlobServiceClient
 today = date.today()
@@ -64,15 +62,8 @@ class API_Load:
         # OUTPUTS:
         #     Load to LV target system
         # NOTES: <any caveats to running of this script>
-        # REVISION HISTORY
-        # Name         Date        Reason    Github Commit
-        # Siraz        May-2021    Created    UKN
-        # ---------------------------------------------------------------------------
-        # os.chdir(key.ch_dir)
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
-        # S_QCMETHOD Table Load - Initializing key columns required for QCMethod api post method
-        # key_qcmethod_addsdi = ['sdcid', 'keyid1', 'keyid2', 'qcmethoddesc', 'methodsdcid', 'templateflag', 'createlesrule', 'createworksheetrule', 'methodquerybasedonid']
         key_qcmethod_addsdi = ['sdcid', 'keyid1', 'keyid2', 'qcmethoddesc', 'methodsdcid', 'templateflag',
                                'createlesrule', 'createworksheetrule', 'paramlistid', 'variantid', 'checkinsdiflag']
         key_qcmethod_addsdiDetail = ['sdcid', 'linkid', 'keyid1', 'keyid2', 'keyid3', 'workitemid']
@@ -98,8 +89,6 @@ class API_Load:
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_addsdi = help.qcmethod_addSDI_api_call(workitem_list, key_qcmethod_addsdi)
-            # qcMethod_addSDI_frame = pd.DataFrame(nested_dict_addsdi)
-            # help.excel(qcMethod_addSDI_frame, 'qcMethod_addSDI_frame')
             conn = requests.get(key.ref_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
                                 verify=self.verify)
             connID = conn.json()['connections']['connectionid']
@@ -132,8 +121,6 @@ class API_Load:
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_addsdiDetail = help.qcmethod_addSDIDetail_api_call(workitem_list, key_qcmethod_addsdiDetail)
-            # qcMethod_addSDIDetail_frame = pd.DataFrame(nested_dict_addsdiDetail)
-            # help.excel(qcMethod_addSDIDetail_frame, 'qcMethod_addSDIDetail_frame')
             print('QCMETHOD AddSDIDetail of length: ', len(nested_dict_addsdiDetail))
             dict_addsdiDetail = {"actionblock": [
                 {"action": {
@@ -169,12 +156,7 @@ class API_Load:
         #   assign_tag and site_code
         # OUTPUTS:
         #     Insert into LV target system
-        # NOTES: <any caveats to running of this script>
-        # REVISION HISTORY
-        # Name         Date        Reason    Github Commit
-        # Siraz        Sep-2021    Created    UKN
-        # ---------------------------------------------------------------------------
-        # Initializing key columns required for API post method
+
         key_changeRequest_AddSDI = ['sdcid', 'longdescription', 'changerequeststatus', 'assigneddepartmentid',
                                     'securitydepartment']
         # Change request ID Creation
@@ -188,10 +170,6 @@ class API_Load:
         value_ChangeRequest_AddSDI = list(
             "LV_ChangeRequest,{0},Accepted,{1},{1}".format(assign_tag, site_code).split(','))
         dict_changeRequest_addSDI = dict(zip(key_changeRequest_AddSDI, value_ChangeRequest_AddSDI))
-        # conn = requests.get(key.ref_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
-        #                     verify=self.verify)
-        # print(conn.json())
-        # connID = conn.json()['connections']['connectionid']
         try:
             changeRequest_post = requests.post(key.ref_cred.url + '/' + 'actions' + '/' + 'AddSDI',
                                                json=dict_changeRequest_addSDI,
@@ -214,12 +192,7 @@ class API_Load:
         #   category_table, workitem_table, paramlist_table, prod_frame, spec_table, samplingplan_table
         # OUTPUTS:
         #     Load to LV target system
-        # NOTES: <any caveats to running of this script>
-        # REVISION HISTORY
-        # Name         Date        Reason    Github Commit
-        # Siraz        May-2021    Created    UKN
-        # ---------------------------------------------------------------------------
-        # os.chdir(key.ch_dir)
+
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
         # Initializing key columns required for CMT API post method
@@ -227,8 +200,6 @@ class API_Load:
         key_changeLog_checkOutSDI = ['sdcid', 'keyid1', 'keyid2', 'keyid3', 'changerequestid', 'departmentid']
 
         # creating list of data points required for CMT change log table
-        # df_cat_tmp = category_table[category_table.SDCID!='LV_ProdVariant'].drop_duplicates(['SDCID'])[['CATEGORYID','SDCID']]
-        # unique_categoryID = df_cat_tmp.values.tolist()
         df_param_tmp = paramlist_table.drop_duplicates(['PARAMLISTID', 'PARAMLISTVERSIONID', 'VARIANTID'])[
             ['PARAMLISTID', 'PARAMLISTVERSIONID', 'VARIANTID']]
         unique_paramlist = df_param_tmp.values.tolist()
@@ -236,8 +207,6 @@ class API_Load:
             ['WORKITEMID', 'WORKITEMVERSIONID']]
         unique_testMethodID = df_workitem_tmp.values.tolist()
 
-        # prod_frame['PRODUCTVERSIONID'] = prod_frame['PRODUCTVERSIONID'].replace(np.nan, '1')
-        # prod_frame['PRODUCTVERSIONID'] = prod_frame['PRODUCTVERSIONID'].replace('', '1')
         df_prod_tmp = prod_frame.drop_duplicates(['S_PRODUCTID', 'S_PRODUCTVERSIONID'])[
             ['S_PRODUCTID', 'S_PRODUCTVERSIONID']]
 
@@ -270,27 +239,20 @@ class API_Load:
                 account_name=self.account, account_key=self.account_key, container_name='log', blob_name='pv_update_changeLog.log'
             )
             logger.addHandler(handler)
-            print("site_code_str", site_code_str)
             dict_pv_update_changeLog = help.changeLog_AddCheckOutSDI_main(prodvariantid_list_cl,
                                                                           key_changeLog_checkOutSDI,
                                                                           'LV_ProdVariant', site_code_str, assign_tag,
                                                                           changeRequestID, cat_allow=False,
                                                                           param_allow=False)
-            # print("list before clear", prodvariantid_list_cl)
-            # prodvariantid_list_cl.clear()
-            # print("cleared list" , prodvariantid_list_cl)
-            # cmt_pv_update_frame = pd.DataFrame(dict_pv_update_changeLog)
-            # help.excel(cmt_pv_update_frame, 'cmt_pv_update_frame')
+
             print('Product variant ChangeLog of Length: ', len(dict_pv_update_changeLog))
             for i in range(len(dict_pv_update_changeLog)):
-                print("CMT product variant", dict_pv_update_changeLog)
                 try:
                     pv_update_changeLog_post = requests.post(key.ref_cred.url + '/' + 'actions' + '/' + 'CheckOutSDI',
                                                              json=dict_pv_update_changeLog[i],
                                                              headers={'Authorization': key.Token_id},
                                                              verify=self.verify)
                     pv_update_result = pv_update_changeLog_post.json()
-                    print("cmt product V json :", pv_update_result)
                 except:
                     e = sys.exc_info()[0]
                     print('Product variant Change Log error', pv_update_changeLog_post)
@@ -308,8 +270,7 @@ class API_Load:
                                                                         'Product', site_code_str, assign_tag,
                                                                         changeRequestID, cat_allow=False,
                                                                         param_allow=False)
-            # cmt_prod_frame = pd.DataFrame(dict_product_changeLog)
-            # help.excel(cmt_prod_frame, 'cmt_prod_frame')
+
             print('Product ChangeLog of Length: ', len(dict_product_changeLog))
             for i in range(len(dict_product_changeLog)):
                 try:
@@ -334,8 +295,7 @@ class API_Load:
             dict_sp_changeLog = help.changeLog_AddCheckOutSDI_main(unique_samplingID, key_changeLog_checkOutSDI,
                                                                    'LV_SamplingPlan', site_code_str, assign_tag,
                                                                    changeRequestID, cat_allow=False, param_allow=False)
-            # cmt_sp_frame = pd.DataFrame(dict_sp_changeLog)
-            # help.excel(cmt_sp_frame, 'cmt_sp_frame')
+
             print('SamplingPlan ChangeLog of Length: ', len(dict_sp_changeLog))
             for i in range(len(dict_sp_changeLog)):
                 try:
@@ -361,8 +321,6 @@ class API_Load:
                                                                      'SpecSDC', site_code_str, assign_tag,
                                                                      changeRequestID, cat_allow=False,
                                                                      param_allow=False)
-            # cmt_spec_frame = pd.DataFrame(dict_spec_changeLog)
-            # help.excel(cmt_spec_frame, 'cmt_spec_frame')
             print('Spec ChangeLog of Length: ', len(dict_spec_changeLog))
             for i in range(len(dict_spec_changeLog)):
                 try:
@@ -388,8 +346,7 @@ class API_Load:
                                                                          'QCMethod', site_code_str, assign_tag,
                                                                          changeRequestID, cat_allow=False,
                                                                          param_allow=False)
-            # cmt_qcMethod_frame = pd.DataFrame(dict_qcMethod_changeLog)
-            # help.excel(cmt_qcMethod_frame, 'cmt_qcMethod_frame')
+
             print('QCMethod ChangeLog of Length: ', len(dict_qcMethod_changeLog))
             for i in range(len(dict_qcMethod_changeLog)):
                 try:
@@ -415,8 +372,7 @@ class API_Load:
                                                                          'WorkItem', site_code_str, assign_tag,
                                                                          changeRequestID, cat_allow=False,
                                                                          param_allow=False)
-            # cmt_workItem_frame = pd.DataFrame(dict_workItem_changeLog)
-            # help.excel(cmt_workItem_frame, 'cmt_workItem_frame')
+
             print('WorkItem ChangeLog of Length: ', len(dict_workItem_changeLog))
             for i in range(len(dict_workItem_changeLog)):
                 try:
@@ -443,8 +399,7 @@ class API_Load:
                                                                           'ParamList', site_code_str, assign_tag,
                                                                           changeRequestID, cat_allow=False,
                                                                           param_allow=True)
-            # cmt_paramList_frame = pd.DataFrame(dict_paramList_changeLog)
-            # help.excel(cmt_paramList_frame, 'cmt_paramList_frame')
+
             print('ParamList ChangeLog of Length: ', len(dict_paramList_changeLog))
             for i in range(len(dict_paramList_changeLog)):
                 try:
@@ -472,13 +427,7 @@ class API_Load:
         #     samplingplan_table, processstage_table, spitem_table, spdetail_table, spdetailitem_table
         # OUTPUTS:
         #     Load to LV target system
-        # NOTES: <any caveats to running of this script>
-        # REVISION HISTORY
-        # Name         Date        Reason    Github Commit
-        # Ashley       May-2021    Release 5 upgrades  UKN
-        # ---------------------------------------------------------------------------
 
-        # os.chdir(key.ch_dir)
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
         # Initializing key columns required for api post method
@@ -536,8 +485,6 @@ class API_Load:
             logger.addHandler(handler)
             # creates required dictionary to post through API
             dict_sp_addsdi = help.samplingplan_addSDI_api_call(samplingplan_list, key_samplingplan_addsdi)
-            # samplingPlan_api_frame = pd.DataFrame(dict_sp_addsdi)
-            # help.excel(samplingPlan_api_frame, 'samplingPlan_api_frame')
             print('AddSDI of length: ', len(dict_sp_addsdi))
             dict_addsdi = {'actionblock': [
                 {"action": {
@@ -574,10 +521,8 @@ class API_Load:
             # creates required dictionary to post through API
             dict_processStage_addsdi = help.processstage_addSDIDetail_api_call(processstage_list,
                                                                                key_processstage_addsdiDetail)
-            # sp_processStage_api_frame = pd.DataFrame(dict_processStage_addsdi)
-            # help.excel(sp_processStage_api_frame, 'sp_processStage_api_frame')
+
             print('ProcessStage AddSDIDetail of length: ', len(dict_processStage_addsdi))
-            print('dict_processStage_addsdi process' ,dict_processStage_addsdi)
             dict_addsdiDetail = {"actionblock": [
                 {"action": {
                     "id": "AddSDIDetail",
@@ -611,8 +556,7 @@ class API_Load:
             logger.addHandler(handler)
             # creates required dictionary to post through API
             dict_spDetail_addsdi = help.spdetail_addSDIDetail_api_call(spdetail_list, key_spdetail_addsdiDetail)
-            # spDetail_api_frame = pd.DataFrame(dict_spDetail_addsdi)
-            # help.excel(spDetail_api_frame, 'spDetail_api_frame')
+
             print('SPDETAIL AddSDIDetail of length: ', len(dict_spDetail_addsdi))
             dict_addsdiDetail = {"actionblock": [
                 {"action": {
@@ -647,8 +591,7 @@ class API_Load:
             logger.addHandler(handler)
             # creates required dictionary to post through API
             dict_spItem_addsdi = help.spitem_addSDIDetail_api_call(spitem_list, key_spitem_addsdiDetail)
-            # spItem_api_frame = pd.DataFrame(dict_spItem_addsdi)
-            # help.excel(spItem_api_frame, 'spItem_api_frame')
+
             print('SPITEM AddSDIDetail of length: ', len(dict_spItem_addsdi))
             dict_addsdiDetail = {"actionblock": [
                 {"action": {
@@ -684,8 +627,6 @@ class API_Load:
             # creates required dictionary to post through API
             dict_spDetailItem_addsdi = help.spdetailitem_addSDIDetail_api_call(spdetailitem_list,
                                                                                key_spdetailitem_addsdiDetail)
-            # spDetailItem_api_frame = pd.DataFrame(dict_spDetailItem_addsdi)
-            # help.excel(spDetailItem_api_frame, 'spDetailItem_api_frame')
             print('SPDETAILITEM AddSDIDetail of length: ', len(dict_spDetailItem_addsdi))
             dict_addsdiDetail = {"actionblock": [
                 {"action": {
@@ -720,12 +661,7 @@ class API_Load:
         #     pv_frame
         # OUTPUTS:
         #     Load to LV target system
-        # NOTES: <any caveats to running of this script>
-        # REVISION HISTORY
-        # Name         Date        Reason    Github Commit
-        # Ashley       May-2021    Created    UKN
-        # ---------------------------------------------------------------------------
-        # os.chdir(key.ch_dir)
+
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
         key_prodvariant_addsdi = ['sdcid', 'keyid1', 'prodvariantdesc', 'prodvarianttype', 'prodvariantruleid',
@@ -773,18 +709,14 @@ class API_Load:
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_addsdi = help.prodvariant_addSDI_api_call(prodvariant_list, key_prodvariant_addsdi)
-            # pv_api_frame = pd.DataFrame(nested_dict_addsdi)
-            # help.excel(pv_api_frame, 'pv_api_frame')
 
             for i in range(len(nested_dict_addsdi)):
-                print('data send to nexus for product variant', nested_dict_addsdi[i])
                 try:
                     prodvariant_addSDI_post = requests.post(key.ref_cred.url + '/' + 'actions' + '/' + 'AddSDI',
                                                             json=nested_dict_addsdi[i],
                                                             headers={'Authorization': key.Token_id},
                                                             verify=self.verify)
                     productvariantid = prodvariant_addSDI_post.json()['output']['newkeyid1']
-                    print('productvariantid', productvariantid)
                     prodvariantid_list.append(productvariantid)
                     # Get change log id for newly created Product Variant.
                     prodvariant_changelog_df = self.help.get_change_log(linkkeyid1=productvariantid, linkkeyid2=False)
@@ -839,8 +771,6 @@ class API_Load:
             # creates required dictionary to post through API
             nested_dict_addcategoryitem = help.prodvariant_addCategoryItem_api_call(categoryid, prodvariantid_list,
                                                                                     key_prodvariant_addcategoryitem)
-            # pv_cat_api_frame = pd.DataFrame(nested_dict_addcategoryitem)
-            # help.excel(pv_cat_api_frame, 'pv_cat_api_frame')
             dict_addcategoryitem = {'actionblock': [
                 {"action": {
                     "id": "AddCategoryItem",
@@ -876,8 +806,6 @@ class API_Load:
 
             nested_dict_addsdispec = help.prodvariant_addSDISpec_api_call(prodvariantid_list, prodvariant_addspec_list,
                                                                           key_productvariant_addsdispec)
-            # pv_api_frame = pd.DataFrame(nested_dict_addsdispec)
-            # help.excel(pv_api_frame, 'pv_api_spec_frame')
             print('ProdVariant AddSDI Spec of length: ', len(nested_dict_addsdispec))
             for i in range(len(nested_dict_addsdispec)):
                 try:
@@ -903,11 +831,7 @@ class API_Load:
         # OUTPUTS:
         #     Load to LV target system
         # NOTES: <any caveats to running of this script>
-        # REVISION HISTORY
-        # Name         Date        Reason    Github Commit
-        # Ashley       May-2021    Release 5 upgrades  UKN
-        # ---------------------------------------------------------------------------
-        # os.chdir(key.ch_dir)
+
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
         # Initializing key columns required for api post method
@@ -979,9 +903,6 @@ class API_Load:
             # creates required dictionary to post through API
             nested_dict_addsdi = help.paramlist_addSDI_api_call(paramlist_list, key_paramlist_addsdi)
             print('Paramlist_table AddSDI of length: ', len(nested_dict_addsdi))
-            # conn = requests.get(key.ref_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
-            #                     verify=self.verify)
-            # connID = conn.json()['connections']['connectionid']
             dict_addsdi = {'actionblock': [
                 {"action": {
                     "id": "AddSDI",
@@ -1114,12 +1035,7 @@ class API_Load:
         # DESCRIPTION: Loads SDIWorksheetRule Table for QCMethods and Test Methods with API Calls
         # OUTPUTS:
         #     Load to LV target system
-        # NOTES: <any caveats to running of this script>
-        # REVISION HISTORY
-        # Name         Date        Reason    Github Commit
-        # Ashley       May-2021    Release 5 upgrades  UKN
-        # ---------------------------------------------------------------------------
-        # os.chdir(key.ch_dir)
+
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
         # SDIWORKSHEETRULE Table Load for QCMethods and WorkItems - Initializing key columns required for LES Worksheet api post method
@@ -1151,8 +1067,6 @@ class API_Load:
             # creates required dictionary to post through API - AddSDIWorksheetRule
             nested_dict_addSDIWorksheetRule = help.qcmethod_addSDIWorksheetRule_api_call(workitem_list,
                                                                                          key_addsdiWorksheetRule)
-            # qcMethod_addSDIWorksheetRule_frame = pd.DataFrame(nested_dict_addSDIWorksheetRule)
-            # help.excel(qcMethod_addSDIWorksheetRule_frame, 'qcMethod_addSDIWorksheetRule_frame')
             print('QCMETHOD AddSDIWorksheetRule of length: ', len(nested_dict_addSDIWorksheetRule))
             conn = requests.get(key.ref_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id},
                                 verify=self.verify)
@@ -1190,8 +1104,6 @@ class API_Load:
             # creates required dictionary to post through API - AddSDIWorksheetRule
             nested_dict_addSDIWorksheetRuleWI = help.workitem_addSDIWorksheetRule_api_call(workitem_list,
                                                                                            key_addsdiWorksheetRule_WI)
-            # addSDIWorksheetRuleWI_frame = pd.DataFrame(nested_dict_addSDIWorksheetRuleWI)
-            # help.excel(addSDIWorksheetRuleWI_frame, 'Workitem_addSDIWorksheetRuleWI_frame')
             print('WORKITEM AddSDIWorksheetRule of length: ', len(nested_dict_addSDIWorksheetRuleWI))
             dict_addsdiWorksheetRule = {"actionblock": [
                 {"action": {
@@ -1230,12 +1142,7 @@ class API_Load:
         #   category_table, workitem_table, paramlist_table, prod_frame, spec_table, samplingplan_table
         # OUTPUTS:
         #     Load to LV target system
-        # NOTES: <any caveats to running of this script>
-        # REVISION HISTORY
-        # Name         Date        Reason    Github Commit
-        # Siraz        May-2021    Created    UKN
-        # ---------------------------------------------------------------------------
-        # os.chdir(key.ch_dir)
+
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
         # Initializing key columns required for CMT API post method
@@ -1268,8 +1175,7 @@ class API_Load:
             dict_workItem_changeLog = help.changeLogTemp_AddCheckOutSDI_main(unique_testMethodID,
                                                                              key_changeLog_checkOutSDI, 'WorkItem',
                                                                              cat_allow=False, param_allow=False)
-            # cmt_workItem_frame = pd.DataFrame(dict_workItem_changeLog)
-            # help.excel(cmt_workItem_frame, 'cmt_workItem_frame')
+
             print('WorkItem ChangeLog of Length: ', len(dict_workItem_changeLog))
             for i in range(len(dict_workItem_changeLog)):
                 try:
@@ -1320,8 +1226,7 @@ class API_Load:
             dict_qcMethod_changeLog = help.changeLogTemp_AddCheckOutSDI_main(unique_testMethodID,
                                                                              key_changeLog_checkOutSDI, 'QCMethod',
                                                                              cat_allow=False, param_allow=False)
-            # cmt_qcMethod_frame = pd.DataFrame(dict_qcMethod_changeLog)
-            # help.excel(cmt_qcMethod_frame, 'cmt_qcMethod_frame')
+
             print('QCMethod ChangeLog of Length: ', len(dict_qcMethod_changeLog))
             for i in range(len(dict_qcMethod_changeLog)):
                 try:
@@ -1344,7 +1249,7 @@ class API_Load:
     def workitem_load(self, workitem_table, workitemitem_table, instrument_frame_table, reagent_frame_table,
                       attribute_frame_table, help, key, logger):
 
-        # os.chdir(key.ch_dir)
+
         os.environ['NLS_LANG'] = 'AMERICAN_AMERICA.UTF8'
 
         # Initializing key columns required for api post method
@@ -1412,9 +1317,7 @@ class API_Load:
             # creates required dictionary to post through API
             nested_dict_addsdi = help.workitem_addSDI_api_call(workitem_list, key_workitem_addsdi)
             print('AddSDI of length: ', len(nested_dict_addsdi))
-            # conn = requests.get(key.ref_cred.url + '/' + 'connections', headers={'Authorization': key.Token_id}
-            #                     , verify=self.verify)
-            # connID = conn.json()['connections']['connectionid']
+
             dict_addsdi = {'actionblock': [
                 {"action": {
                     "id": "AddSDI",
@@ -1880,11 +1783,7 @@ class API_Load:
                            'u_enoviaprodcategory', 'u_enoviaprodsegment', 'u_longdesc', 'u_enoviaprodstatus',
                            'u_cp3targetuse', 'checkinsdiflag']
 
-        # Remove Products that already exist from being loaded
-        # prod_frame = prod_frame[prod_frame['PRODUCTVERSIONID'] == '']
-        print("product version", product_version)
         prod_frame['S_PRODUCTVERSIONID'] = product_version
-        print("prod ver", prod_frame['S_PRODUCTVERSIONID'])
         df_tmp_p = prod_frame.drop_duplicates(['S_PRODUCTID', 'S_PRODUCTVERSIONID'])[
             ['S_PRODUCTID', 'S_PRODUCTVERSIONID', 'PRODUCTDESC', 'SAMPLETYPEID', 'TEMPLATEFLAG', 'PRODUCTMODEFLAG',
              'PRODUCTCLASSIFICATION', 'U_REFERENCESYSTEM', 'U_REFERENCEKEY', 'U_REVISIONNUMBER', 'U_CATEGORYPLATFORM',
@@ -1910,8 +1809,6 @@ class API_Load:
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_addsdi = help.prod_addSDI_api_call(prod_list, key_prod_addsdi)
-            p_api_frame = pd.DataFrame(nested_dict_addsdi)
-            print('Product AddSDI of length: ', len(nested_dict_addsdi))
             dict_addsdi = {'actionblock': [
                 {"action": {
                     "id": "AddSDI",
@@ -1939,8 +1836,6 @@ class API_Load:
                                                         verify=self.verify)
                     ## end old
                     p_res = product_addSDI_post.json()
-                    print(p_res)
-
                 except:
                     e = sys.exc_info()[0]
                     print('Product AddSDI API error', product_addSDI_post)

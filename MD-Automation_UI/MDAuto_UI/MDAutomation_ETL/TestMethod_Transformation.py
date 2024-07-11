@@ -335,7 +335,6 @@ class TestMethod_Transformation:
         comp_frame['isInternalMethod'] = comp['isInternalMethod']
         comp_frame['isCharacterStillDuplicate'] = comp['isCharacterStillDuplicate']
         comp_frame['frame'] = 'comp'
-        help.excel(comp_frame , 'comp_frame')
         # COMP SPECIAL CATCHES USP WITH BLANK TEST METHOD ORIGIN
         # These methods will be assumed to be of the origin 'USP'
         # comp_special = new_arr[((new_arr['TEST_METHOD_ORIGIN'] == 'None') | (new_arr['TEST_METHOD_ORIGIN'] == '')) & (new_arr['S_TM_NAME'] == '64018298')]
@@ -1224,7 +1223,7 @@ class TestMethod_Transformation:
     def model_matching_pull_ui(self, ev, wi_list):
         # PULL IN MODEL METHODS FOR APPROVED MATCHING
         modm_clause = "AND w.workitemid IN ({0})".format(wi_list)
-        print(modm_clause)
+
         model_methods = ev.sandbox_pull_no_trn(modm_clause)
         model_methods['ModelIndex'] = model_methods.index.astype(str)
         # PULL NON-MODEL METHOD DATA FOR SUGGESTED MATCHING
@@ -1325,16 +1324,7 @@ class TestMethod_Transformation:
         single_match_frame, multiple_match_frame = self.narrowDownMultipleMatches(potential_match)
 
         # DISCERN PARAM MATCH ROWS
-        # check for param matches to determine how you treat the data
-        # param_match = self.param_matcher(single_match_frame)
-        # find rows where one test method has multiple PCI's that match the PARAMID
-        # param_match, multi_param_match = self.multi_param_match_finder(param_match)
-        # print('Parameter Matches Found: ', len(param_match.drop_duplicates(['JoinIndex','JoinKey'])))
-        # DISCERN PARAM PARTNERS and NON MATCHES
-        # partners, non_param_matches, multi_partners = self.model_partners_finder(single_match_frame, param_match, multi_param_match)
-        # print('Non Param Matches Found: ', len(non_param_matches))
-        # FORMAT APPROVED OUTPUT FRAME
-        # approved_mm_match_out = self.match_output_formatter(param_match, partners, non_param_matches, multi_partners, model_methods)
+
         approved_mm_match_out = single_match_frame.fillna('')
 
         # OUTPUT MULTIPLE MATCHES
@@ -2109,7 +2099,7 @@ class TestMethod_Transformation:
             # GENERATE SQL STRING TO PULL BACK SOURCE DATA FROM TM_FRAME
             id_str = self.help.generate_unique_sql_string(model_only['WORKITEMID'], sep=',', are_strings=True)
             id_str = " and w.workitemid in (" + id_str + ") "
-            print(id_str)
+
 
             new_model_met = self.ev.sandbox_pull_no_trn(id_str)
             new_model_met['ModelIndex'] = new_model_met.index.astype(str)
@@ -2331,17 +2321,12 @@ class TestMethod_Transformation:
                                left_on=['JoinKey', 'JoinIndex', 'TestMethodID'],
                                right_on=['JoinKey', 'JoinIndex', 'Test Method ID'], how='inner')
         print('* CHOICE: match_frame Number of Rows after removal : ', len(match_frame))
-        # match_frame = match_frame.drop(columns = ['Test Method ID'])
-        # help.excel(match_frame,'CHOICE_matchframe_AfterRemove')
 
         print('* CHOICE: new_arr Number of Rows b4 removal : ', len(new_arr))
-        # help.excel(new_arr,'new_arr_b4remove')
         new_arr = pd.merge(new_arr, review_frame[['JoinKey', 'JoinIndex']], left_on=['S_GCAS', 'index1'],
                            right_on=['JoinKey', 'JoinIndex'], how='inner')
         new_arr = new_arr.drop(columns=['JoinKey', 'JoinIndex'])
-        # help.excel(new_arr,'CHOICE_NewArr_AfterRemove')
         print('* CHOICE: new_arr Number of Rows after removal : ', len(new_arr))
-        # tm_frame, new_arr, match_frame = self.choice_remove_ex(tm_frame, new_arr, match_frame, review_frame, ui = True)
         # Rematches NEXUS Methods
         review_frame['JoinIndex'] = review_frame['JoinIndex'].astype(np.float64)
         tm_frame['JoinIndex'] = tm_frame['JoinIndex'].astype(np.float64)
@@ -2366,12 +2351,10 @@ class TestMethod_Transformation:
         arr.insert(1, "OLD_ExistingMethod(s)", tm_frame['Test Method ID'], True)
         tm_mod = arr.reset_index(drop=True)
         tm_mod = tm_mod.fillna('')
-        # help.excel(tm_mod,'CHOICE_tmframe_split')
         # Find Source Data from NEXUS for new matches
         match_ids = tm_mod[tm_mod['Test Method ID'] != '']
         match_ids = tm_mod.drop_duplicates(['Test Method ID'])
         match_ids = match_ids.reset_index(drop=True)
-        # help.excel(match_ids,"match_ids")
 
         # Prepare tm_mod - remove model rows for match frame
         # Remove Model Rows
@@ -2443,17 +2426,14 @@ class TestMethod_Transformation:
 
         # Query DB
         sql_df = self.help.sql_query_utility(sql)
-        # help.excel(sql_df, "sql_df")
         # Join that information with the matching keys.
         match_df = pd.merge(tm_mod, sql_df, how='inner', right_on='WORKITEMID', left_on='Test Method ID')
-        # help.excel(match_df, "match_df_check")
         # Only take the parameter matches that were best
         match_df = help.match_best_keys(match_df, 'Parameter_Consumable_Instrument', 'PARAMID',
                                         ['TestMethodID', 'Parameter_Consumable_Instrument'])
         # Merge matches with New_arr
         match_frame = pd.merge(match_df, new_arr, how='inner', left_on=['JoinIndex', 'JoinKey'],
                                right_on=['index1', 'S_GCAS'])
-        # help.excel(match_frame,'CHOICE_matchframe_new')
 
         print("** Just completed rematching **")
 

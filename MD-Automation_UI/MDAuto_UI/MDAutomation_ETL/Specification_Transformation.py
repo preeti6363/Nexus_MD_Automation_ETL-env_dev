@@ -136,14 +136,11 @@ class Specification_Transformation:
         # set all values with TC datatype to Pass on InSpecRefTypeValue
         spec_frame.loc[spec_frame['DataTypes'] == 'TC', 'InSpecRefTypeValue'] = 'Pass'
         spec_frame = spec_frame.drop_duplicates()
-        self.help.excel(spec_frame, 'spec_frame_new')
         if len(spec_frame) > 0:
             dfNew1 = self.getspec_version(spec_frame)
-            self.help.excel(dfNew1, 'dfNew2spec_version')
             sm_version, version_status = help.get_version_status_id(dfNew1)
             spec_frame['SpecVersion'] = sm_version
-            self.help.excel(spec_frame, '3SPECID_frame_version')
-            print('SPECID version:', spec_frame['SpecVersion'])
+
 
         return spec_frame
         
@@ -248,12 +245,9 @@ class Specification_Transformation:
 
         if len(spec_frame_sm) > 0:
             dfNew1 = self.getspec_version(spec_frame_sm)
-            self.help.excel(dfNew1, 'dfNew1spec_version')
             sm_version, version_status = help.get_version_status_id(dfNew1)
             spec_frame_sm['SpecVersion'] = sm_version
             spec_frame_sm['versionstatus'] = version_status
-            self.help.excel(spec_frame_sm, '3SPECID_frame_version')
-            print('SPECID version:', spec_frame_sm['SpecVersion'])
         return spec_frame_sm
     
     def spec_merge(self, spec_frame, spec_frame_sm):
@@ -308,7 +302,6 @@ class Specification_Transformation:
     def getspec_version(self ,spec_frame):
         specidSeries = spec_frame['SpecID']
         specid_sql_string = self.help.generate_unique_sql_string(specidSeries, sep=',', are_strings=True)
-        print('specid_sql_string', specid_sql_string)
         sql_spec_version_id = '''SELECT SPECID , SPECVERSIONID, VERSIONSTATUS AS SPEC_VERSIONSTATUS
                     FROM (SELECT ROW_NUMBER() OVER (PARTITION BY SPECID ORDER BY SPECID,TO_NUMBER(SPECVERSIONID) DESC) AS R,
                         SPECID ,max(SPECVERSIONID) AS SPECVERSIONID, VERSIONSTATUS
@@ -317,11 +310,9 @@ class Specification_Transformation:
                     )  WHERE R = 1 '''.format(specid_sql_string)
 
         read_spec_version = self.help.sql_query_utility(sql_spec_version_id)
-        print('read_spec_version', read_spec_version)
 
         spec_version_frame = pd.DataFrame(columns=['SPECID'])
         spec_version_frame['SPECID'] = spec_frame['SpecID']
-        print('values SPECID ', spec_version_frame)
         dfNew = pd.merge(spec_version_frame, read_spec_version, how="left", left_on=['SPECID'],
                          right_on=['SPECID'])
         dfNew1 = dfNew.replace(np.nan, '0')

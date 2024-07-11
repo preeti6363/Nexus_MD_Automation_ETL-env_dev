@@ -2334,7 +2334,6 @@ class helper_functions:
             VERSIONSTATUS = prod_id_var['VERSIONSTATUS']
 
             for pd_id, pd_ve in itertools.zip_longest(VERSIONID, VERSIONSTATUS):
-                # for pd_id, pd_ve in itertools.zip_longest(prod_id_var['PRODUCTVERSIONID'], prod_id_var['VERSIONSTATUS']):
                 if pd_ve == 'P':
                     id.append(pd_id)
                 else:
