@@ -7,6 +7,7 @@ import { AgGridAngular } from 'ag-grid-angular';
 import { Routes, RouterModule, Router } from '@angular/router';
 import { AuditTrailService } from '../services/audit-trail.service';
 import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
+import {ColDef} from 'ag-grid-community';
 
 @Component({
   selector: 'app-product',
@@ -23,7 +24,7 @@ export class ProductComponent implements OnInit {
   errorMsg = '';
   constructor(private productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService) { }
   // Column properties for Ag-Grid
-  columnDefs = [
+  columnDefs : ColDef[] = [
     { field: 'U_REFERENCEKEY', sortable: true, filter: true, checkboxSelection: true, headerName: 'Part GCAS',  resizable: true, suppressSizeToFit: false, sort: 'asc', headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true, minWidth: 150},
     { field: 'SAMPLETYPEID', sortable: true, filter: true, headerName: 'Part Type', resizable: true, suppressSizeToFit: false },
     { field: 'PRODUCTCLASSIFICATION', sortable: true, filter: true, headerName: 'Part Classification', resizable: true, suppressSizeToFit: false },
@@ -93,9 +94,9 @@ export class ProductComponent implements OnInit {
     // set selected product data, saving it in the service
     this.SelectedProd = selectedData;
     this.productservice.setProductSelect(this.SelectedProd);
-    this.router.navigate(['home/prod-select/prod/master-frame']);
+    this.router.navigate(['home/enovia/prod-select/prod/master-frame']);
   }
   returnWelcome() {
-    this.router.navigate(['home/prod-select']);
+    this.router.navigate(['home/enovia/prod-select']);
   }
 }

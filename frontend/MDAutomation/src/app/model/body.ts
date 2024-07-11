@@ -123,3 +123,55 @@ export class masterReview{
 export class saveFrame{
     saveFrame: any = [];
 }
+export interface previousRuns{
+  category: String;
+  change_request: String;
+  created: string;
+  created_by: String;
+  department: String;
+  details: String;
+  filename: String
+  id: Number;
+  is_new_fpp_in_controlled_release: Boolean;
+  is_old_fpp_in_controlled_release: Boolean;
+  new_fpp_final_status: String;
+  new_fpp_gcas: String;
+  new_fpp_revision: String;
+  old_fpp_gcas: String;
+  old_fpp_revision: String;
+  ou: String;
+  status: String;
+  title: String;
+}
+export interface fpc{
+  title: String;
+  department: String;
+  change_request: String;
+  new_fpp_gcas: String;
+  new_fpp_revision: String;
+  new_fpp_final_status: String;
+  is_new_fpp_in_controlled_release: Boolean;
+  old_fpp_gcas: String;
+  old_fpp_revision: String;
+  is_old_fpp_in_controlled_release: Boolean;
+  category: String;
+  created_by: String;
+  ou: String;
+  start_automation: Boolean;
+}
+export interface material{
+  title: String;
+  source_site: String;
+  target_site: String;
+  change_request: String;
+  product_id: String;
+  enovia_product_revision: String;
+  type_of_work: String;
+  spec_version_status: String;
+  sampling_plan_version_status: String;
+  is_auto_batch_release: Boolean;
+  category: String;
+  created_by: String;
+  ou: String;
+  start_automation: Boolean;
+}

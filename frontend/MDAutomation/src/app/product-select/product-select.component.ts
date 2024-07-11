@@ -3,11 +3,9 @@ import { FormControl, FormGroup, FormBuilder, Validators, FormArray } from '@ang
 import { ProductService } from '../services/product.service';
 import { Routes, RouterModule, Router } from '@angular/router';
 import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
-import { Body, SiteCode } from '../model/body';
-import { catchError } from 'rxjs/operators';
-import { of } from 'rxjs';
-import { ThrowStmt } from '@angular/compiler';
 import { AuditTrailService } from '../services/audit-trail.service';
+import {MatInputModule} from '@angular/material/input';
+import {ErrorStateMatcher} from '@angular/material/core';
 
 @Component({
   selector: 'app-product-select',
@@ -28,6 +26,7 @@ export class ProductSelectComponent implements OnInit {
   isDisabled = false;
   autoBatchApproval: any = false;
   curTstMethodVersion: any = false;
+  //control: any = false;
   selected:any;
   selectedTemplate:any;
   selectedSourceLabel:any;
@@ -57,6 +56,7 @@ export class ProductSelectComponent implements OnInit {
       SourceLabel: this.SourceLabel,
       autoBatchApproval: this.autoBatchApproval,
       curTstMethodVersion: this.curTstMethodVersion,
+      //control: !this.control,
       typeOfWorks: this.typeOfWorks,
       templates: this.templates
     });
@@ -169,7 +169,7 @@ export class ProductSelectComponent implements OnInit {
             this.loading = false;
             this.ProductDetails.enable();
             // this.ProductDetails.reset();
-            this.router.navigate(['home/prod-select']);
+            this.router.navigate(['home/enovia/prod-select']);
 
           }
           else if (this.products['productsError']){
@@ -177,7 +177,7 @@ export class ProductSelectComponent implements OnInit {
             this.loading = false;
             this.ProductDetails.enable();
             // this.ProductDetails.reset();
-            this.router.navigate(['home/prod-select']);
+            this.router.navigate(['home/enovia/prod-select']);
 
           }
           else if(this.products['crError']){
@@ -185,19 +185,19 @@ export class ProductSelectComponent implements OnInit {
             this.loading = false;
             this.ProductDetails.enable();
             // this.ProductDetails.reset();
-            this.router.navigate(['/home/prod-select']);
+            this.router.navigate(['/home/enovia/prod-select']);
           }
           else if(this.products['crError_1']){
             this.errorDefault = this.products['crError_1'];
             this.loading = false;
             this.ProductDetails.enable();
-            this.router.navigate(['/home/prod-select']);
+            this.router.navigate(['/home/enovia/prod-select']);
           }
           else {
             this.loading = false;
             this.productservice.setProductFrame(this.products);
             this.storage.remove(this.productservice.username)
-            this.router.navigate(['home/prod-select/prod']);
+            this.router.navigate(['home/enovia/prod-select/prod']);
           }},
         error => {
           console.log(error);
@@ -229,7 +229,10 @@ export class ProductSelectComponent implements OnInit {
     // variable passed into view variable (load_boolean)
     this.curTstMethodVersion = !this.curTstMethodVersion;
   }
-
+  /*toggleControl(event: { target: { checked: any; }; }) {
+    // variable passed into view variable (load_boolean)
+    this.control = !this.control;
+  }*/
   enable() {
     this.isEnabled=true;
   }

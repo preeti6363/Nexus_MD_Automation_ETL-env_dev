@@ -4,9 +4,13 @@
 
 export const environment = {
   production: false,
-  apiUrl: 'https://azw-nxautomwind.np-cloud-pg.com:8082/',
+  apiUrl: 'https://azw-nxautomwind.int.pg.com:8082/',
   redirectUrl: 'https://fedauthtst.pg.com/idp/startSSO.ping?PartnerSpId=FPDLA',
-  logoutUrl: 'https://fedauthtst.pg.com/idp/startSLO.ping?TargetResource=https://fedauthtst.pg.com/ext/logout'
+  logoutUrl: 'https://fedauthtst.pg.com/idp/startSLO.ping?TargetResource=https://fedauthtst.pg.com/ext/logout',
+  skipSSO: false,
+  fpctemplate: 'MD Automation CopyFPC Template_v003.xlsx',
+  materialtemplate: 'MDA UseCase2 CopyMaterial Template_v002.xlsx',
+  supporturl: 'https://pgglobalenterprise.service-now.com/itsm?id=itsm_sc_cat_item&sys_id=f727b6e0db1860d860dda4ecd3961986'
 };
 
 /*

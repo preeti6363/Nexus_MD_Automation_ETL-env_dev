@@ -1,13 +1,21 @@
 import { Injectable } from '@angular/core';
-import { catchError } from 'rxjs/internal/operators';
 import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
-import { observable, Observable, throwError } from 'rxjs';
-import { map } from 'rxjs/operators';
-import { Body, tmFrame, matchingFrame, productFrame, selectProduct, user, SiteCode, FpGCAS, prodDetails } from '../model/body';
+import {
+  Body,
+  tmFrame,
+  matchingFrame,
+  productFrame,
+  selectProduct,
+  user,
+  SiteCode,
+  FpGCAS,
+  prodDetails,
+  previousRuns,
+  fpc, material
+} from '../model/body';
 import { selectedTestMethods, rawiProduct, selectedMM, modelAssignFrame, reviewFrame, login, masterFrame } from '../model/body';
 import { mastermatch, masterReview } from '../model/body';
 import { environment } from 'src/environments/environment';
-import { Token } from '@angular/compiler/src/ml_parser/lexer';
 import { Router } from '@angular/router';
 import { AuditTrailService } from '../services/audit-trail.service';
 
@@ -54,6 +62,68 @@ export class ProductService {
       +', "product_api_call": '+JSON.stringify(body.product_api_call)
       +', "prod_frame_masterframe": '+JSON.stringify(body.prod_frame_masterframe)+'}');
     //return this.httpClient.post(url, body);
+  }
+  public triggerFPCRun(filename:string){
+    const url = environment.apiUrl + 'api/copyfpc/trigger/?filename='+filename;
+    return this.httpClient.post(url,'');
+  }
+  public triggerMaterialRun(filename:string){
+    const url = environment.apiUrl + 'api/copymaterial/trigger/?filename='+filename;
+    return this.httpClient.post(url, '');
+  }
+  public fetchFPCPreviousRuns(){
+    const url = environment.apiUrl + 'api/copyfpc/items/';
+    return this.httpClient.get<previousRuns>(url);
+  }
+  public fetchMaterialPreviousRuns(){
+    const url = environment.apiUrl + 'api/copymaterial/items/';
+    return this.httpClient.get<previousRuns>(url);
+  }
+  public fetchEnoviaPreviousRuns(){
+    const url = environment.apiUrl + 'api/copyenovia/items/';
+    return this.httpClient.get<previousRuns>(url);
+  }
+  public fetchChangeRequests(){
+    const url = environment.apiUrl + 'api/nexus/change_request_list';
+    return this.httpClient.get(url);
+  }
+  public fetchSitesOptions(){
+    const url = environment.apiUrl + 'api/nexus/department_list/';
+    return this.httpClient.get(url);
+  }
+  public fpcupload(file: File, cr: string, user_id: string, department: string, upload: string, filename: string){
+    const url = environment.apiUrl + 'api/copyfpc/upload/';
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('change_request', cr);
+    formData.append('department', department);
+    formData.append('user_id', user_id);
+    formData.append('upload', upload);
+    formData.append('filename', filename);
+    return this.httpClient.post(url, formData)
+  }
+  public fpc(body: fpc){
+    const url = environment.apiUrl + 'api/copyfpc/items/';
+    return this.httpClient.post(url, body);
+  }
+  public material(body: material){
+    const url = environment.apiUrl + 'api/copymaterial/items/';
+    return this.httpClient.post(url, body);
+  }
+  public materialupload(file: File, cr: string, user_id: string, department: string, upload: string, filename: string){
+    const url = environment.apiUrl + 'api/copymaterial/upload/';
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('change_request', cr);
+    formData.append('department', department);
+    formData.append('user_id', user_id);
+    formData.append('upload', upload);
+    formData.append('filename', filename);
+    return this.httpClient.post(url, formData)
+  }
+  public postPreviousRuns(body: prodDetails){
+    const url = environment.apiUrl + 'api/copyfpc/items/';
+    return this.httpClient.post(url, body);
   }
   public postProd(body: prodDetails){
     const url = environment.apiUrl + 'mdauto/productapi/';

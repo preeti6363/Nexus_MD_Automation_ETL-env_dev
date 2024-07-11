@@ -99,10 +99,10 @@ export class MasterMethodMatchComponent implements OnInit {
     this.SelectedTM = selectedData;
     this.productservice.setMasterMatch(this.SelectedTM);
     // Navigate to new page
-    this.router.navigate(['home/prod-select/prod/master-frame/test-method/master-method-match/method-match']);
+    this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match/method-match']);
   }
   returnWelcome() {
-    this.router.navigate(['home/prod-select/prod/master-frame/test-method']);
+    this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method']);
   }
 }
 

@@ -4,7 +4,6 @@ import { AuditTrailService } from '../services/audit-trail.service';
 import { AgGridAngular } from 'ag-grid-angular';
 import { Router } from '@angular/router';
 import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
-import { elementEventFullName } from '@angular/compiler/src/view_compiler/view_compiler';
 
 @Component({
   selector: 'app-audit-data-load',

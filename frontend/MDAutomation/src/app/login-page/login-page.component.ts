@@ -1,8 +1,6 @@
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit, Inject, NgModule } from '@angular/core';
 import { ProductService } from '../services/product.service';
-import { FormsModule, FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { NgModule } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, FormGroup, FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Routes, RouterModule, Router } from '@angular/router';
 import {throwError} from 'rxjs';
 import { AuditTrailService } from '../services/audit-trail.service';
@@ -16,14 +14,14 @@ import { environment } from 'src/environments/environment';
   styleUrls: ['./login-page.component.css']
 })
 
-@NgModule({
+/*@NgModule({
   imports: [
     FormsModule,
     ReactiveFormsModule
   ],
   declarations: []
   }
-)
+)*/
 export class LoginPageComponent implements OnInit {
   public login: FormGroup;
   isButtonVisible = false;
@@ -37,6 +35,8 @@ export class LoginPageComponent implements OnInit {
   public new_post: any;
 
   constructor(public productservice: ProductService, private router: Router, private formBuilder: FormBuilder, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService ,@Inject(DOCUMENT) private document: Document) {
+    console.log('Login page component');
+    this.productservice.logout();
     this.login = this.formBuilder.group({
       username: [{value: '', disabled: false}, Validators.required],
       //password: [{value: '', disabled: false}, Validators.required]
@@ -110,7 +110,15 @@ export class LoginPageComponent implements OnInit {
     // console.log(this.res)
     this.login.disable();
     this.loading = true;
-
+    if(environment.skipSSO){
+      console.log("skipping SSO")
+      this.document.location.href = '/home';
+      this.AuditTrailService.storeOnLocalStorage('samltoken','123');
+      this.productservice.username='TestUser';
+      this.productservice.token = this.productservice.username;
+      this.AuditTrailService.storeOnLocalStorage("userid", 'TestUser');
+      return;
+    }
     this.productservice.postLogin(this.res)
       .subscribe(
         data => {
@@ -135,10 +143,20 @@ export class LoginPageComponent implements OnInit {
           // }
           else {
           this.loading = false;
-          this.productservice.username = this.loginForm['user']
+          this.productservice.username = this.loginForm['user'];
+          this.productservice.token = this.productservice.username;
           this.productservice.setProductFrame(this.loginForm);
           console.log("url top test")
           this.AuditTrailService.storeOnLocalStorage("userid", this.loginForm['user']);
+            if(environment.skipSSO){
+              console.log("skipping SSO")
+              this.document.location.href = '/home';
+              this.AuditTrailService.storeOnLocalStorage('samltoken','123');
+              this.productservice.username='TestUser';
+              this.productservice.token = this.productservice.username;
+              this.AuditTrailService.storeOnLocalStorage("userid", 'TestUser');
+              return;
+            }
           this.document.location.href = environment.redirectUrl;
           //this.router.navigate(['/home']);
           //this.router.navigate(['https://fedauthtst.pg.com/idp/startSSO.ping?PartnerSpId=FPDLA']);

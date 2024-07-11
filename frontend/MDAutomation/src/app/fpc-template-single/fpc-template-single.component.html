@@ -1,0 +1,484 @@
+<div class="content mat-app-background basic-container" role="main">
+  <h2> Copy FPC </h2>
+  <br/>
+  <!--@if ((asyncTabs | async) === null) {
+  Loading tabs...
+  }-->
+
+  <mat-tab-group backgroundColor="primary" #tabGroup (selectedTabChange)="selectTab($event)" [(selectedIndex)]="selectedtab"
+                 [ngStyle]="{'height': (selectedtab==1 || (selectedtab==0 && hasErrors))?  '80vh': '100%'}">
+  <mat-tab [ngStyle]="{'background-color': (selectedtab==0)? 'lightgrey' : 'white'}"
+           routerLink="/home/fpc/fpc-template-single/completed-templates"
+           routerLinkActive="active-list-item"
+           [routerLinkActiveOptions]="{exact: true}"
+           label="Upload Template" id="completed-templates"
+           class="tab-title">
+    <div style="background-color: white">
+    <h3 style="margin-top:1px;"> Select Data </h3>
+    <form [formGroup]="CompletedTemplate" (ngSubmit)="onSubmit()" name="CompletedTemplate">
+      <table style="margin-right: auto;">
+        <tr>
+          <td style="width: 25%">
+            <span [ngClass]="isInvalidDropDown(CompletedTemplate,'cr')?
+            'alert-danger-label':'defaultStyle'">Change Request</span>
+          </td>
+          <td style="width: 25%">
+            <span>Template Name</span>
+          </td>
+          <td style="width: 25%">
+            <span [ngClass]="isInvalidDropDown(CompletedTemplate,'site')?
+            'alert-danger-label':'defaultStyle'">Site</span>
+          </td>
+        </tr>
+        <tr>
+          <td style="width: 25%">
+            <mat-spinner color="warn" style="height:50px;width:30px;;margin-left:100px" *ngIf="!isCRLoaded"></mat-spinner>
+            <span>
+              <div class="card1 flex justify-content-center">
+                  <p-dropdown *ngIf="isCRLoaded"
+                    [options]="changerequest.result"
+                    [(ngModel)]="selectedCr"
+                    placeholder="Select CR"
+                    [editable]="true"
+                    formControlName="cr"/>
+              </div>
+          </span>
+          </td>
+          <td style="width: 25%">
+            <div class="card1 flex flex-column gap-2">
+              <input
+                pInputText class="inputbox"
+                id="username"
+                aria-describedby="username-help"
+                [(ngModel)]="templateName" maxlength="255" formControlName="templateName"/>
+            </div>
+          </td>
+          <td style="width: 25%">
+            <mat-spinner color="warn"  style="height:50px;width:30px;;margin-left:100px" *ngIf="!isSitesLoaded"></mat-spinner>
+            <span>
+              <div class="card1 flex justify-content-center">
+                  <p-dropdown *ngIf="isSitesLoaded"
+                    [options]="sites.result"
+                    [(ngModel)]="selectedSite"
+                    placeholder="Select Site"
+                    [editable]="true"
+                    formControlName="site"/>
+              </div>
+            </span>
+          </td>
+          <td style="width: 25%"></td>
+        </tr>
+      </table>
+      <table>
+        <tr>
+          <td style="width: 30%">
+            <button type="button" style="display:ruby-text">
+              <a href="assets/templates/{{templatepath}}" download>
+                <span class="material-symbols-outlined">Download</span>
+                <span style="vertical-align: super">Download Template</span>
+              </a>
+            </button>
+          <td style="width:10%;text-align: center;">OR</td>
+          <td  style="width: 30%">
+            <button type="button" style="display:ruby-text" (click)="fileInput.click()" [disabled]="uploadEnabled()">
+              <span class="material-symbols-outlined">upload</span>
+              <span style="vertical-align: super">Upload template file</span>
+              <input #fileInput #uploadTemplate type="file"
+                     (change)="upload(fileInput)" style="display:none;"  formControlName="fileTemplate"/>
+            </button>
+          </td>
+          <td style="width: 30%;">
+            <button type="button" style="margin-left:30px;display:ruby-text" [disabled]="disableValidation()" (click)="validate()">
+              <span class="material-symbols-outlined">search_check</span>
+              <span style="vertical-align: super">Validate</span>
+            </button>
+          </td>
+        </tr>
+        <tr>
+          <td></td>
+          <td></td>
+          <td>
+            <div class="tooltiplong">
+            <div *ngFor="let file of files">
+              <a (click)="removeFile(file.name)">
+                {{file.name.substring(0,30)}}... <b>X</b>
+              </a>
+              <span class="tooltiptextlong" *ngIf="file.name.length>15">{{file.name}}</span>
+            </div>
+            </div>
+          </td>
+          <td></td>
+        </tr>
+        <tr>
+          <td colspan="2">
+            <div *ngIf="!files.length" class="col-10 rmpm dropzone" appDrag (files)="filesDropped($event)">
+              <div class="text-wrapper">
+                <span class="material-symbols-outlined" style="text-align: center">upload_2</span>
+                <div class="centered">Drop your file here!</div>
+              </div>
+            </div>
+            <div *ngIf="hasErrors">
+              <form (ngSubmit)="errorSubmit()">
+                <span class="fill-remaining-space">
+                  <button type="button" style="background-color: lightcoral;display:ruby-text;width:200px" [matMenuTriggerFor]="menu" #menuTrigger="matMenuTrigger" (click)="menuTrigger.openMenu()">
+                    <span class="material-symbols-outlined">warning</span>
+                    <span style="vertical-align: super">Validation Errors</span>
+                    <span class="material-symbols-outlined">arrow_drop_down</span>
+                  </button>
+                  <mat-menu #menu="matMenu" [overlapTrigger]="false">
+                  <span (click)="menuTrigger.closeMenu()" class="menu">
+                    <button [matMenuTriggerFor]="nullerrors" type="button" mat-menu-item class="menuborder" *ngIf="null_errors_arr != undefined && null_errors_arr.length !== 0">
+                      <span style="margin-top:12px;">Check Null</span>
+                    </button>
+                    <button [matMenuTriggerFor]="lengtherrors" type="button" mat-menu-item class="menuborder" *ngIf="length_errors_arr != undefined && length_errors_arr.length !== 0">
+                      <span style="margin-top:12px;">Check Length</span>
+                    </button>
+                    <button [matMenuTriggerFor]="membershiperrors"  type="button" mat-menu-item class="menuborder" *ngIf="membership_errors_arr !=undefined &&membership_errors_arr.length !== 0">
+                      <span style="margin-top:12px;">Check Membership</span>
+                    </button>
+                    <button [matMenuTriggerFor]="uniquenesserrors" type="button" mat-menu-item class="menuborder" *ngIf="uniqueness_errors_arr != undefined && uniqueness_errors_arr.length !== 0">
+                      <span style="margin-top:12px;">Check Uniqueness</span>
+                    </button>
+                    <button [matMenuTriggerFor]="equalityerrors" type="button" mat-menu-item class="menuborder" *ngIf="equality_errors_arr != undefined && equality_errors_arr.length !== 0">
+                      <span style="margin-top:12px;">Check Equality</span>
+                    </button>
+                  </span>
+                </mat-menu>
+                  <mat-menu #nullerrors="matMenu">
+                    <span class="menu">
+                    <button mat-menu-item *ngFor = "let site of null_errors_arr" class="menuborder">
+                      <span class="submenu">{{site}}</span>
+                    </button>
+                    </span>
+                  </mat-menu>
+                  <mat-menu #membershiperrors="matMenu">
+                    <span class="menu">
+                    <button mat-menu-item *ngFor = "let site of membership_errors_arr" class="menuborder">
+                      <span class="submenu">{{site}}</span>
+                    </button>
+                    </span>
+                  </mat-menu>
+                  <mat-menu #uniquenesserrors="matMenu">
+                    <span class="menu">
+                    <button mat-menu-item *ngFor = "let site of uniqueness_errors_arr" class="menuborder">
+                      <span class="submenu">{{site}}</span>
+                    </button>
+                    </span>
+                  </mat-menu>
+                  <mat-menu #lengtherrors="matMenu">
+                    <span class="menu">
+                    <button mat-menu-item *ngFor = "let site of length_errors_arr" class="menuborder">
+                      <span class="submenu">{{site}}</span>
+                    </button>
+                    </span>
+                  </mat-menu>
+                  <mat-menu #equalityerrors="matMenu">
+                    <span class="menu">
+                    <button mat-menu-item *ngFor = "let site of equality_errors_arr" class="menuborder">
+                      <span class="submenu">{{site}}</span>
+                    </button>
+                    </span>
+                  </mat-menu>
+                </span>
+              </form>
+            </div>
+          </td>
+          <td></td>
+        </tr>
+        <tr *ngIf="!hasErrors || !isValidated" style="height: 14vh;">
+          <td style="width: 25%"></td>
+          <td style="width: 25%"></td>
+          <td style="width: 25%"></td>
+          <td style="width: 25%"></td>
+        </tr>
+      </table>
+
+      <div *ngIf="hasErrors && isValidated">
+        <table mat-table [dataSource]="dataSource" class="mat-elevation-z12">
+          <ng-container matColumnDef="title">
+            <th mat-header-cell *matHeaderCellDef> Title </th>
+            <td mat-cell *matCellDef="let element;let i = index" [ngClass]="getClass('title', i)"> {{element.title}} </td>
+          </ng-container>
+          <ng-container matColumnDef="new_fpp_gcas">
+            <th mat-header-cell *matHeaderCellDef> New FPP GCAS </th>
+            <td mat-cell *matCellDef="let element;let i = index;" [ngClass]="getClass('new_fpp_gcas', i)"> {{element.new_fpp_gcas}} </td>
+          </ng-container>
+          <ng-container matColumnDef="new_fpp_revision">
+            <th mat-header-cell *matHeaderCellDef> New FPP Revision </th>
+            <td mat-cell *matCellDef="let element;let i = index;" [ngClass]="getClass('new_fpp_revision', i)"> {{element.new_fpp_revision}} </td>
+          </ng-container>
+          <ng-container matColumnDef="is_new_fpp_in_controlled_release">
+            <th mat-header-cell *matHeaderCellDef> New Controlled </th>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('is_new_fpp_in_controlled_release', i)"> {{element.is_new_fpp_in_controlled_release}} </td>
+          </ng-container>
+          <ng-container matColumnDef="old_fpp_gcas">
+            <th mat-header-cell *matHeaderCellDef> Old FPP GCAS </th>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('new_fpp_revision', i)"> {{element.old_fpp_gcas}} </td>
+          </ng-container>
+          <ng-container matColumnDef="old_fpp_revision">
+            <th mat-header-cell *matHeaderCellDef> Old FPP Revision </th>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('old_fpp_revision', i)"> {{element.old_fpp_revision}} </td>
+          </ng-container>
+          <ng-container matColumnDef="is_old_fpp_in_controlled_release">
+            <th mat-header-cell *matHeaderCellDef> Old Controlled </th>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('is_old_fpp_in_controlled_release', i)"> {{element.is_old_fpp_in_controlled_release}} </td>
+          </ng-container>
+          <ng-container matColumnDef="category">
+            <th mat-header-cell *matHeaderCellDef> Category </th>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('category', i)"> {{element.category}} </td>
+          </ng-container>
+          <ng-container matColumnDef="change_request">
+            <th mat-header-cell *matHeaderCellDef> Change Request </th>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('change_request', i)"> {{element.change_request}} </td>
+          </ng-container>
+          <ng-container matColumnDef="department">
+            <th mat-header-cell *matHeaderCellDef> Department </th>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('department', i)"> {{element.department}} </td>
+          </ng-container>
+          <ng-container matColumnDef="created">
+            <th mat-header-cell *matHeaderCellDef sortActionDescription="Created"> Created </th>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('created', i)"> {{element.created}} </td>
+          </ng-container>
+          <ng-container matColumnDef="created_by">
+            <th mat-header-cell *matHeaderCellDef> Created By </th>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('created_by', i)"> {{element.created_by}} </td>
+          </ng-container>
+          <ng-container matColumnDef="template_name">
+            <th mat-header-cell *matHeaderCellDef> Template Name </th>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('template_name', i)"> {{element.template_name}} </td>
+          </ng-container>
+          <ng-container matColumnDef="template_version">
+            <th mat-header-cell *matHeaderCellDef> Template Version </th>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('template_version', i)"> {{element.template_version}} </td>
+          </ng-container>
+          <ng-container matColumnDef="ou">
+            <th mat-header-cell *matHeaderCellDef> OU </th>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('ou', i)"> {{element.ou}} </td>
+          </ng-container>
+          <ng-container matColumnDef="target_environment">
+            <th mat-header-cell *matHeaderCellDef> Target Environment </th>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('target_environment', i)"> {{element.target_environment}} </td>
+          </ng-container>
+          <ng-container matColumnDef="start_automation">
+            <th mat-header-cell *matHeaderCellDef> Start Automation </th>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('start_automation', i)"> {{element.start_automation}} </td>
+          </ng-container>
+          <ng-container matColumnDef="automation_status">
+            <th mat-header-cell *matHeaderCellDef> Automation Status </th>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('automation_status', i)"> {{element.automation_status}} </td>
+          </ng-container>
+          <ng-container matColumnDef="automation_details">
+            <th mat-header-cell *matHeaderCellDef> Automation Details </th>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('automation_details', i)"> {{element.automation_details}} </td>
+          </ng-container>
+          <ng-container matColumnDef="new_fpp_final_status">
+            <th mat-header-cell *matHeaderCellDef> New Fpp Final Status </th>
+            <td mat-cell *matCellDef="let element;let i= index;" [ngClass]="getClass('new_fpp_final_status', i)">{{element.new_fpp_final_status}} </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+        <!--mat-paginator [pageSizeOptions]="[1, 2, 3, 4]"></mat-paginator-->
+      </div>
+    </form>
+    </div>
+  </mat-tab>
+  <mat-tab label="Single Item" id="new-template"
+           routerLink="/home/fpc/fpc-template-single/new-template"
+           routerLinkActive="active-list-item"
+           [routerLinkActiveOptions]="{exact: true}">
+    <div style="background-color: white">
+    <h3 style="margin-top:0px;"> Select Data </h3>
+    <form [formGroup]="NewTemplate" (ngSubmit)="onSubmit()" name="singleItem">
+      <table style="width: 90%">
+      <tr>
+        <td style="width: 25%">
+          <span [ngClass]="isInvalid(NewTemplate,'title')?
+            'alert-danger-label':'defaultStyle'">Title</span>
+          <span>
+            <input class="inputbox"
+                   pInputText
+                   id="title"
+                   aria-describedby="username-help"
+                   [(ngModel)]="title" maxlength="255" formControlName="title"/>
+          </span>
+        </td>
+        <td style="width: 25%">
+          <span [ngClass]="isInvalidLengthForGCAS(NewTemplate,'old_fpp_gcas')?
+            'alert-danger-label':'defaultStyle'">Old FPP GCAS</span>
+          <span>
+            <input class="inputbox"
+                   pInputText
+                   id="oldFppGcas"
+                   aria-describedby="username-help"
+                   [(ngModel)]="oldFppGcas" maxlength="8" minlength="8" formControlName="old_fpp_gcas"
+                   type="text" onlyNumber
+                   placeholder="8 Digit long Old FPP GCAS"/>
+        </span>
+        </td>
+        <td style="width: 25%">
+          <span [ngClass]="isInvalidLengthForGCAS(NewTemplate,'new_fpp_gcas')?
+            'alert-danger-label':'defaultStyle'">New FPP GCAS</span>
+          <span>
+            <input class="inputbox"
+                   pInputText
+                   id="newFppGcas"
+                   aria-describedby="username-help"
+                   [(ngModel)]="newFppGcas" maxlength="8" minLength="8" formControlName="new_fpp_gcas"
+                   type="text" placeholder="8 Digit long New FPP GCAS"/>
+        </span>
+        </td>
+        <td style="width: 25%">
+          <span>Category</span>
+          <span>
+            <input class="inputbox"
+                   pInputText
+                   id="category"
+                   aria-describedby="username-help"
+                   [(ngModel)]="category" formControlName="category"
+                   type="text" [maxLength]="40"/>
+          </span>
+        </td>
+      </tr>
+      <tr>
+        <td style="width: 25%">
+          <span [ngClass]="isInvalidDropDown(NewTemplate,'old_fpp_revision')?
+            'alert-danger-label':'defaultStyle'">Old FPP Revision</span>
+          <span>
+              <div class="card1 flex" style="margin-bottom:1rem">
+                  <p-dropdown [options]="oldFPPRevision"
+                              [(ngModel)]="selectedOldFppRevision"
+                              placeholder="Select Old FPP Revision"
+                              [editable]="true"
+                              formControlName="old_fpp_revision"
+                              optionLabel="value" />
+              </div>
+          </span>
+        </td>
+        <td style="width: 25%">
+          <span [ngClass]="isInvalidDropDown(NewTemplate,'new_fpp_revision')?
+            'alert-danger-label':'defaultStyle'">New FPP Revision</span>
+          <span>
+              <div class="card1 flex" style="margin-bottom:1rem">
+                  <p-dropdown [options]="newFPPRevision"
+                              [(ngModel)]="selectedNewFppRevision"
+                              placeholder="Select New FPP Revision"
+                              [editable]="true"
+                              formControlName="new_fpp_revision"
+                              optionLabel="value"/>
+              </div>
+          </span>
+        </td>
+        <td style="width: 25%">
+          <span [ngClass]="isInvalidDropDown(NewTemplate,'new_fpp_final_status')?
+            'alert-danger-label':'defaultStyle'">FPP Final Version Status</span>
+          <span>
+              <div class="card1 flex" style="margin-bottom:1rem">
+                  <p-dropdown [options]="fppFinalVersionStatus"
+                              [(ngModel)]="selectedFppFinalVersionStatus"
+                              placeholder="Select FPP Final Version Status"
+                              [editable]="true"
+                              formControlName="new_fpp_final_status"
+                              optionLabel="value"/>
+              </div>
+            </span>
+        </td>
+        <td style="width: 25%">
+          <span [ngClass]="isInvalidDropDown(NewTemplate,'site')?
+            'alert-danger-label':'defaultStyle'">Site</span>
+          <mat-spinner color="warn"  style="height:50px;width:30px;;margin-left:100px" *ngIf="!isSitesLoaded"></mat-spinner>
+          <span>
+              <div class="card1 flex" style="margin-bottom:1rem">
+                  <p-dropdown *ngIf="isSitesLoaded"
+                              [options]="sites.result"
+                              [(ngModel)]="selectedSite"
+                              placeholder="Select Site"
+                              [editable]="true"
+                              formControlName="site"/>
+              </div>
+            </span>
+        </td>
+      </tr>
+      <tr>
+        <td style="width: 25%;">
+          <span [ngClass]="isInvalidDropDown(NewTemplate,'change_request')?
+            'alert-danger-label':'defaultStyle'">Change Request</span>
+          <mat-spinner color="warn"  style="height:50px;width:30px;margin-left:100px" *ngIf="!isCRLoaded"></mat-spinner>
+          <div class="card1 flex">
+            <p-dropdown *ngIf="isCRLoaded"
+                        [options]="changerequest.result"
+                        [(ngModel)]="selectedCr"
+                        placeholder="Select CR"
+                        [editable]="true"
+                        formControlName="change_request"/>
+          </div>
+        </td>
+        <td style="width: 25%"><span [ngClass]="isInvalidDropDown(NewTemplate,'is_old_fpp_in_controlled_release')?
+            'alert-danger-label':'defaultStyle'">Is Old FPP In Controlled Release?</span>
+          <span>
+              <div class="card1 flex">
+                  <p-dropdown [options]="isOldFppControlledRelease"
+                              [(ngModel)]="selectedOldFppControlledRelease"
+                              placeholder="Select Old FPP in Controlled Release"
+                              [editable]="true"
+                              formControlName="is_old_fpp_in_controlled_release"
+                              optionLabel="catalogname" />
+              </div>
+            </span>
+        </td>
+        <td style="width: 25%"><span [ngClass]="isInvalidDropDown(NewTemplate,'ou')?
+            'alert-danger-label':'defaultStyle'">OU</span>
+          <span>
+              <div class="card1 flex">
+                  <p-dropdown [options]="ouOptions"
+                              [(ngModel)]="selectedOUOptions"
+                              placeholder="Select OU"
+                              [editable]="true"
+                              formControlName="ou"
+                              optionLabel="value"/>
+              </div>
+            </span>
+        </td>
+        <td style="width: 25%"><span [ngClass]="isInvalidDropDown(NewTemplate,'is_new_fpp_in_controlled_release')?
+            'alert-danger-label':'defaultStyle'">Is New FPP In Controlled Release?</span>
+          <span>
+              <div class="card1 flex">
+                  <p-dropdown [options]="isNewFppControlledRelease"
+                              [(ngModel)]="selectedNewFppControlledRelease"
+                              placeholder="Select New FPP IN Controlled Release"
+                              [editable]="true"
+                              formControlName="is_new_fpp_in_controlled_release"
+                              optionLabel="catalogname" />
+              </div>
+            </span>
+        </td>
+      </tr>
+      <tr style="height: 27vh;">
+        <td style="width: 25%"></td>
+        <td style="width: 25%"></td>
+        <td style="width: 25%"></td>
+        <td style="width: 25%"></td>
+      </tr>
+    </table>
+    </form>
+    </div>
+  </mat-tab>
+  </mat-tab-group>
+  <footer>
+    <mat-toolbar class="toolbarNav card-container" style="width:90%">
+      <a class="card card-footer" [routerLink]="['/home/fpc']">
+        <span>Back</span>
+      </a>
+
+      <span class="spacing"></span>
+      <a [routerLink]="['/home/fpc']" class="card card-footer">
+        <span>Cancel</span>
+      </a>
+        <a fxFlex fxLayoutAlign="flex-end center" class="card card-footer" [ngClass]="{'adisabled': !finalUplaodEnabled() || loading}">
+          <div *ngIf="loading" class="lds-spinner"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div><div></div>
+          <span (click)="onSubmit()">Upload</span>
+        </a>
+    </mat-toolbar>
+  </footer>
+</div>
+<router-outlet></router-outlet>

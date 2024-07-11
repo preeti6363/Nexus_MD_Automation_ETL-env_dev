@@ -29,7 +29,6 @@ from .utils import store_data, store_data_append
 from django_pandas.io import read_frame
 from datetime import datetime
 
-# Instantiate Base Classes
 key = MD_Load_Key.MD_Load_Key()
 help = helper_functions.helper_functions()
 logger = logging.getLogger()
@@ -68,6 +67,7 @@ def counter_pull(changeRequestID):
     try:
         qs = ACounter.objects.all()
         counter_table = read_frame(qs)
+        max_seq_value = 0
         if (counter_table.loc[counter_table['change_request_id'] == changeRequestID]['sequence'].isnull().max()):
             max_seq_value = 0
         else:
@@ -132,7 +132,6 @@ def retaintemplate(request):
         print('response_data:', response_data)
     return response
 
-
 @csrf_exempt
 def homepage(request):
     data = request.body.decode('UTF-8')
@@ -141,11 +140,8 @@ def homepage(request):
 
     saml_data = base64.b64decode(data).decode(('UTF-8'))
     saml_xml = f'''{saml_data}'''
-    # Parse the XML
     root = etree.fromstring(saml_xml)
-    # Define a dictionary to store attributes
     attributes = {}
-    # Iterate through Attribute elements in the Assertion
     for attribute_element in root.xpath('//saml:Attribute',
                                         namespaces={'saml': 'urn:oasis:names:tc:SAML:2.0:assertion'}):
         attribute_name = attribute_element.get('Name')
@@ -153,11 +149,8 @@ def homepage(request):
             attribute_element.xpath('saml:AttributeValue',
                                     namespaces={'saml': 'urn:oasis:names:tc:SAML:2.0:assertion'})[
                 0].text
-
-        # Store the attribute in the dictionary
         attributes[attribute_name] = attribute_value
 
-    # Print the extracted attributes
     result = urllib.parse.quote(attributes['shortname'])
     help.write_pickle_dataframe(data, f"""{attributes['shortname']}_{attributes['T-number']}.saml_token""")
     help.write_pickle_dataframe(data, f"""{attributes['shortname']}_{attributes['shortname']}.saml_token""")
@@ -235,6 +228,7 @@ def productapi(request):
         # PULL SOURCE DATA FROM FPM through API call
         new_arr, units_dict, df_componentEquivalents = ev.data_pull_multiple_fp(gcas_list, site_code_list, help,
                                                                                 site_info, key)
+
         if (new_arr.__contains__('not found')):
             data = []
             data = json.loads(new_arr)
@@ -248,15 +242,10 @@ def productapi(request):
             return response
         # PERFORM PRODUCT STAGING
         ps = Prod_Load_Staging.Prod_Load_Staging(help, site_info, key)
-        new = new_arr.drop_duplicates(
-            ['S_GCAS', 'OLD_TM_NAME', 'BAP_VERSION', 'BAP_TYPE', 'OLD_TM_NAME', 'BAP_DESCRIPTION', 'BAP_STATUS'])[
-            ['S_GCAS', 'OLD_TM_NAME', 'BAP_VERSION', 'BAP_TYPE', 'OLD_TM_NAME', 'BAP_DESCRIPTION', 'BAP_STATUS']]
         prod_frame = ps.prod_stage(result, new_arr, site_info.prod_version, help, site_info, key)
         # Inserts into dataload for Audit purpose
-        print('changeRequestID', type(changeRequestID))
         rand = counter_pull(changeRequestID) + 1
         dataload = pd.DataFrame()
-        # counter_frame = pd.DataFrame()
         if (typeApprove):
             if ((prod_frame[(prod_frame['PRODUCTCLASSIFICATION'].str.contains('Packag'))]).empty == False):
                 DI1 = "DL_{0}_{1}_{2}".format(changeRequestID, 'PKG', rand)
@@ -271,14 +260,14 @@ def productapi(request):
                          'createdt': datetime.now().strftime("%d-%b-%y"),
                          'autoseqnum': rand
                          }
-                dataload = dataload.append(dict1, ignore_index=True)
+                dataload = dataload._append(dict1, ignore_index=True)
                 store_data(dataload, 'a_dataload', key)
                 data1 = {'change_request_id': [changeRequestID], 'type': ['PKG'], 'sequence': [rand]}
                 if ACounter.objects.filter(change_request_id=changeRequestID, type='PKG').exists():
                     ACounter.objects.filter(change_request_id=changeRequestID).update(sequence=rand)
                 else:
                     counter_frame = pd.DataFrame.from_dict(data1)
-                    store_data_append(counter_frame, 'a_counter', key)
+                    ev.store_data_append(counter_frame, 'a_counter')
                 prod_frame['dataload_id'] = np.where((prod_frame['PRODUCTCLASSIFICATION'].str.contains('Packag')),
                                                      "DL_{0}_{1}_{2}".format(changeRequestID, 'PKG', rand), np.where(
                         (prod_frame['PRODUCTCLASSIFICATION'].str.contains('Raw Material', regex=False)),
@@ -298,14 +287,14 @@ def productapi(request):
                          'createdt': datetime.now().strftime("%d-%b-%y"),
                          'autoseqnum': rand
                          }
-                dataload = dataload.append(dict2, ignore_index=True)
+                dataload = dataload._append(dict2, ignore_index=True)
                 store_data(dataload, 'a_dataload', key)
                 data2 = {'change_request_id': [changeRequestID], 'type': ['RM'], 'sequence': [rand]}
                 if ACounter.objects.filter(change_request_id=changeRequestID, type='RM').exists():
                     ACounter.objects.filter(change_request_id=changeRequestID).update(sequence=rand)
                 else:
                     counter_frame = pd.DataFrame.from_dict(data2)
-                    store_data_append(counter_frame, 'a_counter', key)
+                    ev.store_data_append(counter_frame, 'a_counter')
                 prod_frame['dataload_id'] = np.where((prod_frame['PRODUCTCLASSIFICATION'].str.contains('Packag')),
                                                      "DL_{0}_{1}_{2}".format(changeRequestID, 'PKG', rand), np.where(
                         (prod_frame['PRODUCTCLASSIFICATION'].str.contains('Raw Material', regex=False)),
@@ -326,7 +315,7 @@ def productapi(request):
                          'createdt': datetime.now().strftime("%d-%b-%y"),
                          'autoseqnum': rand
                          }
-                dataload = dataload.append(dict3, ignore_index=True)
+                dataload = dataload._append(dict3, ignore_index=True)
                 order_by = ['dataload_id', 'dataload_type', 'dataload_status', 'dataload_desc', 'changerequestid',
                             'longdescription', 'department', 'createby', 'createdt', 'autoseqnum']
                 dataload = dataload.reindex(order_by, axis=1)
@@ -348,7 +337,7 @@ def productapi(request):
                     ACounter.objects.filter(change_request_id=changeRequestID).update(sequence=rand)
                 else:
                     counter_frame = pd.DataFrame.from_dict(data3)
-                    store_data_append(counter_frame, 'a_counter', key)
+                    ev.store_data_append(counter_frame, 'a_counter')
         else:
             DI = "DL_{0}_{1}_{2}".format(changeRequestID, 'All', rand)
             dict = {'dataload_id': DI,
@@ -362,7 +351,7 @@ def productapi(request):
                     'createdt': datetime.now().strftime("%d-%b-%y"),
                     'autoseqnum': rand
                     }
-            dataload = dataload.append(dict, ignore_index=True)
+            dataload = dataload._append(dict, ignore_index=True)
             order_by = ['dataload_id', 'dataload_type', 'dataload_status', 'dataload_desc', 'changerequestid',
                         'longdescription', 'department', 'createby', 'createdt', 'autoseqnum']
             dataload = dataload.reindex(order_by, axis=1)
@@ -374,7 +363,7 @@ def productapi(request):
                 ACounter.objects.filter(change_request_id=changeRequestID).update(sequence=rand)
             else:
                 counter_frame = pd.DataFrame.from_dict(data)
-                store_data_append(counter_frame, 'a_counter', key)
+                ev.store_data_append(counter_frame, 'a_counter')
         product_load = pd.DataFrame()
         product_dict = {'typeApprove': result['typeApprove'],
                         'changeRequestID': changeRequestID,
@@ -390,7 +379,7 @@ def productapi(request):
                         'a_dataload': dataload
                         }
 
-        product_load = product_load.append(product_dict, ignore_index=True)
+        product_load = product_load._append(product_dict, ignore_index=True)
         df_componentEquivalentsName = f"""{username}.df_componentEquivalents"""
         help.write_pickle_dataframe(df_componentEquivalents, df_componentEquivalentsName)
         help.write_pickle_dataframe(new_arr, f"""{username}.new_arr""")
@@ -409,6 +398,7 @@ def productapi(request):
         response.status_code = 400
         print('response_data:', response_data)
     return response
+
 
 @csrf_exempt
 def masterframeapi(request):
@@ -436,6 +426,7 @@ def masterframeapi(request):
         DI = prod_frame['dataload_id'].iloc[0]
         new_arr = new_arr[new_arr['S_GCAS'].isin(product_list)]
         new_arr = new_arr[new_arr["BAP_SAP_TYPE"] != 'FERT']
+        samples = spt.checkSamplingPlanId(product_api_call_list, new_arr, finished_product_list, )
         prod_frame = prod_frame[prod_frame['U_REFERENCEKEY'].isin(fp_product_list)]
         tm_frame = tmt.tm_transform(new_arr, help, site_info, key, units_dict)
         master_frame, tm_new_arr = tmt.master_remove_stage(tm_frame, new_arr)
@@ -515,12 +506,12 @@ def testmethodapi(request):
         new_arr = pd.DataFrame(result["new_arr_masterframe"])
         tm_frame = pd.DataFrame(result["tm_frame"])
         tm_new_arr = pd.DataFrame(result["tm_new_arr"])
+
         tm_new_arr.rename(columns={'Defaultofrepeats': 'DefaultofRepeats'}, inplace=True)
         # extract dataload ID
         DI = prod_frame['dataload_id'].iloc[0]
         # remove master
         tm_frame = tmt.master_remove_exec(master_frame, tm_frame, tm_new_arr)
-
         if (typeApprove):
             tm_frame['datalmoad_id'] = np.where((tm_frame['PART_TYPE'].str.contains('Packag')),
                                                 "DL_{0}_{1}_{2}".format(changeRequestID, 'PKG', rand), np.where(
@@ -532,7 +523,6 @@ def testmethodapi(request):
             tm_frame['dataload_id'] = DI
         tm_frame_merged = pd.merge(tm_frame, new_arr, left_on=['JoinIndex', 'JoinKey'], right_on=['index1', 'S_GCAS'],
                                    how='left')
-
         # parsing the DataFrame in json format.
         json_records = tm_frame_merged.reset_index(drop=True).to_json(orient='records')
         tm_frame = tm_frame.reset_index(drop=True).to_json(orient='records')
@@ -692,6 +682,7 @@ def masterReviewapi(request):
     try:
         print("*** BEGIN Master SME REVIEW ***")
         result = json.loads(request.body)
+
         tm_match_keys_ui = pd.DataFrame(result["match_store"])
         tm_match_keys_ui['approve_match'] = 'Y'
         tm_frame = pd.DataFrame(result["tm_frame_mastermatching"])
@@ -965,6 +956,7 @@ def transformapi(request):
             spec_frame_match = st.spec_transform_sm(match_frame, help)
             # Merge those two dataframes together to create official specification intermediate frame
             spec_frame_merged = st.spec_merge(spec_frame, spec_frame_match)
+
         # CREATE SAMPLING PLAN INTERMEDIATE TABLE
         # create sampling plan dataframe that attaches to new methods
 
@@ -974,7 +966,6 @@ def transformapi(request):
         # create sampling plan dataframe that attaches to existing methods in LV
         print("length of match frame", len(match_frame))
         if len(match_frame) > 0:
-            print('in match frame')
             # only run this portion of the code if there are matches to process
             sampling_plan_frame_match = spt.sp_transform(match_frame, tm_frame_match, spec_frame_match,
                                                          product_api_call_list, finished_product_list, help,
@@ -1012,7 +1003,7 @@ def transformapi(request):
             reagent_frame_table = tms.reagents_stage(reagent_frame, help, site_info, key)
             attribute_frame_table = tms.attributes_stage(attribute_frame, help, site_info, key)
             # Add Report Group CoA Attributes to Parameter Lists
-            attribute_frame_table = attribute_frame_table.append(
+            attribute_frame_table = attribute_frame_table._append(
                 tms.sdi_attributes_stage(tm_frame, help, site_info, key), ignore_index=True)
 
         # SPEC LOAD TABLES
@@ -1099,13 +1090,10 @@ def transformapi(request):
 
             print("-----------------------------------")
             print('* 4. Check if Sampling Plan Already Exists *')
-            # if ev.check_sampling_plan_id(samplingplan_table):
-            # print('* 4. Sampling Plan API Load Begins *')
-            api_ld.samplingplan_load(samplingplan_table_load, processstage_table_load, spdetail_table_load, spitem_table_load,
+
+            api_ld.samplingplan_load(samplingplan_table_load, processstage_table_load, spdetail_table_load,
+                                     spitem_table_load,
                                      spdetailitem_table_load, help, key, logger)
-            # else:
-            #     print('* 4. Sampling Plan Already Exist *')
-            # the "not" was added by yasir on 1/20
             if not tm_frame_model_matched_ui.empty:
                 print("-----------------------------------")
                 print('* 5. QC Method API Load Begins *')
@@ -1132,7 +1120,7 @@ def transformapi(request):
             spec_table = spec_table[spec_table['VERSIONSTATUS'] != 'C']
             api_ld.cmt_load(samplingplan_table, spec_table, workitem_table, paramlist_table, prod_frame, pv_frame,
                             update_pv_frame, site_code, categoryid, changeRequestID, help, key, logger)
-            # the "not" was added by yasir 1/20
+
             if not tm_frame_model_matched_ui.empty:
                 print("-----------------------------------")
                 print('* 10. LES Worksheet Template API *')
@@ -1161,19 +1149,12 @@ def transformapi(request):
 
 @csrf_exempt
 def dataloadapi(request):
-    # DESCRIPTION: Displays Dataload Audit table
-    # INPUTS:
-    #     fetch Dataload audit table from mssql DB
-    # OUTPUTS:
-    #     output Dataload table
-    # ---------------------------------------------------------------------------
     try:
         print("*** BEGIN DataLoad Audit Table Fetch ***")
         qs = ADataload.objects.all()
         dl_frame = read_frame(qs)
         new_json = dl_frame.to_json(orient='records')
         request.session['dl_frame'] = new_json
-        # parsing the DataFrame in json format.
         json_records = dl_frame.reset_index(drop=True).to_json(orient='records')
         data = []
         data = json.loads(json_records)
@@ -1190,12 +1171,6 @@ def dataloadapi(request):
 
 @csrf_exempt
 def savedataapi(request):
-    # DESCRIPTION: Displays Dataload Audit table
-    # INPUTS:
-    #     fetch Dataload audit table from mssql DB
-    # OUTPUTS:
-    #     output Dataload table
-    # ---------------------------------------------------------------------------
     try:
         print("*** BEGIN Data save for Audit Table ***")
         result = json.loads(request.body)

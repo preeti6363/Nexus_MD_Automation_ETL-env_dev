@@ -7,14 +7,14 @@
             <input class="form-control" formControlName="ChangeRequest" placeholder="ChangeRequest">
             </label>
         <div *ngIf="CmtDetails.controls['ChangeRequest'].invalid && CmtDetails.controls['ChangeRequest'].touched " class="alert alert-danger">
-            <div *ngIf="CmtDetails.controls['ChangeRequest'].errors.required">
+            <div *ngIf="CmtDetails.controls['ChangeRequest'].errors!.required">
             <h4>ChangeRequest is required. </h4>
             </div>
         </div>
         <div class="form-check" id = 'checkboxDiv'>
             <label class="form-check-label" for="checkbox1" id = "loadLabel">Data Quality Checks only</label>
             <label class="switch">
-              <input type="checkbox" (change)="toggleLoad($event)" id = "loadCheckbox" [disabled]="loading">
+              <input type="checkbox" (change)="toggleLoad($any($event))" id = "loadCheckbox" [disabled]="loading">
               <span class="slider round"></span>
             </label>
         </div>

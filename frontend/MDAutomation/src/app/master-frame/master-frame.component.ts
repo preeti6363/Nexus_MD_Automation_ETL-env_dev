@@ -23,7 +23,7 @@ export class MasterFrameComponent implements OnInit {
   colResizeDefault: 'shift' = 'shift';
   constructor(public productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService) { }
    // Column properties for Ag-Grid
-   columnDefs = [
+   columnDefs : ColDef[] =  [
     { field: 'MASTER_GCAS', sortable: true, filter: true, checkboxSelection: true, headerName: 'ENOV Master GCAS',  resizable: true, sort: 'asc', headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true},
     { field: 'MASTER_VERSION', sortable: true, filter: true,  headerName: 'ENOV Master Rev', resizable: true, suppressSizeToFit: true,  width:120,minWidth:80},
     { field: 'S_NO',sortable: true, filter: true,  headerName: 'ENOV Spec No', resizable: true, suppressSizeToFit: true, width:120,minWidth:80},
@@ -101,9 +101,9 @@ export class MasterFrameComponent implements OnInit {
     this.SelectedTM = selectedData;
     this.productservice.setMasterFrame(this.SelectedTM);
     // Navigate to new page
-    this.router.navigate(['home/prod-select/prod/master-frame/test-method']);
+    this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method']);
   }
   returnWelcome() {
-    this.router.navigate(['home/prod-select']);
+    this.router.navigate(['home/enovia/prod-select']);
   }
 }

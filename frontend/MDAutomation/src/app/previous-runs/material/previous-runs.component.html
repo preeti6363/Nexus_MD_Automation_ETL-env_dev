@@ -1,0 +1,87 @@
+<div style="margin-left:10px" class="content mat-app-background basic-container" role="main">
+  <h2> Copy Material - Recent Copies </h2>
+  <br/>
+  <div class="content" role="main" style="height: 100%;padding-left: 10px;margin-top:10px;">
+  <div layout layout-sm="column" class="card-container">
+    <br/>
+    <table width="100%">
+      <tr>
+        <td width="30%">
+          <div>
+            <span><b>Copies/Products </b></span>
+            <span>
+                <mat-form-field class="form-control">
+                  <input matInput class="left" (keyup)="applyFilter($event)" class="form-control" placeholder="Filter"/>
+                </mat-form-field>
+            </span>
+          </div>
+        </td>
+        <td width="30%">
+          <div>
+            <span><b>Recent Copies  </b></span>
+              <label class="switch">
+                <input type="checkbox" (change)="toggleControl($any($event))" id = "control">
+                <span class="slider round"></span>
+              </label>
+            <span><b>  Show All</b></span>
+          </div>
+        </td>
+        <td colspan="2" width="20%">
+
+        </td>
+        <td colspan="2" width="20%">
+
+        </td>
+      </tr>
+    </table>
+    <mat-spinner color="warn"  style="height:50px;width:30px;" *ngIf="loading"></mat-spinner>
+    <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z8">
+      <ng-container matColumnDef="title">
+        <th mat-header-cell *matHeaderCellDef> Title </th>
+        <td mat-cell *matCellDef="let element"> {{element.title}} </td>
+      </ng-container>
+      <ng-container matColumnDef="product_id">
+        <th mat-header-cell *matHeaderCellDef> Product ID </th>
+        <td mat-cell *matCellDef="let element"> {{element.product_id}} </td>
+      </ng-container>
+      <ng-container matColumnDef="enovia_product_revision">
+        <th mat-header-cell *matHeaderCellDef> Enovia Product Revision </th>
+        <td mat-cell *matCellDef="let element"> {{element.enovia_product_revision}} </td>
+      </ng-container>
+      <ng-container matColumnDef="change_request">
+        <th mat-header-cell *matHeaderCellDef> Change Request </th>
+        <td mat-cell *matCellDef="let element"> {{element.change_request}} </td>
+      </ng-container>
+      <ng-container matColumnDef="created">
+        <th mat-header-cell mat-sort-header *matHeaderCellDef sortActionDescription="Created"> Created </th>
+        <td mat-cell *matCellDef="let element"> {{element.created}} </td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef> Product status </th>
+        <td mat-cell *matCellDef="let element">
+          <mat-icon class="padding_top" *ngIf="element.status=='Ready'" mat-list-icon>flag</mat-icon>
+          <mat-icon class="padding_top" *ngIf="element.status=='Failed'"mat-list-icon>error</mat-icon>
+          <mat-icon class="padding_top" *ngIf="element.status=='In Progress'"mat-list-icon>rotate_right</mat-icon>
+          <mat-icon class="padding_top" *ngIf="element.status=='New'"mat-list-icon>fiber_new</mat-icon>
+          <mat-icon class="padding_top" *ngIf="element.status=='Queued'"mat-list-icon>density_medium</mat-icon>
+          <span mat-line style="vertical-align: super">{{element.status}}</span>
+        </td>
+        <!--td mat-cell *matCellDef="let element">
+          <button mat-icon-button color="warn">
+            <mat-icon ></mat-icon>{{element.status}}
+          </button>
+        </td-->
+      </ng-container>
+      <ng-container matColumnDef="details">
+        <th mat-header-cell *matHeaderCellDef> Details </th>
+        <td mat-cell *matCellDef="let element"> {{element.details}} </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+    <div *ngIf="dataSource.data.length === 0" style="margin-top: 10px; color:Red"><b>No records found</b></div>
+  </div>
+</div>
+</div>
+<router-outlet></router-outlet>
