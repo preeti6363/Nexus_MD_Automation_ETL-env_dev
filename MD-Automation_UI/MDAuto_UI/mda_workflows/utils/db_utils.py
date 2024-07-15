@@ -59,11 +59,7 @@ def query_str_to_df(sql, engine):
         engine (sqlalchemy.engine.base.Engine): The SQLAlchemy engine to execute the query.
 
     """
-    print('*** SQL USED FOR QUERY AGAINST DATABASE')
-    print(sql)
     query = text(sql)
     df = pd.read_sql_query(query, engine)
     df = df.rename(columns=str.lower)
-    print('*** PANDAS DATAFRAME OF RECORDS RETURNED')
-    print(df)
     return df

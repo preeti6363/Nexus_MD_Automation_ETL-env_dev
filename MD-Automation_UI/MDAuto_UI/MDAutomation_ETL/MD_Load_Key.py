@@ -50,19 +50,19 @@ class MD_Load_Key():
             'nx': 'NX-CREDS',
             'mssql': 'MSSQL-DEV',
             'nexus': 'NEXUS-D',
-            'storage': 'fpdlasadev'
+            'storage': 'storage-dev'
         },
         'nx-q.pg.com': {
             'nx': 'NX-CREDS',
             'mssql': 'MSSQL-Q',
             'nexus': 'NEXUS-QA',
-            'storage': 'fpdlasadev'
+            'storage': 'storage-dev'
         },
         'nx-m.pg.com': {
             'nx': 'NX-CREDS',
             'mssql': 'MSSQL-MDPS',
             'nexus': 'NEXUS-MDPS',
-            'storage': 'fpdlasadev'
+            'storage': 'storage-prod'
         },
         'nx-t.pg.com': {
             'nx': 'NX-CREDS',
@@ -96,7 +96,6 @@ class MD_Load_Key():
 
         # API_Load
         sa_secret = json.loads(self.get_keyvault_secret(md_storage_name))
-        print(sa_secret)
         self.sa_account = sa_secret.get('sa_account')
         self.sa_account_key = sa_secret.get('sa_account_key')
 

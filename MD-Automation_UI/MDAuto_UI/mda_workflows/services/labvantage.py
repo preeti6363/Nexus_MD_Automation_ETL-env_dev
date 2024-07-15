@@ -214,7 +214,6 @@ class Services:
     # CHANGE REQUESTS
 
     def get_change_request(self, changerequestid=False, longdescription=False, changerequeststatus=False, securitydepartment=False):
-        print('Quering Change Request Records...')
         # Gets all the attributes and assigns them to a dictionary.
         attributes = locals()
 
