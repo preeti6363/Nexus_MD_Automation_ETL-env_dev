@@ -100,7 +100,7 @@ class FPM:
                 quit()
 
             self.api_key = 'Bearer ' + self.login(username, password)
-            print(self.api_key)
+            #print(self.api_key)
             self.headers = {'Content-Type': 'application/json', 'Accept': 'application/json',
                             'Authorization': self.api_key}
             self.verify = False
@@ -185,7 +185,7 @@ class FPM:
 
     def user_information(self):
         if ONLINE:
-            print('\nQuerying user_information...')
+            #print('\nQuerying user_information...')
             url = self.url + '/users/userinfo'
             r = requests.get(url=url, headers=self.headers, verify=False)
             self.log(url=url, response=str(r))
@@ -285,7 +285,6 @@ class FPM:
         df_part = pd.DataFrame(data, columns=part_headers)
 
         if etype == "pgCustomerUnitPart":
-            print("empty not com", etype)
             return  {
                         'df_part': df_part,
                         'df_specs': pd.DataFrame(),
@@ -337,7 +336,7 @@ class FPM:
 
             if ONLINE:
                 url = self.url + '/specifications/' + str(name) + ',' + str(revision) + ',' + etype
-                print('\nQuerying...  '+url)
+                #print('\nQuerying...  '+url)
                 r = self.query_api(request_type='get', url=url, headers=self.headers)
 
                 if ('404' in str(r)) | ('400' in str(r)):
@@ -501,9 +500,6 @@ class FPM:
             }
 
     def get_populated_specification_bom(self, name, revision, etype):
-        print('name' ,name)
-        print('revision', revision)
-        print('etype', etype)
         jbp = jBomParser()
 
         def get_part_info(data):
@@ -530,7 +526,6 @@ class FPM:
         parts_headers = ['PARENT_NAME', 'PARENT_REVISION', 'PARENT_TYPE', 'NAME', 'REVISION', 'TYPE', 'DESCRIPTION',
                          'SAP_DESCRIPTION', 'DEV_COMMENTS', 'SOURCE_FILE']
         if etype == "pgCustomerUnitPart":
-            print("empty not com", etype)
             return pd.DataFrame(columns=parts_headers)
 
         else:
