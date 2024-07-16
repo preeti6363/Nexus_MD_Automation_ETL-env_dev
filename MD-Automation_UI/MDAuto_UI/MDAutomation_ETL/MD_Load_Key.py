@@ -36,33 +36,13 @@ class MD_Load_Key():
     'Creating correct MDLoadKey'
 
     md_folder_path = os.path.abspath('..\\..\\MD_ETL\\')
-    # path = os.path.abspath("{}\\output\\ /".format(md_folder_path)).rstrip(" ")
     path = str(tempfile.gettempdir()) + '\\'
     az_path = 'output'
-    # cDrive = os.path.abspath("{}\\cmtInput\\ /".format(md_folder_path)).rstrip(" ")
-    # log_path = os.path.abspath("{}\\log\\ /".format(md_folder_path)).rstrip(" ")
     az_log = 'log'
-    # test_path = os.path.abspath("{}\\test\\ /".format(md_folder_path)).rstrip(" ")
     az_test = 'test'
-    # input_path = os.path.abspath("{}\\input\\ /".format(md_folder_path)).rstrip(" ")
     az_input = 'input'
-    # load_template_path = os.path.abspath("{}\\loadTemplates\\ /".format(md_folder_path)).rstrip(" ")
 
     cx_Oracle.init_oracle_client(lib_dir=r"{}\instantclient_21_9".format(md_folder_path))
-
-    # Load Template Inputs
-    # load_template_input = 'TestMethods_BJIC_BabyFem_LoadTemplate_wave2 (2)' + '.xlsx'
-    # load_template_tab_TM = 'BJIC_BabyFem_TESTMETHOD_New'
-    # load_template_tab_SPEC = ''
-    # load_template_tab_SP = ''
-    # load_template_tab_PRD = ''
-    # load_template_tab_PRDV = ''
-
-    # import function paths
-    # etl_path = 'C:\\FPDLA\\Nexus_MD_Automation_ETL\\'
-    # fpm_path = 'C:\\FPDLA\\Nexus_MD_Automation_ETL\\nexus-fpm-Dev-0.0\\App'
-    # cmt_path = 'C:\\FPDLA\\Nexus_MD_Automation_ETL\\NEXUS_CMT_CHECKER\\'
-    # sys.path = ['', etl_path, fpm_path, cmt_path] + sys.path
 
     # config map
     config_map = {
@@ -70,25 +50,25 @@ class MD_Load_Key():
             'nx': 'NX-CREDS',
             'mssql': 'MSSQL-DEV',
             'nexus': 'NEXUS-D',
-            'storage': 'fpdlasadev'
+            'storage': 'storage-dev'
         },
         'nx-q.pg.com': {
             'nx': 'NX-CREDS',
             'mssql': 'MSSQL-Q',
             'nexus': 'NEXUS-QA',
-            'storage': 'fpdlasadev'
+            'storage': 'storage-dev'
         },
         'nx-m.pg.com': {
             'nx': 'NX-CREDS',
             'mssql': 'MSSQL-MDPS',
             'nexus': 'NEXUS-MDPS',
-            'storage': 'fpdlasadev'
+            'storage': 'storage-prod'
         },
         'nx-t.pg.com': {
             'nx': 'NX-CREDS',
             'mssql': 'MSSQL-TST',
             'nexus': 'NEXUS-TST',
-            'storage': 'fpdlasadev'
+            'storage': 'storage-dev'
         }
     }
 
@@ -107,6 +87,7 @@ class MD_Load_Key():
         nx_secret_name = self.config['nx']
         mssql_secret_name = self.config['mssql']
         nexus_secret_name = self.config['nexus']
+        md_storage_name = self.config['storage']
 
         # secrets
         nx_secret = json.loads(self.get_keyvault_secret(nx_secret_name))
@@ -114,10 +95,9 @@ class MD_Load_Key():
         nexus_secret = json.loads(self.get_keyvault_secret(nexus_secret_name))
 
         # API_Load
-        sa_secret = json.loads(self.get_keyvault_secret('storage'))
+        sa_secret = json.loads(self.get_keyvault_secret(md_storage_name))
         self.sa_account = sa_secret.get('sa_account')
         self.sa_account_key = sa_secret.get('sa_account_key')
-        # self.azure_container_name = 'output'
 
         # set connections
         self._set_connection_nx(nx_secret)
@@ -164,9 +144,6 @@ class MD_Load_Key():
 
 
         self.conn = oracle_db.connect()
-        #
-        # dsn_tns = cx_Oracle.makedsn(server, port, sid)
-        # self.conn = cx_Oracle.connect(user=user, password=password, dsn=dsn_tns, encoding='UTF-8')
 
     def get_keyvault_secret(self, secret_name):
         key_vault_url = "https://kv-{key_vault_name}.vault.azure.net".format(key_vault_name=self.__keyvault_name)

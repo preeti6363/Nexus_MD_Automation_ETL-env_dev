@@ -167,7 +167,6 @@ class helper_functions:
             table.to_excel(csv_buffer, encoding='utf-8')
         container_name = key.az_path
         blob_name = f"{tag}{datetime.now().strftime('%m_%d_%H_%M_%S')}.{extension}"
-        # print(f'Fetching blob {blob_name} from container {container_name} to update it...')
         account_url = f'https://{key.sa_account}.blob.core.windows.net'
         blob_service_client = BlobServiceClient(account_url=account_url,
                                                 credential={"account_name": key.sa_account,
@@ -260,7 +259,7 @@ class helper_functions:
     def tm_comp_naming(self, tm_origin, test_method_specifics, other_tm_num, characteristic, bap_sap_description,
                        characteristic_specifics, is_id):
         # account for test methods that have an other_tm_num in test method specifics
-        print('characteristic type', characteristic)
+
         if characteristic.lower() not in site_info.characteristic_list:
             name = self.origin_number_combo(tm_origin, other_tm_num, test_method_specifics,
                                             is_id) + ' ' + characteristic
@@ -273,7 +272,6 @@ class helper_functions:
             name = self.origin_remover(name)  # removes origin from all words in string except for the first
         if characteristic.lower() == 'identification':
             name = name + ' ' + characteristic_specifics
-        print("name", name)
         return name
 
     def origin_remover(self, tm_name):
@@ -593,14 +591,12 @@ class helper_functions:
         path_parts = input_filename.split('\\')
         container_name = path_parts[-2]
         blob_name = path_parts[-1]
-        print('Downloading blob')
         account_url = f'https://{key.sa_account}.blob.core.windows.net'
         blob_service_client = BlobServiceClient(account_url=account_url,
                                                 credential={"account_name": key.sa_account,
                                                             "account_key": key.sa_account_key})
         blob_client = blob_service_client.get_blob_client(container=container_name, blob=blob_name)
         blob_data = blob_client.download_blob()
-        print('Converting to df')
         blob_stream = BytesIO()
         blob_data.readinto(blob_stream)
         blob_stream.seek(0)
@@ -617,14 +613,12 @@ class helper_functions:
         path_parts = input_filename.split('\\')
         container_name = path_parts[-2]
         blob_name = path_parts[-1]
-        print('Downloading blob')
         account_url = f'https://{key.sa_account}.blob.core.windows.net'
         blob_service_client = BlobServiceClient(account_url=account_url,
                                                 credential={"account_name": key.sa_account,
                                                             "account_key": key.sa_account_key})
         blob_client = blob_service_client.get_blob_client(container=container_name, blob=blob_name)
         blob_data = blob_client.download_blob()
-        print('Converting to df')
         blob_stream = BytesIO()
         blob_data.readinto(blob_stream)
         blob_stream.seek(0)
