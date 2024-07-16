@@ -381,7 +381,6 @@ class API_Load:
                                                             headers={'Authorization': key.Token_id},
                                                             verify=self.verify)
                     wi_res = workItem_changeLog_post.json()
-                    print(wi_res)
                 except:
                     e = sys.exc_info()[0]
                     print('WorkItem Change Log error', workItem_changeLog_post)
@@ -408,7 +407,6 @@ class API_Load:
                                                              headers={'Authorization': key.Token_id},
                                                              verify=self.verify)
                     param_res = paramList_changeLog_post.json()
-                    print(param_res)
                 except:
                     e = sys.exc_info()[0]
                     print('ParamListID Change Log error', paramList_changeLog_post)

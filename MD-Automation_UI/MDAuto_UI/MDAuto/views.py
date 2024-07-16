@@ -952,7 +952,6 @@ def transformapi(request):
         spec_frame = st.spec_transform(new_arr, tm_frame, help, site_info, key)
         if len(match_frame) > 0:
             # Create specs that attach to existing LV Test Methods/Parameter Lists
-            print('in spec frame merged')
             spec_frame_match = st.spec_transform_sm(match_frame, help)
             # Merge those two dataframes together to create official specification intermediate frame
             spec_frame_merged = st.spec_merge(spec_frame, spec_frame_match)

@@ -34,7 +34,7 @@ class MdmaConfig():
             'nx': 'NX-CREDS',
             'mssql': 'MSSQL-DEV',
             'nexus': 'NEXUS-D',
-            'storage': 'fpdlasadev',
+            'storage': 'storage-dev',
             'nexus_cert': 'nexus-dev.pem',
             'fpm_url': 'https://azw-nx-fdmdev01.int.pg.com/api/',
         },
@@ -42,7 +42,7 @@ class MdmaConfig():
             'nx': 'NX-CREDS',
             'mssql': 'MSSQL-DEV',
             'nexus': 'NEXUS-TST',
-            'storage': 'fpdlasadev',
+            'storage': 'storage-dev',
             'nexus_cert': 'nexus-qa.pem',
             'fpm_url': 'https://azw-nxfpmwinqa1.cloud-pg.com/api/',
         },
@@ -50,7 +50,7 @@ class MdmaConfig():
             'nx': 'NX-CREDS',
             'mssql': 'MSSQL-Q',
             'nexus': 'NEXUS-QA',
-            'storage': 'fpdlasadev',
+            'storage': 'storage-dev',
             'nexus_cert': 'nexus-qa.pem',
             'fpm_url': 'https://azw-nxfpmwinqa1.cloud-pg.com/api/',
         },
@@ -58,7 +58,7 @@ class MdmaConfig():
             'nx': 'NX-CREDS',
             'mssql': 'MSSQL-MDPS',
             'nexus': 'NEXUS-MDPS',
-            'storage': 'fpdlasadev',
+            'storage': 'storage-prod',
             'nexus_cert': 'nexus-qa.pem',
             'fpm_url': 'https://azw-nxfpmwinsrv.cloud-pg.com/api/',
         }
@@ -89,9 +89,9 @@ class MdmaConfig():
 
         # Enovia Credentials
         self.fpm_url = self.config.get('fpm_url')
-
         # Storage
-        sa_secret = self.get_secret_value('storage')
+        md_storage_name = self.config['storage']
+        sa_secret = self.get_secret_value(md_storage_name)
         self.sa_account = sa_secret.get('sa_account')
         self.sa_account_key = sa_secret.get('sa_account_key')
         self.nexus_cert = self.config.get('nexus_cert')

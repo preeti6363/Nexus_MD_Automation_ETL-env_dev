@@ -224,7 +224,6 @@ class Extraction_Verification:
         df_sql = '''select * from a_componentEquivalents where finished_product in ('{}')'''.format(code)
 
         ar_sql= '''select * from a_new_arr where finished_product in ('{}')'''.format(code)
-        print(df_sql)
         ar_table = pd.read_sql(ar_sql, con=connection)
         df_sql = pd.read_sql(df_sql, con=connection)
 
@@ -952,7 +951,6 @@ class Extraction_Verification:
             sampID = self.help.generate_unique_sql_string(sampIDSeries, sep=',', are_strings=True)
             samp_sql = f"""select distinct S_SAMPLINGPLANID from S_SAMPLINGPLAN where S_SAMPLINGPLANID IN ({sampID})  and VERSIONSTATUS in ('P' ,'C')"""
             sampID_drop = self.help.sql_query_utility(samp_sql)
-            print('drop rows for existing sampling plan', sampID_drop)
             samp_lst_to_drop = sampID_drop['S_SAMPLINGPLANID'].tolist()
             samplingplan_table_load = samplingplan_table[~samplingplan_table.S_SAMPLINGPLANID.isin(samp_lst_to_drop)]
             processstage_table_load = processstage_table[~processstage_table.S_SAMPLINGPLANID.isin(samp_lst_to_drop)]
@@ -1022,11 +1020,9 @@ class Extraction_Verification:
         sname = user_data[user_data['LOGONNAME'].str.contains(username, case=False, na=False)]
         if not tnum.empty:
             tn = tnum['SYSUSERID'].values[0]
-            print('tn', tn)
             return tn
         elif not sname.empty:
             sn = sname['LOGONNAME'].values[0]
-            print('sn', sn)
             return sn
         else:
             return ("Invalid")
@@ -1043,11 +1039,8 @@ class Extraction_Verification:
         sql = 'select s_samplingplanid from s_samplingplan where  s_samplingplanid IN ({0})'.format(samplingplanid)
         s_samplingplanid = self.help.sql_query_utility(sql)
         s_samplingplanid = s_samplingplanid.values
-        print("s_samplingplanid", s_samplingplanid)
 
         if len(s_samplingplanid) > 0:
-            print('Plan exits')
             return False
         else:
-            print('Plan does not exits')
             return True

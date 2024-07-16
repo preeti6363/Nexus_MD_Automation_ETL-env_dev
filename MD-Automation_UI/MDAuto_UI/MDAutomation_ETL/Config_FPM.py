@@ -53,13 +53,10 @@ class Config_FPM():
         # This is the environmental varable.  You can name it what you want, but for this example it is 'PythonEncryptionKey'
         key = os.environ.get('PyEncryptionKey') or self.key.get_credential('PyEncryptionKey')
         pw = getpass.getpass(prompt='\nPlease Enter Your Password: ')
-        print('Your Password Was:', pw)
         epw = pw.encode()
         f = Fernet(key.encode())
         epw = f.encrypt(epw)
         epw = epw.decode("utf-8")
-        print('Your Encrypted Password Is:', epw)
-        print('\n')
 
     # Required method for returing the envrionment you want to run against.
     def env(self):

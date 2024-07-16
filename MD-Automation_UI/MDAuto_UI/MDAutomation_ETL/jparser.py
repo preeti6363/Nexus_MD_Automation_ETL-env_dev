@@ -46,7 +46,6 @@ class jParser:
 
             df_part = pd.DataFrame(data, columns=headers)
             df_parts = df_parts._append(df_part)
-        print('df_parts\n', df_parts)
 
         return {
             'df_parts': df_parts
