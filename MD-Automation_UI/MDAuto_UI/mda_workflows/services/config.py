@@ -59,6 +59,7 @@ class MdmaConfig():
             'mssql': 'MSSQL-MDPS',
             'nexus': 'NEXUS-MDPS',
             'storage': 'fpdlasadev',
+            'nexus_cert': 'nexus-qa.pem',
             'fpm_url': 'https://azw-nxfpmwinsrv.cloud-pg.com/api/',
         }
     }
