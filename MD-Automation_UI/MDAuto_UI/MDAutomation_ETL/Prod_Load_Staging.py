@@ -220,13 +220,6 @@ class Prod_Load_Staging:
         pv_frame['S_PRODVARIANTID'] = 'PV-' + pad
         # Load hardcoded values
         pv_frame['CURRENTSTATEID'] = 'Unqualified'
-        pv_sm_version = pd.DataFrame(columns=['SamplingPlanID', 'S_SAMPLINGPLANVERSIONID'])
-        pv_sm_version['SamplingPlanID'] = sampling_plan_frame['SamplingPlanID']
-        pv_sm_version['S_SAMPLINGPLANVERSIONID'] = sampling_plan_frame['S_SAMPLINGPLANVERSIONID']
-        pv_sm_version = pv_sm_version.drop_duplicates(subset=['SamplingPlanID']).reset_index(drop=True)
-        get_value = pv_sm_version['S_SAMPLINGPLANVERSIONID'].values[0]
-        pv_frame['SAMPLINGPLANVERSIONID'] = pv_sm_version['S_SAMPLINGPLANVERSIONID']
-        pv_frame['SAMPLINGPLANVERSIONID'] = pv_frame['SAMPLINGPLANVERSIONID'].replace(np.nan, get_value)
 
         # Trim spaces from dataframe
         pv_frame = help.cleanup_dataframe(pv_frame)
