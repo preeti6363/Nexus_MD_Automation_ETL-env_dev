@@ -44,7 +44,7 @@ class MdmaConfig():
             'nexus': 'NEXUS-TST',
             'storage': 'storage-dev',
             'nexus_cert': 'nexus-qa.pem',
-            'fpm_url': 'https://azw-nxfpmwinqa1.cloud-pg.com/api/',
+            'fpm_url': 'https://azw-nx-fdmdev01.int.pg.com/api/',
         },
         'nx-q.pg.com': {
             'nx': 'NX-CREDS',
@@ -52,7 +52,7 @@ class MdmaConfig():
             'nexus': 'NEXUS-QA',
             'storage': 'storage-dev',
             'nexus_cert': 'nexus-qa.pem',
-            'fpm_url': 'https://azw-nxfpmwinqa1.cloud-pg.com/api/',
+            'fpm_url': 'https://azw-fdmqa01.int.pg.com/api/',
         },
         'nx-m.pg.com': {
             'nx': 'NX-CREDS',
@@ -60,7 +60,7 @@ class MdmaConfig():
             'nexus': 'NEXUS-MDPS',
             'storage': 'storage-prod',
             'nexus_cert': 'nexus-qa.pem',
-            'fpm_url': 'https://azw-nxfpmwinsrv.cloud-pg.com/api/',
+            'fpm_url': 'https://azw-md-fdmprd01.int.pg.com/api',
         }
     }
 
