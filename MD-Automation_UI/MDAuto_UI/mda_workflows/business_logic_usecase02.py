@@ -266,7 +266,8 @@ class UseCase02LocalizeMaterial:
                     return log
 
             # Check in Change Log for the Product Variant
-            self.LV.checkin_changelog(changlogid)
+            if self.final_version_status_sampling_plan == 'C':
+                self.LV.checkin_changelog(changlogid)
 
         log.message = 'update_productvariant method completed.'
         log.success = True
@@ -390,7 +391,8 @@ class UseCase02LocalizeMaterial:
                                                          s_samplingplanversionid=new_s_samplingplanversionid)
 
         # CHECK IN THE NEW SAMPLING PLAN:
-        response = self.LV.checkin_changelog(changelogid)
+        if self.final_version_status_sampling_plan == 'C':
+            response = self.LV.checkin_changelog(changelogid)
         if not response.ok:
             log.success = False
             log.message = response.text
@@ -490,7 +492,8 @@ class UseCase02LocalizeMaterial:
                 return log
 
         # Check in the record
-        response = self.LV.checkin_changelog(changelogid)
+        if self.final_version_status_spec == 'C':
+            response = self.LV.checkin_changelog(changelogid)
         if not response.ok:
             log.success = False
             log.message = response.text
