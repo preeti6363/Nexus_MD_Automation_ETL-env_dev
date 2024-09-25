@@ -508,12 +508,12 @@ class UseCase02LocalizeMaterial:
 
         df = self.LV.get_change_request(changerequestid=changerequestid)
 
-        # Verify that exactly one record was returned that is either 'In Process' or 'Approved' versionstatus.
-        df = df[(df['changerequeststatus'] == 'In Progress') | (df['changerequeststatus'] == 'Approved')]
+        # Verify that exactly one record was returned that is either 'In Process' or 'Accepted' versionstatus.
+        df = df[(df['changerequeststatus'] == 'In Progress') | (df['changerequeststatus'] == 'Accepted')]
         records = df.shape[0]
 
         # Passes if exactly one record is returned.
-        log.message = f'{records} valid Change Record ID records found for changerequestid={changerequestid} in changerequeststatus of "In Process" or "Approved"'
+        log.message = f'{records} valid Change Record ID records found for changerequestid={changerequestid} in changerequeststatus of "In Process" or "Accepted"'
         if records == 1:
             log.success = True
             return log
