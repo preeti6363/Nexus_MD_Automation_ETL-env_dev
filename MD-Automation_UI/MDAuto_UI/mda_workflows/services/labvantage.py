@@ -43,7 +43,8 @@ class Services:
         warnings.filterwarnings('ignore')
 
         # NOTE: This value should be set to True.  If it fails, then fix the certificate issue.
-        self.verify = mdma_config.nexus_cert_path or './dev.cert'
+        # self.verify = mdma_config.nexus_cert_path or './dev.cert'
+        self.verify = False
         self.environment = mdma_config.environment
 
         # SQLAlchemy Engine

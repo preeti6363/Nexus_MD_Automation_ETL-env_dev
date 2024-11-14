@@ -126,12 +126,12 @@ class FPM:
             return jsonfile
 
     def query_api(self, request_type='post', url=None, headers=None, data=None, json=None):
-
+        print(f"Querying: {url}\n\t{request_type}\n\t{data}\n\t{json}")
         if (request_type.lower() == 'post'):
             if data == None:
                 r = requests.post(url=url, headers=headers, verify=self.verify)
             else:
-                r = requests.post(url=url, headers=headers, data=data, verify=False)
+                r = requests.post(url=url, headers=headers, data=data, verify=self.verify)
         elif (request_type.lower() == 'get'):
 
             if data == None:

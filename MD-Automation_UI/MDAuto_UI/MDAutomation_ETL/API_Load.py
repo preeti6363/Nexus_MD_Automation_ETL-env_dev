@@ -670,7 +670,7 @@ class API_Load:
                                   'u_typeofwork', 'u_unitsid',
                                   'productversionid']
         key_prodvariant_addcategoryitem = ['sdcid', 'keyid1', 'categoryid', 'propsmatch']
-        key_prodvariant_editsdi = ['sdcid', 'keyid1', 'samplingplanid', 'u_typeofwork', 'u_autoreleaseflag',
+        key_prodvariant_editsdi = ['sdcid', 'keyid1', 'samplingplanid', 'samplingplanversionid', 'u_typeofwork', 'u_autoreleaseflag',
                                    'productversionid']
         key_productvariant_addsdispec = ['sdcid', 'keyid1', 'specid', 'savespecversionascurrent', 'specversionid',
                                          'applyflag']
@@ -686,7 +686,8 @@ class API_Load:
         prodvariant_list = df_tmp_pv.values.tolist()
         print('prodvariant_list\n\t', prodvariant_list)
         df_tmp_pv_update = update_pv_frame.drop_duplicates(['S_PRODVARIANTID'])[
-            ['S_PRODVARIANTID', 'SAMPLINGPLANID', 'SPECID', 'U_TYPEOFWORK', 'U_AUTORELEASEFLAG', 'PRODUCTVERSIONID']]
+            ['S_PRODVARIANTID', 'SAMPLINGPLANID', 'SAMPLINGPLANVERSIONID', 'SPECID', 'U_TYPEOFWORK', 'U_AUTORELEASEFLAG', 'PRODUCTVERSIONID']
+        ]
         update_prodvariant_list = df_tmp_pv_update.values.tolist()
 
         global prodvariantid_list_cl

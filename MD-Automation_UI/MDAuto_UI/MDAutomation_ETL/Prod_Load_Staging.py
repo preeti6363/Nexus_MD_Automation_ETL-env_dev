@@ -232,6 +232,7 @@ class Prod_Load_Staging:
 
         # Load hardcoded values
         pv_frame['CURRENTSTATEID'] = 'Unqualified'
+        pv_frame['SAMPLINGPLANVERSIONID'] = ''
 
         # Trim spaces from dataframe
         pv_frame = help.cleanup_dataframe(pv_frame)

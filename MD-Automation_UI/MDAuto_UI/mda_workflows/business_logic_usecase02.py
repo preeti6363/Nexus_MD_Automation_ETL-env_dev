@@ -71,8 +71,11 @@ class UseCase02LocalizeMaterial:
 
         # Create Category if it doesn't Exist
         sdcids = ['Product', 'LV_ProdVariant', 'LV_SamplingPlan', 'SpecSDC']
-        if catagoryid:
-            self.LV.create_categories_if_not_existing(catagoryid, sdcids, changerequestid, targetsite)
+        try:
+            if catagoryid:
+                self.LV.create_categories_if_not_existing(catagoryid, sdcids, changerequestid, targetsite)
+        except Exception as e:
+            raise ValueError(f'Could not create category {catagoryid} for targetsite {targetsite}.')
 
         # Fetches the Valid Supplier Site IDs from Enovia.
         self.testrun = testrun
@@ -259,10 +262,10 @@ class UseCase02LocalizeMaterial:
             # Check out product variant.
             response = self.LV.checkout_changelog(sdcid='LV_ProdVariant', keyid1=new_prodvarientid,
                                                   departmentid=self.targetsite)
-            changlogid = response.json()['output']['changelogid']
+            changelogid = response.json()['output']['changelogid']
 
             # Add info to Product Variant Change Log
-            self.LV.edit_changelog(keyid1=changlogid, changerequestid=self.changerequestid,
+            self.LV.edit_changelog(keyid1=changelogid, changerequestid=self.changerequestid,
                                    securitydepartment=self.targetsite)
 
             # Add a Category Item
@@ -275,7 +278,7 @@ class UseCase02LocalizeMaterial:
 
             # Check in Change Log for the Product Variant
             if self.final_version_status_sampling_plan == 'C':
-                self.LV.checkin_changelog(changlogid)
+                self.LV.checkin_changelog(changelogid)
 
         log.message = 'update_productvariant method completed.'
         log.success = True
@@ -628,7 +631,7 @@ class UseCase02LocalizeMaterial:
         df = self.LV.query_oracle_to_df(sql)
         if df.empty:
             log.success = False
-            log.message = f'Could not find any products with provided parameters.'
+            log.message = f'Could not find any products {productid}.{productrevision} for {site} with provided parameters.'
             return log, None, None
 
         records = df.shape[0]

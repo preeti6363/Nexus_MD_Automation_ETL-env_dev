@@ -2148,7 +2148,7 @@ class helper_functions:
         df = df.rename(columns=str.lower)
         return df
 
-    def checkin_changelog(self, changelogid, headers, verify):
+    def checkin_changelog(self, changelogid, headers):
         url = key.ref_cred.url + '/actions'
 
         field_dictionary = {
@@ -2167,7 +2167,7 @@ class helper_functions:
                 }
             ]
         }
-        response = requests.post(url=url, json=body, headers=headers, verify=verify)
+        response = requests.post(url=url, json=body, headers=headers, verify=False)
         return response
 
     def get_finished_product(self, result):

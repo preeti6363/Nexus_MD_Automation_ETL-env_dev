@@ -129,28 +129,22 @@ def process_items(queryset, labvantage, enovia):
         print(item.id)
         item.status = 'Running'
         item.save()
-        workflow = UseCase02LocalizeMaterial(
-            productid=item.product_id,
-            enoviaproductrevision=item.enovia_product_revision,
-            sourcesite=item.source_site,
-            targetsite=item.target_site,
-            changerequestid=item.change_request,
-            catagoryid=item.category,
-            productvariant_typeofwork=item.type_of_work,
-            productvariant_autobatchapproval=item.is_auto_batch_release,
-            productvariant_distributionregion='',
-            final_version_status_spec=item.spec_version_status,
-            final_version_status_sampling_plan=item.sampling_plan_version_status,
-            labvantage=labvantage,  # Problem here'
-            enovia=enovia  # Problem here
-        )
-        # DEBUG
-        # run = workflow.run_businesslogic()
-        # print(run)
-        # item.status = 'Success' if run.success else 'Failed'
-        # item.details = run.message
-        # item.save()
         try:
+            workflow = UseCase02LocalizeMaterial(
+                productid=item.product_id,
+                enoviaproductrevision=item.enovia_product_revision,
+                sourcesite=item.source_site,
+                targetsite=item.target_site,
+                changerequestid=item.change_request,
+                catagoryid=item.category,
+                productvariant_typeofwork=item.type_of_work,
+                productvariant_autobatchapproval=item.is_auto_batch_release,
+                productvariant_distributionregion='',
+                final_version_status_spec=item.spec_version_status,
+                final_version_status_sampling_plan=item.sampling_plan_version_status,
+                labvantage=labvantage,  # Problem here
+                enovia=enovia  # Problem here
+            )
             run = workflow.run_businesslogic()
             print(run)
             item.status = 'Success' if run.success else 'Failed'
