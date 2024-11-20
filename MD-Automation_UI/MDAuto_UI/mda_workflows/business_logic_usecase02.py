@@ -97,9 +97,17 @@ class UseCase02LocalizeMaterial:
 
         # fetch suppliers
         if not self.testrun:
-            self.enovia_target_site_supplierids = self.get_envoia_supplierids_for_target_site(self.productid,
-                                                                                              self.productrevision,
-                                                                                              self.targetsite)
+            try:
+                self.enovia_target_site_supplierids = self.get_envoia_supplierids_for_target_site(
+                    self.productid,
+                    self.productrevision,
+                    self.targetsite
+                )
+            except Exception as e:
+                log.success = False
+                log.message = f"Failed to fetch enovia supplier ids for targetside {self.targetsite}. Product {self.productid}.{self.productrevision}"
+                return log
+
         # Verify Data is Valid before altering any of the data.
         sublog = self.run_prechecks()
         print('Verify Data is Valid before altering any of the data.')
@@ -419,11 +427,8 @@ class UseCase02LocalizeMaterial:
             sublog, new_specid = self.update_spec_copy(specid, specversionid, self.targetsite, self.productid,
                                                        self.targetsite, self.sourcesite)
             if not sublog.success: return sublog
-
-            if self.catagoryid:
-                sublog = self.update_spec_data(new_specid, '1', self.targetsite, self.catagoryid)
-            else:
-                sublog = self.update_spec_data(new_specid, '1', self.targetsite)
+            category_id = self.catagoryid or None
+            sublog = self.update_spec_data(new_specid, '1', self.targetsite, category_id)
             if not sublog.success: return sublog
 
         log.message = 'Finsiehd Updating Spec/s'
