@@ -68,7 +68,7 @@ class Enovia:
                         for plant in pqr["plants"]:
                             if plant['authorized'].lower() in ['yes', 'true'] and plant['code'] == site:
                                 result.append(element.get("manufacturerCode", element.get("supplierCode", None)))
-        sorted_suppliers = sorted(list(result))
+        sorted_suppliers = sorted(list(set(result)))
         print('SUPPLIERS: ', sorted_suppliers)
         return sorted_suppliers
 
