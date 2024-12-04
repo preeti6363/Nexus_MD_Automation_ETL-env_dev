@@ -2340,6 +2340,7 @@ class helper_functions:
         oracle_db = sa.create_engine(
             'oracle://' + self.key.ref_cred.user + ':' + self.key.ref_cred.password + '@' + self.key.ref_cred.makedsn1 + ':' + self.key.ref_cred.makedsn2 + '/' + self.key.ref_cred.makedsn3)
         conn = oracle_db.connect()
+        print('ORACLE:\n', sql)
         df = pd.read_sql(sql, con=conn)
         df.columns = df.columns.str.upper()
         conn.close()

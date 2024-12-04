@@ -65,6 +65,7 @@ def check_blob_exists(container_name, blob_name):
 
 class FPM:
     def __init__(self, environment, username, password, save_csv=False, save_json=False):
+        self.verify = False
         self.save_json = save_json
         self.save_csv = save_csv
         self.root_path = os.path.dirname(os.path.abspath(__file__)) + '/'
