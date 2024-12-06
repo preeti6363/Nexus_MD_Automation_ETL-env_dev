@@ -25,7 +25,8 @@ class API_Load:
         # self.verify = CURRENT_PATH + '\dev.cert'
         self.account = self.key.sa_account
         self.account_key = self.key.sa_account_key
-        self.verify = self.download_blob_from_sa('certs', 'dev.cert')
+        #self.verify = self.download_blob_from_sa('certs', 'dev.cert')
+        self.verify = False
 
         # DEBUG. DON'T USE IN PRODUCTION.
         # with open(self.verify, 'r') as cert_file:
@@ -722,7 +723,7 @@ class API_Load:
                     prodvariant_changelogid = prodvariant_changelog_df.iloc[0]['changelogid']
                     # Add info to Product Variant Change Log
                     # Check in Change Log for the Product Variant
-                    self.help.checkin_changelog(prodvariant_changelogid, {'Authorization': key.Token_id}, self.verify)
+                    self.help.checkin_changelog(prodvariant_changelogid, {'Authorization': key.Token_id})
                     prodvariantid_list_cl.append([productvariantid, nested_dict_addsdi[i]['samplingplanid']])
                 except:
                     e = sys.exc_info()[0]

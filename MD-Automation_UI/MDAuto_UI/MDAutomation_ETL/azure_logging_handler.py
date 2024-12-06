@@ -24,9 +24,11 @@ class AzureLoggingHandler(logging.Handler):
     def emit(self, record):
         message = self.format(record) + '\n'  # Ensure newline
         try:
-            self.append_blob_client.append_block(message.encode('utf-8'))
+            print(f"{self.container_name} {self.blob_name}")
+            print(message.encode('utf-8'))
+            # self.append_blob_client.append_block(message.encode('utf-8'))
         except Exception as e:
-            print(f"Failed to append log to Azure Blob: {e}")
+            print(f"Failed to append log to Azure Blob {self.container_name} {self.blob_name}: {e}")
 
 
 # Example usage
