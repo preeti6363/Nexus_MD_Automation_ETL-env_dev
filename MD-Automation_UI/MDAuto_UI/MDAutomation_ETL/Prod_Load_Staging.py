@@ -98,6 +98,7 @@ class Prod_Load_Staging:
         prod_var_id = self.help.sql_query_utility(sql)
         pv_id = prod_var_id.max()
         pv_id = pv_id.str.lstrip('PV-')
+        pv_id = pv_id.str.lstrip('25-')
         pv_id = pv_id.str.lstrip('24-')
         pv_id = pv_id.str.lstrip('23-')
         pv_id = pv_id.str.lstrip('22-')
