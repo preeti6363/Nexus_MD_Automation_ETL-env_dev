@@ -3,7 +3,7 @@ import requests
 import inspect
 import json 
 
-def make_api_request(url, method='GET', max_retries=3, retry_delay=2, timeout=30, **kwargs):
+def make_api_request(url, method='GET', max_retries=3, retry_delay=2, timeout=90, **kwargs):
     """
     Send an HTTP request to the specified URL with the given HTTP method and handle retries. Returns a Response or JSON.
 
