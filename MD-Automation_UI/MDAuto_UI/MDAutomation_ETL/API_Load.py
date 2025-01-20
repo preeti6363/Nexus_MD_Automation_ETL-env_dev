@@ -684,10 +684,6 @@ class API_Load:
              'PRODUCTIONSITEADDRESSTYPE', 'U_REVISIONNUMBER', 'U_PROCESSNUM', 'U_AUTORELEASEFLAG', 'U_TYPEOFWORK',
              'U_UNITSID', 'PRODUCTVERSIONID']]
         prodvariant_list = df_tmp_pv.values.tolist()
-        df_tmp_pv_update = update_pv_frame.drop_duplicates(['S_PRODVARIANTID'])[
-            ['S_PRODVARIANTID', 'SAMPLINGPLANID', 'SAMPLINGPLANVERSIONID', 'SPECID', 'U_TYPEOFWORK', 'U_AUTORELEASEFLAG', 'PRODUCTVERSIONID']
-        ]
-        update_prodvariant_list = df_tmp_pv_update.values.tolist()
 
         global prodvariantid_list_cl
         prodvariantid_list = []
@@ -709,22 +705,37 @@ class API_Load:
             logger.addHandler(handler)
             # creates required dictionary to post through API
             nested_dict_addsdi = help.prodvariant_addSDI_api_call(prodvariant_list, key_prodvariant_addsdi)
-
+            created_pvs = {}
             for i in range(len(nested_dict_addsdi)):
                 try:
-                    prodvariant_addSDI_post = requests.post(key.ref_cred.url + '/' + 'actions' + '/' + 'AddSDI',
-                                                            json=nested_dict_addsdi[i],
-                                                            headers={'Authorization': key.Token_id},
-                                                            verify=self.verify)
-                    productvariantid = prodvariant_addSDI_post.json()['output']['newkeyid1']
+                    print('Creating PV')
+                    print(key.ref_cred.url + '/' + 'actions' + '/' + 'AddSDI')
+                    print(nested_dict_addsdi[i])
+                    initial_pv = nested_dict_addsdi[i]['keyid1']
+                    # If there are duplicated PVs only one should be created (but it happens twice so we can connect different SPECID)
+                    if initial_pv not in created_pvs.keys():
+                        prodvariant_addSDI_post = requests.post(key.ref_cred.url + '/' + 'actions' + '/' + 'AddSDI',
+                                                                json=nested_dict_addsdi[i],
+                                                                headers={'Authorization': key.Token_id},
+                                                                verify=self.verify)
+                        productvariantid = prodvariant_addSDI_post.json()['output']['newkeyid1']
+                        # Get change log id for newly created Product Variant.
+                        prodvariant_changelog_df = self.help.get_change_log(linkkeyid1=productvariantid,
+                                                                            linkkeyid2=False)
+                        prodvariant_changelogid = prodvariant_changelog_df.iloc[0]['changelogid']
+                        # Add info to Product Variant Change Log
+                        # Check in Change Log for the Product Variant
+                        self.help.checkin_changelog(prodvariant_changelogid, {'Authorization': key.Token_id})
+                        prodvariantid_list_cl.append([productvariantid, nested_dict_addsdi[i]['samplingplanid']])
+                        created_pvs[initial_pv] = productvariantid
+                    else:
+                        productvariantid = created_pvs[initial_pv]
                     prodvariantid_list.append(productvariantid)
-                    # Get change log id for newly created Product Variant.
-                    prodvariant_changelog_df = self.help.get_change_log(linkkeyid1=productvariantid, linkkeyid2=False)
-                    prodvariant_changelogid = prodvariant_changelog_df.iloc[0]['changelogid']
-                    # Add info to Product Variant Change Log
-                    # Check in Change Log for the Product Variant
-                    self.help.checkin_changelog(prodvariant_changelogid, {'Authorization': key.Token_id})
-                    prodvariantid_list_cl.append([productvariantid, nested_dict_addsdi[i]['samplingplanid']])
+                    for i in prodvariant_list:
+                        if i[0] in created_pvs.keys():
+                            i[0] = created_pvs[i[0]]
+                    update_pv_frame['S_PRODVARIANTID'] = update_pv_frame['S_PRODVARIANTID'].replace(created_pvs)
+                    print(update_pv_frame)
                 except:
                     e = sys.exc_info()[0]
                     print('Product Variant AddSDI API error', prodvariant_addSDI_post)
@@ -740,7 +751,13 @@ class API_Load:
             )
             logger.addHandler(handler)
             # creates required dictionary to post through API
+            df_tmp_pv_update = update_pv_frame[
+                ['S_PRODVARIANTID', 'SAMPLINGPLANID', 'SAMPLINGPLANVERSIONID', 'SPECID', 'U_TYPEOFWORK',
+                 'U_AUTORELEASEFLAG', 'PRODUCTVERSIONID']
+            ]
+            update_prodvariant_list = df_tmp_pv_update.values.tolist()
             nested_dict_editsdi = help.prodvariant_editSDI_api_call(update_prodvariant_list, key_prodvariant_editsdi)
+            nested_dict_editsdi.reverse()
             pv_edit_api_frame = pd.DataFrame(nested_dict_editsdi)
             print('nested_dict_editsdi for update pv', nested_dict_editsdi)
             for i in range(len(nested_dict_editsdi)):
@@ -802,6 +819,8 @@ class API_Load:
                 blob_name='PV_AdditionalSpec.log'
             )
             logger.addHandler(handler)
+            for i in update_prodvariant_list:
+                del i[2]
             prodvariant_addspec_list = prodvariant_list + update_prodvariant_list
 
             nested_dict_addsdispec = help.prodvariant_addSDISpec_api_call(prodvariantid_list, prodvariant_addspec_list,

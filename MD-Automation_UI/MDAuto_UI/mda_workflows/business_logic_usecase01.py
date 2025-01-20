@@ -600,7 +600,11 @@ class UseCase01NewFppReplacesOldFpp:
         records = df.shape[0]
 
         # Passes if at least one record is returned.
-        log.message = '{n} valid product records found for productid={productid} and versionstatus in [C,P].'.format(n=records, productid=productid)
+        log.message = (
+            '{n} valid product records found for '
+            'productid={productid} and versionstatus ={versionstatus} '
+            'and u_revisionnumber={u_revisionnumber}.'
+        ).format(n=records, productid=productid, versionstatus=versionstatus, u_revisionnumber=u_revisionnumber)
         if records > 0:
             log.success = True
             return log

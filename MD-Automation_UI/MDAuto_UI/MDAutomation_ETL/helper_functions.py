@@ -2122,9 +2122,10 @@ class helper_functions:
             list_val.append('LV_ProdVariant')
             list_val.append(i[0])
             list_val.append(i[1])
-            list_val.append(i[3])
+            list_val.append(i[2])
             list_val.append(i[4])
             list_val.append(i[5])
+            list_val.append(i[6])
         num = len(key_prodvariant_editsdi)
         nested_val_editsdi = self.create_nested_lst(list_val, num)
         nested_dict_editsdi = []
