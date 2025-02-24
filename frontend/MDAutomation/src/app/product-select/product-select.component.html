@@ -7,14 +7,14 @@
         <table fixedLayout="true" table-layout="auto;" width=100% class="table-center">
           <tr>
             <td align="left">
-              <label class="center-block">Enter Site Code<span><b>*</b></span>:</label>
+              <label class="center-block" matTooltipClass="mdc-tooltip__surface" matTooltip="Only one site code per build. If multiple sites, run separately for each site." matTooltipPosition="left">Enter Site Code<span><b>*</b></span>:</label>
             </td>
             <td>
               <input class="form-control" name="SiteCode" formControlName="SiteCode" placeholder="SiteCode" [ngClass]="(ProductDetails.controls['SiteCode'].invalid && ProductDetails.controls['SiteCode'].touched && ProductDetails.controls['SiteCode'].errors!.required)? 'alert-danger':'defaultStyle'">
               <!--mat-error class="alert alert-danger" *ngIf="ProductDetails.controls['SiteCode'].invalid && ProductDetails.controls['SiteCode'].touched && ProductDetails.controls['SiteCode'].errors!.required">SiteCode is required. </mat-error-->
             </td>
             <td align="left">
-              <label class="center-block">Enter FPGCAS<span><b>*</b></span>:</label>
+              <label class="center-block" matTooltipClass="mdc-tooltip__surface" matTooltip="When creating material or intermediate product, this is the FPGCAS that uses the product." matTooltipPosition="right">Enter FPGCAS<span><b>*</b></span>:</label>
             </td>
             <td>
               <input class="form-control" formControlName="GCAS" placeholder="Finished Product GCAS" [ngClass]="(ProductDetails.controls['GCAS'].invalid && ProductDetails.controls['GCAS'].touched && ProductDetails.controls['GCAS'].errors!.required)? 'alert-danger':'defaultStyle'">
@@ -27,13 +27,13 @@
           </tr>
           <tr>
             <td align="left">
-              <label class="center-block">Sampling Plan Id:</label>
+              <label class="center-block" matTooltipClass="mdc-tooltip__surface" matTooltip="Only used to create new or to copy existing Controlled Release Sampling Plans." matTooltipPosition="left">Sampling Plan Id:</label>
             </td>
             <td>
-              <input class="form-control" formControlName="SamplingPlanId" placeholder="SamplingPlanId">
+              <input class="form-control" formControlName="SamplingPlanId" placeholder="SamplingPlanId" [(ngModel)]="samplingPlanId" (keyup)="removeSpace()">
             </td>
             <td align="left" colspan="1">
-              <label class="center-block">Type of work:</label>
+              <label class="center-block"  matTooltipClass="mdc-tooltip__surface" matTooltip="‘GxP’ or ‘Non-GxP with Approval’ (Requires approval by a Corroborating Witness.) or ‘Non-GxP’ (Does not require approval by a Corroborating Witness, also used with Auto Batch Approval.)" matTooltipPosition="right">Type of work:</label>
             </td>
             <td>
               <div>
@@ -52,7 +52,7 @@
 
           <tr>
             <td align="left">
-              <label class="center-block">Enter Source Label: </label>
+              <label class="center-block" matTooltipClass="mdc-tooltip__surface" matTooltip="Select ‘Retain’ when applicable." matTooltipPosition="left">Enter Source Label: </label>
             </td>
             <td>
               <mat-form-field class="form-control">
@@ -67,7 +67,7 @@
             </td>
 
             <td align="left" colspan="1">
-              <label class="center-block">Template:</label>
+              <label class="center-block" matTooltipClass="mdc-tooltip__surface" matTooltip="Select the Retain template. If template is missing, enter ticket  in ‘Support’." matTooltipPosition="right">Template:</label>
             </td>
             <td>
               <div>
@@ -86,7 +86,7 @@
           <tr>
             <td align="left">
               <div>
-                <label for="checkbox1" id = "curTstMethodVersion" class="">Current Test Method Version:</label>
+                <label for="checkbox1" id = "curTstMethodVersion" class=""  matTooltipClass="mdc-tooltip__surface" matTooltip="Select when TM version should be ‘C’ in the Sampling Plan." matTooltipPosition="left">Current Test Method Version:</label>
               </div>
             </td>
             <td align="left">
@@ -99,7 +99,7 @@
             </td>
             <td align="left">
               <div>
-                <label for="checkbox2" id = "autoBatchApproval" class="">Auto Batch Approval:</label>
+                <label for="checkbox2" id = "autoBatchApproval" class="" matTooltipClass="mdc-tooltip__surface" matTooltip="Select when Auto Batch Approval is true/yes." matTooltipPosition="left">Auto Batch Approval:</label>
               </div>
             </td>
             <td align="left">
@@ -132,7 +132,7 @@
             <td colspan="4">
               <div class="center-align">
                 <div class="form-group" formArrayName="FpGCAS">
-                  <p class="center-align"><strong>Add Multiple FpGCASs:</strong></p>
+                  <p class="center-align" matTooltipClass="mdc-tooltip__surface" matTooltip="Click ‘Add More FpGCAS’ to add multiple FPCs that use the same FC/FOP when creating multiple finished products, materials, and intermediates." matTooltipPosition="above"><strong>Add Multiple FpGCASs:</strong></p>
                   <!-- moved to next row -->
                   <button type="button" (click)="addFpGCAS()" class="btn btn-primary" style="background-color:#4CAF50" [disabled]="loading">Add More FpGCAS</button>
                   <div *ngFor="let FpGCAS of FpGCAS().controls; let i=index" [formGroupName]="i">
@@ -164,7 +164,7 @@
           <tr>
             <td align="left">
               <div class="form-group">
-                <label class="center-block">A. Provide Existing Change Request ID<span><b>*</b></span>:</label>
+                <label class="center-block" matTooltipClass="mdc-tooltip__surface" matTooltip="Enter the pre-existing Change Request ID from Nexus." matTooltipPosition="above">A. Provide Existing Change Request ID<span><b>*</b></span>:</label>
               </div>
             </td>
             <td>
@@ -178,7 +178,7 @@
             </td>
             <td align="left">
               <div class="form-group">
-                <label class="center-block">B. Create New Change Request ID<span><b>*</b></span>:</label>
+                <label class="center-block" matTooltipClass="mdc-tooltip__surface" matTooltip="Enter Description to create a new Change Request (limited to 255 characters)." matTooltipPosition="above">B. Create New Change Request ID<span><b>*</b></span>:</label>
               </div>
             </td>
             <td colspan="2">

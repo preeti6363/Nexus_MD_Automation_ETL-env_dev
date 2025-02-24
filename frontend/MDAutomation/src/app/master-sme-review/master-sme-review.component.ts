@@ -17,18 +17,35 @@ export class MasterSmeReviewComponent implements OnInit {
   body: any = [];
   SelectedRev: any = [];
   errMsg: any = '';
-
   constructor(private productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService) { }
   columnDefs = [
     { field: 'MASTER_GCAS', sortable: true, filter: true,  headerName: 'Master GCAS', resizable: true, suppressSizeToFit: false, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true, checkboxSelection: true},
     { field: 'MASTER_VERSION', sortable: true, filter: true,  headerName: 'Master Rev', resizable: true, suppressSizeToFit: false},
-    { field: 'source_label_s_field', editable: true, sortable: true, filter: true,  headerName: 'Source Label(s)', resizable: true, suppressSizeToFit: false },
-    { field: 'TestMethodID', editable: true, sortable: true, filter: true,  headerName: 'Test Method ID', resizable: true, suppressSizeToFit: false},
-    { field: 'TestMethodDesc', editable: true, sortable: true, filter: true,  headerName: 'Test Method Desc', resizable: true, suppressSizeToFit: false },
-    { field: 'Parameter_Consumable_Instrument', editable: true, sortable: true, filter: true,  headerName: 'Parameter ID', resizable: true, suppressSizeToFit: false},
+    { field: 'source_label_s_field', editable: true, sortable: true, filter: true,  headerName: 'Source Label(s)', resizable: true, suppressSizeToFit: false,
+      cellRenderer: function(params:any) {
+        return '<span><i class="material-symbols-outlined" style="font-size:16px;text-align: right">edit</i>' + params.value + '</span>'
+      }},
+    { field: 'TestMethodID', editable: true, sortable: true, filter: true,  headerName: 'Test Method ID', resizable: true, suppressSizeToFit: false,
+      cellRenderer: function(params:any) {
+        return '<span><i class="material-symbols-outlined" style="font-size:16px;text-align: right">edit</i>' + params.value + '</span>'
+      }},
+    { field: 'TestMethodDesc', editable: true, sortable: true, filter: true,  headerName: 'Test Method Desc', resizable: true, suppressSizeToFit: false,
+      cellRenderer: function(params:any) {
+        return '<span><i class="material-symbols-outlined" style="font-size:16px;text-align: right">edit</i>' + params.value + '</span>'
+      }},
+    { field: 'Parameter_Consumable_Instrument', editable: true, sortable: true, filter: true,  headerName: 'Parameter ID', resizable: true, suppressSizeToFit: false,
+      cellRenderer: function(params:any) {
+        return '<span><i class="material-symbols-outlined" style="font-size:16px;text-align: right">edit</i>' + params.value + '</span>'
+      }},
     // { field: 'SuggestedParameter', editable: true , sortable: true, filter: true,  headerName: 'Existing Reportable Parameter', resizable: true, suppressSizeToFit: false },
-    { field: 'RefKey', editable: true ,sortable: true, filter: true,  headerName: 'Procedure Number', resizable: true, suppressSizeToFit: false},
-    { field: 'Refsys', editable: true ,sortable: true, filter: true,  headerName: 'Procedure Source', resizable: true, suppressSizeToFit: false},
+    { field: 'RefKey', editable: true ,sortable: true, filter: true,  headerName: 'Procedure Number', resizable: true, suppressSizeToFit: false,
+      cellRenderer: function(params:any) {
+        return '<span><i class="material-symbols-outlined" style="font-size:16px;text-align: right">edit</i>' + params.value + '</span>'
+      }},
+    { field: 'Refsys', editable: true ,sortable: true, filter: true,  headerName: 'Procedure Source', resizable: true, suppressSizeToFit: false,
+      cellRenderer: function(params:any) {
+        return '<span><i class="material-symbols-outlined" style="font-size:16px;text-align: right">edit</i>' + params.value + '</span>'
+      }},
 
   ];
 

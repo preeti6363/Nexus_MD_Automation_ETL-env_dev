@@ -1,7 +1,7 @@
 <div class="content" role="main">
-  <h2>Click to start final step</h2>
+  <h2 *ngIf="!loadSuccessfull">Click to start final step</h2>
   <div *ngIf="!loading" class="card-container">
-    <a class="card" (click)="beginTransformLoad()">
+    <a *ngIf=" !loadSuccessfull" class="card" (click)="beginTransformLoad()">
       <div *ngIf="!isLoaded">
         <span><b>Prepare Data</b></span>
       </div>
@@ -10,13 +10,13 @@
       </div>
     </a>
   </div>
-  <div *ngIf="loadSuccess && !loading" class="card-container">
+  <div *ngIf="!loadSuccessfull || !loading" class="card-container">
     <a class="card" style="text-align:center" (click)="returnWelcome()">
       <span><b>Return to Welcome Screen</b></span>
     </a>
   </div>
 </div>
-<div class="form-check" id = 'checkboxDiv'>
+<div class="form-check" id = 'checkboxDiv' *ngIf="!loadSuccessfull">
   <label class="form-check-label" for="checkbox1" id = "loadLabel"><b>Approve Load to MD </b></label>
   <label class="switch">
     <input type="checkbox" (change)="toggleLoad($any($event))" id = "loadCheckbox" [disabled]="loading">

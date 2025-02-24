@@ -17,17 +17,25 @@ export class MasterMethodMatchComponent implements OnInit {
   body: any = [];
   SelectedTM: any = [];
   errMsg: any = [];
-
   constructor(private productservice: ProductService, private router: Router, @Inject(SESSION_STORAGE) private storage: StorageService, private AuditTrailService: AuditTrailService) { }
   columnDefs = [
     // { field: '', headerName: '', cellRenderer: this.checkseln.bind(this), checkboxSelection: true, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true},
     { field: 'MASTER_GCAS', sortable: true, filter: true,  headerName: 'Master GCAS', resizable: true, suppressSizeToFit: true, checkboxSelection: true, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true, minWidth:100, width: 130},
     { field: 'MASTER_VERSION', sortable: true, filter: true,  headerName: 'Master Rev', resizable: true, suppressSizeToFit: true, minWidth:70, width: 70},
-    { field: 'source_label_s_field', sortable: true, checkboxSelection: false, filter: true,  headerName: 'Source Label(s)', resizable: true, suppressSizeToFit: true, editable: true, headerCheckboxSelection: false, headerCheckboxSelectionFilteredOnly: false, minWidth:100, width: 145},
+    { field: 'source_label_s_field', sortable: true, checkboxSelection: false, filter: true,  headerName: 'Source Label(s)', resizable: true, suppressSizeToFit: true, editable: true, headerCheckboxSelection: false, headerCheckboxSelectionFilteredOnly: false, minWidth:100, width: 200,
+      cellRenderer: function(params:any) {
+        return '<span><i class="material-symbols-outlined" style="font-size:16px;text-align: right">edit</i>' + params.value + '</span>'
+      }},
     { field: 'incoming_method_id', sortable: true, filter: true,  headerName: 'ENOV Method ID', resizable: true, suppressSizeToFit: true, minWidth:100, width: 380},
     { field: 'incoming_reportable_parameter', sortable: true, filter: true,  headerName: 'ENOV Reportable Parameter', resizable: true, suppressSizeToFit: true, minWidth:100, width: 200},
-    { field: 'existing_method_id', sortable: true, filter: true,  headerName: 'NEXUS Method ID', resizable: true, suppressSizeToFit: true, editable: true, minWidth:100, width: 310},
-    { field: 'existing_reportable_parameter', sortable: true, filter: true,  headerName: 'NEXUS Reportable Parameter', resizable: true, suppressSizeToFit: true, editable: true, minWidth:200, width: 300},
+    { field: 'existing_method_id', sortable: true, filter: true,  headerName: 'NEXUS Method ID', resizable: true, suppressSizeToFit: true, editable: true, minWidth:100, width: 310,
+      cellRenderer: function(params:any) {
+        return '<span><i class="material-symbols-outlined" style="font-size:16px;text-align: right">edit</i>' + params.value + '</span>'
+      }},
+    { field: 'existing_reportable_parameter', sortable: true, filter: true,  headerName: 'NEXUS Reportable Parameter', resizable: true, suppressSizeToFit: true, editable: true, minWidth:200, width: 300,
+      cellRenderer: function(params:any) {
+        return '<span><i class="material-symbols-outlined" style="font-size:16px;text-align: right">edit</i>' + params.value + '</span>'
+      }},
     // { field: 'method_gcas', sortable: true, filter: true,  headerName: 'Method GCAS', resizable: true, suppressSizeToFit: true},
   ];
 
@@ -70,7 +78,6 @@ export class MasterMethodMatchComponent implements OnInit {
               }
 
   }
-
   onGridReady = (params: any) => {
     // actions that complete upon creation of the grid
     // Autosize columns to the screen size
@@ -78,18 +85,6 @@ export class MasterMethodMatchComponent implements OnInit {
     params.api.forEachLeafNode( (Node: any) => {
       Node.setSelected(Node.data.approve_match == 'Y');
     })
-  }
-  checkseln (params: any): any {
-    // actions that complete upon creation of the grid
-    // Autosize columns to the screen size
-    params.api.sizeColumnsToFit();
-    params.api.forEachLeafNode( (Node: any) => {
-      Node.setSelected(Node.data.approve_match == 'Y');
-    })
-    params.forEachNode((row: { id: any; }, index: any) => {
-      params.getRowNode(row.id).selectThisNode(true);
-    });
-
   }
   getSelectedRows() {
     // retrieve selected rows from UI grid

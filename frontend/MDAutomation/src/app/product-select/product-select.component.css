@@ -508,3 +508,12 @@ a:hover {
  defaultStyle{
    color: white;
  }
+ .mdc-tooltip__surface .mdc-tooltip__surface-animation {
+   --mdc-plain-tooltip-container-color: black;
+   --mdc-plain-tooltip-supporting-text-color: white;
+   --mdc-plain-tooltip-container-shape: 4px;
+   --mdc-plain-tooltip-supporting-text-line-height: 16px;
+   --mdc-plain-tooltip-supporting-text-size: 12px;
+   --mdc-plain-tooltip-supporting-text-weight: 400;
+   --mdc-tooltip-word-break: normal;
+ }

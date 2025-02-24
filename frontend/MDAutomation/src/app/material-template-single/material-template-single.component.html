@@ -292,7 +292,7 @@
       <tr>
         <td style="width: 25%">
           <span [ngClass]="isInvalid(NewTemplate,'title')?
-            'alert-danger-label':'defaultStyle'">Title</span>
+            'alert-danger-label':'defaultStyle'"><p matTooltipClass="mdc-tooltip__surface" matTooltip="Must be unique" matTooltipPosition="below">Title</p></span>
           <span>
             <input class="inputbox"
                    pInputText
@@ -303,7 +303,7 @@
         </td>
         <td style="width: 25%">
           <span [ngClass]="isInvalidLengthForProduct(NewTemplate,'product_id')?
-            'alert-danger-label':'defaultStyle'">Product ID</span>
+            'alert-danger-label':'defaultStyle'"><p matTooltipClass="mdc-tooltip__surface" matTooltip="8 digits" matTooltipPosition="below">Product ID</p></span>
           <span>
           <input class="inputbox"
                  pInputText
@@ -314,7 +314,7 @@
         </td>
         <td style="width: 25%">
           <span [ngClass]="isInvalidDropDown(NewTemplate,'type_of_work')?
-            'alert-danger-label':'defaultStyle'">Type of Work</span>
+            'alert-danger-label':'defaultStyle'"><p>Type of Work</p></span>
           <span>
               <div class="card1 flex">
                   <p-dropdown [options]="typeOfWorks"
@@ -326,7 +326,7 @@
               </div>
           </span>
         </td>
-        <td style="width: 25%">Category
+        <td style="width: 25%"><p matTooltipClass="mdc-tooltip__surface" matTooltip="<= 40 characters" matTooltipPosition="below">Category</p>
           <span>
             <input class="inputbox"
                    pInputText
@@ -340,7 +340,7 @@
       <tr>
         <td style="width: 25%">
           <span [ngClass]="isInvalidDropDown(NewTemplate,'is_auto_batch_release')?
-            'alert-danger-label':'defaultStyle'">Is Auto Batch Release</span>
+            'alert-danger-label':'defaultStyle'"><p>Is Auto Batch Release</p></span>
           <span>
             <div class="card1 flex" style="margin-bottom:1rem">
                   <p-dropdown [options]="isAutoBatchReleaseOpt"
@@ -354,7 +354,7 @@
         </td>
         <td style="width: 25%">
           <span [ngClass]="isInvalidDropDown(NewTemplate,'enovia_product_revision')?
-            'alert-danger-label':'defaultStyle'">Enovia Product Revision</span>
+            'alert-danger-label':'defaultStyle'"><p matTooltipClass="mdc-tooltip__surface" matTooltip="Must be the Released Version in Enovia" matTooltipPosition="below">Enovia Product Revision</p></span>
           <span>
             <div class="card1 flex" style="margin-bottom:1rem">
                   <p-dropdown [options]="enoviaProductRevision"
@@ -368,7 +368,7 @@
         </td>
         <td style="width: 25%">
           <span [ngClass]="isInvalidDropDown(NewTemplate,'spec_version_status')?
-            'alert-danger-label':'defaultStyle'">Spec Version Status</span>
+            'alert-danger-label':'defaultStyle'"><p>Spec Version Status</p></span>
           <span>
             <div class="card1 flex" style="margin-bottom:1rem">
                   <p-dropdown [options]="specVersionStatusOpt"
@@ -382,7 +382,7 @@
         </td>
         <td style="width: 25%">
           <span [ngClass]="isInvalidDropDown(NewTemplate,'source_site')?
-            'alert-danger-label':'defaultStyle'">Source Site</span>
+            'alert-danger-label':'defaultStyle'"><p>Source Site</p></span>
           <span>
             <div class="card1 flex" style="margin-bottom:1rem">
                   <p-dropdown *ngIf="isSitesLoaded"
@@ -398,7 +398,7 @@
       <tr>
         <td style="width: 25%;">
           <span [ngClass]="isInvalidDropDown(NewTemplate,'sampling_plan_version_status')?
-            'alert-danger-label':'defaultStyle'">Sampling Plan Version Status</span>
+            'alert-danger-label':'defaultStyle'"><p>Sampling Plan Version Status</p></span>
           <span>
             <div class="card1 flex">
                   <p-dropdown [options]="samplingPlanVersionStatus"
@@ -412,7 +412,7 @@
         </td>
         <td style="width: 25%">
           <span [ngClass]="isInvalidDropDown(NewTemplate,'ou')?
-            'alert-danger-label':'defaultStyle'">OU</span>
+            'alert-danger-label':'defaultStyle'"><p>OU</p></span>
           <span>
             <div class="card1 flex">
                   <p-dropdown [options]="ouOptions"
@@ -426,7 +426,7 @@
         </td>
         <td style="width: 25%">
           <span [ngClass]="isInvalidDropDown(NewTemplate,'change_request')?
-            'alert-danger-label':'defaultStyle'">Change Request</span>
+            'alert-danger-label':'defaultStyle'"><p matTooltipClass="mdc-tooltip__surface" matTooltip="Select your Change Request ID from Nexus." matTooltipPosition="below">Change Request</p></span>
           <mat-spinner color="warn"  style="height:50px;width:30px;margin-left:100px" *ngIf="!isCRLoaded"></mat-spinner>
           <span>
             <div class="card1 flex">
@@ -441,7 +441,7 @@
         </td>
         <td style="width: 25%">
           <span [ngClass]="isInvalidDropDown(NewTemplate,'target_site')?
-            'alert-danger-label':'defaultStyle'">Target Site</span>
+            'alert-danger-label':'defaultStyle'"><p matTooltipClass="mdc-tooltip__surface" matTooltip="Must have valid MEP/SEP & PQR in Enovia." matTooltipPosition="below">Target Site</p></span>
           <span>
           <mat-spinner color="warn"  style="height:50px;width:30px;;margin-left:100px" *ngIf="!isSitesLoaded"></mat-spinner>
             <div class="card1 flex">

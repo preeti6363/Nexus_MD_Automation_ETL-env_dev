@@ -15,6 +15,7 @@ export class DataLoadComponent implements OnInit {
   loading: any = false;
   isLoaded: any = false;
   loadSuccess: any = false;
+  loadSuccessfull: any = false;
   MsgToDisplay = '';
   errorMsg = '';
   body: any = [];
@@ -53,6 +54,7 @@ export class DataLoadComponent implements OnInit {
         this.loadSuccess = true;
         if ((this.loadApproval) && !(this.res['Error_Unit_Suppler']) && !(this.res['Error_Supplier']) && !(this.res['Error_Unit'])) {
           this.MsgToDisplay = 'Load Successful';
+          this.loadSuccessfull = true;
         }
         else if (this.res['Error_Unit_Suppler']){
           this.MsgToDisplay = this.res['Error_Unit_Suppler'];

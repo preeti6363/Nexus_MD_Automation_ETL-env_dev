@@ -1,4 +1,4 @@
-import { Component, OnInit, Inject } from '@angular/core';
+import {Component, OnInit, Inject, ViewEncapsulation} from '@angular/core';
 import { FormControl, FormGroup, FormBuilder, Validators, FormArray } from '@angular/forms';
 import { ProductService } from '../services/product.service';
 import { Routes, RouterModule, Router } from '@angular/router';
@@ -10,7 +10,8 @@ import {ErrorStateMatcher} from '@angular/material/core';
 @Component({
   selector: 'app-product-select',
   templateUrl: './product-select.component.html',
-  styleUrls: ['./product-select.component.css']
+  styleUrls: ['./product-select.component.css'],
+  encapsulation: ViewEncapsulation.None
 })
 export class ProductSelectComponent implements OnInit {
   public ProductDetails: FormGroup;
@@ -21,6 +22,7 @@ export class ProductSelectComponent implements OnInit {
   errorMsg = '';
   errorDefault = '';
   typeApproval: any = false;
+  samplingPlanId: any = '';
   loading = false;
   isEnabled = false;
   isDisabled = false;
@@ -148,6 +150,9 @@ export class ProductSelectComponent implements OnInit {
       console.log('disable exist');
       this.ProductDetails.controls['CRExist'].disable();
     }
+  }
+  removeSpace(){
+    this.samplingPlanId = this.samplingPlanId.split(' ').join('')
   }
   onSubmit() {
     this.AuditTrailService.clearStorageKey(this.productservice.username+'-data_load');

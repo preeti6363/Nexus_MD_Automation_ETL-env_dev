@@ -360,3 +360,12 @@ mat-sidenav{
     opacity:.2;
     background-color:transparent;
   }
+  .tooltip .mdc-tooltip__surface {
+    max-width: 450px;
+    padding: 5px;
+    --mdc-plain-tooltip-container-color: black;
+    --mdc-plain-tooltip-supporting-text-color: white;
+    --mdc-plain-tooltip-container-shape: 4px;
+    --mdc-plain-tooltip-supporting-text-line-height: 16px;
+    --mdc-plain-tooltip-supporting-text-weight: 400;
+  }

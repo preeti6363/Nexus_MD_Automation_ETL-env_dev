@@ -29,6 +29,7 @@ export class FPCPreviousRunsComponent implements AfterViewInit{
   items: any = [];
   username: any = '';
   showAll: any;
+  filterValue: any;
   displayedColumns: string[] = ['title', 'new_fpp_gcas', 'new_fpp_revision', 'is_new_fpp_in_controlled_release', 'created', 'status', 'details'];
   //public dataSource = new MatTableDataSource(PreviousRunsJson);
   public dataSource = new MatTableDataSource<previousRuns>();
@@ -155,6 +156,39 @@ export class FPCPreviousRunsComponent implements AfterViewInit{
       filterValue = filterValue.target.value.trim(); // Remove whitespace
       filterValue = filterValue.toLowerCase(); // MatTableDataSource defaults to lowercase matches
       this.dataSource.filter = filterValue;
+      this.filterValue = filterValue;
+  }
+  refreshData(){
+    this.loading=true;
+    this.dataSource.data = [];
+    setTimeout(() => {
+      this.updateProgressBar(this.progressBars, this.progressBars.progress + 25);
+    }, 500);
+    this.productservice.fetchFPCPreviousRuns().subscribe(
+      data => {
+        this.items = data;
+        this.dataSource = new MatTableDataSource(this.items);
+        this.dataSource.sort = this.sort;
+        setTimeout(() => {
+          this.updateProgressBar(this.progressBars, this.progressBars.progress + 50);
+        }, 500);
+
+        if(this.showAll) {
+          let aDate = new Date();
+          aDate.setDate(aDate.getDate() - 90);
+          this.dataSource.data =this.items;
+        } else {
+          let aDate = new Date();
+          aDate.setDate(aDate.getDate() - 7);
+          this.dataSource.data =
+            this.dataSource.data.filter(e => new Date(e.created) >= aDate && new Date(e.created) <= new Date());
+        }
+        this.dataSource.filter = this.filterValue;
+        setTimeout(() => {
+          this.updateProgressBar(this.progressBars, this.progressBars.progress + 100);
+        }, 500);
+        this.loading = false;
+      });
   }
   toggleControl(event: { target: { checked: any; }; }) {
     // variable passed into view variable (load_boolean)
@@ -170,6 +204,7 @@ export class FPCPreviousRunsComponent implements AfterViewInit{
       this.dataSource.data =
         this.dataSource.data.filter(e => new Date(e.created) >= aDate && new Date(e.created) <= new Date());
     }
+    this.dataSource.filter = this.filterValue;
     this.loading = false;
   }
   announceSortChange(sortState: Sort) {

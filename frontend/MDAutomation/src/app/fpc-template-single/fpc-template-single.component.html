@@ -294,7 +294,7 @@
       <tr>
         <td style="width: 25%">
           <span [ngClass]="isInvalid(NewTemplate,'title')?
-            'alert-danger-label':'defaultStyle'">Title</span>
+            'alert-danger-label':'defaultStyle'"><p matTooltipClass="mdc-tooltip__surface" matTooltip="Must be Unique" matTooltipPosition="below">Title</p></span>
           <span>
             <input class="inputbox"
                    pInputText
@@ -305,7 +305,7 @@
         </td>
         <td style="width: 25%">
           <span [ngClass]="isInvalidLengthForGCAS(NewTemplate,'old_fpp_gcas')?
-            'alert-danger-label':'defaultStyle'">Old FPP GCAS</span>
+            'alert-danger-label':'defaultStyle'"><p>Old FPP GCAS</p></span>
           <span>
             <input class="inputbox"
                    pInputText
@@ -318,7 +318,7 @@
         </td>
         <td style="width: 25%">
           <span [ngClass]="isInvalidLengthForGCAS(NewTemplate,'new_fpp_gcas')?
-            'alert-danger-label':'defaultStyle'">New FPP GCAS</span>
+            'alert-danger-label':'defaultStyle'"><p>New FPP GCAS</p></span>
           <span>
             <input class="inputbox"
                    pInputText
@@ -329,7 +329,7 @@
         </span>
         </td>
         <td style="width: 25%">
-          <span>Category</span>
+          <span><p matTooltipClass="mdc-tooltip__surface" matTooltip="<= 40 characters>" matTooltipPosition="below">Category</p></span>
           <span>
             <input class="inputbox"
                    pInputText
@@ -343,7 +343,7 @@
       <tr>
         <td style="width: 25%">
           <span [ngClass]="isInvalidDropDown(NewTemplate,'old_fpp_revision')?
-            'alert-danger-label':'defaultStyle'">Old FPP Revision</span>
+            'alert-danger-label':'defaultStyle'"><p>Old FPP Revision</p></span>
           <span>
               <div class="card1 flex" style="margin-bottom:1rem">
                   <p-dropdown [options]="oldFPPRevision"
@@ -357,7 +357,7 @@
         </td>
         <td style="width: 25%">
           <span [ngClass]="isInvalidDropDown(NewTemplate,'new_fpp_revision')?
-            'alert-danger-label':'defaultStyle'">New FPP Revision</span>
+            'alert-danger-label':'defaultStyle'"><p>New FPP Revision</p></span>
           <span>
               <div class="card1 flex" style="margin-bottom:1rem">
                   <p-dropdown [options]="newFPPRevision"
@@ -371,7 +371,7 @@
         </td>
         <td style="width: 25%">
           <span [ngClass]="isInvalidDropDown(NewTemplate,'new_fpp_final_status')?
-            'alert-danger-label':'defaultStyle'">FPP Final Version Status</span>
+            'alert-danger-label':'defaultStyle'"><p>FPP Final Version Status</p></span>
           <span>
               <div class="card1 flex" style="margin-bottom:1rem">
                   <p-dropdown [options]="fppFinalVersionStatus"
@@ -385,7 +385,7 @@
         </td>
         <td style="width: 25%">
           <span [ngClass]="isInvalidDropDown(NewTemplate,'site')?
-            'alert-danger-label':'defaultStyle'">Site</span>
+            'alert-danger-label':'defaultStyle'"><p>Site</p></span>
           <mat-spinner color="warn"  style="height:50px;width:30px;;margin-left:100px" *ngIf="!isSitesLoaded"></mat-spinner>
           <span>
               <div class="card1 flex" style="margin-bottom:1rem">
@@ -402,7 +402,7 @@
       <tr>
         <td style="width: 25%;">
           <span [ngClass]="isInvalidDropDown(NewTemplate,'change_request')?
-            'alert-danger-label':'defaultStyle'">Change Request</span>
+            'alert-danger-label':'defaultStyle'"><p matTooltipClass="mdc-tooltip__surface" matTooltip="Select your Change Request ID from Nexus." matTooltipPosition="below">Change Request</p></span>
           <mat-spinner color="warn"  style="height:50px;width:30px;margin-left:100px" *ngIf="!isCRLoaded"></mat-spinner>
           <div class="card1 flex">
             <p-dropdown *ngIf="isCRLoaded"
@@ -414,7 +414,7 @@
           </div>
         </td>
         <td style="width: 25%"><span [ngClass]="isInvalidDropDown(NewTemplate,'is_old_fpp_in_controlled_release')?
-            'alert-danger-label':'defaultStyle'">Is Old FPP In Controlled Release?</span>
+            'alert-danger-label':'defaultStyle'"><p>Is Old FPP In Controlled Release?</p></span>
           <span>
               <div class="card1 flex">
                   <p-dropdown [options]="isOldFppControlledRelease"
@@ -427,7 +427,7 @@
             </span>
         </td>
         <td style="width: 25%"><span [ngClass]="isInvalidDropDown(NewTemplate,'ou')?
-            'alert-danger-label':'defaultStyle'">OU</span>
+            'alert-danger-label':'defaultStyle'"><p>OU</p></span>
           <span>
               <div class="card1 flex">
                   <p-dropdown [options]="ouOptions"
@@ -440,7 +440,7 @@
             </span>
         </td>
         <td style="width: 25%"><span [ngClass]="isInvalidDropDown(NewTemplate,'is_new_fpp_in_controlled_release')?
-            'alert-danger-label':'defaultStyle'">Is New FPP In Controlled Release?</span>
+            'alert-danger-label':'defaultStyle'"><p>Is New FPP In Controlled Release?</p></span>
           <span>
               <div class="card1 flex">
                   <p-dropdown [options]="isNewFppControlledRelease"

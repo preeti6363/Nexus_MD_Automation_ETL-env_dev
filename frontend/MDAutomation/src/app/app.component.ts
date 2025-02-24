@@ -1,4 +1,4 @@
-import { Component,Inject } from '@angular/core';
+import {Component, Inject } from '@angular/core';
 import {FormGroup, FormControl } from '@angular/forms';
 import { ProductService } from './services/product.service';
 import {Router} from '@angular/router';
@@ -51,6 +51,7 @@ export class AppComponent {
       FpGCAS: new FormControl()
     });
   }
+
   logout() {
     this.productservice.logout();
     this.document.location.href = environment.logoutUrl;

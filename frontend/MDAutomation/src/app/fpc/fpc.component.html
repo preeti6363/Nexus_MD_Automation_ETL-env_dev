@@ -11,13 +11,16 @@
   </h2>
 
   <div class="card-container">
-    <a class="card1 primary-blue-text primary-background-button" [routerLink]="['/home/fpc/fpc-template-single/completed-templates']" routerLinkActive="router-link-active" >
+    <a class="card1 primary-blue-text primary-background-button" [routerLink]="['/home/fpc/fpc-template-single/completed-templates']" routerLinkActive="router-link-active"
+       matTooltipClass="mdc-tooltip__surface" matTooltip="Use a template to create multiple new FPCs in the same site." matTooltipPosition="below">
       <span>Upload Template</span>
     </a>
-    <a class="card1 primary-blue-text primary-background-button" [routerLink]="['/home/fpc/fpc-template-single/new-template']" routerLinkActive="router-link-active" >
+    <a class="card1 primary-blue-text primary-background-button" [routerLink]="['/home/fpc/fpc-template-single/new-template']" routerLinkActive="router-link-active"
+       matTooltipClass="mdc-tooltip__surface" matTooltip="Create a single FPC in the same site." matTooltipPosition="below">
       <span>Single Item</span>
     </a>
-    <a class="card1 primary-blue-text primary-background-button" [routerLink]="['/home/fpc/previous-runs']" routerLinkActive="router-link-active" >
+    <a class="card1 primary-blue-text primary-background-button" [routerLink]="['/home/fpc/previous-runs']" routerLinkActive="router-link-active"
+       matTooltipClass="mdc-tooltip__surface" matTooltip="View list of FPCs created by Copy FPC." matTooltipPosition="below">
       <span>Recent Copies</span>
     </a>
   </div>

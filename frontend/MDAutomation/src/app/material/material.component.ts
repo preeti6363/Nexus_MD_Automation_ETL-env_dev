@@ -1,11 +1,12 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, ViewEncapsulation} from '@angular/core';
 import {ProductService} from '../services/product.service';
 import {Router} from '@angular/router';
 
 @Component({
   selector: 'material',
   templateUrl: './material.component.html',
-  styleUrl: './material.component.css'
+  styleUrl: './material.component.css',
+  encapsulation: ViewEncapsulation.None
 })
 export class MaterialComponent implements OnInit{
   constructor(public productservice: ProductService,public router: Router){}

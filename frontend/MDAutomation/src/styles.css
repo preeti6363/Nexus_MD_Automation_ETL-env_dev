@@ -9,3 +9,15 @@
 html, body { height: 100%; }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif;}
 
+tooltip{
+  max-width: 256px !important;
+}
+.mdc-tooltip__surface .mdc-tooltip__surface-animation {
+  max-width: 900px;
+  padding: 5px;
+  --mdc-plain-tooltip-container-color: black;
+  --mdc-plain-tooltip-supporting-text-color: white;
+  --mdc-plain-tooltip-container-shape: 4px;
+  --mdc-plain-tooltip-supporting-text-line-height: 16px;
+  --mdc-plain-tooltip-supporting-text-weight: 400;
+}

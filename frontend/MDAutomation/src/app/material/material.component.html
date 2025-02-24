@@ -11,13 +11,16 @@
   </h2>
 
   <div class="card-container">
-    <a class="card1 primary-blue-text primary-background-button" [routerLink]="['/home/material/material-template-single/completed-templates']" routerLinkActive="router-link-active" >
+    <a class="card1 primary-blue-text primary-background-button" [routerLink]="['/home/material/material-template-single/completed-templates']" routerLinkActive="router-link-active"
+       matTooltipClass="mdc-tooltip__surface" matTooltip="Use a template to create multiple new Products in Target site." matTooltipPosition="below">
       <span>Upload Template</span>
     </a>
-    <a class="card1 primary-blue-text primary-background-button" [routerLink]="['/home/material/material-template-single/new-template']" routerLinkActive="router-link-active" >
+    <a class="card1 primary-blue-text primary-background-button" [routerLink]="['/home/material/material-template-single/new-template']" routerLinkActive="router-link-active"
+       matTooltipClass="mdc-tooltip__surface" matTooltip="Create a single new Product in Target site." matTooltipPosition="below">
       <span>Single Item</span>
     </a>
-    <a class="card1 primary-blue-text primary-background-button" [routerLink]="['/home/material/previous-runs']" routerLinkActive="router-link-active" >
+    <a class="card1 primary-blue-text primary-background-button" [routerLink]="['/home/material/previous-runs']" routerLinkActive="router-link-active"
+       matTooltipClass="mdc-tooltip__surface" matTooltip="View list of Products created by Copy Material." matTooltipPosition="below">
       <span>Recent Copies</span>
     </a>
   </div>
