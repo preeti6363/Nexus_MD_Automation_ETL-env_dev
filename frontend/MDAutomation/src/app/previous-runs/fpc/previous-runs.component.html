@@ -44,6 +44,7 @@
         </td>
       </tr>
     </table>
+    <mat-progress-bar mode="determinate" [value]="progressBars.progress"></mat-progress-bar>
     <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z8">
       <ng-container matColumnDef="title">
         <th mat-header-cell *matHeaderCellDef> Title </th>
@@ -89,7 +90,6 @@
       <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
       <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
     </table>
-    <mat-progress-bar mode="determinate" [value]="progressBars.progress"></mat-progress-bar>
     <div *ngIf="dataSource.data.length === 0 && !loading" style="margin-top: 10px; color:Red">
       <b>No records found</b></div>
     <div *ngIf="loading" style="margin-top: 10px; color:#f08080">
