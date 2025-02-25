@@ -44,7 +44,8 @@ class UseCase01NewFppReplacesOldFpp:
         
         self.change_request_id = change_request_id
         self.change_request_department = change_request_department
-        
+        if categoryid and str(categoryid).lower() in ('', 'nan'):
+            categoryid = None
         self.categoryid = categoryid 
 
         # Categories SDCIDs, are the SDCIDs that are checked / created for Category.

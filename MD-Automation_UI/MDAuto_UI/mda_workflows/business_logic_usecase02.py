@@ -43,6 +43,8 @@ class UseCase02LocalizeMaterial:
         self.targetsite = targetsite
 
         self.changerequestid = changerequestid
+        if catagoryid and str(catagoryid).lower() in ('', 'nan'):
+            catagoryid = None
         self.catagoryid = catagoryid
 
         self.productvariant_typeofwork = productvariant_typeofwork
