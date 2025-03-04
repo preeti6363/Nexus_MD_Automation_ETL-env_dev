@@ -31,7 +31,6 @@ p {
   border-radius: 4px;
   border: 1px solid #eee;
   background-color: #fafafa;
-  height: 40px;
   width: 200px;
   margin: 0 8px 16px;
   padding: 16px;
@@ -41,6 +40,7 @@ p {
   align-items: center;
   transition: all 0.2s ease-in-out;
   line-height: 24px;
+  text-align: center;
 }
 
 .card-container .card:not(:last-child) {
@@ -107,7 +107,7 @@ a:hover {
     margin-left: 72px;
   }
 
-}  
+}
 #checkboxDiv {
     text-align: center;
   }
@@ -119,14 +119,14 @@ a:hover {
     width: 60px;
     height: 34px;
   }
-  
+
   /* Hide default HTML checkbox */
   .switch input {
     opacity: 0;
     width: 0;
     height: 0;
   }
-  
+
   /* The slider */
   .slider {
     position: absolute;
@@ -139,7 +139,7 @@ a:hover {
     -webkit-transition: .4s;
     transition: .4s;
   }
-  
+
   .slider:before {
     position: absolute;
     content: "";
@@ -151,26 +151,26 @@ a:hover {
     -webkit-transition: .4s;
     transition: .4s;
   }
-  
+
   input:checked + .slider {
     background-color: #2196F3;
   }
-  
+
   input:focus + .slider {
     box-shadow: 0 0 1px #2196F3;
   }
-  
+
   input:checked + .slider:before {
     -webkit-transform: translateX(26px);
     -ms-transform: translateX(26px);
     transform: translateX(26px);
   }
-  
+
   /* Rounded sliders */
   .slider.round {
     border-radius: 34px;
   }
-  
+
   .slider.round:before {
     border-radius: 50%;
   }
@@ -261,32 +261,39 @@ a:hover {
   section {
     display: table;
   }
-  
+  .primary-blue-text {
+    color: #003DA5;
+    padding-top: 20px;
+  }
+  .primary-background-button{
+    color: #003DA5;
+    background-color: #8DD2ED;
+    font-weight: bold;
+  }
   .example-label {
     display: table-cell;
     font-size: 14px;
     margin-left: 8px;
     min-width: 120px;
   }
-  
+
   .example-button-row {
     display: table-cell;
     width: 490px;
   }
-  
+
   .example-button-row .mat-button-base {
     margin: 8px 8px 8px 0;
   }
-  
+
   .example-flex-container {
     display: flex;
     justify-content: space-between;
     flex-wrap: wrap;
   }
-  
+
   .example-button-container {
     display: flex;
     justify-content: center;
     width: 120px;
   }
-  

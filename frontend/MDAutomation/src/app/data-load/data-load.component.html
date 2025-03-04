@@ -1,7 +1,7 @@
 <div class="content" role="main">
   <h2 *ngIf="!loadSuccessfull">Click to start final step</h2>
   <div *ngIf="!loading" class="card-container">
-    <a *ngIf=" !loadSuccessfull" class="card" (click)="beginTransformLoad()">
+    <a *ngIf=" !loadSuccessfull" class="card primary-blue-text primary-background-button" (click)="beginTransformLoad()">
       <div *ngIf="!isLoaded">
         <span><b>Prepare Data</b></span>
       </div>
@@ -11,7 +11,7 @@
     </a>
   </div>
   <div *ngIf="!loadSuccessfull || !loading" class="card-container">
-    <a class="card" style="text-align:center" (click)="returnWelcome()">
+    <a class="card primary-blue-text primary-background-button" style="text-align:center" (click)="returnWelcome()">
       <span><b>Return to Welcome Screen</b></span>
     </a>
   </div>
