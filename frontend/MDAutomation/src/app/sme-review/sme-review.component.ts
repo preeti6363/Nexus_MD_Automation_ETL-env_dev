@@ -23,12 +23,30 @@ export class SmeReviewComponent implements OnInit {
     { field: '', headerName: '', checkboxSelection: true, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true},
     { field: 'JoinKey', sortable: true, filter: true,  headerName: 'Part GCAS', resizable: true, suppressSizeToFit: false},
     { field: 'PART_TYPE', sortable: true, filter: true,  headerName: 'Part Type', resizable: true, suppressSizeToFit: false},
-    { field: 'source_label_s_field', sortable: true, filter: true,  headerName: 'Source Label(s)', resizable: true, suppressSizeToFit: false, editable: true},
-    { field: 'TestMethodID', editable: true , sortable: true, filter: true,  headerName: 'Test Method ID', resizable: true, suppressSizeToFit: false },
-    { field: 'TestMethodDesc', editable: true ,sortable: true, filter: true,  headerName: 'Test Method Desc', resizable: true, suppressSizeToFit: false},
-    { field: 'Parameter_Consumable_Instrument', editable: true ,sortable: true, filter: true,  headerName: 'Parameter ID', resizable: true, suppressSizeToFit: false},
-    { field: 'RefKey', editable: true ,sortable: true, filter: true,  headerName: 'Procedure Number', resizable: true, suppressSizeToFit: false},
-    { field: 'Refsys', editable: true ,sortable: true, filter: true,  headerName: 'Procedure Source', resizable: true, suppressSizeToFit: false},
+    { field: 'source_label_s_field', sortable: true, filter: true,  headerName: 'Source Label(s)', resizable: true, suppressSizeToFit: false, editable: true,
+      cellRenderer: function(params:any) {
+        return '<span><i class="material-symbols-outlined" style="font-size:16px;text-align: right">edit</i>' + params.value + '</span>'
+      }},
+    { field: 'TestMethodID', editable: true , sortable: true, filter: true,  headerName: 'Test Method ID', resizable: true, suppressSizeToFit: false,
+      cellRenderer: function(params:any) {
+        return '<span><i class="material-symbols-outlined" style="font-size:16px;text-align: right">edit</i>' + params.value + '</span>'
+      }},
+    { field: 'TestMethodDesc', editable: true ,sortable: true, filter: true,  headerName: 'Test Method Desc', resizable: true, suppressSizeToFit: false,
+      cellRenderer: function(params:any) {
+        return '<span><i class="material-symbols-outlined" style="font-size:16px;text-align: right">edit</i>' + params.value + '</span>'
+      }},
+    { field: 'Parameter_Consumable_Instrument', editable: true ,sortable: true, filter: true,  headerName: 'Parameter ID', resizable: true, suppressSizeToFit: false,
+      cellRenderer: function(params:any) {
+        return '<span><i class="material-symbols-outlined" style="font-size:16px;text-align: right">edit</i>' + params.value + '</span>'
+      }},
+    { field: 'RefKey', editable: true ,sortable: true, filter: true,  headerName: 'Procedure Number', resizable: true, suppressSizeToFit: false,
+      cellRenderer: function(params:any) {
+        return '<span><i class="material-symbols-outlined" style="font-size:16px;text-align: right">edit</i>' + params.value + '</span>'
+      }},
+    { field: 'Refsys', editable: true ,sortable: true, filter: true,  headerName: 'Procedure Source', resizable: true, suppressSizeToFit: false,
+      cellRenderer: function(params:any) {
+        return '<span><i class="material-symbols-outlined" style="font-size:16px;text-align: right">edit</i>' + params.value + '</span>'
+      }},
    ];
 
   ngOnInit(): void {
