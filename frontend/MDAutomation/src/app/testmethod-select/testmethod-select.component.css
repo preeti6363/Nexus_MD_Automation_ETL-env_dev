@@ -27,7 +27,7 @@ height: 30px;
 .button2 {background-color: #ff0000;}
 
 .center-align{
-  height: 14em;
+  /*height: 14em;*/
   display: flex;
   align-items: center;
   justify-content: center;
