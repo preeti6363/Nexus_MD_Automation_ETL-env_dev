@@ -12,6 +12,8 @@ import {GridReadyEvent} from 'ag-grid-community';
   styleUrls: ['./method-match.component.css']
 })
 export class MethodMatchComponent implements OnInit {
+  panelOpenState: boolean = false;
+  allExpandState = false;
   @ViewChild('agGrid')
   agGrid!: AgGridAngular;
   res: any = [];

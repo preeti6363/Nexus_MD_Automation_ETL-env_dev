@@ -38,3 +38,7 @@ height: 30px;
   text-align: center;
   position: relative;
 }
+
+::ng-deep .mat-expansion-panel-header-title{
+  justify-content: center;
+}

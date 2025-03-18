@@ -43,3 +43,6 @@ table, th , td  {
     text-align: center;
     font-size: 20px;
   }
+  ::ng-deep .mat-expansion-panel-header-title{
+    justify-content: center;
+  }

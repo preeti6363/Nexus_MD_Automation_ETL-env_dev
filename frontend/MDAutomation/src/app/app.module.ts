@@ -64,6 +64,7 @@ import {FPCPreviousRunsComponent} from './previous-runs/fpc/previous-runs.compon
 import {MaterialPreviousRunsComponent} from './previous-runs/material/previous-runs.component';
 import {EnoviaPreviousRunsComponent} from './previous-runs/enovia/previous-runs.component';
 import {MatProgressBarModule} from '@angular/material/progress-bar';
+import {MatExpansionModule} from '@angular/material/expansion';
 
 @NgModule({
   declarations: [
@@ -133,7 +134,8 @@ import {MatProgressBarModule} from '@angular/material/progress-bar';
     MatTreeModule,
     ScrollingModule,
     DropdownModule,
-    MatProgressBarModule
+    MatProgressBarModule,
+    MatExpansionModule
   ],
   providers: [ProductService, {provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: { appearance: 'fill' }}],
   bootstrap: [AppComponent]

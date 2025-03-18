@@ -11,6 +11,8 @@ import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
   styleUrls: ['./sme-review.component.css']
 })
 export class SmeReviewComponent implements OnInit {
+  panelOpenState: boolean = false;
+  allExpandState = false;
   @ViewChild('agGrid')
   agGrid!: AgGridAngular;
   res: any = [];

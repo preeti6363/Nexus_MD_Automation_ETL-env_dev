@@ -11,6 +11,8 @@ import { AuditTrailService } from '../services/audit-trail.service';
   styleUrls: ['./model-assign.component.css']
 })
 export class ModelAssignComponent implements OnInit {
+  panelOpenState: boolean = false;
+  allExpandState = false;
   @ViewChild('agGrid')
   agGrid!: AgGridAngular;
   res: any = [];

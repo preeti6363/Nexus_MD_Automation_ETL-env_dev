@@ -14,6 +14,8 @@ import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
   styleUrls: ['./testmethod-select.component.css']
 })
 export class TestmethodSelectComponent implements OnInit {
+  panelOpenState: boolean = false;
+  allExpandState = false;
   @ViewChild('agGrid')
   agGrid!: AgGridAngular;
   res: any = [];

@@ -15,6 +15,8 @@ import { ColDef, GridApi, GridReadyEvent } from 'ag-grid-community';
   styleUrls: ['./master-frame.component.css']
 })
 export class MasterFrameComponent implements OnInit {
+  panelOpenState: boolean = false;
+  allExpandState = false;
   @ViewChild('agGrid')
   agGrid!: AgGridAngular;
   res: any = [];

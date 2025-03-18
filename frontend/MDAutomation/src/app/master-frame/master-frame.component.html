@@ -1,37 +1,43 @@
 <div class="center-align">
-    <div>
-      <h1 style="text-align: center;">MASTER ROW SELECTOR: </h1>
-      <h3>
+  <mat-expansion-panel [expanded]="allExpandState" (opened)="panelOpenState = true" (closed)="panelOpenState = false" hideToggle="true">
+    <mat-expansion-panel-header>
+      <mat-panel-title>
+        <h1 style="text-align: center;">MASTER ROW SELECTOR: </h1>
+      </mat-panel-title>
+        <mat-icon *ngIf="!panelOpenState">info</mat-icon>
+        <mat-icon *ngIf="panelOpenState">arrow_drop_up</mat-icon>
+    </mat-expansion-panel-header>
+    <h3>
       <dl>
         <dt>Click the box next to each Generated Test ID & ENOV Characteristic to load from the Master Performance Specification.</dt>
         <dd>Select only the test method(s) that your site uses. </dd>
         <dt>Click Next.</dt>
         <dd>If the ‘No Rows to show’ appears toward the bottom of the page, select ‘Next’.</dd>
       </dl>
-      </h3>
-      <dl>
-        <dt>Helpful Hints:</dt>
-        <dt>The filters in each column will help you limit the list for ease of making the selection(s). The pages are shown at the bottom right.</dt>
-        <dt>You may ‘drag and drop’ each column to change the order that is desired to make the selection(s).</dt>
-      </dl>
-    </div>
-  </div>
-  <div class="buttons-align">
-    <button class="button button2" (click)="returnWelcome()"> Back</button>
-    <button class="button button1" (click)="getSelectedRows()">Next ></button>
-  </div>
+    </h3>
+    <dl>
+      <dt>Helpful Hints:</dt>
+      <dt>The filters in each column will help you limit the list for ease of making the selection(s). The pages are shown at the bottom right.</dt>
+      <dt>You may ‘drag and drop’ each column to change the order that is desired to make the selection(s).</dt>
+    </dl>
+  </mat-expansion-panel>
+</div>
+<div class="buttons-align">
+  <button class="button button2" (click)="returnWelcome()"> Back</button>
+  <button class="button button1" (click)="getSelectedRows()">Next ></button>
+</div>
 
-  <ag-grid-angular
-    width="400%"
-    (gridReady)="onGridReady($event)"
-    #agGrid
-    style="width: 100%; height: 1000px;"
-    class="ag-theme-alpine"
-    [rowData]="res.master_frame"
-    [columnDefs]="columnDefs"
-    rowSelection="multiple"
-    [pagination]="true"
-    [paginationAutoPageSize]="true"
-    [suppressRowClickSelection]="true"
-    [suppressColumnVirtualisation]="true">
-  </ag-grid-angular>
+<ag-grid-angular
+  width="400%"
+  (gridReady)="onGridReady($event)"
+  #agGrid
+  style="width: 100%; height: 1000px;"
+  class="ag-theme-alpine"
+  [rowData]="res.master_frame"
+  [columnDefs]="columnDefs"
+  rowSelection="multiple"
+  [pagination]="true"
+  [paginationAutoPageSize]="true"
+  [suppressRowClickSelection]="true"
+  [suppressColumnVirtualisation]="true">
+</ag-grid-angular>

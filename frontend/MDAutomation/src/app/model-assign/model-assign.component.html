@@ -9,8 +9,14 @@
   }
 </style>
 <div class="center-align">
-  <div>
-    <h1 style="text-align: center;">MODEL ASSIGNMENT:</h1>
+  <mat-expansion-panel [expanded]="allExpandState" (opened)="panelOpenState = true" (closed)="panelOpenState = false" hideToggle="true">
+    <mat-expansion-panel-header>
+      <mat-panel-title>
+        <h1 style="text-align: center;">MODEL ASSIGNMENT:</h1>
+      </mat-panel-title>
+      <mat-icon *ngIf="!panelOpenState">info</mat-icon>
+      <mat-icon *ngIf="panelOpenState">arrow_drop_up</mat-icon>
+    </mat-expansion-panel-header>
     <h3>
       <p>When not adding new Test Method(s), click Next.</p>
       <dl>
@@ -26,22 +32,22 @@
       <dt>Helpful Hints:</dt>
       <dt>The pencil icon indicates the fields that are editable.</dt>
     </dl>
-  </div>
+  </mat-expansion-panel>
 </div>
 <div class="buttons-align">
-    <button class="button button2" (click)="returnWelcome()"> Back</button>
-    <button class="button button1" (click)="getSelectedRows()" [disabled]="errMsg != ''">Next ></button>
-  </div>
-  <div class="div-3">{{errMsg}}</div>
-  <ag-grid-angular
-    (gridReady)="onGridReady($event)"
-    #agGrid
-    style="width: 100%; height: 1000px;"
-    class="ag-theme-alpine"
-    [rowData]="res.model_frame"
-    [columnDefs]="columnDefs"
-    rowSelection="multiple"
-    [pagination]="true"
-    [paginationAutoPageSize]="true"
-    [suppressRowClickSelection]="true">
-  </ag-grid-angular>
+  <button class="button button2" (click)="returnWelcome()"> Back</button>
+  <button class="button button1" (click)="getSelectedRows()" [disabled]="errMsg != ''">Next ></button>
+</div>
+<div class="div-3">{{errMsg}}</div>
+<ag-grid-angular
+  (gridReady)="onGridReady($event)"
+  #agGrid
+  style="width: 100%; height: 1000px;"
+  class="ag-theme-alpine"
+  [rowData]="res.model_frame"
+  [columnDefs]="columnDefs"
+  rowSelection="multiple"
+  [pagination]="true"
+  [paginationAutoPageSize]="true"
+  [suppressRowClickSelection]="true">
+</ag-grid-angular>
