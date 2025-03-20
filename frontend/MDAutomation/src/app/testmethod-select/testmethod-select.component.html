@@ -3,9 +3,9 @@
     <mat-expansion-panel-header>
       <mat-panel-title>
         <h1 style="text-align: center;">ALL ROW SELECTOR:</h1>
+        <mat-icon class="mat-icon-spacing" *ngIf="!panelOpenState">info</mat-icon>
+        <mat-icon class="mat-icon-spacing" *ngIf="panelOpenState">arrow_drop_up</mat-icon>
       </mat-panel-title>
-      <mat-icon *ngIf="!panelOpenState">info</mat-icon>
-      <mat-icon *ngIf="panelOpenState">arrow_drop_up</mat-icon>
     </mat-expansion-panel-header>
     <h3><p>Click the box next to each Generated Test Method ID & ENOV Characteristics to load from the performance specification.</p>
       <dl>

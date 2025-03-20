@@ -48,3 +48,6 @@ z-index: -1;
 ::ng-deep .mat-expansion-panel-header-title{
   justify-content: center;
 }
+.mat-icon-spacing{
+  margin-left: 2%;
+}
