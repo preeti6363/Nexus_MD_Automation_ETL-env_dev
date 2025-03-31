@@ -264,11 +264,11 @@ class UseCase01NewFppReplacesOldFpp:
             return log
 
         # Is New & Old FPP PRODUCT in LabVantage?
-        sublog = self.verify_productid(self.new_fpp_gcas, self.new_fpp_revision, 'P')
+        sublog = self.verify_productid(self.new_fpp_gcas, self.new_fpp_revision)
         print(sublog)
         if not sublog.success: return sublog
 
-        sublog = self.verify_productid(self.old_fpp_gcas, self.old_fpp_revision, 'C')
+        sublog = self.verify_productid(self.old_fpp_gcas, self.old_fpp_revision)
         print(sublog)
         if not sublog.success: return sublog
 
@@ -586,7 +586,7 @@ class UseCase01NewFppReplacesOldFpp:
         print(log)
         return log
 
-    def verify_productid(self, productid, u_revisionnumber, versionstatus):
+    def verify_productid(self, productid, u_revisionnumber):
         log = self.log
         log.method_name = self.verify_productid.__name__
 
@@ -594,7 +594,7 @@ class UseCase01NewFppReplacesOldFpp:
             SELECT * FROM lv_sensory_prod.s_product
             WHERE s_productid = '{productid}'
             AND u_revisionnumber = '{u_revisionnumber}'
-            AND versionstatus = '{versionstatus}'
+            AND versionstatus in ('C','P')
         """.format(productid=productid)
         
         df = self.LV.query_oracle_to_df(sql)
@@ -603,9 +603,9 @@ class UseCase01NewFppReplacesOldFpp:
         # Passes if at least one record is returned.
         log.message = (
             '{n} valid product records found for '
-            'productid={productid} and versionstatus ={versionstatus} '
+            'productid={productid} and versionstatus in ("C","P") '
             'and u_revisionnumber={u_revisionnumber}.'
-        ).format(n=records, productid=productid, versionstatus=versionstatus, u_revisionnumber=u_revisionnumber)
+        ).format(n=records, productid=productid, u_revisionnumber=u_revisionnumber)
         if records > 0:
             log.success = True
             return log

@@ -1029,7 +1029,7 @@ class Extraction_Verification:
 
     def get_retain_samples(self):
         sql = '''select S_SAMPLEID from s_sample where S_SAMPLEID like 'Retain%' OR  S_SAMPLEID like 'ReceptReq%'   
-        and ACTIVEFLAG = 'Y' '''
+        OR S_SAMPLEID like 'AutoReceived' and ACTIVEFLAG = 'Y' '''
         samples_data = self.help.sql_query_utility(sql)
         return samples_data
 
