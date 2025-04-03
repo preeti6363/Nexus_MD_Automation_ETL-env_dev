@@ -394,3 +394,6 @@ table td, table th {
   --mdc-plain-tooltip-supporting-text-weight: 400;
   --mdc-tooltip-word-break: normal;
 }
+::ng-deep .mdc-tooltip--multiline .mdc-tooltip__surface {
+  white-space: pre-wrap;
+}

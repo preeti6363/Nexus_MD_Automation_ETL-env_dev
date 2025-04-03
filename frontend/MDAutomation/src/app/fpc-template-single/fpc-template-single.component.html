@@ -371,7 +371,11 @@
         </td>
         <td style="width: 25%">
           <span [ngClass]="isInvalidDropDown(NewTemplate,'new_fpp_final_status')?
-            'alert-danger-label':'defaultStyle'"><p>FPP Final Version Status</p></span>
+            'alert-danger-label':'defaultStyle'"><p matTooltipClass="mdc-tooltip__surface"
+                                                    matTooltip="If the starting Version Status of the New FPP GCAS (Product object) is P = Provisional,
+                                                    select ‘P’ to remain in ‘Provisional’ or select ‘C’ promote to ’Current’ with its new objects.&#13;
+                                                    If the starting Version Status of the New FPP GCAS (Product object) is C = Current,
+                                                    it will stay Current and selection of status applies only to its new objects." matTooltipPosition="below">FPP Final Version Status</p></span>
           <span>
               <div class="card1 flex" style="margin-bottom:1rem">
                   <p-dropdown [options]="fppFinalVersionStatus"
