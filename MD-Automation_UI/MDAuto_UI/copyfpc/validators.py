@@ -11,9 +11,7 @@ class InputValidatorCopyFPC(BaseInputValidator):
         'Title','NEW FPP GCAS', 'NEW FPP REVISION', 'New FPP Final Status',
         'Is NEW FPP In Controlled Release?', 'OLD FPP GCAS', 'OLD FPP REVISION',
         'Is OLD FPP In Controlled Release?', 'Category', 'Change Request',
-        'Department', 'Template Data Created', 'Template Data Created By',
-        'Template Name', 'Template Version', 'OU', 'Target Environment',
-        'Automation Status', 'Automation Details'
+        'Department', 'OU',
     ]
     non_null_columns = [
             'Title','NEW FPP GCAS', 'NEW FPP REVISION', 'New FPP Final Status',

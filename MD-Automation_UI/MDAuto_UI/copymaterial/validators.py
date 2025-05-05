@@ -30,5 +30,5 @@ class InputValidatorCopyMaterial(BaseInputValidator):
     }
     equality_list = {}
     unique_list = ['Product ID']
-    sheet_name = "MDA CopyMaterial"
+    sheet_name = "MD Automation CopyMaterial"
 
