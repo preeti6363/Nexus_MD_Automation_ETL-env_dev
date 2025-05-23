@@ -20,6 +20,7 @@ class UseCase02LocalizeMaterial:
                  , productid
                  , enoviaproductrevision
                  , sourcesite
+                 , source_site_reference_key_revision_number
                  , targetsite
                  , changerequestid
                  , catagoryid
@@ -40,6 +41,10 @@ class UseCase02LocalizeMaterial:
         self.productrevision = enoviaproductrevision
 
         self.sourcesite = sourcesite
+        self.source_site_reference_key_revision_number = source_site_reference_key_revision_number
+        # Take source site reference key if exists, but productrevision if does not
+        # This is to make backwards compatibility possible
+        self.source_site_real_key_revision_number = self.source_site_reference_key_revision_number or self.productrevision
         self.targetsite = targetsite
 
         self.changerequestid = changerequestid
@@ -167,8 +172,9 @@ class UseCase02LocalizeMaterial:
         if not sublog.success: return sublog
 
         sublog, samplingplanid, samplingplanversionid = self.verify_sampling_plan_for_source_site(self.productid,
-                                                                                                  self.productrevision,
-                                                                                                  self.sourcesite)
+                                                                                                  self.source_site_real_key_revision_number,
+                                                                                                  self.sourcesite,
+                                                                                                  self.source_site_reference_key_revision_number)
         print(sublog)
         if not sublog.success: return sublog
 
@@ -181,7 +187,7 @@ class UseCase02LocalizeMaterial:
         if not sublog.success: return sublog
 
         # Tests to ensure only one valid record exists for source site.
-        sublog, df = self.verify_spec_for_site(self.productid, self.productrevision, self.sourcesite)
+        sublog, df = self.verify_spec_for_site(self.productid, self.source_site_real_key_revision_number, self.sourcesite, specverstat=['C', 'P'])
         print(sublog)
         if not sublog.success: return sublog
 
@@ -291,9 +297,9 @@ class UseCase02LocalizeMaterial:
         log = self.log
         log.method_name = self.update_samplingplan.__name__
 
-        # IDENTIFY THE SAMPLING PLAN
+        # IDENTIFY THE SAMPLING PLAN (from source site)
         sublog, samplingplanid, samplingplanversionid = self.verify_sampling_plan_for_source_site(
-            productid=self.productid, productrevision=self.productrevision, site=self.sourcesite)
+            productid=self.productid, productrevision=self.source_site_real_key_revision_number, site=self.sourcesite, source_site_reference_key_revision_number=self.source_site_reference_key_revision_number)
         print('SAMPLING PLAN ID:', samplingplanid, 'SAMPLINGPLAN VERSION', samplingplanversionid)
 
         # COPY THE SAMPLEING PLAN.
@@ -420,7 +426,7 @@ class UseCase02LocalizeMaterial:
         log.method_name = self.update_spec.__name__
 
         # IDENTIFY the spec from the sourcesite (in C versionstatus) for the latest productid (must be in C versionstatus).
-        sublog, spec_df = self.verify_spec_for_site(self.productid, self.productrevision, self.sourcesite)
+        sublog, spec_df = self.verify_spec_for_site(self.productid, self.source_site_real_key_revision_number, self.sourcesite, specverstat=['C', 'P'])
         for index, row in spec_df.iterrows():
             specid = row['specid']
             specversionid = row['specversionid']
@@ -612,11 +618,14 @@ class UseCase02LocalizeMaterial:
         log.success = True
         return log
 
-    def verify_sampling_plan_for_source_site(self, productid, productrevision, site):
+    def verify_sampling_plan_for_source_site(self, productid, productrevision, site, source_site_reference_key_revision_number=None):
         log = self.log
         log.method_name = self.verify_sampling_plan_for_source_site.__name__
         # Verify for the source site that there is a product variant for the productid that references a valid sampling plan.  (e.g. not "No Samples")
-
+        versionstatus = "'C'"
+        if source_site_reference_key_revision_number:
+            versionstatus = "'C', 'P'"
+            productrevision = source_site_reference_key_revision_number
         sql = f"""
             SELECT DISTINCT pv.productid, pv.samplingplanid, pv.productionsiteaddressid, pv.samplingplanversionid
             FROM lv_sensory_prod.s_product p
@@ -624,7 +633,7 @@ class UseCase02LocalizeMaterial:
                 ON p.s_productid = pv.productid 
                 AND p.s_productversionid = pv.productversionid
             WHERE p.s_productid = '{productid}' 
-                AND p.versionstatus = 'C' 
+                AND p.versionstatus in ({versionstatus}) 
                 AND p.u_referencekey = '{productid}'
                 AND p.u_revisionnumber = '{productrevision}'
                 AND pv.productionsiteaddressid = '{site}' 
@@ -756,16 +765,18 @@ class UseCase02LocalizeMaterial:
         # For multi spec sampling plans, final_version_status_spec and final_version_status_sampling plan must = 'P'.
         log = self.log
         log.method_name = self.verify_sampling_plan_multi_spec.__name__
-
+        versionstatus = "'C'"
+        if self.source_site_reference_key_revision_number:
+            versionstatus = "'C', 'P'"
         # Query to find specs on sampling plan.
         sql = f"""
             SELECT DISTINCT spi.*
             FROM LV_SENSORY_PROD.s_product p
             JOIN LV_SENSORY_PROD.s_prodvariant pv ON p.s_productid = pv.productid AND p.s_productversionid = pv.productversionid
-            JOIN LV_SENSORY_PROD.s_samplingplan sp ON pv.samplingplanid = sp.s_samplingplanid AND sp.versionstatus = 'C'
+            JOIN LV_SENSORY_PROD.s_samplingplan sp ON pv.samplingplanid = sp.s_samplingplanid AND sp.versionstatus in ({versionstatus})
             JOIN LV_SENSORY_PROD.s_spitem spi ON sp.s_samplingplanid = spi.s_samplingplanid AND sp.s_samplingplanversionid = spi.s_samplingplanversionid
             WHERE p.s_productid = '{productid}'
-                AND p.versionstatus = 'C'
+                AND p.versionstatus in ({versionstatus})
                 AND sp.securitydepartment = '{site}'
                 AND spi.itemsdcid = 'SpecSDC'
         """
@@ -784,19 +795,27 @@ class UseCase02LocalizeMaterial:
             log.message = 'Multi Spec, must final version status must be P for both sampling plan and spec. ' + log.message
             return log
 
-    def verify_spec_for_site(self, productid, productrevision, site, prodverstat='C', spverstat='C', specverstat='C'):
+    def verify_spec_for_site(self, productid, productrevision, site, prodverstat=None, spverstat=None, specverstat=None):
+        if prodverstat is None:
+            prodverstat = ['C', ]
+        if spverstat is None:
+            spverstat = ['C', ]
+        if specverstat is None:
+            specverstat = ['C', ]
         log = self.log
         log.method_name = self.verify_spec_for_site.__name__
-
+        prodverstat = ','.join([f"'{value}'" for value in prodverstat])
+        spverstat = ','.join([f"'{value}'" for value in spverstat])
+        specverstat = ','.join([f"'{value}'" for value in specverstat])
         sql = f"""
-            -- Product in version status "C".
+            -- Product in version status "C" (or "P" if source revision key).
             WITH cteProduct AS (
                 SELECT p.* 
                 FROM lv_sensory_prod.s_product p
                 WHERE p.s_productid = '{productid}'
                 AND p.u_referencekey = '{productid}'
                 AND p.u_revisionnumber = '{productrevision}'
-                AND p.versionstatus = '{prodverstat}'
+                AND p.versionstatus in ({prodverstat})
             )
             -- All Product Variants for Product/Version
             ,cteProductVariant AS (
@@ -804,19 +823,19 @@ class UseCase02LocalizeMaterial:
                 FROM cteProduct p
                 JOIN lv_sensory_prod.s_prodvariant pv ON p.s_productid = pv.productid AND p.s_productversionid = pv.productversionid
             )
-            -- All Sampling Plans Based on Product Variants that are in "C" versionstatus
+            -- All Sampling Plans Based on Product Variants that are in "C" (or "P" if source revision key) versionstatus
             ,cteSamplingPlan AS (
-                -- samplingplanid is NULL in Product Variant, then fetch the versionstatus="C" sampling plan version.
+                -- samplingplanid is NULL in Product Variant, then fetch the versionstatus="C" (or "P" if source revision key) sampling plan version.
                 SELECT DISTINCT sp.*
                 FROM lv_sensory_prod.s_samplingplan sp
                 JOIN cteProductVariant pv ON pv.samplingplanid = sp.s_samplingplanid
-                WHERE sp.versionstatus = '{spverstat}'
+                WHERE sp.versionstatus in ({spverstat})
                 -- samplingplanid Version is specified in the Product Varient, then find the matching version.
                 UNION ALL
                 SELECT DISTINCT sp.*
                 FROM lv_sensory_prod.s_samplingplan sp
                 JOIN cteProductVariant pv ON pv.samplingplanid = sp.s_samplingplanid AND pv.samplingplanversionid = sp.s_samplingplanversionid
-                WHERE sp.versionstatus = '{spverstat}'
+                WHERE sp.versionstatus in ({spverstat})
             )
             ,cteSpItem AS (
                 SELECT spi.* 
@@ -833,7 +852,7 @@ class UseCase02LocalizeMaterial:
             --SELECT * FROM cteProductVariant
             --SELECT * FROM cteSamplingPlan
             --SELECT * FROM cteSpItem
-            SELECT * FROM cteSpec WHERE specid LIKE ('%{site}') AND versionstatus = '{specverstat}'
+            SELECT * FROM cteSpec WHERE specid LIKE ('%{site}') AND versionstatus in ({specverstat})
         """
 
         df = self.LV.query_oracle_to_df(sql)

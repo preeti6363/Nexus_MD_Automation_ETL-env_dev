@@ -12,6 +12,7 @@ class InputValidatorCopyMaterial(BaseInputValidator):
     """
     required_columns = [
         'Title', 'Product ID', 'Enovia Product Revision', 'Source Site',
+        'Source Site Reference Key Revision Number',
         'Target Site', 'Category', 'Change Request', 'Type of Work',
         'Is Auto Batch Release', 'Spec Version Status',
         'Sampling Plan Version Status', 'OU'

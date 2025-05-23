@@ -29,7 +29,7 @@ class BaseInputValidator():
 
     @staticmethod
     def normalize_col_name(col_name):
-        return col_name.lower().replace(' ', '_').replace('?', '')
+        return col_name.strip().lower().replace(' ', '_').replace('?', '').replace('\t', '')
 
     @staticmethod
     def check_duplicated_columns(columns):
@@ -37,11 +37,15 @@ class BaseInputValidator():
         print(f'duplicated_columns: {dups}')
         return list(dups)
 
-    @staticmethod
-    def check_missing_columns(columns, required_cols):
-        missing_cols = set(required_cols) - set(columns)
-        print(f'missing_columns: {missing_cols}')
-        return list(missing_cols)
+    @classmethod
+    def check_missing_columns(cls, columns, required_cols):
+        missing_columns = []
+        columns = set(columns.map(cls.normalize_col_name))
+        for column_name in required_cols:
+            if cls.normalize_col_name(column_name) not in columns:
+                missing_columns.append(column_name)
+        print(f'missing_columns: {missing_columns}')
+        return list(missing_columns)
 
     def check_for_null(self, column):
         try:
