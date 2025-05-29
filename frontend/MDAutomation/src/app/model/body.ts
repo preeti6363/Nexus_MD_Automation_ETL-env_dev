@@ -111,7 +111,13 @@ export class mastermatch{
     product_load: any =[];
     product_api_call: any=[];
 }
-
+export class mastermethodmatchseletion{
+  mastermethodmatch: any =[];
+}
+export class mastermethodmatch{
+  id: string;
+  sourceLabel: String;
+}
 export class masterReview{
     //masterReview: any = [];
     match_store : any = [];
@@ -169,6 +175,7 @@ export interface material{
   type_of_work: String;
   spec_version_status: String;
   sampling_plan_version_status: String;
+  source_site_ref_key_rev_no: String;
   is_auto_batch_release: Boolean;
   category: String;
   created_by: String;
