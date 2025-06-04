@@ -647,18 +647,12 @@ class Services:
 
         return response
 
-    def get_sampling_plans(self, s_samplingplanid=False, s_samplingplanversionid=False, versionstatus=False):
+    def get_sampling_plans(self, s_samplingplanid=False):
         print('Quering Sampling Plan Records...')
-        # Gets all the attributes and assigns them to a dictionary.
-        attributes = locals()
-
-        # Itterate through method arguments to form where clause. NOTE: If false, it is ignored.
-        where = self.where
-        for key, value in attributes.items():
-            if key != 'self' and value:
-                where += " AND " + str(key) + " = '" + str(value) + "'"
-
-        sql = "SELECT * FROM LV_SENSORY_PROD.S_SAMPLINGPLAN " + where
+        sql = "SELECT * FROM LV_SENSORY_PROD.S_SAMPLINGPLAN " \
+        f"{self.where} " \
+        f"AND s_samplingplanid = '{s_samplingplanid}' " \
+        "AND versionstatus in ('C', 'P') "
         df = self.query_oracle_to_df(sql)
 
         return df       
