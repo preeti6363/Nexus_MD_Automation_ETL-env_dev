@@ -331,18 +331,17 @@
           </span>
         </td>
         <td style="width: 25%">
-          <span [ngClass]="isInvalidDropDown(NewTemplate,'old_fpp_nexus_product_version')?
-            'alert-danger-label':'defaultStyle'"><p>Old FPP Nexus Version</p></span>
+          <span [ngClass]="isInvalidLengthForGCAS(NewTemplate,'old_fpp_nexus_product_version')?
+            'alert-danger-label':'defaultStyle'"><p>Old FPP Nexus Product Version</p></span>
           <span>
-            <div class="card1 flex">
-              <p-dropdown [options]="oldFppNexusProductVersionList"
-                          [(ngModel)]="selectedOldFppNexusProductVersion"
-                          placeholder="Select Old FPP Nexus Version"
-                          [editable]="true"
-                          formControlName="old_fpp_nexus_product_version"
-                          optionLabel="value" />
-              </div>
-          </span>
+            <input class="inputbox"
+                   pInputText
+                   id="oldFppNexusProductVersion"
+                   aria-describedby="username-help"
+                   [(ngModel)]="oldFppNexusProductVersion" maxlength="3" minlength="3" formControlName="old_fpp_nexus_product_version"
+                   type="text" onlyNumber
+                   placeholder="3 Digit long Old FPP Nexus Product Version"/>
+        </span>
         </td>
       </tr>
       <tr>
