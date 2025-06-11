@@ -4,7 +4,7 @@ import { AgGridAngular } from 'ag-grid-angular';
 import { Router } from '@angular/router';
 import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 import { AuditTrailService } from '../services/audit-trail.service';
-import {GridReadyEvent} from 'ag-grid-community';
+import { GridReadyEvent} from 'ag-grid-community';
 
 @Component({
   selector: 'app-method-match',
@@ -100,13 +100,10 @@ export class MethodMatchComponent implements OnInit {
       Node.setSelected(Node.data.approve_match == 'Y');
     })
   }
-  checkseln (params: GridReadyEvent): any {
+  checkseln (params: any): any {
     // actions that complete upon creation of the grid
     // Autosize columns to the screen size
     params.api.sizeColumnsToFit();
-    params.api.forEachLeafNode( (Node: any) => {
-      Node.setSelected(Node.data.MASTER_GCAS != '');
-    })
   }
 
   getSelectedRows() {
@@ -122,5 +119,4 @@ export class MethodMatchComponent implements OnInit {
   returnWelcome() {
     this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match']);
   }
-
 }
