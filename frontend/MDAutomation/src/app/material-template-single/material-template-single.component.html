@@ -313,66 +313,20 @@
         </span>
         </td>
         <td style="width: 25%">
-          <span [ngClass]="isInvalidDropDown(NewTemplate,'enovia_product_revision')?
-            'alert-danger-label':'defaultStyle'"><p matTooltipClass="mdc-tooltip__surface" matTooltip="Must be the Released Version in Enovia" matTooltipPosition="below">Enovia Product Revision</p></span>
+          <span [ngClass]="isInvalidDropDown(NewTemplate,'type_of_work')?
+            'alert-danger-label':'defaultStyle'"><p>Type of Work</p></span>
           <span>
-            <div class="card1 flex" style="margin-bottom:1rem">
-              <p-dropdown [options]="enoviaProductRevision"
-                          [(ngModel)]="selectedEnoviaProductRevision"
-                          placeholder="Select Enovia Product Revision"
-                          [editable]="true"
-                          formControlName="enovia_product_revision"
-                          optionLabel="value" />
-              </div>
-        </span>
-        </td>
-        <td style="width: 25%">
-          <span [ngClass]="isInvalidDropDown(NewTemplate,'target_site')?
-            'alert-danger-label':'defaultStyle'"><p matTooltipClass="mdc-tooltip__surface" matTooltip="Must have valid MEP/SEP & PQR in Enovia." matTooltipPosition="below">Target Site</p></span>
-          <span>
-          <mat-spinner color="warn"  style="height:50px;width:30px;;margin-left:100px" *ngIf="!isSitesLoaded"></mat-spinner>
-            <div class="card1 flex">
-              <p-dropdown *ngIf="isSitesLoaded"
-                          [options]="sites.result"
-                          [(ngModel)]="selectedTargetSite"
-                          placeholder="Select Target Site"
-                          [editable]="true"
-                          formControlName="target_site"/>
+              <div class="card1 flex">
+                  <p-dropdown [options]="typeOfWorks"
+                              [(ngModel)]="selectedTypeOfWorks"
+                              placeholder="Select Type Of Work"
+                              [editable]="true"
+                              formControlName="type_of_work"
+                              optionLabel="catalogname" />
               </div>
           </span>
         </td>
-      </tr>
-      <tr>
-        <td style="width: 25%">
-          <span [ngClass]="isInvalidDropDown(NewTemplate,'source_site')?
-            'alert-danger-label':'defaultStyle'"><p>Source Site</p></span>
-          <span>
-            <div class="card1 flex" style="margin-bottom:1rem">
-              <p-dropdown *ngIf="isSitesLoaded"
-                          [options]="sites.result"
-                          [(ngModel)]="selectedSite"
-                          placeholder="Select Source Site"
-                          [editable]="true"
-                          formControlName="source_site"/>
-              </div>
-          </span>
-        </td>
-        <td style="width: 25%">
-          <span [ngClass]="isInvalidDropDown(NewTemplate,'source_sites_ref_key_rev_no')?
-            'alert-danger-label':'defaultStyle'"><p>Source Site Reference Key Revision Number</p></span>
-          <span>
-            <div class="card1 flex">
-              <p-dropdown [options]="sourceSitesKeyRefNo"
-                          [(ngModel)]="selectedSourceSitesKeyRefNo"
-                          placeholder="Select Source Site Reference Key Revision Number"
-                          [editable]="true"
-                          formControlName="source_sites_ref_key_rev_no"
-                          optionLabel="value" />
-              </div>
-          </span>
-        </td>
-        <td style="width: 25%">
-          <p matTooltipClass="mdc-tooltip__surface" matTooltip="<= 40 characters" matTooltipPosition="below">Category</p>
+        <td style="width: 25%"><p matTooltipClass="mdc-tooltip__surface" matTooltip="<= 40 characters" matTooltipPosition="below">Category</p>
           <span>
             <input class="inputbox"
                    pInputText
@@ -380,7 +334,95 @@
                    aria-describedby="username-help"
                    [(ngModel)]="category" formControlName="category"
                    type="text" [maxLength]="40"/>
+        </span>
+        </td>
+      </tr>
+      <tr>
+        <td style="width: 25%">
+          <span [ngClass]="isInvalidDropDown(NewTemplate,'is_auto_batch_release')?
+            'alert-danger-label':'defaultStyle'"><p>Is Auto Batch Release</p></span>
+          <span>
+            <div class="card1 flex" style="margin-bottom:1rem">
+                  <p-dropdown [options]="isAutoBatchReleaseOpt"
+                              [(ngModel)]="selectedAutoBatchRelease"
+                              placeholder="Select Auto Batch Release"
+                              [editable]="true"
+                              formControlName="is_auto_batch_release"
+                              optionLabel="value" />
+              </div>
+        </span>
+        </td>
+        <td style="width: 25%">
+          <span [ngClass]="isInvalidDropDown(NewTemplate,'enovia_product_revision')?
+            'alert-danger-label':'defaultStyle'"><p matTooltipClass="mdc-tooltip__surface" matTooltip="Must be the Released Version in Enovia" matTooltipPosition="below">Enovia Product Revision</p></span>
+          <span>
+            <div class="card1 flex" style="margin-bottom:1rem">
+                  <p-dropdown [options]="enoviaProductRevision"
+                              [(ngModel)]="selectedEnoviaProductRevision"
+                              placeholder="Select Enovia Product Revision"
+                              [editable]="true"
+                              formControlName="enovia_product_revision"
+                              optionLabel="value" />
+              </div>
+        </span>
+        </td>
+        <td style="width: 25%">
+          <span [ngClass]="isInvalidDropDown(NewTemplate,'spec_version_status')?
+            'alert-danger-label':'defaultStyle'"><p>Spec Version Status</p></span>
+          <span>
+            <div class="card1 flex" style="margin-bottom:1rem">
+                  <p-dropdown [options]="specVersionStatusOpt"
+                              [(ngModel)]="selectedSpecVersionStatus"
+                              placeholder="Select Spec Version Status"
+                              [editable]="true"
+                              formControlName="spec_version_status"
+                              optionLabel="value" />
+              </div>
+        </span>
+        </td>
+        <td style="width: 25%">
+          <span [ngClass]="isInvalidDropDown(NewTemplate,'source_site')?
+            'alert-danger-label':'defaultStyle'"><p>Source Site</p></span>
+          <span>
+            <div class="card1 flex" style="margin-bottom:1rem">
+                  <p-dropdown *ngIf="isSitesLoaded"
+                              [options]="sites.result"
+                              [(ngModel)]="selectedSite"
+                              placeholder="Select Source Site"
+                              [editable]="true"
+                              formControlName="source_site"/>
+              </div>
           </span>
+        </td>
+      </tr>
+      <tr>
+        <td style="width: 25%;">
+          <span [ngClass]="isInvalidDropDown(NewTemplate,'sampling_plan_version_status')?
+            'alert-danger-label':'defaultStyle'"><p>Sampling Plan Version Status</p></span>
+          <span>
+            <div class="card1 flex">
+                  <p-dropdown [options]="samplingPlanVersionStatus"
+                              [(ngModel)]="selectedSamplingPlanVersionStatus"
+                              placeholder="Select Sampling Plan Version Status"
+                              [editable]="true"
+                              formControlName="sampling_plan_version_status"
+                              optionLabel="value" />
+              </div>
+          </span>
+        </td>
+        <td style="width: 25%">
+          <span [ngClass]="isInvalidDropDown(NewTemplate,'ou')?
+            'alert-danger-label':'defaultStyle'"><p>OU</p></span>
+          <span>
+            <div class="card1 flex">
+                  <p-dropdown [options]="ouOptions"
+                              [(ngModel)]="selectedOUOptions"
+                              placeholder="Select OU"
+                              [editable]="true"
+                              formControlName="ou"
+                              optionLabel="value" />
+              </div>
+        </span>
         </td>
         <td style="width: 25%">
           <span [ngClass]="isInvalidDropDown(NewTemplate,'change_request')?
@@ -388,89 +430,33 @@
           <mat-spinner color="warn"  style="height:50px;width:30px;margin-left:100px" *ngIf="!isCRLoaded"></mat-spinner>
           <span>
             <div class="card1 flex">
-              <p-dropdown *ngIf="isCRLoaded"
-                          [options]="changerequest.result"
-                          [(ngModel)]="selectedCr"
-                          placeholder="Select CR"
-                          [editable]="true"
-                          formControlName="change_request"/>
+                  <p-dropdown *ngIf="isCRLoaded"
+                              [options]="changerequest.result"
+                              [(ngModel)]="selectedCr"
+                              placeholder="Select CR"
+                              [editable]="true"
+                              formControlName="change_request"/>
+              </div>
+          </span>
+        </td>
+        <td style="width: 25%">
+          <span [ngClass]="isInvalidDropDown(NewTemplate,'target_site')?
+            'alert-danger-label':'defaultStyle'"><p matTooltipClass="mdc-tooltip__surface" matTooltip="Must have valid MEP/SEP & PQR in Enovia." matTooltipPosition="below">Target Site</p></span>
+          <span>
+          <mat-spinner color="warn"  style="height:50px;width:30px;;margin-left:100px" *ngIf="!isSitesLoaded"></mat-spinner>
+            <div class="card1 flex">
+                  <p-dropdown *ngIf="isSitesLoaded"
+                              [options]="sites.result"
+                              [(ngModel)]="selectedTargetSite"
+                              placeholder="Select Target Site"
+                              [editable]="true"
+                              formControlName="target_site"/>
               </div>
           </span>
         </td>
       </tr>
-      <tr>
-        <td style="width: 25%;">
-          <span [ngClass]="isInvalidDropDown(NewTemplate,'type_of_work')?
-            'alert-danger-label':'defaultStyle'"><p>Type of Work</p></span>
-          <span>
-            <div class="card1 flex">
-              <p-dropdown [options]="typeOfWorks"
-                          [(ngModel)]="selectedTypeOfWorks"
-                          placeholder="Select Type Of Work"
-                          [editable]="true"
-                          formControlName="type_of_work"
-                          optionLabel="catalogname" />
-              </div>
-          </span>
-        </td>
-        <td style="width: 25%">
-          <span [ngClass]="isInvalidDropDown(NewTemplate,'is_auto_batch_release')?
-            'alert-danger-label':'defaultStyle'"><p>Is Auto Batch Release</p></span>
-          <span>
-            <div class="card1 flex" style="margin-bottom:1rem">
-              <p-dropdown [options]="isAutoBatchReleaseOpt"
-                          [(ngModel)]="selectedAutoBatchRelease"
-                          placeholder="Select Auto Batch Release"
-                          [editable]="true"
-                          formControlName="is_auto_batch_release"
-                          optionLabel="value" />
-              </div>
-          </span>
-        </td>
-        <td style="width: 25%">
-          <span [ngClass]="isInvalidDropDown(NewTemplate,'spec_version_status')?
-            'alert-danger-label':'defaultStyle'"><p>Spec Version Status</p></span>
-          <span>
-            <div class="card1 flex" style="margin-bottom:1rem">
-              <p-dropdown [options]="specVersionStatusOpt"
-                          [(ngModel)]="selectedSpecVersionStatus"
-                          placeholder="Select Spec Version Status"
-                          [editable]="true"
-                          formControlName="spec_version_status"
-                          optionLabel="value" />
-              </div>
-        </span>
-        </td>
-        <td style="width: 25%">
-          <span [ngClass]="isInvalidDropDown(NewTemplate,'sampling_plan_version_status')?
-            'alert-danger-label':'defaultStyle'"><p>Sampling Plan Version Status</p></span>
-          <span>
-            <div class="card1 flex">
-              <p-dropdown [options]="samplingPlanVersionStatus"
-                          [(ngModel)]="selectedSamplingPlanVersionStatus"
-                          placeholder="Select Sampling Plan Version Status"
-                          [editable]="true"
-                          formControlName="sampling_plan_version_status"
-                          optionLabel="value" />
-              </div>
-          </span>
-        </td>
-      </tr>
-        <tr>
-          <td style="width: 25%">
-            <span [ngClass]="isInvalidDropDown(NewTemplate,'ou')?
-            'alert-danger-label':'defaultStyle'"><p>OU</p></span>
-            <span>
-            <div class="card1 flex">
-              <p-dropdown [options]="ouOptions"
-                          [(ngModel)]="selectedOUOptions"
-                          placeholder="Select OU"
-                          [editable]="true"
-                          formControlName="ou"
-                          optionLabel="value" />
-              </div>
-            </span>
-          </td>
+        <tr style="height: 27vh;">
+          <td style="width: 25%"></td>
           <td style="width: 25%"></td>
           <td style="width: 25%"></td>
           <td style="width: 25%"></td>
