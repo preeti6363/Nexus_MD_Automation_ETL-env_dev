@@ -98,7 +98,7 @@ class FileUploadView(generics.CreateAPIView):
                                 row['is_new_fpp_in_controlled_release'])),
                         old_fpp_gcas=row['old_fpp_gcas'],
                         old_fpp_revision=row['old_fpp_revision'],
-                        old_fpp_nexus_product_version=row['old_fpp_nexus_product_version'],
+                        old_fpp_nexus_product_version=row['old_fpp_nexus_version'],
                         is_old_fpp_in_controlled_release=(
                             False if row['is_old_fpp_in_controlled_release'] == 'No' else bool(
                                 row['is_old_fpp_in_controlled_release'])),

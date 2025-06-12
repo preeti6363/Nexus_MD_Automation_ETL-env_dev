@@ -186,14 +186,14 @@ class UseCase02LocalizeMaterial:
 
         # Tests to ensure only one valid record exists for source site.
         if self.source_site_nexus_version:
-            sublog, df = self.verify_spec_for_site(self.productid, self.productrevision, self.sourcesite, specverstat=['C', 'P'], productversion=self.source_site_nexus_version)
+            sublog, df = self.verify_spec_for_site(self.productid, self.sourcesite, specverstat=['C', 'P'], productversion=self.source_site_nexus_version)
         else:
-            sublog, df = self.verify_spec_for_site(self.productid, self.productrevision, self.sourcesite, specverstat=['C', 'P'])
+            sublog, df = self.verify_spec_for_site(self.productid, self.sourcesite, self.productrevision, specverstat=['C', 'P'])
         print(sublog)
         if not sublog.success: return sublog
 
         # Tests to ensure no valid record exists for target site.
-        sublog, df = self.verify_spec_for_site(self.productid, self.productrevision, self.targetsite)
+        sublog, df = self.verify_spec_for_site(self.productid, self.targetsite, self.productrevision)
         print(sublog)
         if sublog.success:
             sublog.success = False
@@ -231,10 +231,8 @@ class UseCase02LocalizeMaterial:
             FROM lv_sensory_prod.s_product
             WHERE s_productid = '{self.productid}'
                 AND versionstatus in ({versionstatus})
-                AND u_revisionnumber = {self.enoviaproductrevision}
+                AND u_revisionnumber = {self.productrevision}
         """
-        if self.source_site_nexus_version:
-            sql += f" AND s_productversionid = {self.source_site_nexus_version}"
         df_product = self.LV.query_oracle_to_df(sql)
 
         # Define Variables for dataframe/s.
@@ -433,9 +431,9 @@ class UseCase02LocalizeMaterial:
 
         # IDENTIFY the spec from the sourcesite (in C versionstatus) for the latest productid (must be in C versionstatus).
         if self.source_site_nexus_version:
-            sublog, spec_df = self.verify_spec_for_site(self.productid, self.productrevision, self.sourcesite, specverstat=['C', 'P'], productversion=self.source_site_nexus_version)
+            sublog, spec_df = self.verify_spec_for_site(self.productid, self.sourcesite, specverstat=['C', 'P'], productversion=self.source_site_nexus_version)
         else:
-            sublog, spec_df = self.verify_spec_for_site(self.productid, self.productrevision, self.sourcesite, specverstat=['C', 'P'])
+            sublog, spec_df = self.verify_spec_for_site(self.productid, self.sourcesite, productrevision=self.productrevision, specverstat=['C', 'P'])
         for index, row in spec_df.iterrows():
             specid = row['specid']
             specversionid = row['specversionid']
@@ -643,12 +641,13 @@ class UseCase02LocalizeMaterial:
             WHERE p.s_productid = '{productid}' 
                 AND p.versionstatus in ({versionstatus}) 
                 AND p.u_referencekey = '{productid}'
-                AND p.u_revisionnumber = '{productrevision}'
                 AND pv.productionsiteaddressid = '{site}' 
                 AND NOT pv.samplingplanid = 'No Samples'
         """
         if source_site_nexus_version:
             sql += f" AND p.s_productversionid = {source_site_nexus_version}"
+        else:
+            sql += f" AND p.u_revisionnumber = '{productrevision}'"
         df = self.LV.query_oracle_to_df(sql)
         if df.empty:
             log.success = False
@@ -805,7 +804,7 @@ class UseCase02LocalizeMaterial:
             log.message = 'Multi Spec, must final version status must be P for both sampling plan and spec. ' + log.message
             return log
 
-    def verify_spec_for_site(self, productid, productrevision, site, prodverstat=None, spverstat=None, specverstat=None, productversion=None):
+    def verify_spec_for_site(self, productid, site, productrevision = None, prodverstat=None, spverstat=None, specverstat=None, productversion=None):
         if prodverstat is None:
             prodverstat = ['C', 'P']
         if spverstat is None:
@@ -821,11 +820,12 @@ class UseCase02LocalizeMaterial:
                 FROM lv_sensory_prod.s_product p
                 WHERE p.s_productid = '{productid}'
                 AND p.u_referencekey = '{productid}'
-                AND p.u_revisionnumber = '{productrevision}'
                 AND p.versionstatus in ({prodverstat})
         """
         if productversion:
             product_select_sql += f" AND p.s_productversionid = {productversion}"
+        if productrevision:
+            product_select_sql += f" AND p.u_revisionnumber = '{productrevision}'"
         sql = f"""
             -- Product in version status "C" (or "P" if source revision key).
             WITH cteProduct AS (

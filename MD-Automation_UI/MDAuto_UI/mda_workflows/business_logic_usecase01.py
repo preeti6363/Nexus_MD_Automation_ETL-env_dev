@@ -270,7 +270,7 @@ class UseCase01NewFppReplacesOldFpp:
         print(sublog)
         if not sublog.success: return sublog
 
-        sublog = self.verify_productid(self.old_fpp_gcas, self.old_fpp_revision)
+        sublog = self.verify_productid(self.old_fpp_gcas, self.old_fpp_revision, prodversionid=self.old_fpp_nexus_product_version)
         print(sublog)
         if not sublog.success: return sublog
 
@@ -584,7 +584,7 @@ class UseCase01NewFppReplacesOldFpp:
         print(log)
         return log
 
-    def verify_productid(self, productid, u_revisionnumber):
+    def verify_productid(self, productid, u_revisionnumber, prodversionid=None):
         log = self.log
         log.method_name = self.verify_productid.__name__
 
@@ -593,8 +593,10 @@ class UseCase01NewFppReplacesOldFpp:
             WHERE s_productid = '{productid}'
             AND u_revisionnumber = '{u_revisionnumber}'
             AND versionstatus in ('C','P')
-            AND S_PRODUCTVERSIONID = {self.old_fpp_nexus_product_version}
+            
         """
+        if prodversionid:
+            sql += f" AND S_PRODUCTVERSIONID = {prodversionid}"
         
         df = self.LV.query_oracle_to_df(sql)
         records = df.shape[0]
