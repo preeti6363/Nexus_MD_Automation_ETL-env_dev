@@ -303,8 +303,7 @@
         </td>
         <td style="width: 25%">
           <span [ngClass]="isInvalidLengthForProduct(NewTemplate,'product_id')?
-            'alert-danger-label':'defaultStyle'">
-            <p matTooltipClass="mdc-tooltip__surface" matTooltip="8 digits" matTooltipPosition="below">Product ID</p></span>
+            'alert-danger-label':'defaultStyle'"><p matTooltipClass="mdc-tooltip__surface" matTooltip="8 digits" matTooltipPosition="below">Product ID</p></span>
           <span>
           <input class="inputbox"
                  pInputText
@@ -315,15 +314,16 @@
         </td>
         <td style="width: 25%">
           <span [ngClass]="isInvalidDropDown(NewTemplate,'enovia_product_revision')?
-            'alert-danger-label':'defaultStyle'">
-            <p matTooltipClass="mdc-tooltip__surface" matTooltip="Must be the Released Version in Enovia" matTooltipPosition="below">Enovia Product Revision</p></span>
+            'alert-danger-label':'defaultStyle'"><p matTooltipClass="mdc-tooltip__surface" matTooltip="Must be the Released Version in Enovia" matTooltipPosition="below">Enovia Product Revision</p></span>
           <span>
+            <div class="card1 flex" style="margin-bottom:1rem">
               <p-dropdown [options]="enoviaProductRevision"
                           [(ngModel)]="selectedEnoviaProductRevision"
                           placeholder="Select Enovia Product Revision"
                           [editable]="true"
                           formControlName="enovia_product_revision"
                           optionLabel="value" />
+              </div>
         </span>
         </td>
         <td style="width: 25%">
@@ -347,29 +347,18 @@
           <span [ngClass]="isInvalidDropDown(NewTemplate,'source_site')?
             'alert-danger-label':'defaultStyle'"><p>Source Site</p></span>
           <span>
+            <div class="card1 flex" style="margin-bottom:1rem">
               <p-dropdown *ngIf="isSitesLoaded"
                           [options]="sites.result"
                           [(ngModel)]="selectedSite"
                           placeholder="Select Source Site"
                           [editable]="true"
                           formControlName="source_site"/>
+              </div>
           </span>
         </td>
         <td style="width: 25%">
-          <span [ngClass]="isInvalidLengthForProduct(NewTemplate,'source_site_nexus_version')?
-            'alert-danger-label':'defaultStyle'">
-            <p matTooltipClass="mdc-tooltip__surface" matTooltip="Enter the Nexus Version from the Source Site to copy its objects." matTooltipPosition="below">Source Site Nexus Version</p>
-          </span>
-          <span>
-            <input class="inputbox"
-                   pInputText
-                   id="source_site_nexus_version"
-                   aria-describedby="username-help"
-                   [(ngModel)]="sourceSitesNexusVersion" formControlName="source_site_nexus_version"
-                   type="text" onlyNumber
-                   placeholder="Enter Source Site Nexus Version"/>
-          </span>
-          <!--span [ngClass]="isInvalidDropDown(NewTemplate,'source_site_reference_key_revision_number')?
+          <span [ngClass]="isInvalidDropDown(NewTemplate,'source_site_reference_key_revision_number')?
             'alert-danger-label':'defaultStyle'"><p>Source Site Reference Key Revision Number</p></span>
           <span>
             <div class="card1 flex">
@@ -380,7 +369,7 @@
                           formControlName="source_site_reference_key_revision_number"
                           optionLabel="value" />
               </div>
-          </span-->
+          </span>
         </td>
         <td style="width: 25%">
           <p matTooltipClass="mdc-tooltip__surface" matTooltip="<= 40 characters" matTooltipPosition="below">Category</p>
@@ -428,24 +417,28 @@
           <span [ngClass]="isInvalidDropDown(NewTemplate,'is_auto_batch_release')?
             'alert-danger-label':'defaultStyle'"><p>Is Auto Batch Release</p></span>
           <span>
+            <div class="card1 flex" style="margin-bottom:1rem">
               <p-dropdown [options]="isAutoBatchReleaseOpt"
                           [(ngModel)]="selectedAutoBatchRelease"
                           placeholder="Select Auto Batch Release"
                           [editable]="true"
                           formControlName="is_auto_batch_release"
                           optionLabel="value" />
+              </div>
           </span>
         </td>
         <td style="width: 25%">
           <span [ngClass]="isInvalidDropDown(NewTemplate,'spec_version_status')?
             'alert-danger-label':'defaultStyle'"><p>Spec Version Status</p></span>
           <span>
+            <div class="card1 flex" style="margin-bottom:1rem">
               <p-dropdown [options]="specVersionStatusOpt"
                           [(ngModel)]="selectedSpecVersionStatus"
                           placeholder="Select Spec Version Status"
                           [editable]="true"
                           formControlName="spec_version_status"
                           optionLabel="value" />
+              </div>
         </span>
         </td>
         <td style="width: 25%">
