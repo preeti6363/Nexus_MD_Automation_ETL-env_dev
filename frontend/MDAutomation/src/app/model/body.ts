@@ -175,7 +175,7 @@ export interface material{
   type_of_work: String;
   spec_version_status: String;
   sampling_plan_version_status: String;
-  source_site_reference_key_revision_number: String;
+  source_site_ref_key_rev_no: String;
   is_auto_batch_release: Boolean;
   category: String;
   created_by: String;

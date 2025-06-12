@@ -358,7 +358,7 @@
           </span>
         </td>
         <td style="width: 25%">
-          <span [ngClass]="isInvalidDropDown(NewTemplate,'source_site_reference_key_revision_number')?
+          <span [ngClass]="isInvalidDropDown(NewTemplate,'source_sites_ref_key_rev_no')?
             'alert-danger-label':'defaultStyle'"><p>Source Site Reference Key Revision Number</p></span>
           <span>
             <div class="card1 flex">
@@ -366,7 +366,7 @@
                           [(ngModel)]="selectedSourceSitesKeyRefNo"
                           placeholder="Select Source Site Reference Key Revision Number"
                           [editable]="true"
-                          formControlName="source_site_reference_key_revision_number"
+                          formControlName="source_sites_ref_key_rev_no"
                           optionLabel="value" />
               </div>
           </span>
@@ -475,7 +475,7 @@
           <td style="width: 25%"></td>
           <td style="width: 25%"></td>
         </tr>
-        <tr style="height: 27vh;">
+        <tr>
           <td style="width: 25%"></td>
           <td style="width: 25%"></td>
           <td style="width: 25%"></td>
