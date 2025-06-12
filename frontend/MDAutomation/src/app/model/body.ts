@@ -117,8 +117,6 @@ export class mastermethodmatchseletion{
 export class mastermethodmatch{
   id: string;
   sourceLabel: String;
-  existing_method_id: String;
-  existing_reportable_parameter: String;
 }
 export class masterReview{
     //masterReview: any = [];
@@ -162,7 +160,6 @@ export interface fpc{
   old_fpp_gcas: String;
   old_fpp_revision: String;
   is_old_fpp_in_controlled_release: Boolean;
-  old_fpp_nexus_product_version: String;
   category: String;
   created_by: String;
   ou: String;
