@@ -4,6 +4,7 @@ import { AgGridAngular } from 'ag-grid-angular';
 import { Router } from '@angular/router';
 import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 import { AuditTrailService } from '../services/audit-trail.service';
+import {mastermethodmatch, mastermethodmatchseletion} from '../model/body';
 
 @Component({
   selector: 'app-master-method-match',
@@ -22,7 +23,7 @@ export class MasterMethodMatchComponent implements OnInit {
   constructor(private productservice: ProductService, private router: Router, @Inject(SESSION_STORAGE) private storage: StorageService, private AuditTrailService: AuditTrailService) { }
   columnDefs = [
     // { field: '', headerName: '', cellRenderer: this.checkseln.bind(this), checkboxSelection: true, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true},
-    { field: 'MASTER_GCAS', sortable: true, filter: true,  headerName: 'Master GCAS', resizable: true, suppressSizeToFit: true, checkboxSelection: true, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true, minWidth:100, width: 130},
+    { field: 'MASTER_GCAS', cellRenderer: this.checkseln.bind(this), sortable: true, filter: true,  headerName: 'Master GCAS', resizable: true, suppressSizeToFit: true, checkboxSelection: true, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true, minWidth:100, width: 130},
     { field: 'MASTER_VERSION', sortable: true, filter: true,  headerName: 'Master Rev', resizable: true, suppressSizeToFit: true, minWidth:70, width: 70},
     { field: 'source_label_s_field', sortable: true, checkboxSelection: false, filter: true,  headerName: 'Source Label(s)', resizable: true, suppressSizeToFit: true, editable: true, headerCheckboxSelection: false, headerCheckboxSelectionFilteredOnly: false, minWidth:100, width: 200,
       cellRenderer: function(params:any) {
@@ -95,11 +96,50 @@ export class MasterMethodMatchComponent implements OnInit {
     // set selected product data, saving it in the service
     this.SelectedTM = selectedData;
     this.productservice.setMasterMatch(this.SelectedTM);
+
+    const selectionMap = new mastermethodmatchseletion();
+    selectedNodes.forEach(obj => {
+      const myMap = new mastermethodmatch();
+      myMap.id=obj.id
+      myMap.sourceLabel= obj.data.source_label_s_field;
+      myMap.existing_method_id=obj.data.existing_method_id;
+      myMap.existing_reportable_parameter=obj.data.existing_reportable_parameter;
+      selectionMap.mastermethodmatch.push(myMap)
+    });
+    console.log(selectionMap)
+    this.productservice.setMasterMethodMatchSelection(selectionMap)
+    const selectedRowIds = selectedNodes.map(node => node.id);
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master_method_match_selection', JSON.stringify(selectedRowIds));
     // Navigate to new page
     this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match/method-match']);
   }
   returnWelcome() {
     this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method']);
+  }
+  checkseln (params: any): any {
+    // actions that complete upon creation of the grid
+    // Autosize columns to the screen size
+    params.api.sizeColumnsToFit();
+    let selectedRows
+    let storedRowIds
+    let selectedRowsData
+    if(this.storage.get(this.productservice.username+'-master_method_match_selection')) {
+      storedRowIds = this.storage.get(this.productservice.username+'-master_method_match_selection')
+      selectedRows = JSON.parse(storedRowIds);
+      selectedRowsData=this.productservice.getMasterMethodMatchSelection()
+      console.log(selectedRowsData)
+    }
+    params.api.forEachLeafNode( (Node: any) => {
+      if (storedRowIds) {
+        selectedRowsData.mastermethodmatch.forEach(item1 => { if(Node.id == item1.id) {
+          Node.setDataValue('source_label_s_field',item1.sourceLabel)
+          Node.setDataValue('existing_method_id',item1.existing_method_id)
+          Node.setDataValue('existing_reportable_parameter',item1.existing_reportable_parameter)
+          Node.setSelected(true);
+        }
+        })
+      }
+    })
   }
 }
 

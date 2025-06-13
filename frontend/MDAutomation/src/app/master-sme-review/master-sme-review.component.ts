@@ -4,6 +4,7 @@ import { AgGridAngular } from 'ag-grid-angular';
 import { Router } from '@angular/router';
 import { AuditTrailService } from '../services/audit-trail.service';
 import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
+import {GridReadyEvent} from 'ag-grid-community';
 
 @Component({
   selector: 'app-master-sme-review',
@@ -21,7 +22,7 @@ export class MasterSmeReviewComponent implements OnInit {
   errMsg: any = '';
   constructor(private productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService) { }
   columnDefs = [
-    { field: 'MASTER_GCAS', sortable: true, filter: true,  headerName: 'Master GCAS', resizable: true, suppressSizeToFit: false, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true, checkboxSelection: true},
+    { field: 'MASTER_GCAS', cellRenderer: this.checkseln.bind(this), sortable: true, filter: true,  headerName: 'Master GCAS', resizable: true, suppressSizeToFit: false, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true, checkboxSelection: true},
     { field: 'MASTER_VERSION', sortable: true, filter: true,  headerName: 'Master Rev', resizable: true, suppressSizeToFit: false},
     { field: 'source_label_s_field', editable: true, sortable: true, filter: true,  headerName: 'Source Label(s)', resizable: true, suppressSizeToFit: false,
       cellRenderer: function(params:any) {
@@ -110,11 +111,33 @@ export class MasterSmeReviewComponent implements OnInit {
     // set selected product data, saving it in the service
     this.SelectedRev = selectedData;
     this.productservice.setMasterReview(this.SelectedRev);
+    const selectedRowIds = selectedNodes.map(node => node.id);
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master_sme_review_selection', JSON.stringify(selectedRowIds));
     // Navigate to new page
     this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review/sme-review']);
   }
   returnWelcome() {
     this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match/method-match']);
   }
-
+  checkseln (params: any): any {
+    // actions that complete upon creation of the grid
+    // Autosize columns to the screen size
+    params.api.sizeColumnsToFit();
+    let selectedRows
+    let storedRowIds
+    if(this.storage.get(this.productservice.username+'-master_sme_review_selection')) {
+      storedRowIds = this.storage.get(this.productservice.username+'-master_sme_review_selection')
+      selectedRows = JSON.parse(storedRowIds);
+    }
+    params.api.forEachLeafNode( (Node: any) => {
+      if (storedRowIds) {
+        const selectNode = selectedRows.forEach(item => {
+          // Perform operations on each item
+          if(Node.id === item) {
+            Node.setSelected(true);
+          }
+        });
+      }
+    })
+  }
 }

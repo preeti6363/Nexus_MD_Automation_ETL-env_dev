@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 import { AuditTrailService } from '../services/audit-trail.service';
 import {GridReadyEvent} from 'ag-grid-community';
+import { mastermethodmatch, mastermethodmatchseletion } from '../model/body';
 
 @Component({
   selector: 'app-method-match',
@@ -100,13 +101,10 @@ export class MethodMatchComponent implements OnInit {
       Node.setSelected(Node.data.approve_match == 'Y');
     })
   }
-  checkseln (params: GridReadyEvent): any {
+  checkseln (params: any): any {
     // actions that complete upon creation of the grid
     // Autosize columns to the screen size
     params.api.sizeColumnsToFit();
-    params.api.forEachLeafNode( (Node: any) => {
-      Node.setSelected(Node.data.MASTER_GCAS != '');
-    })
   }
 
   getSelectedRows() {
@@ -116,6 +114,22 @@ export class MethodMatchComponent implements OnInit {
     // set selected product data, saving it in the service
     this.SelectedTM = selectedData;
     this.productservice.setMMFrame(this.SelectedTM);
+
+    const selectionMap = new mastermethodmatchseletion();
+    selectedNodes.forEach(obj => {
+      const myMap = new mastermethodmatch();
+      myMap.id=obj.id
+      myMap.sourceLabel= obj.data.source_label_s_field;
+      myMap.existing_method_id=obj.data.existing_method_id;
+      myMap.existing_reportable_parameter=obj.data.existing_reportable_parameter;
+      selectionMap.mastermethodmatch.push(myMap)
+    });
+    console.log('----->');
+    console.log(this.agGrid.api.getRenderedNodes());
+    this.productservice.setMethodMatchSelection(selectionMap)
+
+    const selectedRowIds = selectedNodes.map(node => node.id);
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-method_match_selection', JSON.stringify(selectedRowIds));
     // Navigate to new page
     this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review']);
   }
