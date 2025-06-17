@@ -97,14 +97,35 @@ export class MethodMatchComponent implements OnInit {
     // actions that complete upon creation of the grid
     // Autosize columns to the screen size
     params.api.sizeColumnsToFit();
-    params.api.forEachLeafNode( (Node: any) => {
-      Node.setSelected(Node.data.approve_match == 'Y');
-    })
+    if(this.storage.get(this.productservice.username+'-method_match_selection')==null){
+      params.api.forEachLeafNode((Node: any) => {
+        Node.setSelected(Node.data.approve_match == 'Y');
+      })
+    }
   }
   checkseln (params: any): any {
     // actions that complete upon creation of the grid
     // Autosize columns to the screen size
     params.api.sizeColumnsToFit();
+    let selectedRows
+    let storedRowIds
+    let selectedRowsData
+    if(this.storage.get(this.productservice.username+'-method_match_selection')) {
+      storedRowIds = this.storage.get(this.productservice.username+'-method_match_selection')
+      selectedRows = JSON.parse(storedRowIds);
+      selectedRowsData=this.productservice.getMethodMatchSelection()
+    }
+    params.api.forEachLeafNode( (Node: any) => {
+      if (storedRowIds) {
+        selectedRowsData.mastermethodmatch.forEach(item1 => { if(Node.id == item1.id) {
+          Node.setDataValue('source_label_s_field',item1.sourceLabel)
+          Node.setDataValue('existing_method_id',item1.existing_method_id)
+          Node.setDataValue('existing_reportable_parameter',item1.existing_reportable_parameter)
+          Node.setSelected(true);
+        }
+        })
+      }
+    })
   }
 
   getSelectedRows() {
@@ -124,7 +145,6 @@ export class MethodMatchComponent implements OnInit {
       myMap.existing_reportable_parameter=obj.data.existing_reportable_parameter;
       selectionMap.mastermethodmatch.push(myMap)
     });
-    console.log('----->');
     console.log(this.agGrid.api.getRenderedNodes());
     this.productservice.setMethodMatchSelection(selectionMap)
 

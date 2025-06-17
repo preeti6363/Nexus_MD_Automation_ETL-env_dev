@@ -11,7 +11,7 @@ import {
   FpGCAS,
   prodDetails,
   previousRuns,
-  fpc, material, mastermethodmatch, mastermethodmatchseletion
+  fpc, material, mastermethodmatch, mastermethodmatchseletion, smereviewseletion
 } from '../model/body';
 import { selectedTestMethods, rawiProduct, selectedMM, modelAssignFrame, reviewFrame, login, masterFrame } from '../model/body';
 import { mastermatch, masterReview } from '../model/body';
@@ -37,6 +37,7 @@ export class ProductService {
   masterReview: any = [];
   masterMethodMatchSelection: any = [];
   methodMatchSelection: any = [];
+  smeReviewSelection: any = [];
   // http options used for making API calls
   private httpOptions: any;
   // the actual JWT token
@@ -337,5 +338,16 @@ export class ProductService {
   }
   setMethodMatchSelection(body: mastermethodmatchseletion){
     this.methodMatchSelection = body;
+  }
+  getSmeReviewSelection(){
+    return this.smeReviewSelection;
+  }
+  setSmeReviewSelection(body: smereviewseletion){
+    this.smeReviewSelection = body;
+  }
+  resetSelections(){
+    this.masterMethodMatchSelection=null;
+    this.methodMatchSelection=null;
+    this.smeReviewSelection=null;
   }
 }
