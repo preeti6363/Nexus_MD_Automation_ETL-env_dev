@@ -120,6 +120,18 @@ export class mastermethodmatch{
   existing_method_id: String;
   existing_reportable_parameter: String;
 }
+export class smereviewseletion{
+  smereview: any =[];
+}
+export class smereview{
+  id: string;
+  sourceLabel: String;
+  testMethodID: String;
+  testMethodDesc: String;
+  parameterConsumableInstrument: String;
+  refKey: String;
+  refsys: String;
+}
 export class masterReview{
     //masterReview: any = [];
     match_store : any = [];

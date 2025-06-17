@@ -4,6 +4,7 @@ import { AgGridAngular } from 'ag-grid-angular';
 import { Router } from '@angular/router';
 import { AuditTrailService } from '../services/audit-trail.service';
 import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
+import {mastermethodmatch, mastermethodmatchseletion, smereview, smereviewseletion} from '../model/body';
 
 @Component({
   selector: 'app-sme-review',
@@ -22,7 +23,7 @@ export class SmeReviewComponent implements OnInit {
 
   constructor(private productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService) { }
   columnDefs = [
-    { field: '', headerName: '', checkboxSelection: true, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true},
+    { field: '', headerName: '', checkboxSelection: true, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true, cellRenderer: this.checkseln.bind(this)},
     { field: 'JoinKey', sortable: true, filter: true,  headerName: 'Part GCAS', resizable: true, suppressSizeToFit: false},
     { field: 'PART_TYPE', sortable: true, filter: true,  headerName: 'Part Type', resizable: true, suppressSizeToFit: false},
     { field: 'source_label_s_field', sortable: true, filter: true,  headerName: 'Source Label(s)', resizable: true, suppressSizeToFit: false, editable: true,
@@ -98,6 +99,28 @@ export class SmeReviewComponent implements OnInit {
         params.getRowNode(row.id).selectThisNode(true);
       });
 
+    let selectedRows
+    let storedRowIds
+    let selectedRowsData
+    if(this.storage.get(this.productservice.username+'-sme_review_selection')) {
+      storedRowIds = this.storage.get(this.productservice.username+'-sme_review_selection')
+      selectedRows = JSON.parse(storedRowIds);
+      selectedRowsData=this.productservice.getSmeReviewSelection()
+    }
+    params.api.forEachLeafNode( (Node: any) => {
+      if (storedRowIds) {
+        selectedRowsData.smereview.forEach(item1 => { if(Node.id == item1.id) {
+          Node.setDataValue('source_label_s_field',item1.sourceLabel)
+          Node.setDataValue('testMethodID',item1.testMethodID)
+          Node.setDataValue('testMethodDesc',item1.testMethodDesc)
+          Node.setDataValue('parameterConsumableInstrument',item1.parameterConsumableInstrument)
+          Node.setDataValue('refKey',item1.refKey)
+          Node.setDataValue('refsys',item1.refsys)
+          Node.setSelected(true);
+        }
+        })
+      }
+    })
   }
 
   onGridReady(params: { api: { sizeColumnsToFit: () => void; }; }) {
@@ -113,8 +136,23 @@ export class SmeReviewComponent implements OnInit {
     // const selectedData = selectedNodes;
     // set selected product data, saving it in the service
     this.SelectedRev = selectedData;
-
     this.productservice.setReviewFrame(this.SelectedRev);
+    const selectionMap = new smereviewseletion();
+    selectedNodes.forEach(obj => {
+      const myMap = new smereview();
+      myMap.id=obj.id
+      myMap.sourceLabel= obj.data.source_label_s_field;
+      myMap.testMethodID=obj.data.TestMethodID;
+      myMap.testMethodDesc=obj.data.TestMethodDesc;
+      myMap.parameterConsumableInstrument=obj.data.Parameter_Consumable_Instrument;
+      myMap.refKey=obj.data.RefKey;
+      myMap.refsys=obj.data.Refsys;
+      selectionMap.smereview.push(myMap)
+    });
+    this.productservice.setSmeReviewSelection(selectionMap)
+
+    const selectedRowIds = selectedNodes.map(node => node.id);
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-sme_review_selection', JSON.stringify(selectedRowIds));
     // Navigate to new page
     this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review/sme-review/model-assign']);
   }

@@ -94,6 +94,7 @@ export class ProductComponent implements OnInit {
     this.AuditTrailService.clearStorageKey(this.productservice.username+'-master_frame_selection');
     this.AuditTrailService.clearStorageKey(this.productservice.username+'-master_sme_review_selection');
     this.AuditTrailService.clearStorageKey(this.productservice.username+'-method_match_selection');
+    this.productservice.resetSelections();
 
     // set selected product data, saving it in the service
     this.SelectedProd = selectedData;
