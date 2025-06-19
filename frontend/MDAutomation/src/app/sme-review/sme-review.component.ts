@@ -80,12 +80,12 @@ export class SmeReviewComponent implements OnInit {
             this.errMsg = this.res['MethodMatchError'];
             // this.router.navigate(['home/prod-select']);
           }
-                },
-                error => {
-                  this.errMsg = `Error: ${error.error.message}`;
-                  }
+          },
+          error => {
+          this.errMsg = `Error: ${error.error.message}`;
+        }
       )
-              }
+    }
   }
 
   checkseln (params: any): any {
@@ -95,27 +95,16 @@ export class SmeReviewComponent implements OnInit {
     params.api.forEachLeafNode( (Node: any) => {
       Node.setSelected(Node.data.approve_match == 'Y');
     })
-      params.forEachNode((row: { id: any; }, index: any) => {
-        params.getRowNode(row.id).selectThisNode(true);
-      });
-
-    let selectedRows
-    let storedRowIds
-    let selectedRowsData
-    if(this.storage.get(this.productservice.username+'-sme_review_selection')) {
-      storedRowIds = this.storage.get(this.productservice.username+'-sme_review_selection')
-      selectedRows = JSON.parse(storedRowIds);
-      selectedRowsData=this.productservice.getSmeReviewSelection()
-    }
+    let selectedRowsData=this.productservice.getSmeReviewSelection()
     params.api.forEachLeafNode( (Node: any) => {
-      if (storedRowIds) {
+      if (selectedRowsData!=null && selectedRowsData.smereview!=null && selectedRowsData.smereview.length!=0) {
         selectedRowsData.smereview.forEach(item1 => { if(Node.id == item1.id) {
           Node.setDataValue('source_label_s_field',item1.sourceLabel)
-          Node.setDataValue('testMethodID',item1.testMethodID)
-          Node.setDataValue('testMethodDesc',item1.testMethodDesc)
-          Node.setDataValue('parameterConsumableInstrument',item1.parameterConsumableInstrument)
-          Node.setDataValue('refKey',item1.refKey)
-          Node.setDataValue('refsys',item1.refsys)
+          Node.setDataValue('TestMethodID',item1.testMethodID)
+          Node.setDataValue('TestMethodDesc',item1.testMethodDesc)
+          Node.setDataValue('Parameter_Consumable_Instrument',item1.parameterConsumableInstrument)
+          Node.setDataValue('RefKey',item1.refKey)
+          Node.setDataValue('Refsys',item1.refsys)
           Node.setSelected(true);
         }
         })
@@ -151,8 +140,6 @@ export class SmeReviewComponent implements OnInit {
     });
     this.productservice.setSmeReviewSelection(selectionMap)
 
-    const selectedRowIds = selectedNodes.map(node => node.id);
-    this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-sme_review_selection', JSON.stringify(selectedRowIds));
     // Navigate to new page
     this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review/sme-review/model-assign']);
   }
