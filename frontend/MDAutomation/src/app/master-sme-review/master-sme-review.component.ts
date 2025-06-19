@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { AuditTrailService } from '../services/audit-trail.service';
 import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 import {GridReadyEvent} from 'ag-grid-community';
+import {smereview, smereviewseletion} from '../model/body';
 
 @Component({
   selector: 'app-master-sme-review',
@@ -111,8 +112,19 @@ export class MasterSmeReviewComponent implements OnInit {
     // set selected product data, saving it in the service
     this.SelectedRev = selectedData;
     this.productservice.setMasterReview(this.SelectedRev);
-    const selectedRowIds = selectedNodes.map(node => node.id);
-    this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master_sme_review_selection', JSON.stringify(selectedRowIds));
+    const selectionMap = new smereviewseletion();
+    selectedNodes.forEach(obj => {
+      const myMap = new smereview();
+      myMap.id=obj.id
+      myMap.sourceLabel= obj.data.source_label_s_field;
+      myMap.testMethodID=obj.data.TestMethodID;
+      myMap.testMethodDesc=obj.data.TestMethodDesc;
+      myMap.parameterConsumableInstrument=obj.data.Parameter_Consumable_Instrument;
+      myMap.refKey=obj.data.RefKey;
+      myMap.refsys=obj.data.Refsys;
+      selectionMap.smereview.push(myMap)
+    });
+    this.productservice.setMasterSmeReviewSelection(selectionMap)
     // Navigate to new page
     this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review/sme-review']);
   }
@@ -120,24 +132,22 @@ export class MasterSmeReviewComponent implements OnInit {
     this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match/method-match']);
   }
   checkseln (params: any): any {
-    // actions that complete upon creation of the grid
-    // Autosize columns to the screen size
     params.api.sizeColumnsToFit();
-    let selectedRows
-    let storedRowIds
-    if(this.storage.get(this.productservice.username+'-master_sme_review_selection')) {
-      storedRowIds = this.storage.get(this.productservice.username+'-master_sme_review_selection')
-      selectedRows = JSON.parse(storedRowIds);
+    let selectedRowsData=this.productservice.getMasterSmeReviewSelection()
+
+    if (selectedRowsData!=null && selectedRowsData.smereview!=null && selectedRowsData.smereview.length!=0) {
+      params.api.forEachLeafNode( (Node: any) => {
+        selectedRowsData.smereview.forEach(item1 => { if(Node.id == item1.id) {
+          Node.setDataValue('source_label_s_field',item1.sourceLabel)
+          Node.setDataValue('TestMethodID',item1.testMethodID)
+          Node.setDataValue('TestMethodDesc',item1.testMethodDesc)
+          Node.setDataValue('Parameter_Consumable_Instrument',item1.parameterConsumableInstrument)
+          Node.setDataValue('RefKey',item1.refKey)
+          Node.setDataValue('Refsys',item1.refsys)
+          Node.setSelected(true);
+        }
+        })
+      })
     }
-    params.api.forEachLeafNode( (Node: any) => {
-      if (storedRowIds) {
-        const selectNode = selectedRows.forEach(item => {
-          // Perform operations on each item
-          if(Node.id === item) {
-            Node.setSelected(true);
-          }
-        });
-      }
-    })
   }
 }

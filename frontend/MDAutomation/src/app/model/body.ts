@@ -123,6 +123,12 @@ export class mastermethodmatch{
 export class smereviewseletion{
   smereview: any =[];
 }
+export class modelAssignSeletion{
+  modelAssign: any = [];
+}
+export class modelAssign{
+  workItemId: any = [];
+}
 export class smereview{
   id: string;
   sourceLabel: String;

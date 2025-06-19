@@ -4,6 +4,7 @@ import { AgGridAngular } from 'ag-grid-angular';
 import { Router } from '@angular/router';
 import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 import { AuditTrailService } from '../services/audit-trail.service';
+import {modelAssign, modelAssignSeletion, smereview, smereviewseletion} from '../model/body';
 
 @Component({
   selector: 'app-model-assign',
@@ -23,7 +24,8 @@ export class ModelAssignComponent implements OnInit {
 
   constructor(private productservice: ProductService, private router: Router, @Inject(SESSION_STORAGE) private storage: StorageService, private AuditTrailService: AuditTrailService) { }
   columnDefs = [
-    { field: 'WORKITEMID', editable: true , sortable: true, filter: true,  headerName: 'Model ID', resizable: true, suppressSizeToFit: false, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true, checkboxSelection: true,
+    { field: '', headerName: '', checkboxSelection: true, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true, cellRenderer: this.checkseln.bind(this),width: 1},
+    { field: 'WORKITEMID', editable: true , sortable: true, filter: true,  headerName: 'Model ID', resizable: true, suppressSizeToFit: false, headerCheckboxSelectionFilteredOnly: true,
       cellRenderer: function(params:any) {
         return '<span><i class="material-symbols-outlined" style="font-size:16px;text-align: right">edit</i>' + params.value + '</span>'
       }},
@@ -88,11 +90,34 @@ export class ModelAssignComponent implements OnInit {
     // set selected product data, saving it in the service
     this.SelectedTM = selectedData;
     this.productservice.setMAFrame(this.SelectedTM);
+    const selectionMap = new modelAssignSeletion();
+    selectedNodes.forEach(obj => {
+      const myMap = new modelAssign();
+      myMap.workItemId= obj.data.WORKITEMID;
+      selectionMap.modelAssign.push(myMap)
+    });
+    this.productservice.setModelAssignSelection(selectionMap)
     // Navigate to new page
     this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review/sme-review/model-assign/data-load']);
   }
   returnWelcome() {
     this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review/sme-review']);
   }
+  checkseln (params: any): any {
+    // actions that complete upon creation of the grid
+    // Autosize columns to the screen size
+    params.api.sizeColumnsToFit();
 
+    let selectedRowsData=this.productservice.getModelAssignSelection()
+    if (selectedRowsData && selectedRowsData.modelAssign!=null && selectedRowsData.modelAssign.length!=0) {
+      params.api.forEachLeafNode((Node: any) => {
+        selectedRowsData.modelAssign.forEach(item1 => {
+          if (Node.id == item1.id) {
+            Node.setDataValue('WORKITEMID', item1.workItemId)
+            Node.setSelected(true);
+          }
+        })
+      })
+    }
+  }
 }

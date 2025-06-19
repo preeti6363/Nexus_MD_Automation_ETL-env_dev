@@ -108,8 +108,6 @@ export class MasterMethodMatchComponent implements OnInit {
     });
     console.log(selectionMap)
     this.productservice.setMasterMethodMatchSelection(selectionMap)
-    const selectedRowIds = selectedNodes.map(node => node.id);
-    this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master_method_match_selection', JSON.stringify(selectedRowIds));
     // Navigate to new page
     this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match/method-match']);
   }
@@ -120,17 +118,10 @@ export class MasterMethodMatchComponent implements OnInit {
     // actions that complete upon creation of the grid
     // Autosize columns to the screen size
     params.api.sizeColumnsToFit();
-    let selectedRows
-    let storedRowIds
-    let selectedRowsData
-    if(this.storage.get(this.productservice.username+'-master_method_match_selection')) {
-      storedRowIds = this.storage.get(this.productservice.username+'-master_method_match_selection')
-      selectedRows = JSON.parse(storedRowIds);
-      selectedRowsData=this.productservice.getMasterMethodMatchSelection()
-      console.log(selectedRowsData)
-    }
+    let selectedRowsData=this.productservice.getMasterMethodMatchSelection()
+
     params.api.forEachLeafNode( (Node: any) => {
-      if (storedRowIds) {
+      if (selectedRowsData!=null && selectedRowsData.mastermethodmatch!=null && selectedRowsData.mastermethodmatch.length!=0){//(storedRowIds) {
         selectedRowsData.mastermethodmatch.forEach(item1 => { if(Node.id == item1.id) {
           Node.setDataValue('source_label_s_field',item1.sourceLabel)
           Node.setDataValue('existing_method_id',item1.existing_method_id)

@@ -109,23 +109,20 @@ export class MethodMatchComponent implements OnInit {
     params.api.sizeColumnsToFit();
     let selectedRows
     let storedRowIds
-    let selectedRowsData
-    if(this.storage.get(this.productservice.username+'-method_match_selection')) {
-      storedRowIds = this.storage.get(this.productservice.username+'-method_match_selection')
-      selectedRows = JSON.parse(storedRowIds);
-      selectedRowsData=this.productservice.getMethodMatchSelection()
-    }
-    params.api.forEachLeafNode( (Node: any) => {
-      if (storedRowIds) {
-        selectedRowsData.mastermethodmatch.forEach(item1 => { if(Node.id == item1.id) {
-          Node.setDataValue('source_label_s_field',item1.sourceLabel)
-          Node.setDataValue('existing_method_id',item1.existing_method_id)
-          Node.setDataValue('existing_reportable_parameter',item1.existing_reportable_parameter)
-          Node.setSelected(true);
-        }
+    let selectedRowsData=this.productservice.getMethodMatchSelection()
+
+    if (selectedRowsData && selectedRowsData.mastermethodmatch!=null && selectedRowsData.mastermethodmatch.length!=0) {
+      params.api.forEachLeafNode((Node: any) => {
+        selectedRowsData.mastermethodmatch.forEach(item1 => {
+          if (Node.id == item1.id) {
+            Node.setDataValue('source_label_s_field', item1.sourceLabel)
+            Node.setDataValue('existing_method_id', item1.existing_method_id)
+            Node.setDataValue('existing_reportable_parameter', item1.existing_reportable_parameter)
+            Node.setSelected(true);
+          }
         })
-      }
-    })
+      })
+    }
   }
 
   getSelectedRows() {
@@ -148,8 +145,8 @@ export class MethodMatchComponent implements OnInit {
     console.log(this.agGrid.api.getRenderedNodes());
     this.productservice.setMethodMatchSelection(selectionMap)
 
-    const selectedRowIds = selectedNodes.map(node => node.id);
-    this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-method_match_selection', JSON.stringify(selectedRowIds));
+    //const selectedRowIds = selectedNodes.map(node => node.id);
+    //this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-method_match_selection', JSON.stringify(selectedRowIds));
     // Navigate to new page
     this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review']);
   }
