@@ -31,6 +31,7 @@ export class MasterMethodMatchComponent implements OnInit {
       }},
     { field: 'incoming_method_id', sortable: true, filter: true,  headerName: 'ENOV Method ID', resizable: true, suppressSizeToFit: true, minWidth:100, width: 380},
     { field: 'incoming_reportable_parameter', sortable: true, filter: true,  headerName: 'ENOV Reportable Parameter', resizable: true, suppressSizeToFit: true, minWidth:100, width: 200},
+    { field: 'enovia_tm_specifics', sortable: true, filter: true,  headerName: 'Enovia TM Specifies', resizable: true, suppressSizeToFit: true, minWidth:70, width: 200},
     { field: 'existing_method_id', sortable: true, filter: true,  headerName: 'NEXUS Method ID', resizable: true, suppressSizeToFit: true, editable: true, minWidth:100, width: 310,
       cellRenderer: function(params:any) {
         return '<span><i class="material-symbols-outlined" style="font-size:16px;text-align: right">edit</i>' + params.value + '</span>'
@@ -39,7 +40,10 @@ export class MasterMethodMatchComponent implements OnInit {
       cellRenderer: function(params:any) {
         return '<span><i class="material-symbols-outlined" style="font-size:16px;text-align: right">edit</i>' + params.value + '</span>'
       }},
-    // { field: 'method_gcas', sortable: true, filter: true,  headerName: 'Method GCAS', resizable: true, suppressSizeToFit: true},
+    { field: 'nexus_parameter_list_id', sortable: true, filter: true,  headerName: 'Nexus Parameter List ID', resizable: true, suppressSizeToFit: true, editable: true, minWidth:70, width: 200,
+      cellRenderer: function(params:any) {
+        return '<span><i class="material-symbols-outlined" style="font-size:16px;text-align: right">edit</i>' + params.value + '</span>'
+      }}
   ];
 
   ngOnInit(): void {
