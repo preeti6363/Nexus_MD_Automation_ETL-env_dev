@@ -72,6 +72,7 @@ export class MethodMatchComponent implements OnInit {
     this.body.tm_frame=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_frame');
     this.body.master_match=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-master_match');
     this.body.tm_match_keys=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_match_keys');
+    this.body.new_arr_mastermatching=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-new_arr_mastermatching');
 
     this.productservice.postMethodMatch(this.body)
       .subscribe(
