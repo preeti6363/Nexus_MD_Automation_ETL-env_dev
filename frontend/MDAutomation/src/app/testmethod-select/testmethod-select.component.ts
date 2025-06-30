@@ -96,6 +96,8 @@ export class TestmethodSelectComponent implements OnInit {
     // set selected product data, saving it in the service
     this.SelectedTM = selectedData;
     this.productservice.setTMFrame(this.SelectedTM);
+    const selectedRowIds = selectedNodes.map(node => node.id);
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-test_method_selection', JSON.stringify(selectedRowIds));
     // Navigate to new page
     this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match']);
   }
@@ -105,20 +107,27 @@ export class TestmethodSelectComponent implements OnInit {
   }
 
   checkseln (params: any): any {
-    if(this.isAlreadyLoaded){
-      return;
-    }
     // actions that complete upon creation of the grid
     // Autosize columns to the screen size
     params.api.sizeColumnsToFit();
+    let selectedRows
+    let storedRowIds
+    if(this.storage.get(this.productservice.username+'-test_method_selection')) {
+      storedRowIds = this.storage.get(this.productservice.username+'-test_method_selection')
+      selectedRows = JSON.parse(storedRowIds);
+    }
     params.api.forEachLeafNode( (Node: any) => {
+      if (storedRowIds) {
+        const selectNode = selectedRows.forEach(item => {
+          // Perform operations on each item
+          if(Node.id === item) {
+            Node.setSelected(true);
+          }
+        });
+      } else {
       Node.setSelected(Node.data.MASTER_GCAS != '');
+      }
     })
-      // params.forEachNode((row: { id: any; }, index: any) => {
-      //   params.getRowNode(row.id).selectThisNode(true);
-      // });
-
-    this.isAlreadyLoaded=true;
   }
 }
 

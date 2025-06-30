@@ -90,6 +90,11 @@ export class ProductComponent implements OnInit {
       this.errorMsg = 'Please select Formulation Part with Finished Product Part Type!!!';
       return;
     }
+    this.AuditTrailService.clearStorageKey(this.productservice.username+'-test_method_selection');
+    this.AuditTrailService.clearStorageKey(this.productservice.username+'-master_frame_selection');
+    this.AuditTrailService.clearStorageKey(this.productservice.username+'-master_sme_review_selection');
+    this.AuditTrailService.clearStorageKey(this.productservice.username+'-method_match_selection');
+    this.productservice.resetSelections();
 
     // set selected product data, saving it in the service
     this.SelectedProd = selectedData;

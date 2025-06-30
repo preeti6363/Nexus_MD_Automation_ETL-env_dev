@@ -111,7 +111,33 @@ export class mastermatch{
     product_load: any =[];
     product_api_call: any=[];
 }
-
+export class mastermethodmatchseletion{
+  mastermethodmatch: any =[];
+}
+export class mastermethodmatch{
+  id: string;
+  sourceLabel: String;
+  existing_method_id: String;
+  existing_reportable_parameter: String;
+}
+export class smereviewseletion{
+  smereview: any =[];
+}
+export class modelAssignSeletion{
+  modelAssign: any = [];
+}
+export class modelAssign{
+  workItemId: any = [];
+}
+export class smereview{
+  id: string;
+  sourceLabel: String;
+  testMethodID: String;
+  testMethodDesc: String;
+  parameterConsumableInstrument: String;
+  refKey: String;
+  refsys: String;
+}
 export class masterReview{
     //masterReview: any = [];
     match_store : any = [];

@@ -4,7 +4,8 @@ import { AgGridAngular } from 'ag-grid-angular';
 import { Router } from '@angular/router';
 import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 import { AuditTrailService } from '../services/audit-trail.service';
-import { GridReadyEvent} from 'ag-grid-community';
+import {GridReadyEvent} from 'ag-grid-community';
+import { mastermethodmatch, mastermethodmatchseletion } from '../model/body';
 
 @Component({
   selector: 'app-method-match',
@@ -35,11 +36,16 @@ export class MethodMatchComponent implements OnInit {
     { field: 'part_description', sortable: true, filter: true,  headerName: 'Part Description', resizable: true, suppressSizeToFit: true, minWidth:100,width:210},
     { field: 'incoming_method_id', sortable: true, filter: true,  headerName: 'ENOV Method ID', resizable: true, suppressSizeToFit: true, minWidth:100,width: 360},
     { field: 'incoming_reportable_parameter', sortable: true, filter: true,  headerName: 'ENOV Reportable Parameter', resizable: true, suppressSizeToFit: true, minWidth:100,width: 230},
+    { field: 'enovia_tm_specifics', sortable: true, filter: true,  headerName: 'Enovia TM Specifies', resizable: true, suppressSizeToFit: true, minWidth:70, width: 200},
     { field: 'existing_method_id', sortable: true, filter: true,  headerName: 'NEXUS Method ID', resizable: true, suppressSizeToFit: true, editable: true, minWidth:100,width: 320,
       cellRenderer: function(params:any) {
         return '<span><i class="material-symbols-outlined" style="font-size:16px;text-align: right">edit</i>' + params.value + '</span>'
       }},
     { field: 'existing_reportable_parameter', sortable: true, filter: true,  headerName: 'NEXUS Reportable Parameter', resizable: true, suppressSizeToFit: true, editable: true, minWidth:100,width: 250,
+      cellRenderer: function(params:any) {
+        return '<span><i class="material-symbols-outlined" style="font-size:16px;text-align: right">edit</i>' + params.value + '</span>'
+      }},
+    { field: 'nexus_parameter_list_id', sortable: true, filter: true,  headerName: 'Nexus Parameter List ID', resizable: true, suppressSizeToFit: true, editable: true, minWidth:70, width: 200,
       cellRenderer: function(params:any) {
         return '<span><i class="material-symbols-outlined" style="font-size:16px;text-align: right">edit</i>' + params.value + '</span>'
       }},
@@ -96,14 +102,32 @@ export class MethodMatchComponent implements OnInit {
     // actions that complete upon creation of the grid
     // Autosize columns to the screen size
     params.api.sizeColumnsToFit();
-    params.api.forEachLeafNode( (Node: any) => {
-      Node.setSelected(Node.data.approve_match == 'Y');
-    })
+    if(this.storage.get(this.productservice.username+'-method_match_selection')==null){
+      params.api.forEachLeafNode((Node: any) => {
+        Node.setSelected(Node.data.approve_match == 'Y');
+      })
+    }
   }
   checkseln (params: any): any {
     // actions that complete upon creation of the grid
     // Autosize columns to the screen size
     params.api.sizeColumnsToFit();
+    let selectedRows
+    let storedRowIds
+    let selectedRowsData=this.productservice.getMethodMatchSelection()
+
+    if (selectedRowsData && selectedRowsData.mastermethodmatch!=null && selectedRowsData.mastermethodmatch.length!=0) {
+      params.api.forEachLeafNode((Node: any) => {
+        selectedRowsData.mastermethodmatch.forEach(item1 => {
+          if (Node.id == item1.id) {
+            Node.setDataValue('source_label_s_field', item1.sourceLabel)
+            Node.setDataValue('existing_method_id', item1.existing_method_id)
+            Node.setDataValue('existing_reportable_parameter', item1.existing_reportable_parameter)
+            Node.setSelected(true);
+          }
+        })
+      })
+    }
   }
 
   getSelectedRows() {
@@ -113,6 +137,21 @@ export class MethodMatchComponent implements OnInit {
     // set selected product data, saving it in the service
     this.SelectedTM = selectedData;
     this.productservice.setMMFrame(this.SelectedTM);
+
+    const selectionMap = new mastermethodmatchseletion();
+    selectedNodes.forEach(obj => {
+      const myMap = new mastermethodmatch();
+      myMap.id=obj.id
+      myMap.sourceLabel= obj.data.source_label_s_field;
+      myMap.existing_method_id=obj.data.existing_method_id;
+      myMap.existing_reportable_parameter=obj.data.existing_reportable_parameter;
+      selectionMap.mastermethodmatch.push(myMap)
+    });
+    console.log(this.agGrid.api.getRenderedNodes());
+    this.productservice.setMethodMatchSelection(selectionMap)
+
+    //const selectedRowIds = selectedNodes.map(node => node.id);
+    //this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-method_match_selection', JSON.stringify(selectedRowIds));
     // Navigate to new page
     this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review']);
   }
