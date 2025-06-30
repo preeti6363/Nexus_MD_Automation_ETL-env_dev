@@ -76,9 +76,8 @@ class Matching_Engine:
         # Patrick Bray    12/23        Created   None
         #---------------------------------------------------------------------------
         # Drop fields not needed for matching and drop duplicates
-        tm_frame_trim = self.prepare_df_for_matching(tm_frame, ['tm_gcas','GeneratedTMID','SuggestedParameter','isVendorMethod','isInternalMethod','MicroMethod','JoinKey','frame','PART_TYPE','PART_DESC','MASTER_GCAS','MASTER_VERSION'])
+        tm_frame_trim = self.prepare_df_for_matching(tm_frame, ['tm_gcas','GeneratedTMID','SuggestedParameter','isVendorMethod','isInternalMethod','MicroMethod','JoinKey','frame','PART_TYPE','PART_DESC','MASTER_GCAS','MASTER_VERSION', 'JoinIndex'])
         tm_frame_trim = tm_frame_trim.fillna('')
-        
         # split into methods for different matching paths
         tm_frame_gen = tm_frame_trim[tm_frame_trim['frame'] != 'enov']
         tm_frame_pg = tm_frame_trim[tm_frame_trim['frame'] == 'enov']
@@ -97,7 +96,7 @@ class Matching_Engine:
 
         # Merge matches with tm_frame to include all methods, not just the ones that match.  
         # This will allow a user to provide a match for one the tool did not pick up, workitemid will be null on some rows
-        allmethods = pd.merge(tm_match_keys_df[['JoinKey','GeneratedTMID','SuggestedParameter','WORKITEMID']],tm_frame_trim,on = ['GeneratedTMID','SuggestedParameter','JoinKey'],how = 'right')
+        allmethods = pd.merge(tm_match_keys_df[['JoinKey', 'JoinIndex', 'GeneratedTMID','SuggestedParameter','WORKITEMID']],tm_frame_trim,on = ['GeneratedTMID', 'JoinIndex', 'SuggestedParameter','JoinKey'],how = 'right')
         allmethods = allmethods.fillna('')
 
         ###################################################################
@@ -133,14 +132,14 @@ class Matching_Engine:
         split_gen['tempkey'] = split_gen['GeneratedTMID'] + split_gen['SuggestedParameter'] +split_gen['WORKITEMID']
 
         #merge PG Methods
-        pg_approved = df.merge(split_pg[['tm_gcas','GeneratedTMID','SuggestedParameter','JoinKey','isVendorMethod','isInternalMethod','MicroMethod','frame','PART_TYPE','PART_DESC','MASTER_GCAS','MASTER_VERSION']],
+        pg_approved = df.merge(split_pg[['tm_gcas','GeneratedTMID','SuggestedParameter','JoinKey', 'JoinIndex', 'isVendorMethod','isInternalMethod','MicroMethod','frame','PART_TYPE','PART_DESC','MASTER_GCAS','MASTER_VERSION']],
         left_on = ['tm_gcas','incoming_reportable_parameter'],right_on = ['tm_gcas','SuggestedParameter'],how = 'inner')
         pg_approved = pg_approved.fillna('')
         pg_approved['tempkey'] = pg_approved['tm_gcas'] + pg_approved['SuggestedParameter'] +pg_approved['existing_method_id']
 
         #merge generic methods
         #split_gen = split_gen.drop(['tm_gcas'], axis=1)
-        gen_approved = df.merge(split_gen[['GeneratedTMID','SuggestedParameter','JoinKey','isVendorMethod','isInternalMethod','MicroMethod','frame','PART_TYPE','PART_DESC','MASTER_GCAS','MASTER_VERSION']],
+        gen_approved = df.merge(split_gen[['GeneratedTMID','SuggestedParameter','JoinKey', 'JoinIndex', 'isVendorMethod','isInternalMethod','MicroMethod','frame','PART_TYPE','PART_DESC','MASTER_GCAS','MASTER_VERSION']],
         left_on = ['incoming_method_id','incoming_reportable_parameter'],right_on = ['GeneratedTMID','SuggestedParameter'],how = 'inner')
         gen_approved = gen_approved.fillna('')
         gen_approved['tempkey'] = gen_approved['GeneratedTMID'] + gen_approved['SuggestedParameter'] +gen_approved['existing_method_id']
@@ -148,7 +147,7 @@ class Matching_Engine:
         all_approved = pd.concat([gen_approved,pg_approved], ignore_index = True)
 
         all_approved['WORKITEMID'] = all_approved['existing_method_id']
-        all_approved = all_approved.drop_duplicates(['JoinKey','GeneratedTMID','SuggestedParameter','WORKITEMID','existing_reportable_parameter'])
+        all_approved = all_approved.drop_duplicates(['JoinKey', 'JoinIndex', 'GeneratedTMID','SuggestedParameter','WORKITEMID','existing_reportable_parameter'])
         remove_list = all_approved['tempkey']
 
         final_all = pd.concat([split_pg,split_gen], ignore_index = True)
@@ -160,7 +159,7 @@ class Matching_Engine:
         final_match = final_match.sort_values(by=['Approve Match'])
 
         #drop duplicates
-        final_match = final_match.drop_duplicates(['JoinKey','GeneratedTMID','SuggestedParameter','WORKITEMID','existing_reportable_parameter'])
+        final_match = final_match.drop_duplicates(['JoinKey', 'JoinIndex', 'GeneratedTMID','SuggestedParameter','WORKITEMID','existing_reportable_parameter'])
         final_match = final_match.drop(['tempkey'], axis=1)
         final_match = final_match.fillna('')
         #add "Existing Reportable Parameters" for users to choose/modify if an approved param has not already been added
@@ -511,7 +510,7 @@ class Matching_Engine:
         #matches = matches[matches['Approve Match'] == 'Y']
         matches.loc[matches['Approve Match'] == 'Y', 'match_bool'] = 'T'
         matches = matches.drop(['Approve Match'], axis = 1)
-        matches = pd.merge(matches, tm_frame[['GeneratedTMID', 'SuggestedParameter', 'JoinIndex', 'JoinKey','TestMethodID']], how = 'inner', on = ['GeneratedTMID', 'SuggestedParameter','JoinKey'])
+        matches = pd.merge(matches, tm_frame[['GeneratedTMID', 'SuggestedParameter', 'JoinIndex', 'JoinKey','TestMethodID']], how = 'inner', on = ['GeneratedTMID', 'SuggestedParameter','JoinKey', 'JoinIndex'])
         matches = matches.fillna('')
         matches = pd.merge(matches, new_arr, how = 'inner', left_on = ['JoinIndex', 'JoinKey','dataload_id'], right_on = ['index1', 'S_GCAS','dataload_id'])
         matches = matches.fillna('')
@@ -695,7 +694,6 @@ class Matching_Engine:
 
         # _append frames to make new tm_match_keys to be output on the main match choices
         tm_match_keys = pd.concat([tm_match_keys,master_match], ignore_index=True)
-        tm_match_keys = tm_match_keys.drop_duplicates(['Part GCAS','Incoming Method ID','Incoming Reportable Parameter','MASTER_GCAS','MASTER_VERSION','Existing Method ID','Existing Reportable Parameter'])
-
+        tm_match_keys = tm_match_keys.drop_duplicates(['Part GCAS','Incoming Method ID','Incoming Reportable Parameter','MASTER_GCAS','MASTER_VERSION','Existing Method ID','Existing Reportable Parameter', 'JoinIndex'])
         return tm_match_keys
 

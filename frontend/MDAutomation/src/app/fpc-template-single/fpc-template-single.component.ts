@@ -76,7 +76,6 @@ export class FpcTemplateSingleComponent {
   oldFppGcas: any;
   newFppGcas:any;
   category: any;
-  oldFppNexusProductVersion: any;
   selectedCr:any;
   sites:any;
   selectedSite:any;
@@ -97,7 +96,6 @@ export class FpcTemplateSingleComponent {
   isOldFppControlledReleaseError: Array<number>;
   oldFppGcasError: Array<number>;
   categoryError: Array<number>;
-  oldFppNxsVersionError: Array<number>;
   changeRequestError: Array<number>;
   createdByError: Array<number>;
   departmentError: Array<number>;
@@ -212,7 +210,6 @@ export class FpcTemplateSingleComponent {
       is_old_fpp_in_controlled_release: [{value: '', disabled: false}, Validators.required],
       is_new_fpp_in_controlled_release: [{value: '', disabled: false}, Validators.required],
       category: [{value: '', disabled: false}],
-      old_fpp_nexus_product_version: [{value: '', disabled: false}],
       ou: [{value: '', disabled: false}, Validators.required],
       new_fpp_final_status: [{value: '', disabled: false}, Validators.required],
       department: [{value: '', disabled: false}, Validators.required],
@@ -401,7 +398,6 @@ export class FpcTemplateSingleComponent {
                   this.newFppGcas='';
                   this.oldFppGcas='';
                   this.category='';
-                  this.oldFppNexusProductVersion='';
                   this.router.navigate(['/home/fpc/previous-runs']);
                 }
               });
@@ -560,7 +556,6 @@ export class FpcTemplateSingleComponent {
                     this.isNewFppControlledReleaseError = this.fetchData(this.response.errors.null_errors, "is_new_fpp_in_controlled_release", this.isNewFppControlledReleaseError,this.null_errors_arr, "New Controlled");
                     this.isOldFppControlledReleaseError = this.fetchData(this.response.errors.null_errors, "is_old_fpp_in_controlled_release", this.isOldFppControlledReleaseError,this.null_errors_arr, "Old Controlled");
                     this.categoryError = this.fetchData(this.response.errors.null_errors, "category", this.categoryError,this.null_errors_arr,"Category");
-                    this.oldFppNxsVersionError = this.fetchData(this.response.errors.null_errors, "old_fpp_nexus_product_version", this.oldFppNxsVersionError,this.null_errors_arr,"Old FPP Nexus Version");
                     this.changeRequestError = this.fetchData(this.response.errors.null_errors, "change_request", this.changeRequestError,this.null_errors_arr,"Change Request");
                     this.createdByError = this.fetchData(this.response.errors.null_errors, "created_by", this.createdByError,this.null_errors_arr,"Created By");
                     this.departmentError = this.fetchData(this.response.errors.null_errors, "department", this.departmentError,this.null_errors_arr, "Department");
@@ -582,7 +577,6 @@ export class FpcTemplateSingleComponent {
                     this.isNewFppControlledReleaseError = this.fetchData(this.response.errors.length_errors, "is_new_fpp_in_controlled_release", this.isNewFppControlledReleaseError,this.length_errors_arr,"New Controlled");
                     this.isOldFppControlledReleaseError = this.fetchData(this.response.errors.length_errors, "is_old_fpp_in_controlled_release", this.isOldFppControlledReleaseError,this.length_errors_arr, "Old Controlled");
                     this.categoryError = this.fetchData(this.response.errors.length_errors, "category", this.categoryError,this.length_errors_arr,"Category");
-                    this.oldFppNxsVersionError = this.fetchData(this.response.errors.length_errors, "old_fpp_nexus_product_version", this.oldFppNxsVersionError,this.length_errors_arr,"Old FPP Nexus Version");
                     this.changeRequestError = this.fetchData(this.response.errors.length_errors, "change_request", this.changeRequestError,this.length_errors_arr,"Change Request");
                     this.createdByError = this.fetchData(this.response.errors.length_errors, "created_by", this.createdByError,this.length_errors_arr,"Created By");
                     this.departmentError = this.fetchData(this.response.errors.length_errors, "department", this.departmentError,this.length_errors_arr, "Department");
@@ -604,7 +598,6 @@ export class FpcTemplateSingleComponent {
                     this.isNewFppControlledReleaseError = this.fetchData(this.response.errors.membership_errors, "is_new_fpp_in_controlled_release", this.isNewFppControlledReleaseError, this.membership_errors_arr, "New Controlled");
                     this.isOldFppControlledReleaseError = this.fetchData(this.response.errors.membership_errors, "is_old_fpp_in_controlled_release", this.isOldFppControlledReleaseError, this.membership_errors_arr, "Old Controlled");
                     this.categoryError = this.fetchData(this.response.errors.membership_errors, "category", this.categoryError, this.membership_errors_arr,"Category");
-                    this.oldFppNxsVersionError = this.fetchData(this.response.errors.membership_errors, "old_fpp_nexus_product_version", this.oldFppNxsVersionError,this.membership_errors_arr,"Old FPP Nexus Version");
                     this.changeRequestError = this.fetchData(this.response.errors.membership_errors, "change_request", this.changeRequestError, this.membership_errors_arr,"Change Request");
                     this.createdByError = this.fetchData(this.response.errors.membership_errors, "created_by", this.createdByError, this.membership_errors_arr, "Created By");
                     this.departmentError = this.fetchData(this.response.errors.membership_errors, "department", this.departmentError, this.membership_errors_arr, "Department");
@@ -626,7 +619,6 @@ export class FpcTemplateSingleComponent {
                     this.isNewFppControlledReleaseError = this.fetchData(this.response.errors.equality_errors, "is_new_fpp_in_controlled_release", this.isNewFppControlledReleaseError,this.equality_errors_arr, "New Controlled");
                     this.isOldFppControlledReleaseError = this.fetchData(this.response.errors.equality_errors, "is_old_fpp_in_controlled_release", this.isOldFppControlledReleaseError,this.equality_errors_arr, "Old Controlled");
                     this.categoryError = this.fetchData(this.response.errors.equality_errors, "category", this.categoryError,this.equality_errors_arr,"Category");
-                    this.oldFppNxsVersionError = this.fetchData(this.response.errors.equality_errors, "old_fpp_nexus_product_version", this.oldFppNxsVersionError,this.equality_errors_arr,"Old FPP Nexus Version");
                     this.changeRequestError = this.fetchData(this.response.errors.equality_errors, "change_request", this.changeRequestError,this.equality_errors_arr,"Change Request");
                     this.createdByError = this.fetchData(this.response.errors.equality_errors, "created_by", this.createdByError,this.equality_errors_arr,"Created By");
                     this.departmentError = this.fetchData(this.response.errors.equality_errors, "department", this.departmentError,this.equality_errors_arr, "Department");
@@ -648,7 +640,6 @@ export class FpcTemplateSingleComponent {
                     this.isNewFppControlledReleaseError = this.fetchData(this.response.errors.uniqueness_error, "is_new_fpp_in_controlled_release", this.isNewFppControlledReleaseError,this.uniqueness_errors_arr,"New Controlled");
                     this.isOldFppControlledReleaseError = this.fetchData(this.response.errors.uniqueness_error, "is_old_fpp_in_controlled_release", this.isOldFppControlledReleaseError,this.uniqueness_errors_arr,"Old Controlled");
                     this.categoryError = this.fetchData(this.response.errors.uniqueness_error, "category", this.categoryError,this.uniqueness_errors_arr, "Category");
-                    this.oldFppNxsVersionError = this.fetchData(this.response.errors.uniqueness_errors, "old_fpp_nexus_product_version", this.oldFppNxsVersionError,this.uniqueness_errors_arr,"Old FPP Nexus Version");
                     this.changeRequestError = this.fetchData(this.response.errors.uniqueness_error, "change_request", this.changeRequestError,this.uniqueness_errors_arr,"Change Request");
                     this.createdByError = this.fetchData(this.response.errors.uniqueness_error, "created_by", this.createdByError,this.uniqueness_errors_arr,"Created By");
                     this.departmentError = this.fetchData(this.response.errors.uniqueness_error, "department", this.departmentError,this.uniqueness_errors_arr, "Department");
@@ -702,8 +693,6 @@ export class FpcTemplateSingleComponent {
       arr=this.isOldFppControlledReleaseError;
     } else if(column === 'category'){
       arr=this.categoryError;
-    } else if(column='old_fpp_nexus_product_version'){
-      arr=this.oldFppNxsVersionError;
     } else if(column === 'change_request'){
       arr=this.changeRequestError;
     } else if(column === 'created_by'){

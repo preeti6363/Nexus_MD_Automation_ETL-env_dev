@@ -180,7 +180,6 @@ export interface fpc{
   old_fpp_gcas: String;
   old_fpp_revision: String;
   is_old_fpp_in_controlled_release: Boolean;
-  old_fpp_nexus_product_version: String;
   category: String;
   created_by: String;
   ou: String;
@@ -196,7 +195,6 @@ export interface material{
   type_of_work: String;
   spec_version_status: String;
   sampling_plan_version_status: String;
-  source_sites_nexus_version: String;
   is_auto_batch_release: Boolean;
   category: String;
   created_by: String;

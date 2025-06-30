@@ -584,6 +584,18 @@ def mastermatchingapi(request):
         else:
             tm_match_keys['dataload_id'] = DI
             master_match['dataload_id'] = DI
+        # Add nexus_parameter_list_id field
+        matches, match_all = me.populate_matches(tm_match_keys)
+        matches = matches.loc[:, ~matches.columns.duplicated()]
+        master_match = master_match.loc[:, ~master_match.columns.duplicated()]
+        matches = matches.drop_duplicates(subset=['WORKITEMID', 'PARAMID', 'tm_gcas', 'MASTER_GCAS', 'PARAMLISTID', 'VARIANTID']).fillna('')
+        master_match = master_match.merge(
+            matches[['tm_gcas', 'JoinIndex', 'WORKITEMID', 'PARAMID', 'MASTER_GCAS', 'PARAMLISTID']],
+            how='inner',
+            left_on=['Method GCAS', 'JoinIndex', 'Existing Method ID', 'Existing Reportable Parameter', 'MASTER_GCAS'],
+            right_on=['tm_gcas', 'JoinIndex', 'WORKITEMID', 'PARAMID', 'MASTER_GCAS']
+        )
+        master_match.drop(columns=['PARAMID', 'WORKITEMID'], inplace=True)
         tm_match_keys.rename(
             columns={'Part GCAS': 'part_gcas', 'Part Type': 'part_type', 'Part Description': 'part_description',
                      'Incoming Method ID': 'incoming_method_id',
@@ -595,9 +607,14 @@ def mastermatchingapi(request):
                                      'Incoming Reportable Parameter': 'incoming_reportable_parameter',
                                      'Approve Match': 'approve_match', 'Existing Method ID': 'existing_method_id',
                                      'Existing Reportable Parameter': 'existing_reportable_parameter',
-                                     'Method GCAS': 'method_gcas'}, inplace=True)
+                                     'Method GCAS': 'method_gcas', 'PARAMLISTID': 'nexus_parameter_list_id'}, inplace=True)
         # Dataframe in Json format
         # parsing the DataFrame in json format.
+
+        # Add enovia_tm_specifics field
+        master_match = master_match.merge(new_arr[['index1', 'S_TEST_METHOD_SPECIFICS']], how='left', left_on='JoinIndex', right_on='index1')
+        master_match.rename(columns={'S_TEST_METHOD_SPECIFICS': 'enovia_tm_specifics'}, inplace=True)
+
         json_records = master_match.reset_index(drop=True).to_json(orient='records')
         tm_match_keys = tm_match_keys.reset_index(drop=True).to_json(orient='records')
         tm_frame = tm_frame.reset_index(drop=True).to_json(orient='records')

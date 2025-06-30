@@ -96,7 +96,6 @@ export class MaterialTemplateSingleComponent implements OnInit {
   selectedCr:any;
   sites:any;
   selectedSite:any;
-  sourceSitesNexusVersion:any;
   selectedTargetSite:any;
   selectedSiteFpc:any;
   selectedSpecVersionStatus:any;
@@ -119,7 +118,6 @@ export class MaterialTemplateSingleComponent implements OnInit {
   templateDataCreatedError: Array<number>;
   specVersionStatusError: Array<number>;
   sourceSiteError: Array<number>;
-  sourceSitesNexusVersionError: Array<number>;
   targetSiteError: Array<number>;
   samplingPlanVersionStatusError: Array<number>;
   ouError: Array<number>;
@@ -196,7 +194,7 @@ export class MaterialTemplateSingleComponent implements OnInit {
         this.storage.set("copy_material_cr",this.changerequest);
         this.selectedCr = this.changerequest[0];
         this.isCRLoaded=true;
-        this.loading=!(this.isSitesLoaded && this.isCRLoaded);
+        this.loading=!(this.isSitesLoaded&&this.isCRLoaded);
       });
     }
 
@@ -206,14 +204,14 @@ export class MaterialTemplateSingleComponent implements OnInit {
       this.isSitesLoaded=true;
     } else{
       this.loading = true;
-      this.productservice.fetchSitesOptions().subscribe(
-        data => {
-          this.sites = data;
-          this.storage.set("copy_material_sites",this.sites);
-          this.selectedSite = this.sites[0];
-          this.isSitesLoaded=true;
-          this.loading=!(this.isSitesLoaded && this.isCRLoaded);
-        });
+    this.productservice.fetchSitesOptions().subscribe(
+      data => {
+        this.sites = data;
+        this.storage.set("copy_material_sites",this.sites);
+        this.selectedSite = this.sites[0];
+        this.isSitesLoaded=true;
+        this.loading=!(this.isSitesLoaded&&this.isCRLoaded);
+      });
     }
     this.cdr.detectChanges();
   }
@@ -238,7 +236,6 @@ export class MaterialTemplateSingleComponent implements OnInit {
       sampling_plan_version_status: [{value: '', disabled: false}, Validators.required],
       created_by: this.productservice.username,
       source_site: [{value: '', disabled: false}, Validators.required],
-      source_site_nexus_version: [{value: '', disabled: false}, Validators.required],
       target_site: [{value: '', disabled: false}, Validators.required],
       spec_version_status: [{value: '', disabled: false}, Validators.required],
       change_request: [{value: '', disabled: false}, Validators.required]
@@ -384,7 +381,6 @@ export class MaterialTemplateSingleComponent implements OnInit {
                   this.NewTemplate.value.is_auto_batch_release = '';
                   this.NewTemplate.value.ou = '';
                   this.NewTemplate.value.source_site = '';
-                  this.NewTemplate.value.source_site_nexus_version= '';
                   this.NewTemplate.value.target_site = '';
                   this.NewTemplate.value.title='';
                   this.NewTemplate.value.sampling_plan_version_status='';
@@ -395,7 +391,6 @@ export class MaterialTemplateSingleComponent implements OnInit {
                   this.selectedOUOptions='';
                   this.selectedAutoBatchRelease='';
                   this.selectedSite='';
-                  this.sourceSitesNexusVersion='';
                   this.selectedTargetSite='';
                   this.selectedSamplingPlanVersionStatus='';
                   this.selectedCr='';
@@ -429,7 +424,6 @@ export class MaterialTemplateSingleComponent implements OnInit {
     resp=this.checkForParamError(resp,error,"sampling_plan_version_status");
     resp=this.checkForParamError(resp,error,"created_by");
     resp=this.checkForParamError(resp,error,"source_site");
-    resp=this.checkForParamError(resp,error,"source_site_nexus_version");
     resp=this.checkForParamError(resp,error,"department");
     resp=this.checkForParamError(resp,error,"target_site");
     resp=this.checkForParamError(resp,error,"spec_version_status");
@@ -583,7 +577,6 @@ export class MaterialTemplateSingleComponent implements OnInit {
                     this.changeRequestError = this.fetchData(this.response.errors.null_errors, "change_request", this.changeRequestError,this.null_errors_arr,"Change Request");
                     this.specVersionStatusError = this.fetchData(this.response.errors.null_errors, "spec_version_status", this.specVersionStatusError,this.null_errors_arr,"Spec Version Status");
                     this.sourceSiteError = this.fetchData(this.response.errors.null_errors, "source_site", this.sourceSiteError,this.null_errors_arr,"Source Site");
-                    this.sourceSitesNexusVersionError = this.fetchData(this.response.errors.null_errors, "source_site_nexus_version", this.sourceSitesNexusVersionError,this.null_errors_arr,"source_site_nexus_version");
                     this.targetSiteError = this.fetchData(this.response.errors.null_errors, "target_site", this.targetSiteError,this.null_errors_arr,"Target Site");
                     this.samplingPlanVersionStatusError = this.fetchData(this.response.errors.null_errors, "sampling_plan_version_status", this.samplingPlanVersionStatusError,this.null_errors_arr,"Sampling Plan Version Status");
                     this.ouError = this.fetchData(this.response.errors.null_errors, "ou", this.ouError,this.null_errors_arr,"OU");
@@ -608,7 +601,6 @@ export class MaterialTemplateSingleComponent implements OnInit {
                 this.changeRequestError = this.fetchData(this.response.errors.length_errors, "change_request", this.changeRequestError,this.length_errors_arr,"Change REquest");
                 this.specVersionStatusError = this.fetchData(this.response.errors.length_errors, "spec_version_status", this.specVersionStatusError,this.length_errors_arr,"Spec Version Status");
                 this.sourceSiteError = this.fetchData(this.response.errors.length_errors, "source_site", this.sourceSiteError,this.length_errors_arr,"Source Site");
-                this.sourceSitesNexusVersionError = this.fetchData(this.response.errors.length_errors, "source_site_nexus_version", this.sourceSitesNexusVersionError,this.length_errors_arr,"source_site_nexus_version");
                 this.targetSiteError = this.fetchData(this.response.errors.length_errors, "target_site", this.targetSiteError,this.length_errors_arr,"Target Site");
                 this.samplingPlanVersionStatusError = this.fetchData(this.response.errors.length_errors, "sampling_plan_version_status", this.samplingPlanVersionStatusError,this.length_errors_arr,"Sampling Plan Version Status");
                 this.ouError = this.fetchData(this.response.errors.length_errors, "ou", this.ouError,this.length_errors_arr,"OU");
@@ -633,7 +625,6 @@ export class MaterialTemplateSingleComponent implements OnInit {
                 this.changeRequestError = this.fetchData(this.response.errors.membership_errors, "change_request", this.changeRequestError,this.membership_errors_arr,"Change REquest");
                 this.specVersionStatusError = this.fetchData(this.response.errors.membership_errors, "spec_version_status", this.specVersionStatusError,this.membership_errors_arr,"Spec Version Status");
                 this.sourceSiteError = this.fetchData(this.response.errors.membership_errors, "source_site", this.sourceSiteError,this.membership_errors_arr,"Source Site");
-                this.sourceSitesNexusVersionError = this.fetchData(this.response.errors.membership_errors, "source_site_nexus_version", this.sourceSitesNexusVersionError,this.membership_errors_arr,"source_site_nexus_version");
                 this.targetSiteError = this.fetchData(this.response.errors.membership_errors, "target_site", this.targetSiteError,this.membership_errors_arr,"Target Site");
                 this.samplingPlanVersionStatusError = this.fetchData(this.response.errors.membership_errors, "sampling_plan_version_status", this.samplingPlanVersionStatusError,this.membership_errors_arr,"Sampling Plan Version Status");
                 this.ouError = this.fetchData(this.response.errors.membership_errors, "ou", this.ouError,this.membership_errors_arr,"OU");
@@ -658,7 +649,6 @@ export class MaterialTemplateSingleComponent implements OnInit {
                 this.changeRequestError = this.fetchData(this.response.errors.equality_errors, "change_request", this.changeRequestError,this.equality_errors_arr,"Change Request");
                 this.specVersionStatusError = this.fetchData(this.response.errors.equality_errors, "spec_version_status", this.specVersionStatusError,this.equality_errors_arr,"Spec Version Status");
                 this.sourceSiteError = this.fetchData(this.response.errors.equality_errors, "source_site", this.sourceSiteError,this.equality_errors_arr,"Source Site");
-                this.sourceSitesNexusVersionError = this.fetchData(this.response.errors.equality_errors, "source_site_nexus_version", this.sourceSitesNexusVersionError,this.equality_errors_arr,"source_site_nexus_version");
                 this.targetSiteError = this.fetchData(this.response.errors.equality_errors, "target_site", this.targetSiteError,this.equality_errors_arr,"Target Site");
                 this.samplingPlanVersionStatusError = this.fetchData(this.response.errors.equality_errors, "sampling_plan_version_status", this.samplingPlanVersionStatusError,this.equality_errors_arr,"Sampling Plan Version Status");
                 this.ouError = this.fetchData(this.response.errors.equality_errors, "ou", this.ouError,this.equality_errors_arr,"OU");
@@ -683,7 +673,6 @@ export class MaterialTemplateSingleComponent implements OnInit {
                 this.changeRequestError = this.fetchData(this.response.errors.uniqueness_error, "change_request", this.changeRequestError,this.uniqueness_errors_arr,"Change REquest");
                 this.specVersionStatusError = this.fetchData(this.response.errors.uniqueness_error, "spec_version_status", this.specVersionStatusError,this.uniqueness_errors_arr,"Spec Version Status");
                 this.sourceSiteError = this.fetchData(this.response.errors.uniqueness_error, "source_site", this.sourceSiteError,this.uniqueness_errors_arr,"Source Site");
-                this.sourceSitesNexusVersionError = this.fetchData(this.response.errors.uniqueness_error, "source_site_nexus_version", this.sourceSitesNexusVersionError,this.uniqueness_errors_arr,"source_site_nexus_version");
                 this.targetSiteError = this.fetchData(this.response.errors.uniqueness_error, "target_site", this.targetSiteError,this.uniqueness_errors_arr,"Target Site");
                 this.samplingPlanVersionStatusError = this.fetchData(this.response.errors.uniqueness_error, "sampling_plan_version_status", this.samplingPlanVersionStatusError,this.uniqueness_errors_arr,"Sampling Plan Version Status");
                 this.ouError = this.fetchData(this.response.errors.uniqueness_error, "ou", this.ouError,this.uniqueness_errors_arr,"OU");
@@ -732,8 +721,6 @@ export class MaterialTemplateSingleComponent implements OnInit {
       arr=this.enoviaProductRevisionError;
     } else if(column === 'source_site'){
       arr=this.sourceSiteError;
-    } else if(column === 'source_site_nexus_version'){
-      arr=this.sourceSitesNexusVersionError;
     } else if(column === 'target_site'){
       arr=this.targetSiteError;
     } else if(column === 'category'){

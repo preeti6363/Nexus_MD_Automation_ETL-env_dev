@@ -158,5 +158,4 @@ export class MethodMatchComponent implements OnInit {
   returnWelcome() {
     this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match']);
   }
-
 }
