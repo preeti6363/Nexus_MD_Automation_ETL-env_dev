@@ -12,6 +12,7 @@ class InputValidatorCopyMaterial(BaseInputValidator):
     """
     required_columns = [
         'Title', 'Product ID', 'Enovia Product Revision', 'Source Site',
+        'Source Site Nexus Version',
         'Target Site', 'Category', 'Change Request', 'Type of Work',
         'Is Auto Batch Release', 'Spec Version Status',
         'Sampling Plan Version Status', 'OU'
@@ -30,5 +31,5 @@ class InputValidatorCopyMaterial(BaseInputValidator):
     }
     equality_list = {}
     unique_list = ['Product ID']
-    sheet_name = "MDA CopyMaterial"
+    sheet_name = "MD Automation CopyMaterial"
 

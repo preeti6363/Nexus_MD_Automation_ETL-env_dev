@@ -23,6 +23,7 @@ class UseCase01NewFppReplacesOldFpp:
         ,new_fpp_final_status = None
         ,old_fpp_gcas = None
         ,old_fpp_revision = None
+        ,old_fpp_nexus_product_version = None
         ,is_old_fpp_in_controlled_release = None
         ,change_request_id = None
         ,change_request_department = None
@@ -36,6 +37,7 @@ class UseCase01NewFppReplacesOldFpp:
         
         self.new_fpp_revision = new_fpp_revision
         self.old_fpp_revision = old_fpp_revision
+        self.old_fpp_nexus_product_version = old_fpp_nexus_product_version
 
         self.new_fpp_final_status = new_fpp_final_status
         
@@ -112,13 +114,13 @@ class UseCase01NewFppReplacesOldFpp:
 
         # Create New Sampling Plan IDs
         for old_samplingplanid in old_samplingplanid_list:
-            old_sampling_plan_df = self.LV.get_sampling_plans(s_samplingplanid=old_samplingplanid, versionstatus="C")
+            old_sampling_plan_df = self.LV.get_sampling_plans(s_samplingplanid=old_samplingplanid)
             
             # Ensure there is only one sampling plan returned for the site.
             if old_sampling_plan_df.shape[0] != 1:
                 log = self.log
                 log.success = False
-                log.message = f'Did the fine a unique Sampling Records in Version Status "C" for {samplingplanid}.'
+                log.message = f'Did the fine a unique Sampling Records in Version Status ("C" or "P") for {samplingplanid}.'
                 return log
             
             # Get the samplingplanversionid for the current state of the old sampling plan.
@@ -268,7 +270,7 @@ class UseCase01NewFppReplacesOldFpp:
         print(sublog)
         if not sublog.success: return sublog
 
-        sublog = self.verify_productid(self.old_fpp_gcas, self.old_fpp_revision)
+        sublog = self.verify_productid(self.old_fpp_gcas, self.old_fpp_revision, prodversionid=self.old_fpp_nexus_product_version)
         print(sublog)
         if not sublog.success: return sublog
 
@@ -328,11 +330,11 @@ class UseCase01NewFppReplacesOldFpp:
     
         # Get the OLD FPP PRODUCT 
         old_s_productid = self.old_fpp_gcas
-        old_product_df = self.LV.get_products(s_productid=old_s_productid, u_revisionnumber=self.old_fpp_revision, versionstatus='C')
+        old_product_df = self.LV.get_products(s_productid=old_s_productid, s_productversionid=self.old_fpp_nexus_product_version, u_revisionnumber=self.old_fpp_revision)
         if old_product_df.shape[0] != 1:
             log = self.log
             log.success = False
-            log.message = f'Did not find a unique product record during product search for OLD FPP RPODUCT: {old_s_productid}.{self.old_fpp_revision}, versionstatus="C"'
+            log.message = f'Did not find a unique product record during product search for OLD FPP RPODUCT: {old_s_productid}.{self.old_fpp_revision}'
             return log
         old_s_productversionid = old_product_df.iloc[0]['s_productversionid']
         old_product_versionstatus = old_product_df.iloc[0]['versionstatus']
@@ -346,11 +348,11 @@ class UseCase01NewFppReplacesOldFpp:
         # STEP 2: Perform tests to ensure the records are set up as expected prior to creating Sampling Plans and Product Variants.
 
         # Test to ensure the the OLD PRODUCT is in VERSIONSTATUS C
-        if old_product_versionstatus != 'C':
-            log = self.log
-            log.success = False
-            log.message = f'OLD PRODUCT is not in versionstatus of "C". {str(old_s_productid)}.{str(old_product_versionstatus)}'
-            return log
+        # if old_product_versionstatus != 'C':
+        #     log = self.log
+        #     log.success = False
+        #     log.message = f'OLD PRODUCT is not in versionstatus of "C". {str(old_s_productid)}.{str(old_product_versionstatus)}'
+        #     return log
 
         # Test to ensure there are no Product Variants for the New FPP.  Terminate if there are.
         if new_product_variant_df.shape[0] != 0:
@@ -406,7 +408,7 @@ class UseCase01NewFppReplacesOldFpp:
     
         # Get the OLD FPP PRODUCT 
         old_s_productid = self.old_fpp_gcas
-        old_product_df = self.LV.get_products(s_productid=old_s_productid, u_revisionnumber=self.old_fpp_revision)
+        old_product_df = self.LV.get_products(s_productid=old_s_productid, s_productversionid=self.old_fpp_nexus_product_version, u_revisionnumber=self.old_fpp_revision)
         if old_product_df.shape[0] != 1:
             log = self.log
             log.success = False
@@ -422,13 +424,6 @@ class UseCase01NewFppReplacesOldFpp:
         new_product_variant_df = self.LV.get_product_variants(productid=new_s_productid, productversionid=new_s_productversionid)
 
         # STEP 2: Perform tests to ensure the records are set up as expected prior to creating Sampling Plans and Product Variants.
-
-        # Test to ensure the the OLD PRODUCT is in VERSIONSTATUS C
-        if old_product_versionstatus != 'C':
-            log = self.log
-            log.success = False
-            log.message = f'OLD PRODUCT is not in versionstatus of "C". {str(old_s_productid)} .{str(old_product_versionstatus)}'
-            return log
 
         # Test to ensure there are no Product Variants for the New FPP.  Terminate if there are.
         if new_product_variant_df.shape[0] != 0:
@@ -568,6 +563,9 @@ class UseCase01NewFppReplacesOldFpp:
         elif len(self.old_fpp_revision) != 3:
             log.success = False
             log.message = '"old_fpp_revision" must have have 3 characters.  e.g. "001" >> ' + str(self.old_fpp_revision)
+        elif len(self.old_fpp_nexus_product_version) < 1:
+            log.success = False
+            log.message = '"old_fpp_nexus_product_version" is required. e.g. "1" >> ' + str(self.old_fpp_nexus_product_version)
         elif self.is_new_fpp_in_controlled_release not in ['Y','N']:
             log.success = False
             log.message = '"is_new_fpp_in_controlled_release" of "Y" or "N". >> ' + str(self.is_new_fpp_in_controlled_release)
@@ -586,7 +584,7 @@ class UseCase01NewFppReplacesOldFpp:
         print(log)
         return log
 
-    def verify_productid(self, productid, u_revisionnumber):
+    def verify_productid(self, productid, u_revisionnumber, prodversionid=None):
         log = self.log
         log.method_name = self.verify_productid.__name__
 
@@ -595,7 +593,10 @@ class UseCase01NewFppReplacesOldFpp:
             WHERE s_productid = '{productid}'
             AND u_revisionnumber = '{u_revisionnumber}'
             AND versionstatus in ('C','P')
-        """.format(productid=productid)
+            
+        """
+        if prodversionid:
+            sql += f" AND S_PRODUCTVERSIONID = {prodversionid}"
         
         df = self.LV.query_oracle_to_df(sql)
         records = df.shape[0]
