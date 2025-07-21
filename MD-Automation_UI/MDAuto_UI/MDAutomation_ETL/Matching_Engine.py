@@ -232,7 +232,7 @@ class Matching_Engine:
 
         # Present Error if new test method,parameter provided does not exist in db or Save matches to the database (UI save approvals)
         # Makes match frame
-        matches, match_all = self.populate_matches(matches)
+        matches, match_all, error_df = self.populate_matches(matches)
 
         # Attaches new_arr, adds source_label to tm_frame, tags matches
         matches, tm_frame = self.attach_new_arr(matches, tm_frame, new_arr, match_all)
@@ -472,6 +472,7 @@ class Matching_Engine:
         '''
         #matches = matches.astype(str).fillna('')
         #match all does not have workitemversionid, or other nexus fields
+        matches = matches.drop_duplicates(subset=['nexus_parameter_list_id', 'enovia_tm_specifics'])
         match_all = match_all.drop(['WORKITEMID','PARAMID'],axis=1).fillna('')
 
         tm_frame['JoinKey'] = tm_frame['JoinKey'].astype(str)
@@ -495,13 +496,14 @@ class Matching_Engine:
                      how = 'right', on = ['JoinKey','GeneratedTMID','SuggestedParameter']) 
 
         tm_frame = tm_frame.fillna('')
-        tm_frame = pd.merge(matches[['GeneratedTMID','SuggestedParameter','JoinKey','Approve Match']], 
+        tm_frame = pd.merge(matches[['GeneratedTMID','SuggestedParameter','JoinKey','Approve Match', 'nexus_parameter_list_id', 'enovia_tm_specifics']], 
                             tm_frame,
                      how = 'right', on = ['JoinKey','GeneratedTMID','SuggestedParameter']) 
         tm_frame = tm_frame.fillna('')
 
         tm_frame['match_bool'] = ''
         tm_frame.loc[tm_frame['Approve Match'] == 'Y', 'match_bool'] = 'T'
+        tm_frame = tm_frame.drop_duplicates(subset=['nexus_parameter_list_id', 'enovia_tm_specifics'])
         tm_frame = tm_frame.drop(['Approve Match'], axis = 1)
         tm_frame = tm_frame.drop_duplicates()
         tm_frame = tm_frame.drop(['tm_gcas'],axis=1)
@@ -510,9 +512,9 @@ class Matching_Engine:
         #matches = matches[matches['Approve Match'] == 'Y']
         matches.loc[matches['Approve Match'] == 'Y', 'match_bool'] = 'T'
         matches = matches.drop(['Approve Match'], axis = 1)
-        matches = pd.merge(matches, tm_frame[['GeneratedTMID', 'SuggestedParameter', 'JoinIndex', 'JoinKey','TestMethodID']], how = 'inner', on = ['GeneratedTMID', 'SuggestedParameter','JoinKey', 'JoinIndex'])
+        matches = pd.merge(matches, tm_frame[['GeneratedTMID', 'SuggestedParameter', 'JoinIndex', 'JoinKey','TestMethodID', 'nexus_parameter_list_id', 'enovia_tm_specifics']], how = 'left', on = ['GeneratedTMID', 'SuggestedParameter','JoinKey', 'JoinIndex', 'nexus_parameter_list_id', 'enovia_tm_specifics'])
         matches = matches.fillna('')
-        matches = pd.merge(matches, new_arr, how = 'inner', left_on = ['JoinIndex', 'JoinKey','dataload_id'], right_on = ['index1', 'S_GCAS','dataload_id'])
+        matches = pd.merge(matches, new_arr, how = 'left', left_on = ['JoinIndex', 'JoinKey','dataload_id'], right_on = ['index1', 'S_GCAS','dataload_id'])
         matches = matches.fillna('')
         matches = matches.drop(['tm_gcas'],axis=1)
         matches = matches.drop_duplicates().fillna('')
@@ -523,6 +525,7 @@ class Matching_Engine:
         tm_frame.loc[(~(tm_frame['source_label_s_field'].str.lower().str.contains('vendor data', regex = True))), 'isVendorMethod'] = False
         matches.loc[(~(matches['source_label_s_field'].str.lower().str.contains('vendor data', regex = True))), 'isVendorMethod'] = False
 
+        matches['PARAMLISTID'] = matches['nexus_parameter_list_id']
         return matches.fillna(''), tm_frame.fillna('')
 
     def populate_matches(self, match_keys):
@@ -536,10 +539,10 @@ class Matching_Engine:
         match_df = match_keys.copy()
         match_keys = match_keys[match_keys['Approve Match'] == 'Y']
         match_df = match_df[~match_df['temp_key'].isin(match_keys['temp_key'])]
+        match_issue = pd.DataFrame(columns=['Existing Method ID', 'Existing Reportable Parameter'])
         if match_keys.empty:
             match_df = self.return_df_format(match_df)
             match_app = self.return_df_format(match_keys)
-            return match_app, match_df
         else:
             match_keys['T_PRIMARYKEY'] = match_keys['Existing Method ID'] + "','" + match_keys['Existing Reportable Parameter']
     #Change to pull Workitem,ParamID
@@ -562,36 +565,39 @@ class Matching_Engine:
             "(w.workitemid,pi.paramid) IN ((" + wi_id_str + ")) ")
             # Query DB
             sql_df = self.help.sql_query_utility(sql)
-            match_app = pd.merge(match_keys, sql_df, how = 'left', left_on = ['Existing Method ID','Existing Reportable Parameter'], right_on = ['WORKITEMID','PARAMID'])        
+            match_app = pd.merge(match_keys, sql_df, how = 'left', left_on = ['Existing Method ID','Existing Reportable Parameter'], right_on = ['WORKITEMID','PARAMID'])     
             match_app = match_app.drop_duplicates().fillna('')
             match_issue = match_app[(match_app['WORKITEMVERSIONID'] == '')]
+            # Saves the decisions made as part of this load to the match_store for future reference
+            #remove part columns, drop duplicates, rename columns to table
+            print('match found in db')
+            df = match_app.drop(['Part GCAS','Part Description','Part Type','Approve Match','T_PRIMARYKEY'], axis = 1)
+            df = df.drop_duplicates()
+            df.rename(columns={'Incoming Method ID':'incoming_method_id', 'Incoming Reportable Parameter':'incoming_reportable_parameter', 'Existing Method ID':'existing_method_id','Method GCAS':'tm_gcas','Existing Reportable Parameter':'existing_reportable_parameter'},inplace=True)
 
-            if match_issue.empty:
-                # Saves the decisions made as part of this load to the match_store for future reference
-                #remove part columns, drop duplicates, rename columns to table
-                print('match found in db')
-                df = match_app.drop(['Part GCAS','Part Description','Part Type','Approve Match','T_PRIMARYKEY'], axis = 1)
-                df = df.drop_duplicates()
-                df.rename(columns={'Incoming Method ID':'incoming_method_id', 'Incoming Reportable Parameter':'incoming_reportable_parameter', 'Existing Method ID':'existing_method_id','Method GCAS':'tm_gcas','Existing Reportable Parameter':'existing_reportable_parameter'},inplace=True)
-
-                if len(df) > 0:
-                    print('Saving Matches to DB')
-                    # utils.store_data_append(df[['incoming_method_id','incoming_reportable_parameter', 'existing_method_id', 'existing_reportable_parameter', 'tm_gcas']], 'a_trn_method_approved', self.key)
-                    store_data_append(df[['incoming_method_id','incoming_reportable_parameter', 'existing_method_id', 'existing_reportable_parameter', 'tm_gcas']], 'a_trn_method_approved', self.key)
-                    match_df = self.return_df_format(match_df)
-                    match_app = self.return_df_format(match_app)
-                else:
-                    print("All Matches already exist nothing to save")
-                    match_df = self.return_df_format(match_df)
-                    match_app = self.return_df_format(match_app)
+            if len(df) > 0:
+                print('Saving Matches to DB')
+                # utils.store_data_append(df[['incoming_method_id','incoming_reportable_parameter', 'existing_method_id', 'existing_reportable_parameter', 'tm_gcas']], 'a_trn_method_approved', self.key)
+                store_data_append(df[['incoming_method_id','incoming_reportable_parameter', 'existing_method_id', 'existing_reportable_parameter', 'tm_gcas']], 'a_trn_method_approved', self.key)
+                match_df = self.return_df_format(match_df)
+                match_app = self.return_df_format(match_app)
             else:
+                print("All Matches already exist nothing to save")
+                match_df = self.return_df_format(match_df)
+                match_app = self.return_df_format(match_app)
+            if not match_issue.empty:
                 print('! ERROR: The Test Method, Parameter combinations do not exist in MDPS !')
-
                 self.help.excel(match_issue,'ERROR_Match_InvalidMethod')
-                match_df = pd.DataFrame()
-                return 'MatchingError'
-            
-            return match_app, match_df
+        # Build the error response
+        error_list = match_issue[['Existing Method ID', 'Existing Reportable Parameter']].rename(
+            columns={
+                'Existing Method ID': 'existing_method_id',
+                'Existing Reportable Parameter': 'existing_reportable_parameter'
+            }
+        )
+        if 'PARAMLISTID' not in match_app.columns:
+            match_app['PARAMLISTID'] = ''
+        return match_app, match_df, error_list
 
     def process_match_approvals(self, new_matches):
         ''' Not for UI, only used for backend process to read from excel sheet
