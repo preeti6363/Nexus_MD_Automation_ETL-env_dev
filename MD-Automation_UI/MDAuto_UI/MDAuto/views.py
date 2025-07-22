@@ -584,6 +584,18 @@ def mastermatchingapi(request):
         else:
             tm_match_keys['dataload_id'] = DI
             master_match['dataload_id'] = DI
+        # Add nexus_parameter_list_id field
+        matches, match_all, error_df = me.populate_matches(tm_match_keys)
+        matches = matches.loc[:, ~matches.columns.duplicated()]
+        master_match = master_match.loc[:, ~master_match.columns.duplicated()]
+        matches = matches.drop_duplicates(subset=['WORKITEMID', 'PARAMID', 'tm_gcas', 'MASTER_GCAS', 'PARAMLISTID', 'VARIANTID']).fillna('')
+        master_match = master_match.merge(
+            matches[['tm_gcas', 'JoinIndex', 'WORKITEMID', 'PARAMID', 'MASTER_GCAS', 'PARAMLISTID']],
+            how='left',
+            left_on=['Method GCAS', 'JoinIndex', 'Existing Method ID', 'Existing Reportable Parameter', 'MASTER_GCAS'],
+            right_on=['tm_gcas', 'JoinIndex', 'WORKITEMID', 'PARAMID', 'MASTER_GCAS']
+        )
+        master_match.drop(columns=['PARAMID', 'WORKITEMID'], inplace=True)
         tm_match_keys.rename(
             columns={'Part GCAS': 'part_gcas', 'Part Type': 'part_type', 'Part Description': 'part_description',
                      'Incoming Method ID': 'incoming_method_id',
@@ -595,9 +607,14 @@ def mastermatchingapi(request):
                                      'Incoming Reportable Parameter': 'incoming_reportable_parameter',
                                      'Approve Match': 'approve_match', 'Existing Method ID': 'existing_method_id',
                                      'Existing Reportable Parameter': 'existing_reportable_parameter',
-                                     'Method GCAS': 'method_gcas'}, inplace=True)
+                                     'Method GCAS': 'method_gcas', 'PARAMLISTID': 'nexus_parameter_list_id'}, inplace=True)
         # Dataframe in Json format
         # parsing the DataFrame in json format.
+
+        # Add enovia_tm_specifics field
+        master_match = master_match.merge(new_arr[['index1', 'S_TEST_METHOD_SPECIFICS']], how='left', left_on='JoinIndex', right_on='index1')
+        master_match.rename(columns={'S_TEST_METHOD_SPECIFICS': 'enovia_tm_specifics'}, inplace=True)
+
         json_records = master_match.reset_index(drop=True).to_json(orient='records')
         tm_match_keys = tm_match_keys.reset_index(drop=True).to_json(orient='records')
         tm_frame = tm_frame.reset_index(drop=True).to_json(orient='records')
@@ -653,6 +670,23 @@ def matchingapi(request):
                                         'existing_reportable_parameter': 'Existing Reportable Parameter',
                                         'method_gcas': 'Method GCAS'}, inplace=True)
         tm_match_keys = me.master_match_exec(master_match_ui, tm_match_keys)
+        # Add nexus_parameter_list_id field
+        matches, match_all, error_df = me.populate_matches(tm_match_keys)
+        matches = matches.loc[:, ~matches.columns.duplicated()]
+        tm_match_keys = tm_match_keys.loc[:, ~tm_match_keys.columns.duplicated()]
+        matches = matches.drop_duplicates(subset=['JoinIndex', 'WORKITEMID', 'PARAMID', 'tm_gcas', 'MASTER_GCAS', 'PARAMLISTID', 'VARIANTID']).fillna('')
+        matches['JoinIndex'] = pd.to_numeric(matches['JoinIndex'], errors='coerce').astype('float64')
+        tm_match_keys = tm_match_keys.merge(
+            matches[['tm_gcas', 'JoinIndex', 'WORKITEMID', 'PARAMID', 'MASTER_GCAS', 'PARAMLISTID']],
+            how='left',
+            left_on=['Method GCAS', 'JoinIndex', 'Existing Method ID', 'Existing Reportable Parameter', 'MASTER_GCAS'],
+            right_on=['tm_gcas', 'JoinIndex', 'WORKITEMID', 'PARAMID', 'MASTER_GCAS']
+        )
+        tm_match_keys.drop(columns=['PARAMID', 'WORKITEMID'], inplace=True)
+        # Add enovia_tm_specifics field
+        new_arr = pd.DataFrame(result["new_arr_mastermatching"])
+        tm_match_keys = tm_match_keys.merge(new_arr[['index1', 'S_TEST_METHOD_SPECIFICS']], how='left', left_on='JoinIndex', right_on='index1')
+
         tm_match_keys.rename(
             columns={'Part GCAS': 'part_gcas', 'Part Type': 'part_type', 'Part Description': 'part_description',
                      'Incoming Method ID': 'incoming_method_id',
@@ -660,7 +694,14 @@ def matchingapi(request):
                      'Existing Method ID': 'existing_method_id',
                      'Existing Reportable Parameter': 'existing_reportable_parameter', 'Method GCAS': 'method_gcas'},
             inplace=True)
+        for old_column, new_column in (('PARAMLISTID', 'nexus_parameter_list_id'), ('S_TEST_METHOD_SPECIFICS', 'enovia_tm_specifics')):
+            if new_column in tm_match_keys.columns:
+                tm_match_keys.drop(columns=[old_column], inplace=True)
+            else:
+                tm_match_keys.rename(columns={old_column: new_column}, inplace=True)
+
         # parsing the DataFrame in json format.
+        tm_match_keys.reset_index(drop=True, inplace=True)
         json_records = tm_match_keys.reset_index(drop=True).to_json(orient='records')
         master_match_ui = master_match_ui.reset_index(drop=True).to_json(orient='records')
         data = json.loads(json_records)
@@ -689,6 +730,10 @@ def masterReviewapi(request):
         tm_match_keys = pd.DataFrame(result["tm_match_keys"])
         new_arr = pd.DataFrame(result["new_arr_mastermatching"])
         tm_match_keys = tm_match_keys.loc[~(tm_match_keys['approve_match'] == 'Y')]
+        for column in ['JoinIndex_x', 'JoinIndex_y']:
+            if column in tm_match_keys_ui.columns:
+                tm_match_keys_ui['JoinIndex'] = tm_match_keys_ui[column]
+                tm_match_keys_ui.drop(columns=[column], inplace=True)
         tm_match_keys = pd.concat([tm_match_keys, tm_match_keys_ui], ignore_index=True)
         tm_match_keys_ui.rename(
             columns={'part_gcas': 'Part GCAS', 'part_type': 'Part Type', 'part_description': 'Part Description',
@@ -705,11 +750,10 @@ def masterReviewapi(request):
                      'existing_reportable_parameter': 'Existing Reportable Parameter', 'method_gcas': 'Method GCAS'},
             inplace=True)
         DI = tm_frame['dataload_id'].iloc[0]
-        if (me.populate_matches(tm_match_keys_ui) == 'MatchingError'):
-            return JsonResponse(
-                {'MatchingError': '! ERROR: The Test Method, Parameter combinations below do not exist in MDPS !'})
+        matches, match_all, error_df = me.populate_matches(tm_match_keys)
+        if not error_df.empty:
+            return JsonResponse({'MatchingErrorIndexes': error_df.to_dict(orient='records')}, status=400)
         else:
-            matches, match_all = me.populate_matches(tm_match_keys)
             # Attaches new_arr, adds source_label to tm_frame, tags matches
             matches, tm_frame = me.attach_new_arr(matches, tm_frame, new_arr, match_all)
 

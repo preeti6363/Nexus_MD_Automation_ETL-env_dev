@@ -156,8 +156,7 @@ class Specification_Transformation:
         # Name            Date         Reason    Github Commit  
         # Vinith T        Jun-2020    Created    UKN  
         #---------------------------------------------------------------------------   
-        spec_frame_sm = pd.DataFrame(columns=['SpecID', 'SpecDescription', 'RefKey', 'ParameterListID', 'Match', 'VariantID', 'ParameterID', 'ParameterType', 'LimitLabel', 'InSpecRefTypeValue', 'LowOperatorAlert', 'LowRoutineAlert', 'LowOperatorPass', 'LowSpecLimitPass', 'UpOperatorPass', 'UpSpecLimitPass', 'UpOperatorAlert', 'UpRoutineAlert', 'TargetValue', 'SpecType', 'Parent_ReleaseCriteria', 'ProcedureNumber', 'ENOV_DATATYPES', 'JoinKey', 'DataTypes','removeIfDuplicate','source_label_s_field'])
-
+        spec_frame_sm = pd.DataFrame(columns=['SpecID', 'SpecDescription', 'RefKey', 'ParameterListID', 'Match', 'VariantID', 'ParameterID', 'ParameterType', 'LimitLabel', 'InSpecRefTypeValue', 'LowOperatorAlert', 'LowRoutineAlert', 'LowOperatorPass', 'LowSpecLimitPass', 'UpOperatorPass', 'UpSpecLimitPass', 'UpOperatorAlert', 'UpRoutineAlert', 'TargetValue', 'SpecType', 'Parent_ReleaseCriteria', 'ProcedureNumber', 'ENOV_DATATYPES', 'JoinKey', 'DataTypes','removeIfDuplicate','source_label_s_field', 'nexus_parameter_list_id', 'enovia_tm_specifics'])
         spec_frame_sm['SpecID'] =  concat_source_match.apply(lambda x: help.spec_id_mods(x['S_APPLICATION'], x['S_TEST_GROUP'], x['S_GCAS'], x['FP_SITECODE']), axis = 1)
         spec_frame_sm['SpecDescription'] =  concat_source_match.apply(lambda x: help.spec_id_mods(x['S_APPLICATION'], x['S_TEST_GROUP'], x['S_GCAS'], x['FP_SITECODE']), axis = 1)#spec_frame['SpecID']
         spec_frame_sm['SpecDescription'] = spec_frame_sm['SpecDescription'].str.replace('_',' ', regex=True)
@@ -198,6 +197,8 @@ class Specification_Transformation:
                                                                                         axis = 1)
         spec_frame_sm['removeIfDuplicate'] = ''
         spec_frame_sm['source_label_s_field'] = concat_source_match['source_label_s_field']
+        spec_frame_sm['nexus_parameter_list_id'] = concat_source_match['nexus_parameter_list_id']
+        spec_frame_sm['enovia_tm_specifics'] = concat_source_match['enovia_tm_specifics']
                                                                                         
         # checks for null limits to create LimitLabel field
         #filtered_spec = spec_frame_sm[(spec_frame_sm['TargetValue'] == '') & (spec_frame_sm['UpSpecLimitPass'] == '') & (spec_frame_sm['LowSpecLimitPass'] == '') & (spec_frame_sm['Units'] == '')] 

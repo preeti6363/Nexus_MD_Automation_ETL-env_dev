@@ -148,7 +148,7 @@ export class ProductService {
   public postMethodMatch(body: matchingFrame){
     const url = environment.apiUrl + 'mdauto/matchingapi/';
     return this.httpClient.post(url, '{"match_store":'+JSON.stringify(body.match_store) +', "tm_frame": '+ JSON.stringify(body.tm_frame)
-    +', "master_match": '+ JSON.stringify(body.master_match)
+    +', "master_match": '+ JSON.stringify(body.master_match) +', "new_arr_mastermatching": '+ JSON.stringify(body.new_arr_mastermatching)
     +', "tm_match_keys":'+JSON.stringify(body.tm_match_keys)+'}');
     //return this.httpClient.post(url, body);
   }
