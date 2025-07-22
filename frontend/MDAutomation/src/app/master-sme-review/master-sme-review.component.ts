@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { AuditTrailService } from '../services/audit-trail.service';
 import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 import {GridReadyEvent} from 'ag-grid-community';
-import {smereview, smereviewseletion} from '../model/body';
+import {masterMatchError, MatchingErrorIndexes, smereview, smereviewseletion} from '../model/body';
 
 @Component({
   selector: 'app-master-sme-review',
@@ -89,13 +89,27 @@ export class MasterSmeReviewComponent implements OnInit {
             this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_frame_masterReview', this.res.tm_frame_masterReview);
             this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-matches', this.res.matches);
             this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_match_keys_ui', this.res.tm_match_keys_ui);
+            this.productservice.setMasterMatchError(new masterMatchError());
           }
                 },
                 error => {
-                  this.errMsg = `Error: ${error.error.message}`;;
+                  this.errMsg = `Error: ${error.error.message}`;
+
+                  //
+                  if(error.error['MatchingErrorIndexes']){
+                    const response=new masterMatchError();
+                    error.error['MatchingErrorIndexes'].forEach(value => {
+                      const errorRow = new MatchingErrorIndexes();
+                      errorRow.existing_method_id= value.existing_method_id;
+                      errorRow.existing_reportable_parameter= value.existing_reportable_parameter;
+                      response.MatchingErrorIndexes.push(errorRow)
+                    })
+
+                    this.productservice.setMasterMatchError(response);
                   }
-      )
-              }
+                }
+              )
+          }
   }
 
   onGridReady(params: { api: { sizeColumnsToFit: () => void; }; }) {

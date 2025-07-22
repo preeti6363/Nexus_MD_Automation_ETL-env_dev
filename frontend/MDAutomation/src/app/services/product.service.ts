@@ -11,7 +11,14 @@ import {
   FpGCAS,
   prodDetails,
   previousRuns,
-  fpc, material, mastermethodmatch, mastermethodmatchseletion, smereviewseletion, modelAssignSeletion
+  fpc,
+  material,
+  mastermethodmatch,
+  mastermethodmatchseletion,
+  smereviewseletion,
+  modelAssignSeletion,
+  masterSmeReviewError,
+  masterMatchError
 } from '../model/body';
 import { selectedTestMethods, rawiProduct, selectedMM, modelAssignFrame, reviewFrame, login, masterFrame } from '../model/body';
 import { mastermatch, masterReview } from '../model/body';
@@ -38,6 +45,8 @@ export class ProductService {
   masterMethodMatchSelection: any = [];
   methodMatchSelection: any = [];
   smeReviewSelection: any = [];
+  masterSmeReviewError: any = [];
+  masterMatchError: any = [];
   masterSmeReviewSelection: any = [];
   modelAssignSelection: any = [];
   // http options used for making API calls
@@ -363,5 +372,17 @@ export class ProductService {
     this.masterMethodMatchSelection=null;
     this.methodMatchSelection=null;
     this.smeReviewSelection=null;
+  }
+  setMasterSmeReviewError(body: masterSmeReviewError){
+    this.masterSmeReviewError = body
+  }
+  getMasterSmeReviewError(){
+    return this.masterSmeReviewError;
+  }
+  setMasterMatchError(body: masterMatchError){
+    this.masterMatchError = body
+  }
+  getMasterMatchError(){
+    return this.masterMatchError;
   }
 }
