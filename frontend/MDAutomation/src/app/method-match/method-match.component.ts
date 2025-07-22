@@ -69,19 +69,7 @@ export class MethodMatchComponent implements OnInit {
     }
     else if((this.storage.get(this.productservice.username)) && ('match_store' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===false)){
       this.res = this.productservice.getMMFrame();
-      this.modifiedResp=this.storage.get(this.productservice.username)['match_store'];
-      for (var _i = 0, products_1 = this.res; _i < products_1.length; _i++) {
-        products_1[_i]['isValid']=true
-        for (var _j = 0, errArr = this.savedErrResp.MatchingErrorIndexes; _j < errArr.length; _j++) {
-          if(errArr[_j].existing_method_id ===products_1[_i].existing_method_id &&
-            errArr[_j].existing_reportable_parameter === products_1[_i].existing_reportable_parameter){
-            products_1[_i]['isValid']=false;
-            this.modifiedResp[_i]=products_1[_i]
-            break;
-          }
-        }
-        this.modifiedResp[_i]=products_1[_i];
-      }
+      this.modifiedResp=this.getModifiedData(this.res)
     }
     else if((this.storage.get(this.productservice.username)) && ('match_store' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===true)){
       this.res = this.AuditTrailService.AuditValues;
@@ -110,22 +98,7 @@ export class MethodMatchComponent implements OnInit {
             this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master_store', this.res.master_store);
             this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-match_store', this.res.match_store);
             this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master_match_ui', this.res.master_match_ui);
-            this.modifiedResp=this.res.match_store;
-
-            for (var _i = 0, products_1 = this.modifiedResp; _i < products_1.length; _i++) {
-              products_1[_i]['isValid']=true
-              if(this.savedErrResp !=undefined && this.savedErrResp.MatchingErrorIndexes!=undefined && this.savedErrResp.MatchingErrorIndexes.length!=0) {
-                for (var _j = 0, errArr = this.savedErrResp.MatchingErrorIndexes; _j < errArr.length; _j++) {
-                  if (errArr[_j].existing_method_id === products_1[_i].existing_method_id &&
-                    errArr[_j].existing_reportable_parameter === products_1[_i].existing_reportable_parameter) {
-                    products_1[_i]['isValid'] = false;
-                    this.modifiedResp[_i] = products_1[_i]
-                    break;
-                  }
-                }
-              }
-              this.modifiedResp[_i]=products_1[_i];
-            }
+            this.modifiedResp=this.getModifiedData(this.res.match_store);
           }
 
                 },
@@ -135,6 +108,24 @@ export class MethodMatchComponent implements OnInit {
                 }        )
               }
 
+  }
+  getModifiedData(resp:any):any{
+    let response : any = [];
+    for (var _i = 0, products_1 = resp; _i < products_1.length; _i++) {
+      products_1[_i]['isValid']=true
+      if(this.savedErrResp !=undefined && this.savedErrResp.MatchingErrorIndexes!=undefined && this.savedErrResp.MatchingErrorIndexes.length!=0) {
+        for (var _j = 0, errArr = this.savedErrResp.MatchingErrorIndexes; _j < errArr.length; _j++) {
+          if (errArr[_j].existing_method_id === products_1[_i].existing_method_id &&
+            errArr[_j].existing_reportable_parameter === products_1[_i].existing_reportable_parameter) {
+            products_1[_i]['isValid'] = false;
+            response[_i] = products_1[_i]
+            break;
+          }
+        }
+      }
+      response[_i]=products_1[_i];
+    }
+    return response;
   }
   onGridReady = (params: any) => {
     // actions that complete upon creation of the grid
