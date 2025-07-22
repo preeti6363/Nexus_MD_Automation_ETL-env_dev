@@ -21,3 +21,11 @@ tooltip{
   --mdc-plain-tooltip-supporting-text-line-height: 16px;
   --mdc-plain-tooltip-supporting-text-weight: 400;
 }
+.row-fail {
+  font-weight: bold;
+  background-color: #aa2e25 !important;
+}
+
+.row-pass {
+  background-color: undefined !important;
+}

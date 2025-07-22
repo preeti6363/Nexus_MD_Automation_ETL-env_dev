@@ -7,6 +7,7 @@ import { AgGridAngular } from 'ag-grid-angular';
 import { Routes, RouterModule, Router } from '@angular/router';
 import { AuditTrailService } from '../services/audit-trail.service';
 import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
+import {RowSelectedEvent} from 'ag-grid-community';
 
 @Component({
   selector: 'app-testmethod-select',
@@ -76,7 +77,7 @@ export class TestmethodSelectComponent implements OnInit {
         data => {
           this.res = data;
           this.AuditTrailService.storeOnLocalStorage(this.productservice.username,this.res);
-          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-test-method', this.res.testmethods);
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-test-method', this.res.testMethods);
           this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_frame_testmethod', this.res.tm_frame_testmethod);
                 },
       )
@@ -105,7 +106,17 @@ export class TestmethodSelectComponent implements OnInit {
   returnWelcome() {
     this.router.navigate(['home/enovia/prod-select/prod/master-frame']);
   }
-
+  onRowSelected(event) {
+    console.log("row " + event.node.data + " selected = " + event.node.selected);
+    const selectedNodes = this.agGrid.api.getSelectedNodes();
+    const selectedData = selectedNodes.map(node => node.data );
+    // set selected product data, saving it in the service
+    this.SelectedTM = selectedData;
+    this.productservice.setTMFrame(this.SelectedTM);
+    const selectedRowIds = selectedNodes.map(node => node.id);
+    this.AuditTrailService.clearStorageKey(this.productservice.username+'-test_method_selection')
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-test_method_selection', JSON.stringify(selectedRowIds));
+  }
   checkseln (params: any): any {
     // actions that complete upon creation of the grid
     // Autosize columns to the screen size
