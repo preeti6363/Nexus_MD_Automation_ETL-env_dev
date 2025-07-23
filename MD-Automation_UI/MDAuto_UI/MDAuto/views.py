@@ -924,6 +924,10 @@ def transformapi(request):
         new_arr = pd.DataFrame(result["new_arr_mastermatching"])
         prod_frame = pd.DataFrame(result["prod_frame_masterframe"])
         match_frame = pd.DataFrame(result["matches"])
+        for column in ['index1_x', 'index1_y']:
+            if column in match_frame.columns:
+                match_frame['index1'] = match_frame[column]
+                match_frame.drop(columns=[column], inplace=True)
         tm_frame = pd.DataFrame(result["tm_frame_masterReview"])
         if len(match_frame) > 0:
             tm_frame = pd.merge(match_frame[['GeneratedTMID', 'SuggestedParameter', 'JoinKey']],
