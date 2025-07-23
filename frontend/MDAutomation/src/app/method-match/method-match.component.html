@@ -44,7 +44,8 @@
   #agGrid
   style="width: 100%; height: 1000px;"
   class="ag-theme-alpine"
-  [rowData]="res.match_store"
+  [rowData]="modifiedResp"
+  [rowClassRules]="rowOptions"
   [columnDefs]="columnDefs"
   rowSelection="multiple"
   [pagination]="true"

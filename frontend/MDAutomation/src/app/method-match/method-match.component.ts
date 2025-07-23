@@ -24,7 +24,14 @@ export class MethodMatchComponent implements OnInit {
   errorDefault: any = [];
   isGridAPIReady: any = true;
   components: any;
+  savedErrResp : any = [];
+  modifiedResp : any = [];
   constructor(private productservice: ProductService, private router: Router, @Inject(SESSION_STORAGE) private storage: StorageService, private AuditTrailService: AuditTrailService) { }
+  rowOptions = {
+    // set background colour on every row, this is probably bad, should be using CSS classes
+    "row-fail": (params)=>{return !params.data.isValid;},
+    "row-pass": (params)=>{return params.data.isValid;}
+  }
   columnDefs = [
     { field: 'approve_match', sortable: true, filter: true, headerName: '', resizable: true, suppressSizeToFit: true, cellRenderer: this.checkseln.bind(this), checkboxSelection: true, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true, maxWidth: 50},
     { field: 'source_label_s_field',sortable: true, filter: true,  headerName: 'Source Label(s)', resizable: true, suppressSizeToFit: true, editable: true, headerCheckboxSelection: false, headerCheckboxSelectionFilteredOnly: false, maxWidth: 180,
@@ -36,11 +43,16 @@ export class MethodMatchComponent implements OnInit {
     { field: 'part_description', sortable: true, filter: true,  headerName: 'Part Description', resizable: true, suppressSizeToFit: true, minWidth:100,width:210},
     { field: 'incoming_method_id', sortable: true, filter: true,  headerName: 'ENOV Method ID', resizable: true, suppressSizeToFit: true, minWidth:100,width: 360},
     { field: 'incoming_reportable_parameter', sortable: true, filter: true,  headerName: 'ENOV Reportable Parameter', resizable: true, suppressSizeToFit: true, minWidth:100,width: 230},
+    { field: 'enovia_tm_specifics', sortable: true, filter: true,  headerName: 'Enovia TM Specifies', resizable: true, suppressSizeToFit: true, minWidth:70, width: 200},
     { field: 'existing_method_id', sortable: true, filter: true,  headerName: 'NEXUS Method ID', resizable: true, suppressSizeToFit: true, editable: true, minWidth:100,width: 320,
       cellRenderer: function(params:any) {
         return '<span><i class="material-symbols-outlined" style="font-size:16px;text-align: right">edit</i>' + params.value + '</span>'
       }},
     { field: 'existing_reportable_parameter', sortable: true, filter: true,  headerName: 'NEXUS Reportable Parameter', resizable: true, suppressSizeToFit: true, editable: true, minWidth:100,width: 250,
+      cellRenderer: function(params:any) {
+        return '<span><i class="material-symbols-outlined" style="font-size:16px;text-align: right">edit</i>' + params.value + '</span>'
+      }},
+    { field: 'nexus_parameter_list_id', sortable: true, filter: true,  headerName: 'Nexus Parameter List ID', resizable: true, suppressSizeToFit: true, editable: true, minWidth:70, width: 200,
       cellRenderer: function(params:any) {
         return '<span><i class="material-symbols-outlined" style="font-size:16px;text-align: right">edit</i>' + params.value + '</span>'
       }},
@@ -50,12 +62,26 @@ export class MethodMatchComponent implements OnInit {
       ];
 
   ngOnInit(): void {
+    this.savedErrResp=this.productservice.getMasterMatchError();
     if (!this.productservice.token) {
       this.productservice.logout()
       this.router.navigate(['/'])
     }
     else if((this.storage.get(this.productservice.username)) && ('match_store' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===false)){
-      this.res = this.storage.get(this.productservice.username);
+      this.res = this.productservice.getMMFrame();
+      this.modifiedResp=this.storage.get(this.productservice.username)['match_store'];
+      for (var _i = 0, products_1 = this.res; _i < products_1.length; _i++) {
+        products_1[_i]['isValid']=true
+        for (var _j = 0, errArr = this.savedErrResp.MatchingErrorIndexes; _j < errArr.length; _j++) {
+          if(errArr[_j].existing_method_id ===products_1[_i].existing_method_id &&
+            errArr[_j].existing_reportable_parameter === products_1[_i].existing_reportable_parameter){
+            products_1[_i]['isValid']=false;
+            this.modifiedResp[_i]=products_1[_i]
+            break;
+          }
+        }
+        this.modifiedResp[_i]=products_1[_i];
+      }
     }
     else if((this.storage.get(this.productservice.username)) && ('match_store' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===true)){
       this.res = this.AuditTrailService.AuditValues;
@@ -67,12 +93,12 @@ export class MethodMatchComponent implements OnInit {
     this.body.tm_frame=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_frame');
     this.body.master_match=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-master_match');
     this.body.tm_match_keys=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-tm_match_keys');
+    this.body.new_arr_mastermatching=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-new_arr_mastermatching');
 
     this.productservice.postMethodMatch(this.body)
       .subscribe(
         data => {
           this.res = data;
-
           if (this.res['matchError']){
             this.errorDefault = this.res['matchError'];
 
@@ -82,7 +108,24 @@ export class MethodMatchComponent implements OnInit {
           else {
             this.AuditTrailService.storeOnLocalStorage(this.productservice.username,this.res);
             this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master_store', this.res.master_store);
+            this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-match_store', this.res.match_store);
             this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master_match_ui', this.res.master_match_ui);
+            this.modifiedResp=this.res.match_store;
+
+            for (var _i = 0, products_1 = this.modifiedResp; _i < products_1.length; _i++) {
+              products_1[_i]['isValid']=true
+              if(this.savedErrResp !=undefined && this.savedErrResp.MatchingErrorIndexes!=undefined && this.savedErrResp.MatchingErrorIndexes.length!=0) {
+                for (var _j = 0, errArr = this.savedErrResp.MatchingErrorIndexes; _j < errArr.length; _j++) {
+                  if (errArr[_j].existing_method_id === products_1[_i].existing_method_id &&
+                    errArr[_j].existing_reportable_parameter === products_1[_i].existing_reportable_parameter) {
+                    products_1[_i]['isValid'] = false;
+                    this.modifiedResp[_i] = products_1[_i]
+                    break;
+                  }
+                }
+              }
+              this.modifiedResp[_i]=products_1[_i];
+            }
           }
 
                 },

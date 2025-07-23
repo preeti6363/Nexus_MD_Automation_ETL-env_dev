@@ -20,6 +20,7 @@ export class matchingFrame{
     tm_frame: any = [];
     master_match: any = [];
     tm_match_keys: any = [];
+    new_arr_mastermatching: any = [];
 }
 
 export class tmFrame{
@@ -122,6 +123,16 @@ export class mastermethodmatch{
 }
 export class smereviewseletion{
   smereview: any =[];
+}
+export class masterSmeReviewError{
+  MatchingErrorIndexes: any =[];
+}
+export class masterMatchError{
+  MatchingErrorIndexes: any =[];
+}
+export class MatchingErrorIndexes{
+  existing_method_id: String;
+  existing_reportable_parameter: String;
 }
 export class modelAssignSeletion{
   modelAssign: any = [];

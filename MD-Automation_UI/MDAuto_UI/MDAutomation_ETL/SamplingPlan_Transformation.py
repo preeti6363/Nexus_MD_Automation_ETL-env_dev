@@ -85,39 +85,61 @@ class SamplingPlan_Transformation:
         sampling_plan_frame = pd.DataFrame(
             columns=['SamplingPlanID', 'SamplingPlanDescription', 'SP_ProcessStage', 'SP_Level', 'SP_SourceLabel',
                      'SP_Linked_Item_ID', 'SP_Linked_Item_Version', 'Match', 'TM_Spec', 'TM_Sequence',
-                     'SampleCountRule', 'Template', 'SP_Notes', 'MatchCheck', 'SiteCode', 'removeIfDuplicate'])
+                     'SampleCountRule', 'Template', 'SP_Notes', 'MatchCheck', 'SiteCode', 'removeIfDuplicate',
+                     'enovia_tm_specifics', 'nexus_parameter_list_id'])
         sampling_plan_frame_tm = pd.DataFrame(
             columns=['SamplingPlanDescription', 'SP_ProcessStage', 'SP_Level', 'SP_SourceLabel',
                      'SP_Linked_Item_ID', 'SP_Linked_Item_Version', 'Match', 'TM_Spec', 'TM_Sequence',
                      'SampleCountRule', 'Template', 'SP_Notes', 'MatchCheck', 'SiteCode', 'removeIfDuplicate',
-                     'JoinIndex', 'JoinKey'])
+                     'JoinIndex', 'JoinKey', 'enovia_tm_specifics', 'nexus_parameter_list_id'])
         sampling_plan_frame_spec = pd.DataFrame(
             columns=['SamplingPlanID', 'SamplingPlanDescription', 'SP_ProcessStage', 'SP_Level', 'SP_SourceLabel',
                      'SP_Linked_Item_ID', 'SP_Linked_Item_Version', 'Match', 'TM_Spec', 'TM_Sequence',
                      'SampleCountRule', 'Template', 'SP_Notes', 'MatchCheck', 'SiteCode', 'removeIfDuplicate',
-                     'JoinIndex', 'JoinKey'])
+                     'JoinIndex', 'JoinKey', 'enovia_tm_specifics', 'nexus_parameter_list_id'])
 
+
+        # Common columns
+        index_cols_common = [
+            'S_GCAS', 'OLD_TM_NAME', 'BAP_VERSION', 'BAP_TYPE', 'BAP_STATUS', 'BAP_DESCRIPTION',
+            'BAP_SAP_DESCRIPTION', 'BAP_SAP_TYPE', 'PRODUCT_CATEGORY_PLATFORM', 'SEGMENT', 'BRAND', 'PLANT',
+            'PLANT_CODE', 'AUTHORIZED_TO_PRODUCE', 'AUTHORIZED_TO_USE', 'AUTHORIZED', 'ACTIVATED', 'S_NO',
+            'S_CHARACTERISTIC', 'S_CHARACTERISTIC_SPECIFICS', 'S_TM_NAME', 'TEST_METHOD_LOGIC',
+            'TEST_METHOD_ORIGIN', 'S_OTHER_TEST_METHOD_NUMBER', 'S_TEST_METHOD_SPECIFICS',
+            'TEST_METHOD_REF_DOC_NAME', 'S_SAMPLING', 'SUBGROUP', 'PLANT_TESTING_LEVEL', 'PLANT_TESTING_RETESTING',
+            'RETESTING_UNIT_OF_MEASURE', 'LOWER_SPECIFICATION_LIMIT', 'LOWER_RRL', 'LOWER_TARGET', 'S_TARGET',
+            'UPPER_TARGET', 'UPPER_RRL', 'UPPER_SPECIFICATION_LIMIT', 'UNIT_OF_MEASURE', 'REPORT_TO_NEAREST',
+            'REPORT_TYPE', 'RELEASE_CRITERIA', 'ACTION_REQUIRED', 'CRITICALITY_FACTOR', 'S_BASIS', 'S_APPLICATION',
+            'REFERENCE_SPECIFICATION_TYPE', 'REFERENCE_NAME', 'REFERENCE_REVISION', 'REFERENCE_TYPE',
+            'FP_SITECODE', 'orig_other_tm_num', 'orig_tm_origin', 'orig_tm_name', 'S_METHOD_VERSION', 'index1',
+            'NAME', 'REVISION', 'TYPE', 'TEST_METHOD_NAME', 'TEST_METHOD_REVISION', 'BAT_DESCRIPTION',
+            'BAT_SAP_DESCRIPTION', 'TEST_METHOD_TYPE', 'TEST_METHOD_SAP_TYPE', 'TEST_METHOD_STATUS',
+            'METHOD_MERGED', 'isVendorMethod', 'isInternalMethod', 'isMicroMethod', 'isCharacterDuplicate',
+            'isCharacterStillDuplicate', 'dataload_id', 'nexus_parameter_list_id', 'enovia_tm_specifics'
+        ]
+
+        # Extra columns for the JoinKey case
+        index_cols_with_joinkey_extra = [
+            "JoinKey", "PART_TYPE", "PART_DESC", "source_label_s_field", "GeneratedTMID", "SuggestedParameter",
+            "WORKITEMID", "PARAMID", "MASTER_VERSION", "MASTER_GCAS", "temp_key", "T_PRIMARYKEY", "U_PROCEDURENUMBER",
+            "WORKITEMDESC", "WORKITEMVERSIONID", "PARAMLISTID", "VARIANTID", "PARAMLISTVERSIONID", "PARAMTYPE", "DATATYPES",
+            "ENTRYREFTYPEID", "DISPLAYFORMAT", "TRANSFORMRULE", "match_bool", "JoinIndex", "TestMethodID"
+        ]
+
+        # Optionally add 'nexus_parameter_list_id' if it exists
+        if 'nexus_parameter_list_id' not in new_arr.columns:
+            new_arr['nexus_parameter_list_id'] = ''
+        if 'enovia_tm_specifics' not in new_arr.columns:
+            new_arr['enovia_tm_specifics'] = ''
+
+        # Build the full lists
+        index_cols_with_joinkey = index_cols_with_joinkey_extra + index_cols_common
+        index_cols_without_joinkey = index_cols_common.copy()
 
         if 'JoinKey' in new_arr:
-            new_arr = new_arr.set_index(["JoinKey", "PART_TYPE", "PART_DESC", "source_label_s_field", "GeneratedTMID", "SuggestedParameter","WORKITEMID", "PARAMID", "MASTER_VERSION", "MASTER_GCAS", "temp_key", "T_PRIMARYKEY","U_PROCEDURENUMBER", "WORKITEMDESC", "WORKITEMVERSIONID", "PARAMLISTID", "VARIANTID", "PARAMLISTVERSIONID","PARAMTYPE", "DATATYPES", "ENTRYREFTYPEID", "DISPLAYFORMAT", "TRANSFORMRULE", "match_bool", "JoinIndex","TestMethodID", "S_GCAS", "OLD_TM_NAME", "BAP_VERSION", "BAP_TYPE", "BAP_STATUS", "BAP_DESCRIPTION","BAP_SAP_DESCRIPTION", "BAP_SAP_TYPE", "PRODUCT_CATEGORY_PLATFORM", "SEGMENT", "BRAND", "PLANT","PLANT_CODE", "AUTHORIZED_TO_PRODUCE", "AUTHORIZED_TO_USE", "AUTHORIZED", "ACTIVATED", "S_NO","S_CHARACTERISTIC", "S_CHARACTERISTIC_SPECIFICS", "S_TM_NAME", "TEST_METHOD_LOGIC", "TEST_METHOD_ORIGIN","S_OTHER_TEST_METHOD_NUMBER", "S_TEST_METHOD_SPECIFICS", "TEST_METHOD_REF_DOC_NAME", "S_SAMPLING","SUBGROUP", "PLANT_TESTING_LEVEL", "PLANT_TESTING_RETESTING", "RETESTING_UNIT_OF_MEASURE","LOWER_SPECIFICATION_LIMIT", "LOWER_RRL", "LOWER_TARGET", "S_TARGET", "UPPER_TARGET", "UPPER_RRL","UPPER_SPECIFICATION_LIMIT", "UNIT_OF_MEASURE", "REPORT_TO_NEAREST", "REPORT_TYPE", "RELEASE_CRITERIA","ACTION_REQUIRED", "CRITICALITY_FACTOR", "S_BASIS", "S_APPLICATION", "REFERENCE_SPECIFICATION_TYPE","REFERENCE_NAME", "REFERENCE_REVISION", "REFERENCE_TYPE", "FP_SITECODE", "orig_other_tm_num","orig_tm_origin", "orig_tm_name", "S_METHOD_VERSION", "index1", "NAME", "REVISION", "TYPE","TEST_METHOD_NAME", "TEST_METHOD_REVISION", "BAT_DESCRIPTION", "BAT_SAP_DESCRIPTION", "TEST_METHOD_TYPE","TEST_METHOD_SAP_TYPE", "TEST_METHOD_STATUS", "METHOD_MERGED", "isVendorMethod", "isInternalMethod","isMicroMethod", "isCharacterDuplicate", "isCharacterStillDuplicate", "dataload_id"]).apply(lambda x: x.str.split(',').explode()).reset_index()
+            new_arr = new_arr.set_index(index_cols_with_joinkey).apply(lambda x: x.str.split(',').explode()).reset_index()
         else:
-            new_arr = new_arr.set_index(
-                ['S_GCAS', 'OLD_TM_NAME', 'BAP_VERSION', 'BAP_TYPE', 'BAP_STATUS', 'BAP_DESCRIPTION',
-                 'BAP_SAP_DESCRIPTION', 'BAP_SAP_TYPE', 'PRODUCT_CATEGORY_PLATFORM', 'SEGMENT', 'BRAND', 'PLANT',
-                 'PLANT_CODE', 'AUTHORIZED_TO_PRODUCE', 'AUTHORIZED_TO_USE', 'AUTHORIZED', 'ACTIVATED', 'S_NO',
-                 'S_CHARACTERISTIC', 'S_CHARACTERISTIC_SPECIFICS', 'S_TM_NAME', 'TEST_METHOD_LOGIC',
-                 'TEST_METHOD_ORIGIN', 'S_OTHER_TEST_METHOD_NUMBER', 'S_TEST_METHOD_SPECIFICS',
-                 'TEST_METHOD_REF_DOC_NAME', 'S_SAMPLING', 'SUBGROUP', 'PLANT_TESTING_LEVEL', 'PLANT_TESTING_RETESTING',
-                 'RETESTING_UNIT_OF_MEASURE', 'LOWER_SPECIFICATION_LIMIT', 'LOWER_RRL', 'LOWER_TARGET', 'S_TARGET',
-                 'UPPER_TARGET', 'UPPER_RRL', 'UPPER_SPECIFICATION_LIMIT', 'UNIT_OF_MEASURE', 'REPORT_TO_NEAREST',
-                 'REPORT_TYPE', 'RELEASE_CRITERIA', 'ACTION_REQUIRED', 'CRITICALITY_FACTOR', 'S_BASIS', 'S_APPLICATION',
-                 'REFERENCE_SPECIFICATION_TYPE', 'REFERENCE_NAME', 'REFERENCE_REVISION', 'REFERENCE_TYPE',
-                 'FP_SITECODE', 'orig_other_tm_num', 'orig_tm_origin', 'orig_tm_name', 'S_METHOD_VERSION', 'index1',
-                 'NAME', 'REVISION', 'TYPE', 'TEST_METHOD_NAME', 'TEST_METHOD_REVISION', 'BAT_DESCRIPTION',
-                 'BAT_SAP_DESCRIPTION', 'TEST_METHOD_TYPE', 'TEST_METHOD_SAP_TYPE', 'TEST_METHOD_STATUS',
-                 'METHOD_MERGED', 'isVendorMethod', 'isInternalMethod', 'isMicroMethod', 'isCharacterDuplicate',
-                 'isCharacterStillDuplicate', 'dataload_id']).apply(lambda x: x.str.split(',').explode()).reset_index()
-
+            new_arr = new_arr.set_index(index_cols_without_joinkey).apply(lambda x: x.str.split(',').explode()).reset_index()
         # TEST METHOD ROWS
         sampling_plan_frame_tm['isVendorMethod'] = new_arr['isVendorMethod']
         sampling_plan_frame_tm['isMicroMethod'] = new_arr['isMicroMethod']
@@ -198,6 +220,8 @@ class SamplingPlan_Transformation:
         sampling_plan_frame_spec['TestGroup'] = new_arr['S_TEST_GROUP']
         sampling_plan_frame_spec['SapType'] = new_arr['BAP_SAP_TYPE']
         sampling_plan_frame_spec['SiteCode'] = new_arr['FP_SITECODE']
+        sampling_plan_frame_spec['enovia_tm_specifics'] = new_arr['enovia_tm_specifics']
+        sampling_plan_frame_spec['nexus_parameter_list_id'] = new_arr['nexus_parameter_list_id']
         sampling_plan_frame_spec['SP_ProcessStage'] = new_arr.apply(
             lambda x: help.process_stage(x['BAP_SAP_TYPE'], x['S_TEST_GROUP'], x['S_APPLICATION']), axis=1 ,result_type='reduce')
         sampling_plan_frame_spec['Recon_Level'] = new_arr.apply(
@@ -277,7 +301,7 @@ class SamplingPlan_Transformation:
                                                                   ['SamplingPlanID', 'SamplingPlanDescription',
                                                                    'SP_ProcessStage',
                                                                    'SP_Level', 'SP_SourceLabel', 'SP_Linked_Item_ID',
-                                                                   'SP_Linked_Item_Version', 'TM_Spec'],
+                                                                   'SP_Linked_Item_Version', 'TM_Spec', 'enovia_tm_specifics', 'nexus_parameter_list_id'],
                                                                   keep='first', inplace=False)
         sampling_plan_frame = sampling_plan_frame.fillna('')
         # REMOVE NULL SP_LINKED_ITEM_ID SAMPLING PLANS FROM THE FRAME
@@ -385,4 +409,6 @@ class SamplingPlan_Transformation:
         sampling_plan_frame_merged = help.merge_replace(sampling_plan_frame_merged, 'isVendorMethod')
         sampling_plan_frame_merged = help.merge_replace(sampling_plan_frame_merged, 'match_bool')
         sampling_plan_frame_merged = help.merge_replace(sampling_plan_frame_merged, 'SiteCode')
+        sampling_plan_frame_merged = help.merge_replace(sampling_plan_frame_merged, 'nexus_parameter_list_id')
+        sampling_plan_frame_merged = help.merge_replace(sampling_plan_frame_merged, 'enovia_tm_specifics')
         return sampling_plan_frame_merged
