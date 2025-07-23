@@ -149,7 +149,7 @@ class helper_functions:
             return
 
     def Level_Recon(self, plant_retesting, application, isVendor):
-        if (plant_retesting != '' or 'recontrol' in application.lower()) and (isVendor == False):
+        if (plant_retesting != '' or 'recontrol' in application.lower()):
             return 'Recontrol'
         else:
             return
