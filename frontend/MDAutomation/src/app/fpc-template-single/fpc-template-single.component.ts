@@ -76,8 +76,7 @@ export class FpcTemplateSingleComponent {
   oldFppGcas: any;
   newFppGcas:any;
   category: any;
-  old_fpp_nexus_product_version: any;
-  oldFppNexusProductVersionList: any = [];
+  oldFppNexusProductVersion: any;
   selectedCr:any;
   sites:any;
   selectedSite:any;
@@ -137,7 +136,6 @@ export class FpcTemplateSingleComponent {
   selectedFppFinalVersionStatus: any;
   selectedOldFppControlledRelease:any;
   selectedNewFppControlledRelease:any;
-  selectedOldFppNexusProductVersion:any;
   newFPPRevision: any = [];
   oldFPPRevision: any = [];
   selectedOldFppRevision: any;
@@ -238,13 +236,6 @@ export class FpcTemplateSingleComponent {
         this.oldFPPRevision.push({id:i,value:i});
       }
     }
-    for(var i=1;i<=76;i++){
-      if(i<10){
-        this.oldFppNexusProductVersionList.push({id:i,value:'00'+i});
-      } else{
-        this.oldFppNexusProductVersionList.push({id:i,value:'0'+i});
-      }
-    }
     this.isNewTemplateDataLoaded=true;
   }
 
@@ -299,8 +290,6 @@ export class FpcTemplateSingleComponent {
       resp = this.ouOptions.indexOf(this.selectedOUOptions)> -1
     } else if(paramname === 'is_new_fpp_in_controlled_release'){
       resp = this.isNewFppControlledRelease.indexOf(this.selectedNewFppControlledRelease)> -1
-    } else if(paramname === 'old_fpp_nexus_product_version' ) {
-      resp = this.oldFppNexusProductVersionList.indexOf(this.selectedOldFppNexusProductVersion)> -1
     } else{
       return defaultResp;
     }
@@ -374,7 +363,6 @@ export class FpcTemplateSingleComponent {
         this.body.new_fpp_final_status = this.selectedFppFinalVersionStatus.value;
         this.body.is_new_fpp_in_controlled_release=this.selectedNewFppControlledRelease.value;
         this.body.is_old_fpp_in_controlled_release=this.selectedOldFppControlledRelease.value;
-        this.body.old_fpp_nexus_product_version=this.selectedOldFppNexusProductVersion.value;
         this.body.created_by = this.storage.get("username");
         this.body.department = this.selectedSite
           this.productservice.fpc(this.body).subscribe(
@@ -413,7 +401,7 @@ export class FpcTemplateSingleComponent {
                   this.newFppGcas='';
                   this.oldFppGcas='';
                   this.category='';
-                  this.selectedOldFppNexusProductVersion='';
+                  this.oldFppNexusProductVersion='';
                   this.router.navigate(['/home/fpc/previous-runs']);
                 }
               });
