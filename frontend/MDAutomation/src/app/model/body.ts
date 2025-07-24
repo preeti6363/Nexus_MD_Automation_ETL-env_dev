@@ -120,6 +120,24 @@ export class mastermethodmatch{
   sourceLabel: String;
   existing_method_id: String;
   existing_reportable_parameter: String;
+
+  JoinIndex: String;
+  MASTER_GCAS: String;
+  MASTER_VERSION: String;
+  approve_match: String;
+  dataload_id: String;
+  enovia_tm_specifics: String;
+  incoming_method_id: String;
+  incoming_reportable_parameter: String;
+  index1: String;
+  method_gcas: String;
+  nexus_parameter_list_id: String;
+  part_description: String;
+  part_gcas: String;
+  part_type: String;
+  source_label_s_field: String;
+  temp_key: String;
+  tm_gcas: String;
 }
 export class smereviewseletion{
   smereview: any =[];
