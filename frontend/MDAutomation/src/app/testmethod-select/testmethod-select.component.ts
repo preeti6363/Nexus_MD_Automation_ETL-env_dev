@@ -107,7 +107,6 @@ export class TestmethodSelectComponent implements OnInit {
     this.router.navigate(['home/enovia/prod-select/prod/master-frame']);
   }
   onRowSelected(event) {
-    console.log("row " + event.node.data + " selected = " + event.node.selected);
     const selectedNodes = this.agGrid.api.getSelectedNodes();
     const selectedData = selectedNodes.map(node => node.data );
     // set selected product data, saving it in the service
