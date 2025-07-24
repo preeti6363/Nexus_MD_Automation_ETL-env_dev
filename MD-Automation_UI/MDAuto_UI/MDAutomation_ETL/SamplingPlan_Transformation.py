@@ -97,7 +97,12 @@ class SamplingPlan_Transformation:
                      'SP_Linked_Item_ID', 'SP_Linked_Item_Version', 'Match', 'TM_Spec', 'TM_Sequence',
                      'SampleCountRule', 'Template', 'SP_Notes', 'MatchCheck', 'SiteCode', 'removeIfDuplicate',
                      'JoinIndex', 'JoinKey', 'enovia_tm_specifics', 'nexus_parameter_list_id'])
+        # Save original dtypes
+        original_dtypes = new_arr.dtypes
 
+        # Convert bool and numeric columns to str
+        cols_to_convert = new_arr.select_dtypes(include=['bool', 'number']).columns
+        new_arr[cols_to_convert] = new_arr[cols_to_convert].astype(str)
 
         # Common columns
         index_cols_common = [
@@ -140,6 +145,8 @@ class SamplingPlan_Transformation:
             new_arr = new_arr.set_index(index_cols_with_joinkey).apply(lambda x: x.str.split(',').explode()).reset_index()
         else:
             new_arr = new_arr.set_index(index_cols_without_joinkey).apply(lambda x: x.str.split(',').explode()).reset_index()
+        for col in cols_to_convert:
+            new_arr[col] = new_arr[col].astype(original_dtypes[col])
         # TEST METHOD ROWS
         sampling_plan_frame_tm['isVendorMethod'] = new_arr['isVendorMethod']
         sampling_plan_frame_tm['isMicroMethod'] = new_arr['isMicroMethod']

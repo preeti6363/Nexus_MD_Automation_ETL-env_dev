@@ -1030,8 +1030,10 @@ def transformapi(request):
         tm_frame.drop(indexNames, inplace=True)
 
         # OUTPUT MERGED DATAFRAMES FOR TESTING
+        spec_frame['JoinIndex'] = spec_frame['JoinIndex'].astype('str')
         spec_frame_new_arr = spec_frame.merge(new_arr, left_on=['JoinIndex', 'JoinKey'], right_on=['index1', 'S_GCAS'],
                                               how='left')
+        sampling_plan_frame['JoinIndex'] = sampling_plan_frame['JoinIndex'].astype('str')
         sampling_plan_frame_new_arr = sampling_plan_frame.merge(new_arr, left_on=['JoinIndex', 'JoinKey'],
                                                                 right_on=['index1', 'S_GCAS'], how='left')
 
