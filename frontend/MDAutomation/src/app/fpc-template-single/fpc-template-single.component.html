@@ -331,15 +331,17 @@
           </span>
         </td>
         <td style="width: 25%">
+          <span [ngClass]="isInvalidDropDown(NewTemplate,'old_fpp_nexus_product_version')?
+            'alert-danger-label':'defaultStyle'"><p>Old FPP Nexus Version</p></span>
           <span>
-            <p matTooltipClass="mdc-tooltip__surface" matTooltip="<= 40 characters" matTooltipPosition="below">Old FPP Nexus Version</p></span>
-          <span>
-            <input class="inputbox"
-                   pInputText
-                   id="old_fpp_nxs_version"
-                   aria-describedby="username-help"
-                   [(ngModel)]="old_fpp_nxs_version" formControlName="old_fpp_nxs_version"
-                   type="text" [maxLength]="40"/>
+            <div class="card1 flex">
+              <p-dropdown [options]="oldFppNexusProductVersionList"
+                          [(ngModel)]="selectedOldFppNexusProductVersion"
+                          placeholder="Select Old FPP Nexus Version"
+                          [editable]="true"
+                          formControlName="old_fpp_nexus_product_version"
+                          optionLabel="value" />
+              </div>
           </span>
         </td>
       </tr>
@@ -442,7 +444,8 @@
               </div>
             </span>
         </td>
-        <td style="width: 25%"><span [ngClass]="isInvalidDropDown(NewTemplate,'is_new_fpp_in_controlled_release')?
+        <td style="width: 25%">
+          <span [ngClass]="isInvalidDropDown(NewTemplate,'is_new_fpp_in_controlled_release')?
             'alert-danger-label':'defaultStyle'"><p>Is New FPP In Controlled Release?</p></span>
           <span>
               <div class="card1 flex">
@@ -456,7 +459,7 @@
             </span>
         </td>
       </tr>
-      <tr style="width: 25%;">
+      <tr>
         <td style="width: 25%">
           <span [ngClass]="isInvalidDropDown(NewTemplate,'ou')?
             'alert-danger-label':'defaultStyle'"><p>OU</p></span>
@@ -475,6 +478,12 @@
         <td style="width: 25%"></td>
         <td style="width: 25%"></td>
       </tr>
+        <tr style="height: 27vh;">
+          <td style="width: 25%"></td>
+          <td style="width: 25%"></td>
+          <td style="width: 25%"></td>
+          <td style="width: 25%"></td>
+        </tr>
     </table>
     </form>
     </div>
