@@ -4,7 +4,7 @@ import { AgGridAngular } from 'ag-grid-angular';
 import { Router } from '@angular/router';
 import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 import { AuditTrailService } from '../services/audit-trail.service';
-import {GridReadyEvent, IRowNode} from 'ag-grid-community';
+import {CellValueChangedEvent, GridReadyEvent, IRowNode} from 'ag-grid-community';
 import { mastermethodmatch, mastermethodmatchseletion } from '../model/body';
 
 @Component({
@@ -189,8 +189,7 @@ export class MethodMatchComponent implements OnInit {
       })
     }
   }
-
-  getSelectedRows() {
+  updateSelection(){
     // retrieve selected rows from UI grid
     const selectedNodes = this.agGrid.api.getSelectedNodes();
     const selectedData = selectedNodes.map(node => node.data );
@@ -223,8 +222,10 @@ export class MethodMatchComponent implements OnInit {
       myMap.tm_gcas=obj.data.tm_gcas;
       selectionMap.mastermethodmatch.push(myMap)
     });
-    console.log(this.agGrid.api.getRenderedNodes());
     this.productservice.setMethodMatchSelection(selectionMap)
+  }
+  getSelectedRows() {
+    this.updateSelection();
 
     //const selectedRowIds = selectedNodes.map(node => node.id);
     //this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-method_match_selection', JSON.stringify(selectedRowIds));
@@ -233,5 +234,13 @@ export class MethodMatchComponent implements OnInit {
   }
   returnWelcome() {
     this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match']);
+  }
+  onRowSelected(event) {
+    this.updateSelection();
+  }
+  onCellValueChanged(event: CellValueChangedEvent) {
+    // You can now access event.data, event.newValue, event.oldValue, etc.
+    // Call your desired method here, e.g., update a backend service
+    this.updateSelection();
   }
 }

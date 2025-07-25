@@ -50,5 +50,7 @@
   rowSelection="multiple"
   [pagination]="true"
   [paginationAutoPageSize]="true"
-  [suppressRowClickSelection]="true">
+  [suppressRowClickSelection]="true"
+  (rowSelected)="onRowSelected($event)"
+  (cellValueChanged)="onCellValueChanged($event)">
 </ag-grid-angular>
