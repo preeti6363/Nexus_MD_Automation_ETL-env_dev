@@ -232,7 +232,7 @@ export class MaterialTemplateSingleComponent implements OnInit {
       product_id: [{value: '', disabled: false}, Validators.required],
       is_auto_batch_release: [{value: '', disabled: false}, Validators.required],
       enovia_product_revision: [{value: '', disabled: false}, Validators.required],
-      type_of_work: [{value: '', disabled: false}, Validators.required],
+      //type_of_work: [{value: '', disabled: false}, Validators.required],
       category: [{value: '', disabled: false}],
       ou: [{value: '', disabled: false}, Validators.required],
       sampling_plan_version_status: [{value: '', disabled: false}, Validators.required],
@@ -366,7 +366,9 @@ export class MaterialTemplateSingleComponent implements OnInit {
         this.body.is_auto_batch_release=this.selectedAutoBatchRelease.value;
         this.body.sampling_plan_version_status=this.selectedSamplingPlanVersionStatus.value;
         this.body.spec_version_status=this.selectedSpecVersionStatus.value;
-        this.body.type_of_work=this.selectedTypeOfWorks.value;
+        if(this.selectedTypeOfWorks!=undefined){
+          this.body.type_of_work=this.selectedTypeOfWorks.value;
+        }
         this.body.created_by = this.storage.get("username");
         this.productservice.material(this.body).subscribe(
           data => {
@@ -483,8 +485,8 @@ export class MaterialTemplateSingleComponent implements OnInit {
         this.isInvalidDropDown(this.NewTemplate,'is_auto_batch_release') ||
         this.NewTemplate.value.enovia_product_revision == null || this.NewTemplate.value.enovia_product_revision == '' ||
         this.isInvalidDropDown(this.NewTemplate,'enovia_product_revision') ||
-        this.NewTemplate.value.type_of_work == null || this.NewTemplate.value.type_of_work == '' ||
-        this.isInvalidDropDown(this.NewTemplate,'type_of_work') ||
+/*        this.NewTemplate.value.type_of_work == null || this.NewTemplate.value.type_of_work == '' ||
+        this.isInvalidDropDown(this.NewTemplate,'type_of_work') ||*/
         this.NewTemplate.value.sampling_plan_version_status == null || this.NewTemplate.value.sampling_plan_version_status == '' ||
         this.isInvalidDropDown(this.NewTemplate,'sampling_plan_version_status') ||
         this.NewTemplate.value.ou == null || this.NewTemplate.value.ou == '' ||
