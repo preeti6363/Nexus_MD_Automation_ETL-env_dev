@@ -29,3 +29,7 @@ test.py
 .idea
 NEXUS_CMT_CHECKER/local_testing_new.py
 mda_workflows/services/test_scripts/temp/
+/frontend/MDAutomation/masterdata.key
+/frontend/MDAutomation/masterdata.crt
+/frontend/MDAutomation/masterdata_old.crt
+/frontend/MDAutomation/masterdata_old.key
