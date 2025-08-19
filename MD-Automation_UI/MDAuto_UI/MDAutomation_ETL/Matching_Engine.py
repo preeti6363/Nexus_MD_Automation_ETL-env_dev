@@ -512,7 +512,7 @@ class Matching_Engine:
         #matches = matches[matches['Approve Match'] == 'Y']
         matches.loc[matches['Approve Match'] == 'Y', 'match_bool'] = 'T'
         matches = matches.drop(['Approve Match'], axis = 1)
-        matches = pd.merge(matches, tm_frame[['GeneratedTMID', 'SuggestedParameter', 'JoinIndex', 'JoinKey','TestMethodID', 'nexus_parameter_list_id', 'enovia_tm_specifics']], how = 'inner', on = ['GeneratedTMID', 'SuggestedParameter','JoinKey', 'JoinIndex', 'nexus_parameter_list_id', 'enovia_tm_specifics'])
+        matches = pd.merge(matches, tm_frame[['GeneratedTMID', 'SuggestedParameter', 'JoinIndex', 'JoinKey','TestMethodID', 'nexus_parameter_list_id', 'enovia_tm_specifics']], how = 'left', on = ['GeneratedTMID', 'SuggestedParameter','JoinKey', 'JoinIndex', 'nexus_parameter_list_id', 'enovia_tm_specifics'])
         matches = matches.fillna('')
         matches = pd.merge(matches, new_arr, how = 'inner', left_on = ['JoinIndex', 'JoinKey','dataload_id'], right_on = ['index1', 'S_GCAS','dataload_id'])
         matches = matches.fillna('')
