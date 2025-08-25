@@ -39,7 +39,7 @@ class CopyMaterialItem(models.Model):
     target_site = models.CharField(max_length=50)  # CHOICES FROM REQUEST
     category = models.CharField(max_length=50, null=True, blank=True)
     change_request = models.CharField(max_length=50)  # CHOICES FROM REQUEST
-    type_of_work = models.CharField(max_length=50, choices=TOW_CHOICES)
+    type_of_work = models.CharField(max_length=50, choices=TOW_CHOICES, null=True, blank=True)
     is_auto_batch_release = models.BooleanField(default=True)
     spec_version_status = models.CharField(max_length=1, choices=FPP_STATUS_CHOICES, default='P')
     sampling_plan_version_status = models.CharField(max_length=1, choices=FPP_STATUS_CHOICES, default='P')

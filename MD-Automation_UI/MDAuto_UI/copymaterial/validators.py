@@ -13,13 +13,13 @@ class InputValidatorCopyMaterial(BaseInputValidator):
     required_columns = [
         'Title', 'Product ID', 'Enovia Product Revision', 'Source Site',
         'Source Site Nexus Version',
-        'Target Site', 'Category', 'Change Request', 'Type of Work',
+        'Target Site', 'Category', 'Change Request', 
         'Is Auto Batch Release', 'Spec Version Status',
         'Sampling Plan Version Status', 'OU'
     ]
     non_null_columns = [
         'Title', 'Product ID', 'Enovia Product Revision', 'Source Site',
-        'Target Site', 'Type of Work',
+        'Target Site', 
         'Is Auto Batch Release', 'Spec Version Status',
         'Sampling Plan Version Status', 'OU'
     ]

@@ -97,7 +97,7 @@ class FileUploadView(generics.CreateAPIView):
                         source_site_nexus_version=row['source_site_nexus_version'],
                         target_site=row['target_site'],
                         category=row['category'],
-                        type_of_work=row['type_of_work'],
+                        type_of_work=row.get('type_of_work') or '',
                         is_auto_batch_release=(
                             False if row['is_auto_batch_release'] == 'No' else bool(row['is_auto_batch_release'])),
                         spec_version_status=row['spec_version_status'],
@@ -139,7 +139,7 @@ def process_items(queryset, labvantage, enovia):
                 targetsite=item.target_site,
                 changerequestid=item.change_request,
                 catagoryid=item.category,
-                productvariant_typeofwork=item.type_of_work,
+                productvariant_typeofwork=item.type_of_work or '',
                 productvariant_autobatchapproval=item.is_auto_batch_release,
                 productvariant_distributionregion='',
                 final_version_status_spec=item.spec_version_status,
