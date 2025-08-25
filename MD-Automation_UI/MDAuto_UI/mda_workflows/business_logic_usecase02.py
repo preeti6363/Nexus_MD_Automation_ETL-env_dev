@@ -591,10 +591,10 @@ class UseCase02LocalizeMaterial:
         log.method_name = self.verify_inputs.__name__
 
         # Type of Work
-        if self.productvariant_typeofwork not in ['GxP', 'Non-GxP', 'Non-GxP with Approval']:
-            log.message = f'productvariant_typeofwork of {self.productvariant_typeofwork} not in ["GxP","Non-GxP", "Non-GxP with Approval"]'
-            log.success = False
-            return log
+        # if self.productvariant_typeofwork not in ['GxP', 'Non-GxP', 'Non-GxP with Approval']:
+        #     log.message = f'productvariant_typeofwork of {self.productvariant_typeofwork} not in ["GxP","Non-GxP", "Non-GxP with Approval"]'
+        #     log.success = False
+        #     return log
 
         # Auto Batch Release
         # print(self.auto_batch_release)
