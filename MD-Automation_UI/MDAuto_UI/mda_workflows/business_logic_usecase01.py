@@ -109,18 +109,18 @@ class UseCase01NewFppReplacesOldFpp:
         if self.new_fpp_final_status and self.new_fpp_final_status == 'C' or self.is_new_fpp_in_controlled_release == 'Y':
             self.LV.checkin_changelog(new_product_variant_changelogid)
 
-    def copy_sampling_plans(self, old_samplingplanid_list, new_s_productid):
+    def copy_sampling_plans(self, old_samplingplanid_list, new_s_productid, versionstatus="'C', 'P'"):
         # For non-Controlled Release Scenerio
 
         # Create New Sampling Plan IDs
         for old_samplingplanid in old_samplingplanid_list:
-            old_sampling_plan_df = self.LV.get_sampling_plans(s_samplingplanid=old_samplingplanid)
+            old_sampling_plan_df = self.LV.get_sampling_plans(s_samplingplanid=old_samplingplanid, versionstatus=versionstatus)
             
             # Ensure there is only one sampling plan returned for the site.
             if old_sampling_plan_df.shape[0] != 1:
                 log = self.log
                 log.success = False
-                log.message = f'Did the fine a unique Sampling Records in Version Status ("C" or "P") for {samplingplanid}.'
+                log.message = f'Did the fine a unique Sampling Records in Version Status ("C" or "P") for {old_samplingplanid}.'
                 return log
             
             # Get the samplingplanversionid for the current state of the old sampling plan.
@@ -415,13 +415,13 @@ class UseCase01NewFppReplacesOldFpp:
             log.message = 'Did not find a unique product record during product search for OLD FPP RPODUCT.'
             return log
         old_s_productversionid = old_product_df.iloc[0]['s_productversionid']
-        old_product_versionstatus = old_product_df.iloc[0]['versionstatus']
+        old_product_versionstatus = f"'{old_product_df.iloc[0]['versionstatus']}'"
 
         # Get the OLD FPP PRODUCT VARIANTS 
-        old_product_variant_df = self.LV.get_product_variants(productid=old_s_productid, productversionid=old_s_productversionid)
+        old_product_variant_df = self.LV.get_product_variants(productid=old_s_productid, productversionid=old_s_productversionid, productionsiteaddressid=self.change_request_department)
 
         # Get the NEW FPP PRODUCT VARIANTS 
-        new_product_variant_df = self.LV.get_product_variants(productid=new_s_productid, productversionid=new_s_productversionid)
+        new_product_variant_df = self.LV.get_product_variants(productid=new_s_productid, productversionid=new_s_productversionid, productionsiteaddressid=self.change_request_department)
 
         # STEP 2: Perform tests to ensure the records are set up as expected prior to creating Sampling Plans and Product Variants.
 
@@ -443,7 +443,7 @@ class UseCase01NewFppReplacesOldFpp:
         
         # Get list of Sampling Plans
         old_samplingplanid_list = old_product_variant_df['samplingplanid'].to_list()
-        self.copy_sampling_plans(old_samplingplanid_list, new_s_productid)
+        self.copy_sampling_plans(old_samplingplanid_list, new_s_productid, old_product_versionstatus)
 
         #  STEP 4: CREATE PRODCUCT VARIANTS.  Creates new Product Variants.
         self.create_product_variants(old_product_variant_df, new_s_productid, new_s_productversionid)

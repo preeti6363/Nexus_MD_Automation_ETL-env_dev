@@ -139,7 +139,7 @@ def process_items(queryset, labvantage, enovia):
                 targetsite=item.target_site,
                 changerequestid=item.change_request,
                 catagoryid=item.category,
-                productvariant_typeofwork=item.type_of_work or '',
+                productvariant_typeofwork=item.type_of_work or None,
                 productvariant_autobatchapproval=item.is_auto_batch_release,
                 productvariant_distributionregion='',
                 final_version_status_spec=item.spec_version_status,
