@@ -545,7 +545,7 @@ class Services:
                     "samplingplanid": row['samplingplanid'],      
                     "productid": row['productid'],
                     "productversionid": row['productversionid'],
-                    "u_autoreleaseflag": row['u_autoreleaseflag'],
+                    "u_autoreleaseflag": row['u_autoreleaseflag'] or '',
                     "u_distributionregion": row['u_distributionregion'],
                     "u_typeofwork": row.get('u_typeofwork') ,
                     "checkinsdiflag": checkinsdiflag,         
@@ -574,7 +574,7 @@ class Services:
             "productversionid": productversionid,
             "samplingplanid": samplingplanid,      
             "supplieraddressid": supplieraddressid,
-            "u_autoreleaseflag": u_autoreleaseflag,       
+            "u_autoreleaseflag": u_autoreleaseflag or '',       
             "u_typeofwork": u_typeofwork,
             "checkinsdiflag": checkinsdiflag,         
         }
