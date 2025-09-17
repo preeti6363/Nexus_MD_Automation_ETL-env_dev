@@ -154,7 +154,7 @@ class SamplingPlan_Transformation:
         sampling_plan_frame_tm['SampleCountRule'] = 1
         sampling_plan_frame_tm['TM_Sequence'] = new_arr['S_NO']
         sampling_plan_frame_tm['TM_Spec'] = 'WorkItem'
-        sampling_plan_frame_tm['JoinIndex'] = new_arr['index1']
+        sampling_plan_frame_tm['JoinIndex'] = new_arr['index1'].astype('float64')
         sampling_plan_frame_tm['JoinKey'] = new_arr['S_GCAS']
         sampling_plan_frame_tm['SapType'] = new_arr['BAP_SAP_TYPE']
         sampling_plan_frame_tm['Application'] = new_arr['S_APPLICATION']
@@ -189,6 +189,11 @@ class SamplingPlan_Transformation:
         temp = tm_frame
         # Note: This line below causes a loss of data when existing method matching selects two matches for the same method
         temp = temp.drop_duplicates(subset=['TestMethodID', 'JoinKey', 'JoinIndex'], keep='first', inplace=False)
+        print('1')
+        print(sampling_plan_frame_tm.JoinIndex.dtype)
+        print(temp.JoinIndex.dtype)
+        # sampling_plan_frame_tm['JoinIndex'] = pd.to_numeric(sampling_plan_frame_tm['JoinIndex'], errors='coerce').astype('float64')
+        # temp['JoinIndex'] = pd.to_numeric(temp['JoinIndex'], errors='coerce').astype('float64')
         sampling_plan_frame_tm = pd.merge(sampling_plan_frame_tm, temp[
             ['TestMethodID', 'TestMethodVersionID', 'JoinKey', 'JoinIndex', 'match_bool', 'source_label_s_field']],
                                           how='left',
@@ -217,11 +222,8 @@ class SamplingPlan_Transformation:
         sampling_plan_frame_spec['isMicroMethod'] = new_arr['isMicroMethod']
         sampling_plan_frame_spec['isVendorMethod'] = new_arr['isVendorMethod']
         sampling_plan_frame_spec['Template'] = 'ReceptReq'
-        sampling_plan_frame_spec['SampleCountRule'] = 1
         sampling_plan_frame_spec['TM_Sequence'] = 0
         sampling_plan_frame_spec['TM_Spec'] = 'SpecSDC'
-        sampling_plan_frame_spec['JoinIndex'] = new_arr['index1']
-        sampling_plan_frame_spec['JoinKey'] = new_arr['S_GCAS']
         sampling_plan_frame_spec['Application'] = new_arr['S_APPLICATION']
         sampling_plan_frame_spec['PlantTestingRetesting'] = new_arr['PLANT_TESTING_RETESTING']
         sampling_plan_frame_spec['TestGroup'] = new_arr['S_TEST_GROUP']
@@ -268,6 +270,8 @@ class SamplingPlan_Transformation:
         spec_temp = spec_temp.drop_duplicates(subset=['JoinKey', 'JoinIndex'],
                                               keep='first',
                                               inplace=False)
+        sampling_plan_frame_spec['JoinIndex'] = pd.to_numeric(sampling_plan_frame_spec['JoinIndex'], errors='coerce').astype('float64')
+        spec_temp['JoinIndex'] = pd.to_numeric(spec_temp['JoinIndex'], errors='coerce').astype('float64')
         sampling_plan_frame_spec = pd.merge(sampling_plan_frame_spec,
                                             spec_temp.reindex(columns=['SpecID', 'JoinKey', 'JoinIndex', 'match_bool',
                                                                        'source_label_s_field']),
@@ -397,6 +401,8 @@ class SamplingPlan_Transformation:
 
     def sp_merge(self, sampling_plan_frame, sampling_plan_frame_sm, help):
         # adds the sampling plan data referencing matched rows to the non matched data
+        sampling_plan_frame['JoinIndex'] = pd.to_numeric(sampling_plan_frame['JoinIndex'], errors='coerce').astype('float64')
+        sampling_plan_frame_sm['JoinIndex'] = pd.to_numeric(sampling_plan_frame_sm['JoinIndex'], errors='coerce').astype('float64')
         sampling_plan_frame_merged = pd.merge(sampling_plan_frame, sampling_plan_frame_sm, how='outer',
                                               left_on=['JoinKey', 'JoinIndex'], right_on=['JoinKey', 'JoinIndex'])
         # Merge replace just takes the extra columns created with _x and _y suffixes and makes them a single column

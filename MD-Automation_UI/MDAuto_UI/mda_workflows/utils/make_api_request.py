@@ -29,6 +29,7 @@ def make_api_request(url, method='GET', max_retries=3, retry_delay=2, timeout=90
         try:
             # Set a request method.
             request_method = request_methods[method.upper()]
+            print(f' Kwargs: {kwargs}' )
             response = request_method(url=url, timeout=timeout, **kwargs)
             # Check if request was successful. Return resposne or raise HTTPError.
             if response.ok:

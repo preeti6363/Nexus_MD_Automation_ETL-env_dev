@@ -546,7 +546,7 @@ class Services:
                     "productid": row['productid'],
                     "productversionid": row['productversionid'],
                     "u_autoreleaseflag": row['u_autoreleaseflag'] or '',
-                    "u_distributionregion": row['u_distributionregion'],
+                    "u_distributionregion": row['u_distributionregion'] or '',
                     "u_typeofwork": row.get('u_typeofwork') ,
                     "checkinsdiflag": checkinsdiflag,         
                 }
