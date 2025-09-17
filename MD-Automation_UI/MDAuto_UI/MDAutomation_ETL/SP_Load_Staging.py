@@ -32,7 +32,7 @@ class SP_Load_Staging:
         ])
 
 
-        samplingplan_table['S_SAMPLINGPLANID'] = sampling_plan_version + sampling_plan_frame['SamplingPlanID']
+        samplingplan_table['S_SAMPLINGPLANID'] = sampling_plan_version + sampling_plan_frame['SamplingPlanID'].astype(str)
         samplingplan_table['S_SAMPLINGPLANVERSIONID'] = sampling_plan_frame['S_SAMPLINGPLANVERSIONID']
         samplingplan_table['SAMPLINGPLANDESC'] = sampling_plan_frame['SamplingPlanDescription']
         samplingplan_table['TEMPLATEFLAG'] = 'N'
