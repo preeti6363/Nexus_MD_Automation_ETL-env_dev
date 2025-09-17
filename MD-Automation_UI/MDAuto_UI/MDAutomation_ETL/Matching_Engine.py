@@ -690,11 +690,12 @@ class Matching_Engine:
             'Incoming Reportable Parameter',
             'MASTER_GCAS',
             'MASTER_VERSION',
-            'JoinIndex',
         ]
 
         if 'dataload_id' in master_match.columns:
             merge_keys.append('dataload_id')
+        if 'JoinIndex' in master_match.columns and 'JoinIndex' in merge_frame.columns:
+            merge_keys.append('JoinIndex')
         master_match = master_match.merge(merge_frame,on = merge_keys, how = 'inner')
  
         master_match = master_match.fillna('')
