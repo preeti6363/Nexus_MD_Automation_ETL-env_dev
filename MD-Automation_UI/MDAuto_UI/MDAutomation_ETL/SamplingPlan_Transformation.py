@@ -189,8 +189,6 @@ class SamplingPlan_Transformation:
         temp = tm_frame
         # Note: This line below causes a loss of data when existing method matching selects two matches for the same method
         temp = temp.drop_duplicates(subset=['TestMethodID', 'JoinKey', 'JoinIndex'], keep='first', inplace=False)
-        # sampling_plan_frame_tm['JoinIndex'] = pd.to_numeric(sampling_plan_frame_tm['JoinIndex'], errors='coerce').astype('float64')
-        # temp['JoinIndex'] = pd.to_numeric(temp['JoinIndex'], errors='coerce').astype('float64')
         sampling_plan_frame_tm = pd.merge(sampling_plan_frame_tm, temp[
             ['TestMethodID', 'TestMethodVersionID', 'JoinKey', 'JoinIndex', 'match_bool', 'source_label_s_field']],
                                           how='left',
