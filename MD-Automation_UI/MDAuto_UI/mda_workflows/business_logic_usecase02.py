@@ -50,6 +50,8 @@ class UseCase02LocalizeMaterial:
             catagoryid = None
         self.catagoryid = catagoryid
 
+        if productvariant_typeofwork in ('', 'nan', 'None'):
+            productvariant_typeofwork = ''
         self.productvariant_typeofwork = productvariant_typeofwork
         self.productvariant_distributionregion = productvariant_distributionregion
 

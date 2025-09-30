@@ -545,9 +545,9 @@ class Services:
                     "samplingplanid": row['samplingplanid'],      
                     "productid": row['productid'],
                     "productversionid": row['productversionid'],
-                    "u_autoreleaseflag": row['u_autoreleaseflag'],
-                    "u_distributionregion": row['u_distributionregion'],
-                    "u_typeofwork": row.get('u_typeofwork') or '',
+                    "u_autoreleaseflag": row['u_autoreleaseflag'] or '',
+                    "u_distributionregion": row['u_distributionregion'] or '',
+                    "u_typeofwork": row.get('u_typeofwork') ,
                     "checkinsdiflag": checkinsdiflag,         
                 }
             print(body)
@@ -574,8 +574,8 @@ class Services:
             "productversionid": productversionid,
             "samplingplanid": samplingplanid,      
             "supplieraddressid": supplieraddressid,
-            "u_autoreleaseflag": u_autoreleaseflag,       
-            "u_typeofwork": u_typeofwork or '',
+            "u_autoreleaseflag": u_autoreleaseflag or '',       
+            "u_typeofwork": u_typeofwork,
             "checkinsdiflag": checkinsdiflag,         
         }
 
@@ -584,7 +584,7 @@ class Services:
 
         return response
 
-    def get_product_variants(self, productid=False, productversionid = False, samplingplanid=False):
+    def get_product_variants(self, productid=False, productversionid = False, samplingplanid=False, productionsiteaddressid=False):
         print('Quering Product Variant Records...')
         # Gets all the attributes and assigns them to a dictionary.
         attributes = locals()
@@ -647,12 +647,12 @@ class Services:
 
         return response
 
-    def get_sampling_plans(self, s_samplingplanid=False):
+    def get_sampling_plans(self, s_samplingplanid=False, versionstatus=False):
         print('Quering Sampling Plan Records...')
         sql = "SELECT * FROM LV_SENSORY_PROD.S_SAMPLINGPLAN " \
         f"{self.where} " \
         f"AND s_samplingplanid = '{s_samplingplanid}' " \
-        "AND versionstatus in ('C', 'P') "
+        f"AND versionstatus in ({versionstatus}) "
         df = self.query_oracle_to_df(sql)
 
         return df       

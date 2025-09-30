@@ -1,8 +1,9 @@
 <div class="content" role="main">
   <div class="scroll">
     <form [formGroup]="ProductDetails" (ngSubmit)="onSubmit()" name="ProductDetails">
-      <h1 class="center-align">Select Finished Product</h1>
-      <h3 class="center-align">Enter the identifying information of the finished product data you would like to create</h3>
+      <h1 class="center-align">Create Product Master Data
+      </h1>
+      <h3 class="center-align">Enter the identifying information of the product data you would like to create</h3>
       <div class="form-group">
         <table fixedLayout="true" table-layout="auto;" width=100% class="table-center">
           <tr>
@@ -14,10 +15,10 @@
               <!--mat-error class="alert alert-danger" *ngIf="ProductDetails.controls['SiteCode'].invalid && ProductDetails.controls['SiteCode'].touched && ProductDetails.controls['SiteCode'].errors!.required">SiteCode is required. </mat-error-->
             </td>
             <td align="left">
-              <label class="center-block" matTooltipClass="mdc-tooltip__surface" matTooltip="When creating material or intermediate product, this is the FPGCAS that uses the product." matTooltipPosition="right">Enter FPGCAS<span><b>*</b></span>:</label>
+              <label class="center-block">Enter Product<span><b>*</b></span>:</label>
             </td>
             <td>
-              <input class="form-control" formControlName="GCAS" placeholder="Finished Product GCAS" [ngClass]="(ProductDetails.controls['GCAS'].invalid && ProductDetails.controls['GCAS'].touched && ProductDetails.controls['GCAS'].errors!.required)? 'alert-danger':'defaultStyle'">
+              <input class="form-control" formControlName="GCAS" placeholder="Product GCAS" [ngClass]="(ProductDetails.controls['GCAS'].invalid && ProductDetails.controls['GCAS'].touched && ProductDetails.controls['GCAS'].errors!.required)? 'alert-danger':'defaultStyle'">
               <!-- div *ngIf="ProductDetails.controls['GCAS'].invalid && ProductDetails.controls['GCAS'].touched " class="alert alert-danger">
                 <div *ngIf="ProductDetails.controls['GCAS'].errors!.required">
                   <p>FPGCAS is required.</p>

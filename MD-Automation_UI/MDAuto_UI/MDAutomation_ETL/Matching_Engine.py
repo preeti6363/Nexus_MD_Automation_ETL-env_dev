@@ -685,12 +685,19 @@ class Matching_Engine:
         #master_match.rename(columns={'TestMethodID':'Incoming Method ID', 'SuggestedParameter':'Incoming Reportable Parameter' }, inplace = True)
         # merge master choices to a subset of method match frame to pull product gcas information,
 
+        merge_keys = [
+            'Incoming Method ID',
+            'Incoming Reportable Parameter',
+            'MASTER_GCAS',
+            'MASTER_VERSION',
+        ]
+
         if 'dataload_id' in master_match.columns:
-            master_match = master_match.merge(merge_frame,on = ['Incoming Method ID','Incoming Reportable Parameter','MASTER_GCAS','MASTER_VERSION','dataload_id'], how = 'inner')
-        else:
-            master_match = master_match.merge(merge_frame,
-                                          on=['Incoming Method ID', 'Incoming Reportable Parameter', 'MASTER_GCAS',
-                                              'MASTER_VERSION'], how='inner')
+            merge_keys.append('dataload_id')
+        if 'JoinIndex' in master_match.columns and 'JoinIndex' in merge_frame.columns:
+            merge_keys.append('JoinIndex')
+        master_match = master_match.merge(merge_frame,on = merge_keys, how = 'inner')
+ 
         master_match = master_match.fillna('')
 
         master_match.loc[master_match['source_label_s_field'] == '', 'source_label_s_field'] =  master_match['temp_sourcelabel']
@@ -701,5 +708,6 @@ class Matching_Engine:
         # _append frames to make new tm_match_keys to be output on the main match choices
         tm_match_keys = pd.concat([tm_match_keys,master_match], ignore_index=True)
         tm_match_keys = tm_match_keys.drop_duplicates(['Part GCAS','Incoming Method ID','Incoming Reportable Parameter','MASTER_GCAS','MASTER_VERSION','Existing Method ID','Existing Reportable Parameter', 'JoinIndex'])
+        tm_match_keys = tm_match_keys.drop(['index1', 'tm_gcas'], axis=1, errors='ignore')
         return tm_match_keys
 
