@@ -22,7 +22,7 @@ class CopyMaterialItem(models.Model):
 
     REVISION_CHOICES = [(str(i).zfill(3), str(i).zfill(3)) for i in range(1, 76)]
 
-    TOW_CHOICES = [('GxP', 'GxP'), ('Non-GxP', 'Non-GxP'),
+    TOW_CHOICES = [('GxP', 'GxP'), ('GxP with Auto Approval', 'GxP with Auto Approval'), ('Non-GxP', 'Non-GxP'),
                    ('Non-GxP with Approval', 'Non-GxP with Approval')]
 
     STATUS_CHOICES = [
