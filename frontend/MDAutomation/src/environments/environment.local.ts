@@ -9,7 +9,7 @@ export const environment = {
   logoutUrl: 'https://fedauthtst.pg.com/idp/startSLO.ping?TargetResource=https://fedauthtst.pg.com/ext/logout',
   skipSSO: true,
   fpctemplate: 'MD Automation CopyFPC Template_v005.xlsx',
-  materialtemplate: 'MD Automation CopyMaterial Template_v004.xlsx',
+  materialtemplate: 'MD Automation CopyMaterial Template_v005.xlsx',
   supporturl: 'https://pgglobalenterprise.service-now.com/itsm?id=itsm_sc_cat_item&sys_id=f727b6e0db1860d860dda4ecd3961986'
 };
 

@@ -131,6 +131,7 @@ export class MaterialTemplateSingleComponent implements OnInit {
   templateVersionError: Array<number>;
   typeOfWorks = [
     { catalogname: 'GxP', value:'GxP'},
+    { catalogname: 'GxP with Auto Approval', value:'GxP with Auto Approval'},
     { catalogname: 'Non-GxP', value:'Non-GxP'},
     { catalogname: 'Non-GxP with Approval', value:'Non-GxP with Approval'}
   ];
@@ -232,7 +233,7 @@ export class MaterialTemplateSingleComponent implements OnInit {
       product_id: [{value: '', disabled: false}, Validators.required],
       is_auto_batch_release: [{value: '', disabled: false}, Validators.required],
       enovia_product_revision: [{value: '', disabled: false}, Validators.required],
-      //type_of_work: [{value: '', disabled: false}, Validators.required],
+      type_of_work: [{value: '', disabled: false}, Validators.required],
       category: [{value: '', disabled: false}],
       ou: [{value: '', disabled: false}, Validators.required],
       sampling_plan_version_status: [{value: '', disabled: false}, Validators.required],
