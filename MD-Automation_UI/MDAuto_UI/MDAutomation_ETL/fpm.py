@@ -82,6 +82,7 @@ class FPM:
 
             if (environment == 'PROD'):
                 self.url = 'https://azw-md-fdmprd01.int.pg.com/api'
+                self.url = 'https://azw-fdmprod01.int.pg.com/api'
             elif (environment == 'QA'):
                 self.url = 'https://azw-fdmqa01.int.pg.com/api'
             elif (environment == 'DEV'):
