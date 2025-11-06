@@ -192,8 +192,8 @@ def productapi(request):
                 gcas_list.append(i)
             if (result['FpGCAS'] != []):
                 for index in range(len(result['FpGCAS'])):
-                    for key in result['FpGCAS'][index]:
-                        gcas_list.append(result['FpGCAS'][index][key])
+                    for x in result['FpGCAS'][index]:
+                        gcas_list.append(result['FpGCAS'][index][x])
                         for i in gcas_list:
                             if (i == None):
                                 gcas_list.remove(None)
