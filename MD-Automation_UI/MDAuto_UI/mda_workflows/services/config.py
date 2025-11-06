@@ -60,7 +60,8 @@ class MdmaConfig():
             'nexus': 'NEXUS-MDPS',
             'storage': 'storage-prod',
             'nexus_cert': 'nexus-qa.pem',
-            'fpm_url': 'https://azw-md-fdmprd01.int.pg.com/api',
+            # 'fpm_url': 'https://azw-md-fdmprd01.int.pg.com/api',
+            'fpm_url': 'https://azw-fdmprod01.int.pg.com/api',
         }
     }
 
