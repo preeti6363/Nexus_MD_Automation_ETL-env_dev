@@ -29,7 +29,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = CONFIG.get_credential('SECRET_KEY')
-
+ENVIRONMENT = CONFIG.get_credential('ENVIRONMENT')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 
@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     'copyfpc',
     'nexus',
     'copymaterial',
+    'batches',
 ]
 
 MIDDLEWARE = [
