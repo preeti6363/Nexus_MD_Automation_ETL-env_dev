@@ -65,7 +65,7 @@ class MdmaConfig():
         }
     }
 
-    def __init__(self, environment=environment):
+    def __init__(self, environment=environment, download_cert: bool = True):
         print('Instantitiating MmdaConfig Class...')
         print(f'Environment: {environment}')
 
@@ -96,7 +96,8 @@ class MdmaConfig():
         self.sa_account = sa_secret.get('sa_account')
         self.sa_account_key = sa_secret.get('sa_account_key')
         self.nexus_cert = self.config.get('nexus_cert')
-        self.nexus_cert_path = self.download_blob_from_sa('certs', self.nexus_cert) if not RUN_LOCAL else None
+        if download_cert:
+            self.nexus_cert_path = self.download_blob_from_sa('certs', self.nexus_cert) if not RUN_LOCAL else None
 
     def download_blob_from_sa(self, container, blob):
         """

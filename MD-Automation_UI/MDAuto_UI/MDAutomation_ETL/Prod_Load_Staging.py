@@ -206,6 +206,7 @@ class Prod_Load_Staging:
         pv_frame_ce = pd.merge(pv_spec_ce, pv_frame_ce, on='key').drop("key", axis=1)
         frames = [pv_frame, pv_frame_ce]
         pv_frame = pd.concat(frames)
+        pv_frame = pv_frame.replace(['null', 'NULL', 'Null', None], '') 
         pv_frame = pv_frame.drop_duplicates(subset=[
             column for column in list(pv_frame.columns) if column not in ['PRODUCTIONSITEADDRESSID', 'U_REVISIONNUMBER']
         ], keep='first')
@@ -277,7 +278,7 @@ class Prod_Load_Staging:
                and productionsiteaddressid in ({1})  and (
                samplingplanid in  ({2}) or samplingplanid = 'No Samples')
              and activeflag = 'Y'  group by s_prodvariantid,productid ,supplieraddressid ,productionsiteaddressid
-             ,productversionid ,samplingplanid  order by E_PRODUCTVERSIONID desc    )  WHERE R = 1  '''.format(
+             ,productversionid ,samplingplanid  order by E_PRODUCTVERSIONID desc    ) '''.format(
             product_id_sql_string, sitecode, sampling_plan_series)
         prodvar_exist = self.help.sql_query_utility(sql_prodVarId)
         prodvar_exist = prodvar_exist.fillna('')
@@ -299,14 +300,17 @@ class Prod_Load_Staging:
             pv_dupmerge = pv_dupmerge[pv_dupmerge['E_PRODUCTVERSIONID'] != pv_dupmerge['PRODUCTVERSIONID']]
             pv_dupmerge = pv_dupmerge.drop(['E_PRODVARIANTID', 'E_SAMPLINGPLANID'], axis=1)
             # Find where product variants need to be updated
-            pv_nosamp = pv_dupmerge.merge(prodvar_nosamp, on=['KEY', 'PRODUCTIONSITEADDRESSID', 'PRODUCTID'],
-                                          how='left')
-            pv_nosamp = pv_nosamp.fillna('')
-            update_pv_frame = pv_nosamp[
-                (pv_nosamp['E_PRODVARIANTID'] != '') & (pv_nosamp['E_SAMPLINGPLANID'] == 'No Samples')]
+            pv_nosamp = prodvar_nosamp.merge(pv_frame,
+                                left_on=['PRODUCTID', 'PRODUCTIONSITEADDRESSID'],
+                                right_on=['PRODUCTID', 'PRODUCTIONSITEADDRESSID'],
+                                how='left').fillna('')
+            combined_df = pd.concat([pv_nosamp, pv_dupmerge], ignore_index=True)
+            combined_df = combined_df.fillna('')
+            update_pv_frame = combined_df[
+                (combined_df['E_PRODVARIANTID'] != '') & (combined_df['E_SAMPLINGPLANID'] == 'No Samples')]
             update_pv_frame['S_PRODVARIANTID'] = update_pv_frame['E_PRODVARIANTID']
             update_pv_frame = update_pv_frame.reset_index(drop=True)
-            pv_frame = pv_nosamp[(pv_nosamp['E_PRODVARIANTID'] == '')]
+            pv_frame = combined_df[(combined_df['E_PRODVARIANTID'] == '')]
             pv_frame = pv_frame.reset_index(drop=True)
             pv_frame = pv_frame.drop(columns=['KEY', 'E_SAMPLINGPLANID', 'E_PRODVARIANTID'])
         # Ensure unique S_PRODVARIANTID in pv_frame
