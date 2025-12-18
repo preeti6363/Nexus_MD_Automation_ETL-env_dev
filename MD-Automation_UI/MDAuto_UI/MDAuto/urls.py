@@ -1,6 +1,6 @@
 from django.urls import path, include
 from .views import (productapi, transformapi, homepage, testmethodapi, matchingapi, modelassignapi,
-                    reviewapi, loginapi, retaintemplate, dataloadapi, getsamlresponseapi, masterframeapi,
+                    reviewapi, loginapi, retaintemplate, sampletemplates, dataloadapi, getsamlresponseapi, masterframeapi,
                     mastermatchingapi, masterReviewapi,
                     savedataapi)
 from rest_framework import routers
@@ -34,6 +34,7 @@ urlpatterns = [
     path('loginapi/', loginapi, name="loginapi"),
     path('homepage/', homepage, name="homepage"),
     path('retaintemplate/', retaintemplate, name="retaintemplate"),
+    path('sampletemplates/', sampletemplates, name="sampletemplates"),
     path('dataloadapi/', dataloadapi, name="dataloadapi"),
     path('savedataapi/', savedataapi, name="savedataapi"),
     path('getsamlresponseapi/', getsamlresponseapi, name="getsamlresponseapi"),

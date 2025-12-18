@@ -27,7 +27,7 @@ key = MD_Load_Key()
 ev = Extraction_Verification(help, site_info, key)
 
 
-class helper_functions:
+class helper_functions: # TODO: Split it into classes
     def __init__(self):
         self.site_info = site_info
         self.key = key
