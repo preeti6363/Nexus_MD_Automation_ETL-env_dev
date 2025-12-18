@@ -133,6 +133,12 @@ def retaintemplate(request):
     return response
 
 @csrf_exempt
+def sampletemplates(request):
+    templates = ev.get_sample_templates()
+    return JsonResponse({'sample_templates': templates['S_SAMPLEID'].tolist()})
+
+
+@csrf_exempt
 def homepage(request):
     data = request.body.decode('UTF-8')
     data = unquote(data)
