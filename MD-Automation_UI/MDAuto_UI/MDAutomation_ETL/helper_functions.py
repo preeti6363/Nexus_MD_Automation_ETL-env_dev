@@ -34,22 +34,42 @@ class helper_functions: # TODO: Split it into classes
         self.where = 'WHERE rownum < 10000'
 
     def spec_id_mods(self, application, test_group, product_gcas, sitecode):
-        test_group = test_group.upper()
+        PROCESS_STAGE_MAPPING = {
+            'vendor': 'VEND',
+            'bulk': 'BULK',
+            'bulk as made': 'BAM',
+            'bulk as packed': 'BAP',
+            'bulk as received': 'BAR',
+            'bulk as shipped': 'BAS',
+            'changeover': 'CO',
+            'consumer level': 'CONSL',
+            'converting': 'CONV',
+            'customer level': 'CUSTL',
+            'finished product standards': 'FPS',
+            'inner pack': 'INPACK',
+            'intermediate': 'INT',
+            'pack received': 'PRC',
+            'packed release': 'PRL',
+            'papermaking': 'PM',
+            'premix': 'PRM',
+            'print quality': 'PQ',
+            'raw material received': 'RMR',
+            'transport level': 'TL',
+            'washout': 'WO',
+            'process controlled': 'PC',
+            'stability': 'STAB',
+            'in process': 'IP',
+            'bulk release': 'BR',
+            'packed': 'PACK',
+            'aged product': 'AP'
+        }
+        
+        test_group = test_group.lower()
         application = application.upper()
-        # if application.contains("RECONTROL", flags=re.IGNORECASE, regex=True) == True | test_group.contains("BULK RECONTROL", flags=re.IGNORECASE, regex=True) == True:
-        if "RECONTROL REUSE" in application or "BULK RECONTROL" in test_group or 'aged product' in test_group.lower():
+        if "RECONTROL REUSE" in application:
             return (product_gcas + "_Common_AP_" + sitecode)  # change to AP?
-        elif "PACKED" in test_group:
-            return (product_gcas + "_Common_PACK_" + sitecode)
-        elif "BULK RELEASE" in test_group:
-            return (product_gcas + "_Common_BR_" + sitecode)
-        # elif test_group.contains("STABILITY", flags=re.IGNORECASE, regex=True) == True:
-        elif 'IN PROCESS' in test_group:  # PB_EDIT 5-18
-            return (product_gcas + '_Common_IP_' + sitecode)
-        elif "STABILITY" in test_group:
-            return (product_gcas + "_Common_STAB_" + sitecode)
-        else:
-            return (product_gcas + "_Common_All_" + sitecode)
+        abbreviation = PROCESS_STAGE_MAPPING.get(test_group, 'ALL')
+        return (f"{product_gcas}_Common_{abbreviation}_{sitecode}")
 
     def spec_operators(self, target, low, up):
         '''
