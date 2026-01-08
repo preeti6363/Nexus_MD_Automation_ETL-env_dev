@@ -36,5 +36,5 @@ urlpatterns = [
     path('api/copyfpc/', include('copyfpc.urls')),
     path('api/nexus/', include('nexus.urls')),
     path('api/copymaterial/', include('copymaterial.urls')),
-    path('api/batch/', include('batches.urls')),
+    path('api/', include('batches.urls')),
 ]
