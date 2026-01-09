@@ -1033,6 +1033,19 @@ class Extraction_Verification:
         samples_data = self.help.sql_query_utility(sql)
         return samples_data
 
+    def get_sample_templates(self):
+        sql = '''
+        SELECT 
+            S_SAMPLEID
+        FROM
+            S_SAMPLE
+        WHERE
+            S_SAMPLEID NOT like 'S-%'  and ACTIVEFLAG = 'Y'  
+        '''
+        samples_data = self.help.sql_query_utility(sql)
+        return samples_data
+
+
     def check_sampling_plan_id(self, samplingplan_table):
         samplingplanidSeries = samplingplan_table['S_SAMPLINGPLANID']
         samplingplanid = self.help.generate_unique_sql_string(samplingplanidSeries, sep=',', are_strings=True)

@@ -1,7 +1,6 @@
 from MDAutomation_ETL import helper_functions
 help = helper_functions.helper_functions() 
 
-# TODO: Write db handlers for batches
 def get_sampling_plan_from_product_variant(product_variant_id: str) -> tuple[str, str] | tuple[None, None]:
     query = f"""
     SELECT 
@@ -17,28 +16,33 @@ def get_sampling_plan_from_product_variant(product_variant_id: str) -> tuple[str
         return (result.iloc[0]['SAMPLINGPLANID'], result.iloc[0]['SAMPLINGPLANVERSIONID'] or 1)
     return (None, None)
 
-def get_process_stages_from_sampling_plan(sampling_plan_id: str, sampling_plan_version_id: str) -> list[str]:
+def get_batch_types() -> list[str]:
     query = f"""
-    SELECT 
+    SELECT UNIQUE 
+        BATCHTYPE
+    FROM 
+        S_BATCH
+    """
+
+    result = help.sql_query_utility(query)
+    return result['BATCHTYPE'].tolist()
+
+def get_process_stages() -> list[str]:
+    query = f"""
+    SELECT UNIQUE
         LABEL
     FROM
-        S_PROCESSSTAGE
-    WHERE 
-        S_SAMPLINGPLANID =  '{sampling_plan_id}' AND 
-        S_SAMPLINGPLANVERSIONID = {sampling_plan_version_id}
+        S_PROCESSSTAGE 
     """
     result = help.sql_query_utility(query)
     return result['LABEL'].tolist()
 
-def get_source_labels_from_sampling_plan(sampling_plan_id: str, sampling_plan_version_id: str) -> list[str]:
+def get_source_labels() -> list[str]:
     query = f"""
-    SELECT 
+    SELECT UNIQUE
         SOURCELABEL
     FROM 
         S_SPDETAIL 
-    WHERE 
-        S_SAMPLINGPLANID =  '{sampling_plan_id}' AND 
-        S_SAMPLINGPLANVERSIONID = {sampling_plan_version_id}
     """
     result = help.sql_query_utility(query)
     return result['SOURCELABEL'].tolist()
