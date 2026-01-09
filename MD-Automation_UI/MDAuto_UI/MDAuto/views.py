@@ -28,6 +28,7 @@ from .models import (ADataload, MDAutoPost, TrnUnits, ACounter)
 from .utils import store_data, store_data_append
 from django_pandas.io import read_frame
 from datetime import datetime
+from nexus.connectors.nexus_db import get_process_stages, get_source_labels, get_batch_types
 
 key = MD_Load_Key.MD_Load_Key()
 help = helper_functions.helper_functions()
@@ -135,8 +136,22 @@ def retaintemplate(request):
 @csrf_exempt
 def sampletemplates(request):
     templates = ev.get_sample_templates()
-    return JsonResponse({'sample_templates': templates['S_SAMPLEID'].tolist()})
+    return JsonResponse({'sample_templates': templates['S_SAMPLEID'].tolist()}, status=200)
 
+@csrf_exempt
+def sampleprocessstage(request):
+    process_stages = get_process_stages()
+    return JsonResponse({"process_stages": process_stages}, status=200)
+
+@csrf_exempt
+def samplesourcelabels(request):
+    source_labels = get_source_labels()
+    return JsonResponse({"source_labels": source_labels}, status=200)
+
+@csrf_exempt
+def batchtypes(request):
+    batch_types = get_batch_types()
+    return JsonResponse({"batch_types": batch_types}, status=200)
 
 @csrf_exempt
 def homepage(request):
@@ -198,8 +213,8 @@ def productapi(request):
                 gcas_list.append(i)
             if (result['FpGCAS'] != []):
                 for index in range(len(result['FpGCAS'])):
-                    for key in result['FpGCAS'][index]:
-                        gcas_list.append(result['FpGCAS'][index][key])
+                    for x in result['FpGCAS'][index]:
+                        gcas_list.append(result['FpGCAS'][index][x])
                         for i in gcas_list:
                             if (i == None):
                                 gcas_list.remove(None)
