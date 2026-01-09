@@ -1,6 +1,6 @@
 from django.urls import path, include
 from .views import (productapi, transformapi, homepage, testmethodapi, matchingapi, modelassignapi,
-                    reviewapi, loginapi, retaintemplate, sampletemplates, sampleprocessstage, samplesourcelabels, batchtypes,
+                    reviewapi, loginapi, retaintemplate, sampletemplates, sampleprocessstage, samplesourcelabels, batchtypes, inspectiontypes,
                     dataloadapi, getsamlresponseapi, masterframeapi, mastermatchingapi, masterReviewapi, savedataapi)
 from rest_framework import routers
 from . import views
@@ -39,6 +39,7 @@ urlpatterns = [
     path('producttypes/', batchtypes, name='batchtypes'),
     path('dataloadapi/', dataloadapi, name="dataloadapi"),
     path('savedataapi/', savedataapi, name="savedataapi"),
+    path('inspectiontypes/', inspectiontypes, name="inspectiontypes"),
     path('getsamlresponseapi/', getsamlresponseapi, name="getsamlresponseapi"),
     path(r'api/', include(router.urls)),
     path(r'', views.index, name='index'),
