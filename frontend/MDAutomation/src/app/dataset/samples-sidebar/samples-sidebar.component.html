@@ -1,0 +1,44 @@
+<p-sidebar
+  [(visible)]="visible"
+  position="right"
+  appendTo="body"
+  [baseZIndex]="1100"
+  [showCloseIcon]="false"
+  transitionOptions="300ms cubic-bezier(0, 0, 0.2, 1)"
+>
+
+  <ng-template pTemplate="header">
+    <div class="flex align-items-center gap-2">
+      <span class="font-bold">
+        {{ mode === 'create' ? 'Create Samples Item' : 'Edit Samples Item' }}
+      </span>
+    </div>
+  </ng-template>
+
+  <app-samples-item-form
+    [samplesItemForm]="form">
+  </app-samples-item-form>
+
+  <div class="flex gap-2 mt-4">
+    <p-button
+      label="Cancel"
+      class="flex-1"
+      styleClass="w-full"
+      outlined
+      severity="secondary"
+      raised
+      (onClick)="onCancel()">
+    </p-button>
+
+    <p-button
+      [label]="mode === 'create' ? 'Create' : 'Save'"
+      class="flex-1"
+      styleClass="w-full"
+      raised
+      [icon]="mode === 'create' ? 'pi pi-plus' : 'pi pi-check'"
+      [disabled]="form.invalid"
+      (onClick)="onSave()">
+    </p-button>
+  </div>
+
+</p-sidebar>

@@ -1,0 +1,16 @@
+<div class="content mat-app-background basic-container" role="main">
+  <div style="font-weight:bold; padding:1rem;font-size:1.5rem"> Create Dataset </div>
+
+  <p-tabView [(activeIndex)]="selectedTab">
+    <p-tabPanel header="Upload Datasets">
+      <p>
+        Lorem ipsum dolor sit amet, consectetur adipiscing elit...
+      </p>
+    </p-tabPanel>
+    <p-tabPanel header="Create Dataset">
+      <app-create-dataset></app-create-dataset>
+    </p-tabPanel>
+  </p-tabView>
+
+</div>
+<router-outlet></router-outlet>

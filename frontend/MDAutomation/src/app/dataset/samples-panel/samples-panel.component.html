@@ -1,0 +1,32 @@
+<div class="samples-panel-wrapper">
+
+  <p-panel
+    #panel
+    class="samples-panel"
+    [toggleable]="true"
+    collapsed="true">
+
+    <ng-template pTemplate="header">
+      <app-samples-panel-header style="width:100%;"
+        [switchControl]="switchControl"
+        (createClicked)="openSamplesCreator()">
+      </app-samples-panel-header>
+    </ng-template>
+
+    <div class="samples-panel__body">
+      <app-samples-table
+        [samples]="samplesArray"
+        (editSample)="openSamplesEditor($event)"
+        (removeSample)="removeSample($event)">
+      </app-samples-table>
+    </div>
+
+  </p-panel>
+
+  <app-samples-sidebar
+    [form]="sidebarSamplesForm"
+    (save)="onSidebarSave($event)"
+    (cancel)="onSidebarCancel()">
+  </app-samples-sidebar>
+
+</div>

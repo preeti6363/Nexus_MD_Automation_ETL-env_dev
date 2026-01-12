@@ -1,0 +1,29 @@
+.field-label {
+  white-space: nowrap;
+  align-self: flex-start;
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.required-asterisk {
+  color: red;
+}
+
+.error-text {
+  display: block;
+  color: red;
+  font-size: 0.8rem;
+}
+
+:host ::ng-deep .p-dropdown.ng-invalid.ng-touched {
+  border-color: red;
+}
+
+::ng-deep .p-dropdown .p-dropdown-trigger {
+  width: 2rem
+}
+
+:host.full-width ::ng-deep .p-dropdown {
+  width: 100%;
+}

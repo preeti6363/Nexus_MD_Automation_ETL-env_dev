@@ -1,0 +1,59 @@
+<div class="flex flex-column gap-2">
+
+  <label
+    class="field-label"
+    [for]="controlName"
+    [pTooltip]="tooltipTemplate || defaultTooltip"
+    tooltipPosition="top"
+    [tooltipDisabled]="!tooltipTemplate && !tooltipText">
+
+    {{ label }}
+
+    <span
+      *ngIf="!disableAsterisk"
+      class="required-asterisk"
+      aria-hidden="true">
+      *
+    </span>
+  </label>
+
+  <p-dropdown
+    appendTo="body"
+    [id]="controlName"
+    [formControl]="control"
+    [options]="options"
+    [placeholder]="placeholder"
+    [filter]="isSearchable"
+    [editable]="isEditable"
+    [showClear]="isEditable"
+    [loading]="loading">
+  </p-dropdown>
+
+  <div *ngIf="showErrors">
+    <ng-container *ngFor="let err of validationErrors">
+      <small
+        *ngIf="control?.hasError(err.errorCode)"
+        class="error-text">
+        {{ err.errorMessage }}
+      </small>
+    </ng-container>
+  </div>
+
+  <div *ngIf="showBackendErrors">
+    <small class="error-text">
+      {{ control?.errors?.['backend'] }}
+    </small>
+  </div>
+
+  <ng-template #defaultTooltip>
+    <div class="flex align-items-center" *ngIf="tooltipText">
+      <span>
+        <b>{{ label }}</b>
+        <span>&nbsp;– {{ tooltipText }}</span>
+      </span>
+    </div>
+  </ng-template>
+
+  <ng-content select="ng-template#tooltipTemplate"></ng-content>
+
+</div>

@@ -1,0 +1,37 @@
+<div class="samples-panel__header justify-content-between">
+
+  <div class="flex gap-2 align-items-center">
+    <label *ngIf="!switchControl.value"
+           class="samples-only-label"
+           for="switchControl"
+           [pTooltip]="defaultTooltip"
+           tooltipPosition="top">
+      Create Samples
+    </label>
+
+    <p-button class="create-samples-button"
+              *ngIf="switchControl.value"
+              icon="pi pi-plus"
+              label="Create Samples"
+              (onClick)="onCreateClick()"
+              [text]="true"
+              [rounded]="true">
+    </p-button>
+  </div>
+
+  <p-inputSwitch
+    id="switchControl"
+    [formControl]="switchControl"
+    class="small-switch">
+  </p-inputSwitch>
+
+</div>
+
+<ng-template #defaultTooltip>
+  <div class="flex align-items-center">
+      <span>
+        <b>Create Samples</b>
+        <span>&nbsp;– This is a tooltip for Create Samples</span>
+      </span>
+  </div>
+</ng-template>
