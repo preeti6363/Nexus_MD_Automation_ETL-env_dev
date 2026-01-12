@@ -137,27 +137,27 @@ def retaintemplate(request):
 @csrf_exempt
 def sampletemplates(request):
     templates = ev.get_sample_templates()
-    return JsonResponse({'sample_templates': templates['S_SAMPLEID'].tolist()}, status=200)
+    return JsonResponse({'sample_templates': sorted(templates['S_SAMPLEID'].tolist())}, status=200)
 
 @csrf_exempt
 def sampleprocessstage(request):
     process_stages = get_process_stages()
-    return JsonResponse({"process_stages": process_stages}, status=200)
+    return JsonResponse({"process_stages": sorted(process_stages)}, status=200)
 
 @csrf_exempt
 def samplesourcelabels(request):
     source_labels = get_source_labels()
-    return JsonResponse({"source_labels": source_labels}, status=200)
+    return JsonResponse({"source_labels": sorted(source_labels)}, status=200)
 
 @csrf_exempt
 def batchtypes(request):
     batch_types = get_batch_types()
-    return JsonResponse({"batch_types": batch_types}, status=200)
+    return JsonResponse({"batch_types": sorted(batch_types)}, status=200)
 
 @csrf_exempt
 def inspectiontypes(request):
     inspection_types = InspectionType.objects.all()
-    return JsonResponse({"inspection_types": [insp.insp_type for insp in inspection_types]}, status=200)
+    return JsonResponse({"inspection_types": sorted([insp.insp_type for insp in inspection_types])}, status=200)
 
 @csrf_exempt
 def homepage(request):

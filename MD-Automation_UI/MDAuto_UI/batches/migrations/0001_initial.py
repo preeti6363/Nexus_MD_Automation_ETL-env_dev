@@ -5,10 +5,8 @@ from django.db import migrations, models
 def add_inspection_types(apps, schema_editor):
     InspectionType = apps.get_model('batches', 'InspectionType')
     insp_types = [
-        "042", "09", "053", "03", "20", "012", "01", "08", "043", "012", "083",
-        "NotRequested", "019", "05", "12", "Cert 3.1, EN 10204", "052", "082",
-        "013", "42", "04", "Virtually by video", "02", "087", "3", "1",
-        "Inspect in person", "NA"
+        "01", "011", "012", "013", "017", "04", "041", "042", "043", "044",
+        "046", "05", "051", "052", "053", "08", "081", "082", "087", "09", "091"
     ]
     for insp_type in insp_types:
         InspectionType.objects.create(insp_type=insp_type)
