@@ -29,6 +29,7 @@ from .utils import store_data, store_data_append
 from django_pandas.io import read_frame
 from datetime import datetime
 from nexus.connectors.nexus_db import get_process_stages, get_source_labels, get_batch_types
+from batches.models import InspectionType
 
 key = MD_Load_Key.MD_Load_Key()
 help = helper_functions.helper_functions()
@@ -152,6 +153,11 @@ def samplesourcelabels(request):
 def batchtypes(request):
     batch_types = get_batch_types()
     return JsonResponse({"batch_types": batch_types}, status=200)
+
+@csrf_exempt
+def inspectiontypes(request):
+    inspection_types = InspectionType.objects.all()
+    return JsonResponse({"inspection_types": [insp.insp_type for insp in inspection_types]}, status=200)
 
 @csrf_exempt
 def homepage(request):

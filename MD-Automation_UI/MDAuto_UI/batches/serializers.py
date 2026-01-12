@@ -58,4 +58,18 @@ class BatchCreateSerializer(serializers.Serializer):
             "templateid": self.validated_data['product_type'],
             "batchdesc": self.validated_data['title'],
         }
-
+    
+    
+    def get_samples_payload(self, batch_id: str, sampling_plan: str, sampling_plan_version: int):
+        return [{
+            "sdcid": "Sample", 
+            "batchid": batch_id,
+            "copies": validated_data['quantity'],
+            "auditreason": "Created by MDAutomation",
+            "sourcespsourcelabel": validated_data['source_label'],
+            "templateid": validated_data['template'],
+            "samplestatus": validated_data['status'],
+            "sampletype": validated_data['type'],
+            "sourcespid": sampling_plan,
+            "sourcespversionid": sampling_plan_version,
+        } for validated_data in self.validated_data['samples']]
