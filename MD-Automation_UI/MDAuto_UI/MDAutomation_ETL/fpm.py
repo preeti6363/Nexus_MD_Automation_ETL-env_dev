@@ -7,7 +7,7 @@ import os
 import sys
 import pandas as pd
 import requests
-from azure.storage.blob import BlobServiceClient
+from azure.storage.blob import BlobServiceClient, ContainerProperties
 from requests.auth import HTTPBasicAuth
 import time, datetime
 import urllib3
@@ -34,19 +34,28 @@ def get_blob(blob_name, container_name='test'):
     blob_stream.seek(0)
     return blob_stream
 
-
-def update_blob(blob_name, df, container='test'):
-    container_name = container
+def get_or_create_container(container_name:str) -> ContainerProperties:
     account_url = f'https://{key.sa_account}.blob.core.windows.net'
     blob_service_client = BlobServiceClient(account_url=account_url,
                                             credential={"account_name": key.sa_account,
                                                         "account_key": key.sa_account_key})
-    blob_client = blob_service_client.get_blob_client(container=container_name, blob=blob_name)
+    container_client = blob_service_client.get_container_client(container=container_name)
+    if not container_client.exists():
+        container_client.create_container()
+    return container_client.get_container_properties()
+
+def update_blob(blob_name, df, container='test'):
+    container = get_or_create_container(container)
+    account_url = f'https://{key.sa_account}.blob.core.windows.net'
+    blob_service_client = BlobServiceClient(account_url=account_url,
+                                            credential={"account_name": key.sa_account,
+                                                        "account_key": key.sa_account_key})
+    blob_client = blob_service_client.get_blob_client(container=container, blob=blob_name)
     csv_buffer = StringIO()
     df.to_csv(csv_buffer, index=False)
     csv_content = csv_buffer.getvalue()
     csv_buffer.close()
-    blob_client.upload_blob(csv_content, overwrite=True)
+    return blob_client.upload_blob(csv_content, overwrite=True)
 
 
 def check_blob_exists(container_name, blob_name):

@@ -1,5 +1,6 @@
 from django.contrib import admin
-from .models import InspectionType
+from .models import Batch, DataSetRun
 
 # Register your models here.
-admin.site.register(InspectionType)
+admin.site.register(Batch)
+admin.site.register(DataSetRun)

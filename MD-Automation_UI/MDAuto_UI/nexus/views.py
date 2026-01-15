@@ -3,6 +3,7 @@ from rest_framework.views import APIView
 
 from mda_workflows.services.config import MdmaConfig
 from mda_workflows.services.labvantage import Services
+from .connectors.nexus_db import get_process_stages_and_inspection_types, get_product_variants_from_product, get_sampling_plan_from_product_variant, get_source_labels_and_levels
 
 class DepartmentListView(APIView):
     def get(self, request, *args, **kwargs):
@@ -37,3 +38,21 @@ class ChangeRequestListView(APIView):
             print(e)
             return Response({"error": str(e)}, status=500)
 
+class ProductView(APIView):
+    def get(self, request, product_id, *args, **kwargs):
+        return Response({"product_variants": sorted(get_product_variants_from_product(product_id))}, status=200)
+
+class ProductVariantView(APIView):
+    def get(self, request, product_variant_id, name=None):
+        sampling_plan, sampling_plan_version = get_sampling_plan_from_product_variant(product_variant_id)
+        process_stages, inspection_types = get_process_stages_and_inspection_types(sampling_plan, sampling_plan_version)
+        source_labels, levels = get_source_labels_and_levels(sampling_plan, sampling_plan)
+        return Response(
+            {
+                "process_stages": sorted(process_stages),    
+                "inspection_types": sorted(inspection_types),
+                "source_labels": sorted(source_labels),
+                "levels": sorted(levels),
+            },
+            status=200
+        )
