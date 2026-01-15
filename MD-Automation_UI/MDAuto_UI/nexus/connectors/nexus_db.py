@@ -1,6 +1,19 @@
 from MDAutomation_ETL import helper_functions
 help = helper_functions.helper_functions() 
 
+def get_product_variants_from_product(product_id: str) -> list[str]:
+    query = f"""
+    SELECT 
+        S_PRODVARIANTID 
+    FROM 
+        S_PRODVARIANT
+    WHERE 
+        PRODUCTID = '{product_id}'
+    """
+
+    result = help.sql_query_utility(query)
+    return result['S_PRODVARIANTID'].tolist()
+
 def get_sampling_plan_from_product_variant(product_variant_id: str) -> tuple[str, str] | tuple[None, None]:
     query = f"""
     SELECT 
@@ -27,22 +40,28 @@ def get_batch_types() -> list[str]:
     result = help.sql_query_utility(query)
     return result['BATCHTYPE'].tolist()
 
-def get_process_stages() -> list[str]:
+def get_process_stages_and_inspection_types(sampling_plan_id: str, sampling_plan_version_id: int) -> tuple[list[str], list[str]]:
     query = f"""
-    SELECT UNIQUE
-        LABEL
+    SELECT UNIQUE 
+        LABEL, U_INSPECTIONTYPE
     FROM
-        S_PROCESSSTAGE 
+        S_PROCESSSTAGE
+    WHERE 
+        S_SAMPLINGPLANID = '{sampling_plan_id}'
+        AND S_SAMPLINGPLANVERSIONID  = {sampling_plan_version_id}
     """
     result = help.sql_query_utility(query)
-    return result['LABEL'].tolist()
+    return list(result['LABEL'].unique()), list(result['U_INSPECTIONTYPE'].unique())
 
-def get_source_labels() -> list[str]:
+def get_source_labels_and_levels(sampling_plan_id: str, sampling_plan_version_id: int) -> tuple[list[str], list[str]]:
     query = f"""
     SELECT UNIQUE
-        SOURCELABEL
+        LEVELID, SOURCELABEL 
     FROM 
         S_SPDETAIL 
+    WHERE 
+        S_SAMPLINGPLANID = '{sampling_plan_id}'
+        AND S_SAMPLINGPLANVERSIONID  = {sampling_plan_version_id}
     """
     result = help.sql_query_utility(query)
-    return result['SOURCELABEL'].tolist()
+    return list(result['SOURCELABEL'].unique()), list(result['LEVELID'].unique())
