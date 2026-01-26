@@ -8,6 +8,8 @@ import {SamplesItemFormModel} from "../dataset-form-model";
 import {forkJoin} from "rxjs";
 import {ToastService} from "../../shared/toast/toast.service";
 import {DatasetService} from "../dataset.service";
+import {AsyncPipe} from "@angular/common";
+import {DatasetOptionsFacade} from "../dataset-options.facade";
 
 @Component({
   selector: 'app-samples-item-form',
@@ -17,7 +19,8 @@ import {DatasetService} from "../dataset.service";
     MdTextFieldComponent,
     MdDropdownComponent,
     CheckboxModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    AsyncPipe
   ],
   standalone: true
 })
@@ -25,13 +28,11 @@ export class SamplesItemFormComponent implements OnInit {
 
   @Input() samplesItemForm!: FormGroup<SamplesItemFormModel>;
   fetchingData = false;
-
-  additionalSamplesProcessStageOptions: SelectItem[] = [];
-  sourceLabelOptions: SelectItem[] = [];
   sampleTemplateOptions: SelectItem[] = [];
 
   constructor(private datasetService: DatasetService,
-              private toastService: ToastService) {
+              private toastService: ToastService,
+              public optionsFacade: DatasetOptionsFacade) {
   }
 
   ngOnInit() {
@@ -41,12 +42,8 @@ export class SamplesItemFormComponent implements OnInit {
   fetchOptionsData() {
     this.fetchingData = true;
     forkJoin({
-      processStages: this.datasetService.fetchSampleProcessStages(),
-      sourceLabels: this.datasetService.fetchSampleSourceLabels(),
       templates: this.datasetService.fetchSampleTemplates()
-    }).subscribe(({processStages, sourceLabels, templates}) => {
-        this.additionalSamplesProcessStageOptions = processStages.process_stages.map((v: string) => ({label: v, value: v}));
-        this.sourceLabelOptions = sourceLabels.source_labels.map((v: string) => ({label: v, value: v}));
+    }).subscribe(({templates}) => {
         this.sampleTemplateOptions = templates.sample_templates.map((v: string) => ({label: v, value: v}));
         this.fetchingData = false;
       },

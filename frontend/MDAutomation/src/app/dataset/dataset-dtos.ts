@@ -5,17 +5,17 @@ export interface SitesOptionsResponse {
 export interface ProductTypesResponse {
   batch_types: string[];
 }
-export interface SampleProcessStagesResponse {
-  process_stages: string[];
-}
-export interface SampleSourceLabelsResponse {
-  source_labels: string[];
-}
 export interface SampleTemplatesResponse {
   sample_templates: string[];
 }
-export interface InspectionTypesResponse {
+export interface ProductVariantsResponse {
+  product_variants: string[];
+}
+export interface MultipleOptionsResponse {
+  process_stages: string[];
   inspection_types: string[];
+  source_labels: string[];
+  levels: string[];
 }
 
 export interface CreateDatasetDto {
@@ -25,13 +25,16 @@ export interface CreateDatasetDto {
   product_variant: string;
   security_department_site: string;
   inspection_type: string;
+  level: string;
+  receive_samples: boolean;
   samples: SampleDto[];
 }
-export type SampleStatus = 'Received' | 'Initial';
+
 export interface SampleDto {
   quantity: number;
-  status: SampleStatus;
+  receive_samples: boolean;
   source_label: string;
   template: string;
   type: string;
+  level: string;
 }

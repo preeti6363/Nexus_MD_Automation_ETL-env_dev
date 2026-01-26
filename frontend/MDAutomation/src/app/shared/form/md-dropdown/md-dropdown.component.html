@@ -17,17 +17,29 @@
     </span>
   </label>
 
-  <p-dropdown
-    appendTo="body"
-    [id]="controlName"
-    [formControl]="control"
-    [options]="options"
-    [placeholder]="placeholder"
-    [filter]="isSearchable"
-    [editable]="isEditable"
-    [showClear]="isEditable"
-    [loading]="loading">
-  </p-dropdown>
+  <div class="dropdown-wrap" [class.dropdown-wrap--locked]="disabled">
+    <p-dropdown
+      appendTo="body"
+      [id]="controlName"
+      [formControl]="control"
+      [pTooltip]="control.value?.label || control.value"
+      tooltipPosition="top"
+      showDelay="600"
+      [options]="options"
+      [placeholder]="loading ? 'Loading...' : placeholder"
+      [filter]="isSearchable"
+      [editable]="isEditable"
+      [showClear]="isEditable"
+      [loading]="loading">
+    </p-dropdown>
+    <div *ngIf="disabled"
+         class="dropdown-lock-overlay"
+         [pTooltip]="disabledControlTooltip"
+         showDelay="100"
+         tooltipStyleClass="disabledControlTooltip"
+         tooltipPosition="top">
+    </div>
+  </div>
 
   <div *ngIf="showErrors">
     <ng-container *ngFor="let err of validationErrors">
@@ -50,6 +62,14 @@
       <span>
         <b>{{ label }}</b>
         <span>&nbsp;– {{ tooltipText }}</span>
+      </span>
+    </div>
+  </ng-template>
+
+  <ng-template #disabledControlTooltip>
+    <div class="flex align-items-center">
+      <span>
+        <b>{{ controlDisabledText }}</b>
       </span>
     </div>
   </ng-template>
