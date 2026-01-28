@@ -7,12 +7,14 @@ import {
   Validators
 } from '@angular/forms';
 import {PanelModule} from 'primeng/panel';
-import {Subscription} from 'rxjs';
+import {Subject} from 'rxjs';
 import {SamplesPanelHeaderComponent} from "../samples-panel-header/samples-panel-header.component";
 import {SamplesTableComponent} from "../samples-table/samples-table.component";
 import {SampleSidebarComponent} from "../samples-sidebar/samples-sidebar.component";
 import {SamplesItemFormModel} from "../dataset-form-model";
 import {noLeadingZeroValidator} from "../../shared/form/validators";
+import {takeUntil} from "rxjs/operators";
+import {DatasetOptionsFacade} from "../dataset-options.facade";
 
 @Component({
   selector: 'app-samples-panel',
@@ -37,34 +39,53 @@ export class SamplesPanelComponent implements OnInit, OnDestroy {
 
   @ViewChild('panel') panel: any;
 
-  private valueChangesSub?: Subscription;
+  private readonly destroy$ = new Subject<void>();
 
-  constructor(private fb: FormBuilder) {
+  constructor(private fb: FormBuilder,
+              private optionsFacade: DatasetOptionsFacade) {
   }
 
   ngOnInit(): void {
     this.sidebarSamplesForm = this.buildSamplesForm();
-    this.handleSwitchChanges();
+    this.subscribeSwitchChanges();
+    this.subscribeDependantControlsEnabled();
   }
 
-  handleSwitchChanges() {
-    this.valueChangesSub = this.switchControl.valueChanges.subscribe((checked: boolean) => {
-      if (checked && this.panel.collapsed) {
-        this.panel.toggle(new MouseEvent('click'));
-      } else if (!checked && !this.panel.collapsed) {
-        this.panel.toggle(new MouseEvent('click'));
-      }
+  subscribeSwitchChanges() {
+    this.switchControl.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((checked: boolean) => {
+        if (checked && this.panel.collapsed) {
+          this.panel.toggle(new MouseEvent('click'));
+        } else if (!checked && !this.panel.collapsed) {
+          this.panel.toggle(new MouseEvent('click'));
+        }
 
-      if (checked) {
-        this.openSamplesCreator()
-      }
-    });
+        if (checked) {
+          this.openSamplesCreator()
+        }
+      });
+  }
+
+  subscribeDependantControlsEnabled(): void {
+    this.optionsFacade.productVariantSelected$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(enabled => {
+        if (!enabled) {
+          this.resetDependantSamplesControls();
+        }
+      });
+  }
+
+  resetDependantSamplesControls(): void {
+    this.sidebarSamplesForm.controls.level.reset();
+    this.sidebarSamplesForm.controls.additionalSamplesSourceLabel.reset();
+    this.sidebarSamplesForm.controls.additionalSamplesProcessStage.reset();
   }
 
   ngOnDestroy(): void {
-    if (this.valueChangesSub) {
-      this.valueChangesSub.unsubscribe();
-    }
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   private buildSamplesForm(): FormGroup<SamplesItemFormModel> {
@@ -74,11 +95,12 @@ export class SamplesPanelComponent implements OnInit, OnDestroy {
       additionalSamplesSourceLabel: this.fb.nonNullable.control(null, {validators: [Validators.required]}),
       receiveSamples: this.fb.nonNullable.control(false, []),
       sampleTemplate: this.fb.nonNullable.control(null, {validators: [Validators.required]}),
+      level: this.fb.nonNullable.control(null, {validators: [Validators.required]}),
     });
   }
 
   openSamplesCreator(): void {
-    this.resetNewSampleForm();
+    this.resetSidebarSamplesForm();
     this.samplesSidebar.openCreate();
   }
 
@@ -102,7 +124,7 @@ export class SamplesPanelComponent implements OnInit, OnDestroy {
       this.samplesArray.push(sampleGroup);
     }
 
-    this.resetNewSampleForm();
+    this.resetSidebarSamplesForm();
   }
 
   onSidebarCancel(): void {
@@ -115,13 +137,14 @@ export class SamplesPanelComponent implements OnInit, OnDestroy {
     return form;
   }
 
-  private resetNewSampleForm(): void {
+  private resetSidebarSamplesForm(): void {
     this.sidebarSamplesForm.reset({
       numOfAdditionalSamples: null,
       additionalSamplesProcessStage: null,
       additionalSamplesSourceLabel: null,
       receiveSamples: false,
-      sampleTemplate: null
+      sampleTemplate: null,
+      level: null,
     });
   }
 

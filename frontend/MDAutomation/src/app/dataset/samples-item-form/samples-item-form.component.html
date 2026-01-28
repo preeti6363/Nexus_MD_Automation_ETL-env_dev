@@ -18,8 +18,10 @@
                      controlName="additionalSamplesProcessStage"
                      [filterType]="'none'"
                      label="Process Stage"
-                     placeholder="Select"
-                     [options]="additionalSamplesProcessStageOptions"
+                     controlDisabledText="Select Product Variant first!"
+                     [disabled]="!(optionsFacade.productVariantSelected$ | async)"
+                     [loading]="this.optionsFacade.loading$ | async"
+                     [options]="this.optionsFacade.processStages$ | async"
                      tooltipText="Choose the appropriate Process Stage"
                      [validationErrors]="[{ errorCode: 'required', errorMessage: 'Process Stage is required' }]">
     </app-md-dropdown>
@@ -29,8 +31,10 @@
                      controlName="additionalSamplesSourceLabel"
                      [filterType]="'none'"
                      label="Source Label"
-                     placeholder="Select"
-                     [options]="sourceLabelOptions"
+                     controlDisabledText="Select Product Variant first!"
+                     [disabled]="!(optionsFacade.productVariantSelected$ | async)"
+                     [loading]="this.optionsFacade.loading$ | async"
+                     [options]="this.optionsFacade.sourceLabels$ | async"
                      tooltipText="Source Label"
                      [validationErrors]="[{ errorCode: 'required', errorMessage: 'Source Label is required' }]">
     </app-md-dropdown>
@@ -38,12 +42,24 @@
     <app-md-dropdown class="col-12"
                      [control]="samplesItemForm.controls.sampleTemplate"
                      controlName="sampleTemplate"
-                     [filterType]="'none'"
+                     [filterType]="'search'"
                      label="Sample Template"
-                     placeholder="Select"
                      [options]="sampleTemplateOptions"
                      tooltipText="Choose the appropriate Sample Template"
                      [validationErrors]="[{ errorCode: 'required', errorMessage: 'Sample Template is required' }]">
+    </app-md-dropdown>
+
+    <app-md-dropdown class="col-12"
+                     [control]="samplesItemForm.controls.level"
+                     controlName="level"
+                     [filterType]="'none'"
+                     label="Level"
+                     controlDisabledText="Select Product Variant first!"
+                     [disabled]="!(optionsFacade.productVariantSelected$ | async)"
+                     [loading]="this.optionsFacade.loading$ | async"
+                     [options]="this.optionsFacade.levels$ | async"
+                     tooltipText="Choose the Level"
+                     [validationErrors]="[{ errorCode: 'required', errorMessage: 'Level is required' }]">
     </app-md-dropdown>
 
     <div class="flex align-items-center col-12 gap-2">

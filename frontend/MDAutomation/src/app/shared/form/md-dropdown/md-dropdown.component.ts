@@ -35,9 +35,11 @@ export class MdDropdownComponent implements OnInit {
 
   @Input() disableAsterisk: boolean = false;
   @Input() label: string = '';
+  @Input() controlDisabledText: string = '';
   @Input() placeholder: string = '';
   @Input() tooltipText?: string;
   @Input() loading = false;
+  @Input() disabled: boolean = false;
 
   @Input() filterType?: FilterType | string = FilterType.NONE;
 

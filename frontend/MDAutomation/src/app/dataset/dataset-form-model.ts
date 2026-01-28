@@ -13,6 +13,8 @@ export interface BatchFormModel {
   productVariant: FormControl<string>;
   inspectionType: FormControl<string>;
   site: FormControl<string>;
+  receiveSamples: FormControl<boolean>;
+  level: FormControl<string>;
 }
 
 export interface SamplesItemFormModel {
@@ -21,6 +23,7 @@ export interface SamplesItemFormModel {
   additionalSamplesSourceLabel: FormControl<string>;
   receiveSamples: FormControl<boolean>;
   sampleTemplate: FormControl<string>;
+  level: FormControl<string>;
 }
 
 export type DatasetRawModel = ReturnType<FormGroup<DatasetFormModel>["getRawValue"]>;

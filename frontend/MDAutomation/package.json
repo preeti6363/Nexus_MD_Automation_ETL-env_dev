@@ -15,7 +15,7 @@
   },
   "private": true,
   "dependencies": {
-    "primeng": "17.18.0",
+    "primeng": "17.18.15",
     "ag-grid-angular": "^31.0.3",
     "ag-grid-community": "^31.0.3",
     "@angular/animations": "17.0.3",

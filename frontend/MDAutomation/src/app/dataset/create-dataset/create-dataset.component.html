@@ -3,13 +3,12 @@
 
     <div class="grid">
 
-      <app-batch-form
-        class="batch-form-col"
+      <app-batch-form class="batch-form-col"
         [ngClass]="batchFormClass"
         [batchForm]="datasetForm.controls.batch">
       </app-batch-form>
 
-      <div class="flex col flex-column gap-2">
+      <div class="samples-col flex flex-column gap-2" [ngClass]="samplesFormClass">
         <label
           for="samplesPanel"
           class="field-label">

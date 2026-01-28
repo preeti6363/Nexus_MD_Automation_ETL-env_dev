@@ -1,12 +1,15 @@
-import {Component, Input, OnInit} from '@angular/core';
+import {Component, Input, OnDestroy, OnInit} from '@angular/core';
 import {FormGroup, FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {SelectItem} from "primeng/api";
 import {MdTextFieldComponent} from "../../shared/form/md-text-field/md-text-field.component";
 import {MdDropdownComponent} from "../../shared/form/md-dropdown/md-dropdown.component";
 import {BatchFormModel} from "../dataset-form-model";
-import {forkJoin} from "rxjs";
+import {forkJoin, Subject} from "rxjs";
 import {ToastService} from "../../shared/toast/toast.service";
 import {DatasetService} from "../dataset.service";
+import {DatasetOptionsFacade} from "../dataset-options.facade";
+import {AsyncPipe} from "@angular/common";
+import {CheckboxModule} from "primeng/checkbox";
 
 @Component({
   selector: 'app-batch-form',
@@ -16,23 +19,25 @@ import {DatasetService} from "../dataset.service";
     FormsModule,
     ReactiveFormsModule,
     MdTextFieldComponent,
-    MdDropdownComponent
+    MdDropdownComponent,
+    AsyncPipe,
+    CheckboxModule
   ],
   standalone: true
 })
-export class BatchFormComponent implements OnInit {
+export class BatchFormComponent implements OnInit, OnDestroy {
   @Input({required: true})
   batchForm!: FormGroup<BatchFormModel>;
 
-  productTypes = [] as SelectItem[];
-  inspectionTypes: SelectItem[];
+  productTypes: SelectItem[] = [];
   sites: SelectItem[] = [];
-
-  sitesLoaded = false;
   fetchingData = false;
 
+  private readonly destroy$ = new Subject<void>();
+
   constructor(private datasetService: DatasetService,
-              private toastService: ToastService) {
+              private toastService: ToastService,
+              public optionsFacade: DatasetOptionsFacade) {
   }
 
   ngOnInit() {
@@ -43,13 +48,11 @@ export class BatchFormComponent implements OnInit {
     this.fetchingData = true;
     forkJoin({
       sites: this.datasetService.fetchSitesOptions(),
-      productTypes: this.datasetService.fetchProductTypes(),
-      inspectionTypes: this.datasetService.fetchInspectionTypes()
+      productTypes: this.datasetService.fetchProductTypes()
     }).subscribe(
-      ({sites, productTypes, inspectionTypes}) => {
+      ({sites, productTypes}) => {
         this.sites = sites.result.map((s: string) => ({label: s, value: s}));
         this.productTypes = productTypes.batch_types.map((pt: string) => ({label: pt, value: pt}));
-        this.inspectionTypes = inspectionTypes.inspection_types.map((it: string) => ({label: it, value: it}));
         this.fetchingData = false;
       },
       error => {
@@ -58,6 +61,11 @@ export class BatchFormComponent implements OnInit {
         this.fetchingData = false;
       }
     );
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
 }

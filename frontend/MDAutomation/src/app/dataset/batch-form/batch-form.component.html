@@ -1,25 +1,28 @@
 <div class="flex flex-column gap-3">
-  <app-md-text-field
-    [control]="batchForm.controls.title"
-    controlName="title"
-    label="Title"
-    placeholder="Enter Dataset Title"
-    tooltipText="This is the title of the something"
-    [validationErrors]="[{ errorCode: 'required', errorMessage: 'Title is required' }]">
-  </app-md-text-field>
+  <div class="grid align-items-start">
+    <app-md-text-field class="col-12 xl:col-6"
+                       [control]="batchForm.controls.title"
+                       controlName="title"
+                       label="Title"
+                       placeholder="Enter Dataset Title"
+                       tooltipText="This is the title of the something"
+                       [validationErrors]="[{ errorCode: 'required', errorMessage: 'Title is required' }]">
+    </app-md-text-field>
 
-  <div class="grid gap-3 align-items-start">
-    <app-md-dropdown class="col" style="min-width: 170px; max-width: 190px;"
+    <app-md-dropdown class="col-12 xl:col-6"
                      [control]="batchForm.controls.productType"
-                     [loading]="fetchingData"
                      controlName="productType"
+                     [filterType]="'search'"
+                     [loading]="fetchingData"
                      label="Product Type"
-                     placeholder="Select Product Type"
                      [options]="productTypes"
                      tooltipText="Choose the appropriate Product Type"
                      [validationErrors]="[{ errorCode: 'required', errorMessage: 'Product Type is required' }]">
     </app-md-dropdown>
-    <app-md-text-field class="col" style="min-width: 200px;"
+  </div>
+
+  <div class="grid align-items-start">
+    <app-md-text-field class="col-12 lg:col-6"
                        [control]="batchForm.controls.product"
                        controlName="product"
                        label="Product"
@@ -29,31 +32,51 @@
                        [maxLength]="8"
                        [validationErrors]="[{ errorCode: 'required', errorMessage: 'Product is required' }]">
     </app-md-text-field>
-    <app-md-text-field class="col" style="min-width: 250px;"
-                       [control]="batchForm.controls.productVariant"
-                       controlName="productVariant"
-                       label="Product Variant"
-                       placeholder="PV-##-########"
-                       tooltipText="Choose the appropriate Product Variant"
-                       [withInputMask]="true"
-                       [validationErrors]="[{ errorCode: 'required', errorMessage: 'Product Variant is required' }]">
-    </app-md-text-field>
+    <app-md-dropdown class="col-12 lg:col-6"
+                     [control]="batchForm.controls.productVariant"
+                     controlName="productVariant"
+                     [filterType]="'none'"
+                     [loading]="this.optionsFacade.loadingPV$ | async"
+                     label="Product Variant"
+                     [disabled]="!(optionsFacade.validProductProvided$ | async)"
+                     controlDisabledText="Provide Product first!"
+                     [options]="this.optionsFacade.productVariants$ | async"
+                     tooltipText="Choose the appropriate Product Variant"
+                     [validationErrors]="[{ errorCode: 'required', errorMessage: 'Product Variant is required' }]">
+    </app-md-dropdown>
   </div>
 
 
-  <div class="grid gap-3 align-items-start">
+  <div class="grid align-items-start">
 
-    <app-md-dropdown class="col-4" style="min-width: 170px;"
+    <app-md-dropdown class="col-12 lg:col-6"
                      [control]="batchForm.controls.inspectionType"
                      controlName="inspectionType"
                      [filterType]="'none'"
-                     [loading]="fetchingData"
+                     [loading]="this.optionsFacade.loading$ | async"
                      label="Inspection Type"
-                     placeholder="Select"
-                     [options]="inspectionTypes"
+                     [disabled]="!(optionsFacade.productVariantSelected$ | async)"
+                     controlDisabledText="Select Product Variant first!"
+                     [options]="this.optionsFacade.inspectionTypes$ | async"
                      tooltipText="Choose the appropriate Inspection Type"
                      [validationErrors]="[{ errorCode: 'required', errorMessage: 'Inspection Type is required' }]">
     </app-md-dropdown>
+
+    <app-md-dropdown class="col-12 lg:col-6"
+                     [control]="batchForm.controls.level"
+                     controlName="level"
+                     [filterType]="'none'"
+                     [loading]="this.optionsFacade.loading$ | async"
+                     label="Level"
+                     [disabled]="!(optionsFacade.productVariantSelected$ | async)"
+                     controlDisabledText="Select Product Variant first!"
+                     [options]="this.optionsFacade.levels$ | async"
+                     tooltipText="Choose the Level"
+                     [validationErrors]="[{ errorCode: 'required', errorMessage: 'Level is required' }]">
+    </app-md-dropdown>
+  </div>
+
+  <div class="grid gap-3 align-items-start">
 
     <app-md-dropdown class="col"
                      [control]="batchForm.controls.site"
@@ -61,11 +84,26 @@
                      [filterType]="'search'"
                      [loading]="fetchingData"
                      label="Site"
-                     placeholder="Select Site"
                      [options]="sites"
                      tooltipText="Choose the Site"
                      [validationErrors]="[{ errorCode: 'required', errorMessage: 'Site is required' }]">
     </app-md-dropdown>
+
+    <div class="flex flex-column col gap-2">
+      <label
+        class="field-label"
+        style="color: transparent; white-space: nowrap;"
+        for="product_receive_samples">
+        Receive Samples
+      </label>
+      <div class="flex align-items-center col gap-2">
+      <p-checkbox id="product_receive_samples"
+                  [binary]="true"
+                  [formControl]="batchForm.controls.receiveSamples"
+      label="Receive Smaples"/>
+      </div>
+    </div>
+
   </div>
 
 </div>

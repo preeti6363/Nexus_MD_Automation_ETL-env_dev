@@ -27,3 +27,36 @@
 :host.full-width ::ng-deep .p-dropdown {
   width: 100%;
 }
+
+:host ::ng-deep .p-dropdown-loading-icon::after {
+  content: 'Loading...';
+  margin-left: .5rem;
+  font-size: .875rem;
+}
+
+::ng-deep .p-dropdown.p-disabled {
+  background: gainsboro;
+}
+::ng-deep .dropdown-wrap--locked .p-dropdown {
+  background: gainsboro;
+}
+
+::ng-deep .p-tooltip.disabledControlTooltip .p-tooltip-text {
+  background: indianred !important;
+}
+
+.dropdown-wrap {
+  position: relative;
+  display: block;
+}
+.dropdown-lock-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  cursor: not-allowed;
+  background: transparent;
+}
+.dropdown-wrap :host ::ng-deep .p-dropdown {
+  position: relative;
+  z-index: 1;
+}

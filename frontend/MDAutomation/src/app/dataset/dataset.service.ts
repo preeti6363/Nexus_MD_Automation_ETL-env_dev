@@ -1,9 +1,8 @@
 import {Observable, of} from "rxjs";
 import {
-  CreateDatasetDto, InspectionTypesResponse,
+  CreateDatasetDto, ProductVariantsResponse,
   ProductTypesResponse, SampleDto,
-  SampleProcessStagesResponse,
-  SampleSourceLabelsResponse, SampleTemplatesResponse, SitesOptionsResponse
+  SampleTemplatesResponse, SitesOptionsResponse, MultipleOptionsResponse
 } from "./dataset-dtos";
 import {environment} from "../../environments/environment";
 import {HttpClient} from "@angular/common/http";
@@ -33,24 +32,19 @@ export class DatasetService {
     );
   }
 
+  public fetchProductVariants(productId: string): Observable<ProductVariantsResponse> {
+    const url = environment.apiUrl + `api/nexus/product/${productId}`;
+    return this.httpClient.get<ProductVariantsResponse>(url);
+  }
+
+  public fetchMultipleOptionsOnVariantChange(variantId: string): Observable<MultipleOptionsResponse> {
+    const url = environment.apiUrl + `api/nexus/product_variant_selections/${variantId}`;
+    return this.httpClient.get<MultipleOptionsResponse>(url);
+  }
+
   public fetchProductTypes(): Observable<ProductTypesResponse> {
     const url = environment.apiUrl + 'mdauto/producttypes/';
     return this.httpClient.get<ProductTypesResponse>(url);
-  }
-
-  public fetchInspectionTypes(): Observable<InspectionTypesResponse> {
-    const url = environment.apiUrl + 'mdauto/inspectiontypes/';
-    return this.httpClient.get<InspectionTypesResponse>(url);
-  }
-
-  public fetchSampleProcessStages(): Observable<SampleProcessStagesResponse> {
-    const url = environment.apiUrl + 'mdauto/sampleprocessstages/';
-    return this.httpClient.get<any>(url);
-  }
-
-  public fetchSampleSourceLabels(): Observable<SampleSourceLabelsResponse> {
-    const url = environment.apiUrl + 'mdauto/samplesourcelabels/';
-    return this.httpClient.get<any>(url);
   }
 
   public fetchSampleTemplates(): Observable<SampleTemplatesResponse> {
@@ -60,7 +54,6 @@ export class DatasetService {
 
   public saveDataset(value: DatasetRawModel): Observable<any> {
     const url = environment.apiUrl + 'api/batch/create/';
-    console.log(value);
     return this.httpClient.post(url, this.mapToCreateDto(value));
   }
 
@@ -77,6 +70,8 @@ export class DatasetService {
       product_variant: value.batch.productVariant,
       security_department_site: value.batch.site,
       inspection_type: value.batch.inspectionType,
+      receive_samples: value.batch.receiveSamples,
+      level: value.batch.level,
       samples: value.createSamples ? this.mapToSampleDtos(value) : []
     };
   }
@@ -84,10 +79,11 @@ export class DatasetService {
   private mapToSampleDtos(value: DatasetRawModel): SampleDto[] {
     return value.samples.map(sample => ({
       quantity: sample.numOfAdditionalSamples,
-      status: sample.receiveSamples ? 'Received' : 'Initial',
+      receive_samples: sample.receiveSamples,
       source_label: sample.additionalSamplesSourceLabel,
       template: sample.sampleTemplate,
-      type: value.batch.productType
+      type: value.batch.productType,
+      level: sample.level
     }));
   }
 }
