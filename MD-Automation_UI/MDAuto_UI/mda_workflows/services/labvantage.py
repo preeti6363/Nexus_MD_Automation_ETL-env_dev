@@ -32,6 +32,7 @@ class Services:
         self.token_username = 'MDMA_Integration'
         self.base_url = 'https://{environment}/labvantage/rest/'.format(environment=mdma_config.environment)
         self.addsdi_url = self.base_url + 'actions/AddSDI'
+        self.editsdi_url = self.base_url + 'actions/EditSDI'
         self.setsdiversionstatustocurrent_url = self.base_url + 'actions/SetSDIVersionStatusToCurrent'
 
         self.headers = {'authorization':'Token {token}'.format(token=token)}

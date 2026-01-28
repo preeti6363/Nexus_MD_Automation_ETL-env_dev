@@ -11,7 +11,9 @@ class Batch(models.Model):
     product_type = models.CharField(max_length=255)
     product_variant = models.CharField(max_length=50)
     security_department_site = models.CharField(max_length=50)
-    inspection_type = models.CharField(max_length=255)
+    inspection_type = models.CharField(max_length=255, blank=True, null=True)
+    receive_samples = models.BooleanField(default=False)
+    #template = models.CharField(max_length=255)
 
     def __str__(self):
         return self.title
@@ -30,4 +32,3 @@ class DataSetRun(models.Model):
     status = models.CharField(max_length=50, choices=STATUS_CHOICES)
 
     details = models.TextField(max_length=10000, null=True, blank=True)
-    file_url = models.URLField(max_length=2000, null=True, blank=True)
