@@ -36,7 +36,15 @@
 }
 
 :host ::ng-deep .create-samples-button .p-button {
-  padding: .3rem 0.4rem;
+  padding: .7rem 0.5rem;
+}
+
+:host ::ng-deep .create-samples-button .p-button.p-button-rounded {
+  border-radius: 1rem;
+}
+
+:host ::ng-deep .create-samples-button .p-button.p-button-outlined {
+  border: 2px solid;
 }
 
 @keyframes pulse-icon {

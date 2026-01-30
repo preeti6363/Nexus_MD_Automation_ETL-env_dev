@@ -34,6 +34,18 @@ export class DatasetOptionsFacade {
   processStages$: Observable<SelectItem[]> = this.processStagesSubject.asObservable()
   sourceLabels$: Observable<SelectItem[]> = this.sourceLabelsSubject.asObservable();
 
+  reset(): void {
+    this.setValidProductProvided(false);
+    this.setProductVariantSelected(false);
+    this.setLoadingPV(false);
+    this.clearProductVariants();
+    this.clearInspectionTypes();
+    this.setLoading(false);
+    this.clearLevels();
+    this.clearProcessStages();
+    this.clearSourceLabels();
+  }
+
   setValidProductProvided(valid: boolean): void {
     this.validProductProvidedSubject.next(valid);
   }

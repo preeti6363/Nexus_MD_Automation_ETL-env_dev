@@ -6,6 +6,12 @@
 @import "../node_modules/ag-grid-community/styles/ag-grid.css";
 @import "../node_modules/ag-grid-community/styles/ag-theme-alpine";
 
+.error-text {
+  display: block;
+  color: red;
+  font-size: 0.8rem;
+}
+
 html, body { height: 100%; }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif;}
 

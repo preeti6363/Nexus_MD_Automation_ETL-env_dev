@@ -21,6 +21,7 @@ import {Button} from 'primeng/button';
 export class SamplesPanelHeaderComponent {
 
   @Input({required: true}) switchControl!: FormControl<boolean | null>;
+  @Input({required: true}) showValidationMessage = false;
   @Output() createClicked = new EventEmitter<null>();
 
   onCreateClick(): void {
