@@ -53,6 +53,23 @@ def get_process_stages_and_inspection_types(sampling_plan_id: str, sampling_plan
     result = help.sql_query_utility(query)
     return list(result['LABEL'].unique()), list(result['U_INSPECTIONTYPE'].unique())
 
+def get_product_description(product_id: str) -> None | str:
+    query = f"""
+    SELECT 
+        PRODUCTDESC
+    FROM 
+        S_PRODUCT 
+    WHERE 
+        S_PRODUCTID = '{product_id}'
+    ORDER BY 
+        S_PRODUCTVERSIONID 
+    DESC 
+    """
+    result = help.sql_query_utility(query)
+    if not result.empty:
+        return result.iloc[0]['PRODUCTDESC']
+    return None
+
 def get_source_labels_and_levels(sampling_plan_id: str, sampling_plan_version_id: int) -> tuple[list[str], list[str]]:
     query = f"""
     SELECT UNIQUE

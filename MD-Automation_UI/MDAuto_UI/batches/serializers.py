@@ -24,12 +24,13 @@ class SamplesSerializer(serializers.Serializer):
     level = serializers.CharField(max_length=50, required=False)
 
     @staticmethod
-    def get_edit_status_payload(sample_id: str, status: str):
+    def get_edit_status_payload(sample_id: str, status: str, description: str = ''):
         return {
         "keyid1": sample_id, 
         "sdcid": "Sample", 
         "samplestatus": status,
-        "auditreason": "Updating Sample status" 
+        "auditreason": "Updating Sample status",
+        "sampledesc": description
     }
 
     class Meta:
@@ -54,7 +55,7 @@ class BatchCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Batch
         fields = [
-            #'template',
+            'template',
             'title',
             'product',
             'product_type',
@@ -78,9 +79,10 @@ class BatchCreateSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("Product variant does not belong to the product.")
         return value
 
-    def get_payload(self):
+    def get_payload(self, description: str = ''):
         return {
             "sdcid": "Batch",
+            "batchdesc": description,
             "copies": 1,
             "securitydepartment": self.validated_data['security_department_site'],
             "u_referencesystem": "SAP",
@@ -88,21 +90,22 @@ class BatchCreateSerializer(serializers.ModelSerializer):
             "prodvariantid": self.validated_data['product_variant'],
             "productid": self.validated_data['product'],
             "u_batchform": self.validated_data['product_type'],
-            #"templateid": self.validated_data['template'],
+            "templateid": self.validated_data.get('product_type', 'Raw Material'),
             "batchdesc": self.validated_data['title'],
             "u_insptype": self.validated_data.get('inspection_type', ''),
         }
 
-    def get_samples_payload(self, batch_id: str, sampling_plan: str, sampling_plan_version: int):
+    def get_samples_payload(self, batch_id: str, sampling_plan: str, sampling_plan_version: int, description: str = ''):
         return [{
             "sdcid": "Sample", 
             "batchid": batch_id,
             "copies": validated_data['quantity'],
             "auditreason": "Created by MDAutomation",
             "sourcespsourcelabel": validated_data['source_label'],
+            "sampledesc": description,
             "templateid": validated_data['template'],
             "samplestatus": RECEIVED if validated_data['receive_samples'] else INITIAL,
-            "sampletype": validated_data['type'],
+            "sampletypeid": validated_data['type'],
             "sourcesplevelid": validated_data.get('level', ''),
             "sourcespid": sampling_plan,
             "sourcespversionid": sampling_plan_version,
@@ -112,10 +115,16 @@ class BatchCreateSerializer(serializers.ModelSerializer):
 
 class DataSetRunSerializer(serializers.ModelSerializer):
     objects_created = serializers.SerializerMethodField(read_only=True)
+    batch = serializers.SerializerMethodField(read_only=True)
 
     class Meta:
         model = DataSetRun
         fields = ['id', 'created_at', 'batch', 'status', 'objects_created', 'details']
+
+    def get_batch(self, obj):
+        if obj.batch and obj.objects_created:
+            return obj.objects_created.split(',')[0]
+        return None
     
     def get_objects_created(self, obj):
         return obj.objects_created.split(',')

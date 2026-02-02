@@ -13,7 +13,7 @@ class Batch(models.Model):
     security_department_site = models.CharField(max_length=50)
     inspection_type = models.CharField(max_length=255, blank=True, null=True)
     receive_samples = models.BooleanField(default=False)
-    #template = models.CharField(max_length=255)
+    template = models.CharField(max_length=255, blank=True, null=True)
 
     def __str__(self):
         return self.title

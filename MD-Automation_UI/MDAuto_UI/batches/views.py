@@ -11,7 +11,7 @@ from rest_framework.decorators import action
 
 
 from nexus.connectors.nexus_rest import post_addsdi, post_editsdi, get_samples
-from nexus.connectors.nexus_db import get_sampling_plan_from_product_variant
+from nexus.connectors.nexus_db import get_sampling_plan_from_product_variant, get_product_description
 from MDAutomation_ETL.fpm import update_blob
 
 
@@ -30,8 +30,11 @@ class BatchCreateView(APIView):
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
         batch_instance = serializer.create()
-        batch_payload = serializer.get_payload()
+        product_description = get_product_description(serializer.data['product'])
+        batch_payload = serializer.get_payload(description=product_description)
         response_data = post_addsdi(batch_payload)
+        if response_data.get("code") == 500:
+            return JsonResponse({"error": response_data.get("message", "Unexpected Error")}, status=500)
         batch_id = response_data['output']['newkeyid1']
         samples_created = []
         default_samples = get_samples(batch_id) or {}
@@ -45,13 +48,15 @@ class BatchCreateView(APIView):
                 continue
 
             if sample.get('samplestatus', '').lower() != RECEIVED.lower():
-                edit_sample_response = post_editsdi(SamplesSerializer.get_edit_status_payload(sample_id, RECEIVED))
+                edit_sample_response = post_editsdi(SamplesSerializer.get_edit_status_payload(sample_id, RECEIVED, product_description))
 
         if serializer.data['samples']:
             sampling_plan, sampling_plan_version = get_sampling_plan_from_product_variant(serializer.validated_data['product_variant'])
-            samples_payload = serializer.get_samples_payload(batch_id=batch_id, sampling_plan=sampling_plan, sampling_plan_version=sampling_plan_version)
+            samples_payload = serializer.get_samples_payload(batch_id=batch_id, sampling_plan=sampling_plan, sampling_plan_version=sampling_plan_version, description=product_description)
             for payload in samples_payload:
                 response = post_addsdi(payload)
+                if response.get("code") == 500:
+                    return JsonResponse({"error": response.get("message", "Unexpected Error")}, status=500)
                 samples_created.extend(response['output']['newkeyid1'].split(';'))
         if response_data is None: 
             return JsonResponse({"error": "Failed to create batch"}, status=500)
