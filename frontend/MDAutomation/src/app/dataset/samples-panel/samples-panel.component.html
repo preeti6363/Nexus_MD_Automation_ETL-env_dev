@@ -7,7 +7,9 @@
     collapsed="true">
 
     <ng-template pTemplate="header">
-      <app-samples-panel-header style="width:100%;"
+      <app-samples-panel-header
+        style="width:100%;"
+        [showValidationMessage]="switchControl.value && samplesArray.length === 0"
         [switchControl]="switchControl"
         (createClicked)="openSamplesCreator()">
       </app-samples-panel-header>

@@ -14,16 +14,21 @@
               icon="pi pi-plus"
               label="Create Samples"
               (onClick)="onCreateClick()"
-              [text]="true"
+              outlined="true"
               [rounded]="true">
     </p-button>
   </div>
 
-  <p-inputSwitch
-    id="switchControl"
-    [formControl]="switchControl"
-    class="small-switch">
-  </p-inputSwitch>
+  <div class="flex gap-2">
+    <small *ngIf="showValidationMessage" class="error-text text-center">
+      You must create at least one sample or<br>disable this panel to proceed without samples.
+    </small>
+    <p-inputSwitch
+      id="switchControl"
+      [formControl]="switchControl"
+      class="small-switch">
+    </p-inputSwitch>
+  </div>
 
 </div>
 

@@ -35,7 +35,7 @@
     <app-md-dropdown class="col-12 lg:col-6"
                      [control]="batchForm.controls.productVariant"
                      controlName="productVariant"
-                     [filterType]="'none'"
+                     [filterType]="'search'"
                      [loading]="this.optionsFacade.loadingPV$ | async"
                      label="Product Variant"
                      [disabled]="!(optionsFacade.validProductProvided$ | async)"
@@ -63,22 +63,6 @@
     </app-md-dropdown>
 
     <app-md-dropdown class="col-12 lg:col-6"
-                     [control]="batchForm.controls.level"
-                     controlName="level"
-                     [filterType]="'none'"
-                     [loading]="this.optionsFacade.loading$ | async"
-                     label="Level"
-                     [disabled]="!(optionsFacade.productVariantSelected$ | async)"
-                     controlDisabledText="Select Product Variant first!"
-                     [options]="this.optionsFacade.levels$ | async"
-                     tooltipText="Choose the Level"
-                     [validationErrors]="[{ errorCode: 'required', errorMessage: 'Level is required' }]">
-    </app-md-dropdown>
-  </div>
-
-  <div class="grid gap-3 align-items-start">
-
-    <app-md-dropdown class="col"
                      [control]="batchForm.controls.site"
                      controlName="site"
                      [filterType]="'search'"
@@ -88,6 +72,10 @@
                      tooltipText="Choose the Site"
                      [validationErrors]="[{ errorCode: 'required', errorMessage: 'Site is required' }]">
     </app-md-dropdown>
+
+  </div>
+
+  <div class="grid gap-3 align-items-start">
 
     <div class="flex flex-column col gap-2">
       <label
@@ -100,7 +88,7 @@
       <p-checkbox id="product_receive_samples"
                   [binary]="true"
                   [formControl]="batchForm.controls.receiveSamples"
-      label="Receive Smaples"/>
+      label="Receive Samples"/>
       </div>
     </div>
 

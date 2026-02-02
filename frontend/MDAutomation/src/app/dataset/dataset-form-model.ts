@@ -14,7 +14,6 @@ export interface BatchFormModel {
   inspectionType: FormControl<string>;
   site: FormControl<string>;
   receiveSamples: FormControl<boolean>;
-  level: FormControl<string>;
 }
 
 export interface SamplesItemFormModel {

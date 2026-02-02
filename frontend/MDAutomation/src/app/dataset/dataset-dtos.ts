@@ -25,7 +25,6 @@ export interface CreateDatasetDto {
   product_variant: string;
   security_department_site: string;
   inspection_type: string;
-  level: string;
   receive_samples: boolean;
   samples: SampleDto[];
 }

@@ -45,8 +45,8 @@ import {MultipleOptionsResponse, ProductVariantsResponse} from "../dataset-dtos"
 export class CreateDatasetComponent implements OnInit, OnDestroy {
 
   datasetForm!: FormGroup<DatasetFormModel>;
-  batchFormClass = 'col-12 lg:col-6';
-  samplesFormClass = 'col-12 lg:col-6';
+  batchFormClass = 'col-12 batch-half';
+  samplesFormClass = 'col-12 samples-half';
   savingDataset = false;
   private readonly ERR_MSG_FETCH_OPTIONS = 'Error fetching options for Dataset form';
   private readonly destroy$ = new Subject<void>();
@@ -78,8 +78,7 @@ export class CreateDatasetComponent implements OnInit, OnDestroy {
         productVariant: this.fb.nonNullable.control(null, Validators.required),
         inspectionType: this.fb.nonNullable.control(null, Validators.required),
         site: this.fb.nonNullable.control(null, Validators.required),
-        receiveSamples: this.fb.nonNullable.control(false, []),
-        level: this.fb.nonNullable.control(null, Validators.required),
+        receiveSamples: this.fb.nonNullable.control(false, [])
       }),
       createSamples: this.fb.nonNullable.control(false),
       samples: this.fb.nonNullable.array<FormGroup<SamplesItemFormModel>>([])
@@ -94,7 +93,9 @@ export class CreateDatasetComponent implements OnInit, OnDestroy {
         next: () => {
           this.toastService.showSuccess('Dataset created successfully')
           this.datasetForm.controls.samples.clear();
-          this.datasetForm.reset();
+          this.datasetForm.reset(undefined, { emitEvent: true });
+          this.optionsFacade.reset();
+          /// this.datasetForm.markAsPristine();
         },
         error: (res: HttpErrorResponse) => this.handleDatasetSaveError(res)
       });
@@ -130,8 +131,7 @@ export class CreateDatasetComponent implements OnInit, OnDestroy {
     product_type: 'batch.productType',
     product_variant: 'batch.productVariant',
     inspection_type: 'batch.inspectionType',
-    receive_samples: 'batch.receiveSamples',
-    level: 'batch.level',
+    receive_samples: 'batch.receiveSamples'
   };
 
   private readonly backendSampleFieldToControlName: Record<string, string> = {
@@ -147,11 +147,11 @@ export class CreateDatasetComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe(val => {
         if (val) {
-          this.batchFormClass = 'col-12 lg:col-4';
-          this.samplesFormClass = 'col-12 lg:col-8';
+          this.batchFormClass = 'col-12 batch-narrow';
+          this.samplesFormClass = 'col-12 samples-wide';
         } else {
-          this.batchFormClass = 'col-12 lg:col-6';
-          this.samplesFormClass = 'col-12 lg:col-6';
+          this.batchFormClass = 'col-12 batch-half';
+          this.samplesFormClass = 'col-12 samples-half';
         }
       });
   }
@@ -219,6 +219,7 @@ export class CreateDatasetComponent implements OnInit, OnDestroy {
     this.optionsFacade.setValidProductProvided(productId?.length === 8);
     this.optionsFacade.clearProductVariants();
     this.datasetForm.controls.batch.controls.productVariant.reset();
+    this.datasetForm.controls.batch.controls.productVariant.markAsPristine();
   }
 
   private handleVariantChange(variantId: string ): void {
@@ -237,14 +238,17 @@ export class CreateDatasetComponent implements OnInit, OnDestroy {
 
   private resetDependantBatchControls(): void {
     this.batchFormGroup.controls.inspectionType.reset();
-    this.batchFormGroup.controls.level.reset();
+    this.batchFormGroup.controls.inspectionType.markAsPristine();
   }
 
   private resetDependantSamplesControls(): void {
     this.samplesFormArray.controls.forEach(sampleGroup => {
       sampleGroup.controls.level.reset();
+      sampleGroup.controls.level.markAsPristine();
       sampleGroup.controls.additionalSamplesProcessStage.reset();
+      sampleGroup.controls.additionalSamplesProcessStage.markAsPristine();
       sampleGroup.controls.additionalSamplesSourceLabel.reset();
+      sampleGroup.controls.additionalSamplesSourceLabel.markAsPristine();
     });
   }
 

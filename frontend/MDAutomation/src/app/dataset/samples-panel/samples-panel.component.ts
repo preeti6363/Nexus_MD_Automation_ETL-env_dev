@@ -100,8 +100,8 @@ export class SamplesPanelComponent implements OnInit, OnDestroy {
   }
 
   openSamplesCreator(): void {
-    this.resetSidebarSamplesForm();
     this.samplesSidebar.openCreate();
+    this.resetSidebarSamplesForm();
   }
 
   openSamplesEditor(sampleForm: FormGroup<SamplesItemFormModel>): void {
@@ -146,6 +146,8 @@ export class SamplesPanelComponent implements OnInit, OnDestroy {
       sampleTemplate: null,
       level: null,
     });
+    this.sidebarSamplesForm.markAsPristine();
+    //this.sidebarSamplesForm.markAsUntouched();
   }
 
   private copyErrors(from: FormGroup, to: FormGroup): void {
