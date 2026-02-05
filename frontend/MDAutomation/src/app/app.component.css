@@ -9,12 +9,24 @@
 .mat-drawer-inner-container::-webkit-scrollbar {
   display: none;
 }
+.my-drawer-content {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.page {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
 mat-sidenav{
   background: #8DD2ED;
   color: #24292e;
   border: none;
   width: 100px;
-  height: 100vh;
+  height: 100%;
   overflow: hidden;
 
   -webkit-box-shadow: 3px 3px 5px 6px #ccc; /* Safari 3-4, iOS 4.0.2 - 4.2, Android 2.3+ */

@@ -1,16 +1,15 @@
-<div class="content mat-app-background basic-container" role="main">
-  <div style="font-weight:bold; padding:1rem;font-size:1.5rem"> Create Batches & Samples </div>
+<app-dataset-container>
 
   <p-tabView [(activeIndex)]="selectedTab">
-    <p-tabPanel header="Upload Datasets">
+    <p-tabPanel header="Create">
+      <app-create-dataset></app-create-dataset>
+    </p-tabPanel>
+    <p-tabPanel header="Upload">
       <p>
         Lorem ipsum dolor sit amet, consectetur adipiscing elit...
       </p>
     </p-tabPanel>
-    <p-tabPanel header="Create Batches & Samples">
-      <app-create-dataset></app-create-dataset>
-    </p-tabPanel>
   </p-tabView>
 
-</div>
-<router-outlet></router-outlet>
+</app-dataset-container>
+<!--<router-outlet></router-outlet>-->

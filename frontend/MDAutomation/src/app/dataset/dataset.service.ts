@@ -2,7 +2,7 @@ import {Observable, of} from "rxjs";
 import {
   CreateDatasetDto, ProductVariantsResponse,
   ProductTypesResponse, SampleDto,
-  SampleTemplatesResponse, SitesOptionsResponse, MultipleOptionsResponse
+  SampleTemplatesResponse, SitesOptionsResponse, MultipleOptionsResponse, BatchHistoryResponse
 } from "./dataset-dtos";
 import {environment} from "../../environments/environment";
 import {HttpClient} from "@angular/common/http";
@@ -80,9 +80,15 @@ export class DatasetService {
       quantity: sample.numOfAdditionalSamples,
       receive_samples: sample.receiveSamples,
       source_label: sample.additionalSamplesSourceLabel,
+      process_stage: sample.additionalSamplesProcessStage,
       template: sample.sampleTemplate,
       type: value.batch.productType,
       level: sample.level
     }));
+  }
+
+  public fetchBatchHistory(page: number = 1, pageSize: number = 30): Observable<BatchHistoryResponse> {
+    const url = environment.apiUrl + `api/batch/history/?page=${page}&page_size=${pageSize}`;
+    return this.httpClient.get<BatchHistoryResponse>(url);
   }
 }

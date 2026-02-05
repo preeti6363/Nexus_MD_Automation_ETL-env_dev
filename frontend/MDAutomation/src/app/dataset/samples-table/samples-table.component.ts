@@ -14,7 +14,7 @@ import {SamplesItemFormModel} from '../dataset-form-model';
     Button
   ],
   templateUrl: './samples-table.component.html',
-  styleUrls: ['./samples-table.component.css']
+  styleUrls: ['./samples-table.component.scss']
 })
 export class SamplesTableComponent {
 

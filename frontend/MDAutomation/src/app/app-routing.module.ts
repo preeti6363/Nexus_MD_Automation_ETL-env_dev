@@ -26,6 +26,7 @@ import {FPCPreviousRunsComponent} from './previous-runs/fpc/previous-runs.compon
 import {MaterialPreviousRunsComponent} from './previous-runs/material/previous-runs.component';
 import {EnoviaPreviousRunsComponent} from './previous-runs/enovia/previous-runs.component';
 import {DatasetTabsComponent} from './dataset/dataset-tabs/dataset-tabs.component';
+import {RecentRunsComponent} from "./dataset/recent-runs/recent-runs/recent-runs.component";
 
 const routes: Routes = [
   {path: 'home/enovia/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review/sme-review/model-assign/data-load', component: DataLoadComponent},
@@ -53,9 +54,9 @@ const routes: Routes = [
   {path: 'home/material/material-template-single', component: MaterialTemplateSingleComponent},
   {path: 'home/material/material-template-single/new-template', component: MaterialTemplateSingleComponent},
   {path: 'home/material/material-template-single/completed-templates', component: MaterialTemplateSingleComponent},
-  {path: 'home/create-dataset/batch-upload', component: DatasetTabsComponent},
-  {path: 'home/create-dataset/single-item', component: DatasetTabsComponent},
-  {path: 'home/create-dataset/previous-runs', component: DatasetTabsComponent},
+  {path: 'home/dataset/upload', component: DatasetTabsComponent},
+  {path: 'home/dataset/create', component: DatasetTabsComponent},
+  {path: 'home/dataset/recent-runs', component: RecentRunsComponent},
   {path: 'home/help-desk', component: HelpDeskComponent},
   {path: 'home', component: HomeComponent},
   {path: '**', component: LoginPageComponent}
