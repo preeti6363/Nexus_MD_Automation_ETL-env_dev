@@ -66,7 +66,10 @@ class BatchCreateSerializer(serializers.ModelSerializer):
             'inspection_type',
             'receive_samples'
         ]
-
+    @property
+    def unique_sample_process_stages(self):
+        return {sample['process_stage'] for sample in self.validated_data['samples']}
+    
     def create(self):
         validated_data = self.validated_data.copy()
         validated_data.pop('samples', None)
@@ -92,11 +95,12 @@ class BatchCreateSerializer(serializers.ModelSerializer):
             "productid": self.validated_data['product'],
             "u_batchform": self.validated_data['product_type'],
             "templateid": self.validated_data.get('product_type', 'Raw Material'),
-            "batchdesc": self.validated_data['title'],
             "u_insptype": self.validated_data.get('inspection_type', ''),
         }
 
-    def get_samples_payload(self, batch_id: str, sampling_plan: str, sampling_plan_version: int, description: str = ''):
+    def get_samples_payload(self, batch_id: str, sampling_plan: str, sampling_plan_version: int, description: str = '', batch_stages: dict | None = {}):
+        if batch_stages == None:
+            batch_stages = {}
         return [{
             "sdcid": "Sample", 
             "batchid": batch_id,
@@ -110,6 +114,8 @@ class BatchCreateSerializer(serializers.ModelSerializer):
             "sourcesplevelid": validated_data.get('level', ''),
             "sourcespid": sampling_plan,
             "sourcespversionid": sampling_plan_version,
+            "productid": self.validated_data.get('product'),
+            "batchstageid": next((stage_id for stage_id, label in batch_stages.items() if label == validated_data.get('process_stage', '')), None)
         } for validated_data in self.validated_data.get('samples', [])]
     
     
