@@ -19,6 +19,7 @@ class SamplesSerializer(serializers.Serializer):
     receive_samples = serializers.BooleanField(default=False)
     batch_id = serializers.CharField(max_length=50, required=False)
     type = serializers.CharField(max_length=255) # Finished, Intermediate, Raw Material etc
+    process_stage = serializers.CharField(max_length=255) # Unplanned etc
     sampling_plan_id = serializers.CharField(max_length=255, required=False)
     sampling_plan_version = serializers.CharField(required=False)
     level = serializers.CharField(max_length=50, required=False)
@@ -116,10 +117,11 @@ class BatchCreateSerializer(serializers.ModelSerializer):
 class DataSetRunSerializer(serializers.ModelSerializer):
     objects_created = serializers.SerializerMethodField(read_only=True)
     batch = serializers.SerializerMethodField(read_only=True)
+    title = serializers.SerializerMethodField(read_only=True)
 
     class Meta:
         model = DataSetRun
-        fields = ['id', 'created_at', 'batch', 'status', 'objects_created', 'details']
+        fields = ['id', 'title', 'created_at', 'batch', 'status', 'objects_created', 'details']
 
     def get_batch(self, obj):
         if obj.batch and obj.objects_created:
@@ -128,3 +130,8 @@ class DataSetRunSerializer(serializers.ModelSerializer):
     
     def get_objects_created(self, obj):
         return obj.objects_created.split(',')
+    
+    def get_title(self, obj):
+        if obj.batch:
+            return obj.batch.title
+        return ''

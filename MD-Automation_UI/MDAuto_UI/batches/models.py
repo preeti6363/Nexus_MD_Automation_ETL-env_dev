@@ -27,7 +27,7 @@ STATUS_CHOICES = [
 
 class DataSetRun(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
-    batch = models.ForeignKey(Batch, related_name='data_set_runs', on_delete=models.CASCADE)
+    batch = models.OneToOneField(Batch, related_name='data_set_run', on_delete=models.CASCADE)
     objects_created = models.TextField()
     status = models.CharField(max_length=50, choices=STATUS_CHOICES)
 
