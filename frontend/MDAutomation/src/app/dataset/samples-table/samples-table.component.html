@@ -10,6 +10,7 @@
       <th>Process Stage</th>
       <th>Source Label</th>
       <th>Sample Template</th>
+      <th>Level</th>
       <th>Receive Samples</th>
       <th style="width: 5rem; text-align:center;">Action</th>
     </tr>
@@ -28,6 +29,9 @@
       </td>
       <td [ngClass]="{ 'cell-invalid': sample.controls.sampleTemplate.invalid }">
         {{ sample.controls.sampleTemplate.value }} {{ sample.controls.sampleTemplate.invalid ? '*' : '' }}
+      </td>
+      <td [ngClass]="{ 'cell-invalid': sample.controls.level.invalid }">
+        {{ sample.controls.level.value }} {{ sample.controls.level.invalid ? '*' : '' }}
       </td>
       <td [ngClass]="{ 'cell-invalid': sample.controls.receiveSamples.invalid }">
         {{ sample.controls.receiveSamples.value ? 'Yes' : 'No' }} {{ sample.controls.receiveSamples.invalid ? '*' : '' }}
