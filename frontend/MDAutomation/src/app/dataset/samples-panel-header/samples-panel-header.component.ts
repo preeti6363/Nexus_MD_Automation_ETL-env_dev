@@ -16,7 +16,7 @@ import {Button} from 'primeng/button';
     Button
   ],
   templateUrl: './samples-panel-header.component.html',
-  styleUrls: ['./samples-panel-header.component.css']
+  styleUrls: ['./samples-panel-header.component.scss']
 })
 export class SamplesPanelHeaderComponent {
 

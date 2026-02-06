@@ -26,7 +26,7 @@ import {DatasetOptionsFacade} from "../dataset-options.facade";
     SampleSidebarComponent
   ],
   templateUrl: './samples-panel.component.html',
-  styleUrls: ['./samples-panel.component.css']
+  styleUrls: ['./samples-panel.component.scss']
 })
 export class SamplesPanelComponent implements OnInit, OnDestroy {
   @Input({required: true}) switchControl!: FormControl<boolean | null>;

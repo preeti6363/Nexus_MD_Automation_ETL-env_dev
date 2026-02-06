@@ -29,7 +29,7 @@
       [placeholder]="loading ? 'Loading...' : placeholder"
       [filter]="isSearchable"
       [editable]="isEditable"
-      [showClear]="isEditable"
+      [showClear]="isEditable || showClear"
       [loading]="loading">
     </p-dropdown>
     <div *ngIf="disabled"

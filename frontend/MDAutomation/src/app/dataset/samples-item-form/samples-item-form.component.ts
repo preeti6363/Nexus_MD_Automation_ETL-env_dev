@@ -14,7 +14,7 @@ import {DatasetOptionsFacade} from "../dataset-options.facade";
 @Component({
   selector: 'app-samples-item-form',
   templateUrl: './samples-item-form.component.html',
-  styleUrls: ['./samples-item-form.component.css'],
+  styleUrls: ['./samples-item-form.component.scss'],
   imports: [
     MdTextFieldComponent,
     MdDropdownComponent,

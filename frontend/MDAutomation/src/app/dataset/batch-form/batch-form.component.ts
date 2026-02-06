@@ -14,7 +14,7 @@ import {CheckboxModule} from "primeng/checkbox";
 @Component({
   selector: 'app-batch-form',
   templateUrl: './batch-form.component.html',
-  styleUrls: ['./batch-form.component.css'],
+  styleUrls: ['./batch-form.component.scss'],
   imports: [
     FormsModule,
     ReactiveFormsModule,

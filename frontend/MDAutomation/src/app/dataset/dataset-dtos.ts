@@ -37,3 +37,21 @@ export interface SampleDto {
   type: string;
   level: string;
 }
+
+export interface BatchHistoryItem {
+  id: number;
+  title: string;
+  created_at: string;
+  batch: string;
+  status: string;
+  objects_created: string[];
+  details: string;
+}
+
+export interface BatchHistoryResponse {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: BatchHistoryItem[];
+}
+

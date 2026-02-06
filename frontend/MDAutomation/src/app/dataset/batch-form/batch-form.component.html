@@ -52,14 +52,15 @@
     <app-md-dropdown class="col-12 lg:col-6"
                      [control]="batchForm.controls.inspectionType"
                      controlName="inspectionType"
+                     [disableAsterisk]="true"
                      [filterType]="'none'"
                      [loading]="this.optionsFacade.loading$ | async"
                      label="Inspection Type"
+                     [showClear]="true"
                      [disabled]="!(optionsFacade.productVariantSelected$ | async)"
                      controlDisabledText="Select Product Variant first!"
                      [options]="this.optionsFacade.inspectionTypes$ | async"
-                     tooltipText="Choose the appropriate Inspection Type"
-                     [validationErrors]="[{ errorCode: 'required', errorMessage: 'Inspection Type is required' }]">
+                     tooltipText="Choose the appropriate Inspection Type">
     </app-md-dropdown>
 
     <app-md-dropdown class="col-12 lg:col-6"

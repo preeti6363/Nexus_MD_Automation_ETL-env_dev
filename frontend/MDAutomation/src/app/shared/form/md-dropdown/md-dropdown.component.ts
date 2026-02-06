@@ -40,6 +40,7 @@ export class MdDropdownComponent implements OnInit {
   @Input() tooltipText?: string;
   @Input() loading = false;
   @Input() disabled: boolean = false;
+  @Input() showClear = false;
 
   @Input() filterType?: FilterType | string = FilterType.NONE;
 

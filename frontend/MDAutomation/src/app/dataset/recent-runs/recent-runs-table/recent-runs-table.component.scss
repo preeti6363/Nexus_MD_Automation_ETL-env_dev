@@ -1,0 +1,36 @@
+::ng-deep .p-button:focus {
+  box-shadow: none;
+}
+
+.expansion-content {
+  padding: 1rem;
+  background-color: #f9f9f9;
+  border-radius: 8px;
+}
+
+.details-section {
+  margin-bottom: 1rem;
+}
+
+.objects-section {
+  margin-top: 0.5rem;
+}
+
+.objects-list {
+  margin: 0.5rem 0 0 1.5rem;
+  padding: 0;
+}
+
+.objects-list li {
+  margin-bottom: 0.25rem;
+}
+
+tr td:first-child { border-top-left-radius: 10px; }
+tr td:last-child { border-top-right-radius: 10px; }
+
+tr td:first-child { border-bottom-left-radius: 10px; }
+tr td:last-child { border-bottom-right-radius: 10px; }
+
+:host {
+  overflow: hidden;
+}

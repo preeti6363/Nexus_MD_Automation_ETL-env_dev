@@ -29,7 +29,7 @@ import {MultipleOptionsResponse, ProductVariantsResponse} from "../dataset-dtos"
 @Component({
   selector: 'app-create-dataset',
   templateUrl: './create-dataset.component.html',
-  styleUrls: ['./create-dataset.component.css'],
+  styleUrls: ['./create-dataset.component.scss'],
   imports: [
     BatchFormComponent,
     ReactiveFormsModule,
@@ -76,7 +76,7 @@ export class CreateDatasetComponent implements OnInit, OnDestroy {
         product: this.fb.nonNullable.control('', Validators.required),
         productType: this.fb.nonNullable.control(null, Validators.required),
         productVariant: this.fb.nonNullable.control(null, Validators.required),
-        inspectionType: this.fb.nonNullable.control(null, Validators.required),
+        inspectionType: this.fb.nonNullable.control(null, []),
         site: this.fb.nonNullable.control(null, Validators.required),
         receiveSamples: this.fb.nonNullable.control(false, [])
       }),
