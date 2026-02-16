@@ -91,4 +91,9 @@ export class DatasetService {
     const url = environment.apiUrl + `api/batch/history/?page=${page}&page_size=${pageSize}`;
     return this.httpClient.get<BatchHistoryResponse>(url);
   }
+
+  public downloadBatchHistory(batchHistoryItemId: number): Observable<Blob> {
+    const url = environment.apiUrl + `api/batch/history/${batchHistoryItemId}/download/`;
+    return this.httpClient.get(url, { responseType: 'blob' });
+  }
 }

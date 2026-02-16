@@ -16,6 +16,24 @@
   margin-top: 0.5rem;
 }
 
+.batches-section {
+  margin-bottom: 0.5rem;
+}
+
+.batch-chip {
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    opacity: 0.8;
+  }
+}
+
+::ng-deep .batch-chip-selected .p-chip {
+  background-color: var(--primary-color);
+  color: var(--primary-color-text);
+}
+
 .objects-list {
   margin: 0.5rem 0 0 1.5rem;
   padding: 0;

@@ -105,23 +105,23 @@
                [routerLinkActiveOptions]="{exact: true}"
                routerLinkActive="active-list-item">
               <span class="material-symbols-outlined">content_copy</span>
-              <span mat-line class="sidenav_center_align" *ngIf="isExpanded" matTooltipClass="mdc-tooltip__surface" matTooltip="" matTooltipPosition="right">Batches & Samples</span>
+              <span mat-line class="sidenav_center_align" *ngIf="isExpanded" matTooltipClass="mdc-tooltip__surface" matTooltip="" matTooltipPosition="right">Create Batches & Samples</span>
             </a>
             <br/>
-            <a class="material-symbols-outlined-sec" mat-list-item href="/home/dataset/create"
-               [routerLink]="['/home/dataset/create']"
-               [routerLinkActiveOptions]="{exact: true}"
-               routerLinkActive="active-list-item">
-              <span style="color:#012169" [ngStyle]="{'margin-left': (!isExpanded)? '5px' : '20px'}" class="material-symbols-outlined padding_top">post_add</span>
-              <span mat-line class="sidenav_center_align" [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '0px'}" *ngIf="isExpanded" matTooltipClass="mdc-tooltip__surface" matTooltip="Create a Dataset" matTooltipPosition="right">Create</span>
-            </a>
-            <br>
             <a class="material-symbols-outlined-sec" mat-list-item href="/home/dataset/upload"
                [routerLink]="['/home/dataset/upload']"
                [routerLinkActiveOptions]="{exact: true}"
                routerLinkActive="active-list-item">
               <span style="color:#012169" [ngStyle]="{'margin-left': (!isExpanded)? '5px' : '20px'}" class="material-symbols-outlined padding_top">format_list_bulleted</span>
-              <span mat-line class="sidenav_center_align" [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '0px'}" *ngIf="isExpanded" matTooltipClass="mdc-tooltip__surface" matTooltip="Upload a file to create Datasets in batch" matTooltipPosition="right">Upload</span>
+              <span mat-line class="sidenav_center_align" [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '0px'}" *ngIf="isExpanded" matTooltipClass="mdc-tooltip__surface" matTooltip="Upload a file to create Datasets in batch" matTooltipPosition="right">Upload Template</span>
+            </a>
+            <br>
+            <a class="material-symbols-outlined-sec" mat-list-item href="/home/dataset/create"
+               [routerLink]="['/home/dataset/create']"
+               [routerLinkActiveOptions]="{exact: true}"
+               routerLinkActive="active-list-item">
+              <span style="color:#012169" [ngStyle]="{'margin-left': (!isExpanded)? '5px' : '20px'}" class="material-symbols-outlined padding_top">post_add</span>
+              <span mat-line class="sidenav_center_align" [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '0px'}" *ngIf="isExpanded" matTooltipClass="mdc-tooltip__surface" matTooltip="Create a Dataset" matTooltipPosition="right">Single Item</span>
             </a>
             <br>
             <a class="material-symbols-outlined-sec" mat-list-item

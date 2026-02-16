@@ -1,4 +1,4 @@
-import {Component} from "@angular/core";
+import {Component, Input} from "@angular/core";
 
 @Component({
   selector: 'app-dataset-container',
@@ -7,4 +7,6 @@ import {Component} from "@angular/core";
   styleUrls: ['./dataset-container.component.scss']
 })
 export class DatasetContainerComponent {
+  @Input()
+  title: string = 'Batches & Samples';
 }
