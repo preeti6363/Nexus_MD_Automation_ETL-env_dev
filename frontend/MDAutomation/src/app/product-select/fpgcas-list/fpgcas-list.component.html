@@ -1,0 +1,20 @@
+<div *ngFor="let control of fpgcasArray.controls; let i=index" [formGroup]="asFormGroup(control)" class="fpgcas-item">
+  <input
+    type="text"
+    pInputText
+    formControlName="FpGCAS"
+    placeholder="Finished Product GCAS"
+    class="fpgcas-input"
+    [disabled]="loading"
+  />
+  <button
+    type="button"
+    (click)="onRemove(i)"
+    class="fpgcas-remove-btn"
+    [disabled]="loading"
+    title="Remove"
+  >
+    ×
+  </button>
+</div>
+

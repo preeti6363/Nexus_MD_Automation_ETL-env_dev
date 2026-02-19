@@ -1,0 +1,59 @@
+.fpgcas-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding: 8px;
+  background-color: white;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: box-shadow 0.2s ease;
+}
+
+.fpgcas-item:hover {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.fpgcas-item:last-child {
+  margin-bottom: 0;
+}
+
+.fpgcas-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.fpgcas-remove-btn {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  padding: 0;
+  border: none;
+  background-color: #f44336;
+  color: white;
+  border-radius: 4px;
+  font-size: 24px;
+  font-weight: bold;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.fpgcas-remove-btn:hover:not(:disabled) {
+  background-color: #d32f2f;
+  transform: scale(1.05);
+}
+
+.fpgcas-remove-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.fpgcas-remove-btn:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
