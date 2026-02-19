@@ -10,6 +10,11 @@ import {PaginatorModule, PaginatorState} from 'primeng/paginator';
 import {DatasetContainerComponent} from "../../dataset-container/dataset-container.component";
 import {ToastService} from "../../../shared/toast/toast.service";
 
+export interface SampleWithBatch {
+  sample: string;
+  batch_id: string;
+}
+
 @Component({
   selector: 'app-recent-runs',
   standalone: true,
@@ -70,5 +75,6 @@ export class RecentRunsComponent implements OnInit, OnDestroy {
     this.rows = event.rows ?? 15;
     this.loadRuns();
   }
+
 
 }

@@ -60,6 +60,7 @@ import {MaterialTemplateSingleComponent} from './material-template-single/materi
 import {MAT_FORM_FIELD_DEFAULT_OPTIONS} from '@angular/material/form-field';
 import {OnlyNumberDirective} from './services/only-number.directive';
 import {DropdownModule} from 'primeng/dropdown';
+import {InputTextModule} from 'primeng/inputtext';
 import {FPCPreviousRunsComponent} from './previous-runs/fpc/previous-runs.component';
 import {MaterialPreviousRunsComponent} from './previous-runs/material/previous-runs.component';
 import {EnoviaPreviousRunsComponent} from './previous-runs/enovia/previous-runs.component';
@@ -73,6 +74,9 @@ import {TabViewModule} from "primeng/tabview";
 import {ToastComponent} from "./shared/toast/toast.component";
 import {MessageService} from "primeng/api";
 import {DatasetContainerComponent} from "./dataset/dataset-container/dataset-container.component";
+import {DialogService} from 'primeng/dynamicdialog';
+import {FpcValueSelectorComponent} from './shared/fpc-value-selector';
+import {FpgcasListComponent} from './product-select/fpgcas-list/fpgcas-list.component';
 
 @NgModule({
   declarations: [
@@ -145,16 +149,19 @@ import {DatasetContainerComponent} from "./dataset/dataset-container/dataset-con
         MatTreeModule,
         ScrollingModule,
         DropdownModule,
+        InputTextModule,
         MatProgressBarModule,
         MatExpansionModule,
         TabViewModule,
         ToastComponent,
-        DatasetContainerComponent
+        DatasetContainerComponent,
+        FpcValueSelectorComponent,
+        FpgcasListComponent
     ],
   providers: [ProductService, {
     provide: MAT_FORM_FIELD_DEFAULT_OPTIONS,
     useValue: {appearance: 'fill'}
-  }, MessageService],
+  }, MessageService, DialogService],
   bootstrap: [AppComponent]
 })
 export class AppModule {

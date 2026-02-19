@@ -44,8 +44,13 @@ export interface BatchHistoryItem {
   created_at: string;
   batch: string;
   status: string;
-  objects_created: string[];
+  objects_created: ObjectsCreated[];
   details: string;
+}
+
+export interface ObjectsCreated {
+  batch_id: string;
+  samples: string[];
 }
 
 export interface BatchHistoryResponse {
