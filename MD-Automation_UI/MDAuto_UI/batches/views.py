@@ -11,7 +11,7 @@ from nexus.connectors.nexus_db import (
 )
 
 from .serializers import BatchCreateSerializer, DataSetRunSerializer
-from .models import DataSetRun
+from .models import DataSetRun, PROGRESS, ERROR, SUCCESS
 from .batch_services import (
     create_batch_in_nexus,
     process_existing_samples,
@@ -30,48 +30,56 @@ class BatchCreateView(APIView):
     def post(self, request, *args, **kwargs):
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
-        batch_instance = serializer.create()
-        product_description = get_product_description(serializer.data['product'])
-        batch_id = create_batch_in_nexus(serializer, product_description)
-        sampling_plan, sampling_plan_version = get_sampling_plan_from_product_variant(
-            serializer.validated_data['product_variant']
-        )
-
-        if batch_instance.inspection_type:
-            # When given inspection type, nexus creates samples automatically
-            samples_created = process_existing_samples(
-                batch_id,
-                serializer.validated_data.get('receive_samples', False),
-                product_description
-            )
-        else:
-            # PV state 'Unqualified' creates all 'Full' level samples
-            # PV state 'Qualified' creates all 'Reduced' level samples
-            extend_samples_for_variant_state(
-                serializer,
-                sampling_plan,
-                sampling_plan_version,
+        
+        # Create DataSetRun first
+        data_set_run = DataSetRun.objects.create(title=request.data.get('title', ''), status=PROGRESS, details="Started")
+        try:
+            batch_instance = serializer.create()
+            product_description = get_product_description(serializer.data['product'])
+            batch_id = create_batch_in_nexus(serializer, product_description)
+            sampling_plan, sampling_plan_version = get_sampling_plan_from_product_variant(
                 serializer.validated_data['product_variant']
             )
-            samples_created = []
 
-        batch_stages = get_missing_batch_stages(
-            serializer,
-            batch_id,
-            sampling_plan,
-            sampling_plan_version,
-        )
-        additional_samples = create_additional_samples(
-            serializer,
-            batch_id,
-            product_description,
-            batch_stages,
-            sampling_plan,
-            sampling_plan_version,
-        )
-        samples_created.extend(additional_samples)
+            # Handle samples
+            if batch_instance.inspection_type:
+                samples_created = process_existing_samples(
+                    batch_id,
+                    serializer.validated_data.get('receive_samples', False),
+                    product_description
+                )
+            else:
+                extend_samples_for_variant_state(
+                    serializer,
+                    sampling_plan,
+                    sampling_plan_version,
+                    serializer.validated_data['product_variant']
+                )
+                samples_created = []
 
-        create_dataset_audit_record(batch_instance, batch_id, samples_created)
+            batch_stages = get_missing_batch_stages(
+                serializer,
+                batch_id,
+                sampling_plan,
+                sampling_plan_version,
+            )
+            additional_samples = create_additional_samples(
+                serializer,
+                batch_id,
+                product_description,
+                batch_stages,
+                sampling_plan,
+                sampling_plan_version,
+            )
+            samples_created.extend(additional_samples)
+            create_dataset_audit_record(data_set_run, batch_instance, batch_id, samples_created)
+        except Exception as e:
+            data_set_run.details = str(e)
+            data_set_run.status=ERROR
+            data_set_run.save()
+            raise e
+        data_set_run.status=SUCCESS
+        data_set_run.save()
         return JsonResponse({
             "batch_id": batch_id,
             "samples": samples_created
@@ -95,7 +103,7 @@ class DatasetViewSet(viewsets.ModelViewSet):
         queryset = DataSetRun.objects.all().order_by('-id')
         title = self.request.query_params.get('title')
         if title is not None:
-            queryset = queryset.filter(batch__title__icontains=title)
+            queryset = queryset.filter(title__icontains=title)
         return queryset
 
     @action(detail=True)
@@ -107,8 +115,10 @@ class DatasetViewSet(viewsets.ModelViewSet):
         )
         writer = csv.writer(response)
         writer.writerow(['batch_id', 'sample_id'])
-        objects_created = dataset.objects_created.split(',')
-        batch_id = objects_created.pop(0)
-        for sample_id in objects_created:
-            writer.writerow([batch_id, sample_id])
+        
+        for batch in dataset.batches.all():
+            batch_id = batch.batch_id
+            sample_ids = batch.samples.split(',') if batch.samples else []
+            for sample_id in sample_ids:
+                writer.writerow([batch_id, sample_id])
         return response

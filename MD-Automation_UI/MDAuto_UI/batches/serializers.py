@@ -37,19 +37,6 @@ class SamplesSerializer(serializers.Serializer):
     class Meta:
         list_serializer_class = SamplesListSerializer
     
-class BatchReadSerializer(serializers.ModelSerializer):
-
-    class Meta:
-        model = Batch
-        fields = [
-            'title',
-            'product',
-            'product_type',
-            'product_variant',
-            'security_department_site',
-            'inspection_type',
-        ]
-
 class BatchCreateSerializer(serializers.ModelSerializer):
     samples = SamplesSerializer(many=True, required=False)
 
@@ -57,7 +44,6 @@ class BatchCreateSerializer(serializers.ModelSerializer):
         model = Batch
         fields = [
             'template',
-            'title',
             'product',
             'product_type',
             'product_variant',
@@ -122,22 +108,17 @@ class BatchCreateSerializer(serializers.ModelSerializer):
 
 class DataSetRunSerializer(serializers.ModelSerializer):
     objects_created = serializers.SerializerMethodField(read_only=True)
-    batch = serializers.SerializerMethodField(read_only=True)
-    title = serializers.SerializerMethodField(read_only=True)
 
     class Meta:
         model = DataSetRun
-        fields = ['id', 'title', 'created_at', 'batch', 'status', 'objects_created', 'details']
+        fields = ['id', 'title', 'created_at', 'status', 'objects_created', 'details']
 
-    def get_batch(self, obj):
-        if obj.batch and obj.objects_created:
-            return obj.objects_created.split(',')[0]
-        return None
-    
     def get_objects_created(self, obj):
-        return obj.objects_created.split(',')
+        return [
+            {
+                "batch_id": batch.batch_id,
+                "samples": batch.samples.split(',') if batch.samples else []
+            }
+            for batch in obj.batches.all()
+        ]
     
-    def get_title(self, obj):
-        if obj.batch:
-            return obj.batch.title
-        return ''

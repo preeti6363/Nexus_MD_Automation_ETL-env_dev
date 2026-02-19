@@ -23,13 +23,13 @@ def create_batch_in_nexus(serializer: BatchCreateSerializer, product_description
 
 def receive_sample(sample: dict, product_description: str, receive_samples: bool) -> None:
     """Set sample status to RECEIVED if required."""
-    if not receive_samples:
-        return
-    if sample.get('samplestatus', '').lower() != RECEIVED.lower():
-        payload = SamplesSerializer.get_edit_status_payload(
-            sample['s_sampleid'], RECEIVED, product_description
-        )
-        post_editsdi(payload)
+    status = sample.get('samplestatus', '')
+    if receive_samples:
+        status = RECEIVED
+    payload = SamplesSerializer.get_edit_status_payload(
+        sample['s_sampleid'], status, product_description
+    )
+    post_editsdi(payload)
 
 
 def process_existing_samples(batch_id: str, receive_samples: bool, product_description: str) -> list[str]:
@@ -74,14 +74,12 @@ def create_additional_samples(
     return create_samples_from_payloads(samples_payload)
 
 
-def create_dataset_audit_record(batch: Batch, batch_id: str, sample_ids: list[str]) -> None:
-    """Create a DataSetRun audit record."""
-    DataSetRun.objects.create(
-        batch=batch,
-        objects_created=f"{batch_id},{','.join(sample_ids)}",
-        status=SUCCESS,
-        details="",
-    )
+def create_dataset_audit_record(data_set_run: DataSetRun, batch: Batch, batch_id: str, sample_ids: list[str]) -> None:
+    """Update batch with created IDs and link to DataSetRun."""
+    batch.batch_id = batch_id
+    batch.samples = ','.join(sample_ids)
+    batch.data_set_run = data_set_run
+    batch.save()
 
 
 def get_missing_batch_stages(
