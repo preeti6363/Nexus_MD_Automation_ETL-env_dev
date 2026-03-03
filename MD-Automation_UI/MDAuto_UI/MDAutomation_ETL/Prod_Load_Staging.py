@@ -342,27 +342,33 @@ class Prod_Load_Staging:
                         id.append("")
                         return pd.DataFrame(id).reset_index(drop=True)
                     else:
-                        spec = new_arr.apply(
+                        # Updated to handle list return
+                        spec_lists = new_arr.apply(
                             lambda x: help.spec_id_mods(x['S_APPLICATION'], x['S_TEST_GROUP'], x['S_GCAS'],
                                                         x['FP_SITECODE']), axis=1, result_type='reduce')
-                        spec = spec.drop_duplicates().reset_index(drop=True)
-                        id.append(spec)
+                        # Flatten the lists and get unique values
+                        all_specs = []
+                        for spec_list in spec_lists:
+                            all_specs.extend(spec_list)
+                        spec = pd.Series(all_specs).drop_duplicates().reset_index(drop=True)
+                        id.extend(spec.tolist())
         else:
             for i in product_api_call_list:
                 if i["SamplingPlanId"] == "":
                     id.append("")
                     return pd.DataFrame(id).reset_index(drop=True)
                 else:
-                    spec = new_arr.apply(
+                    # Updated to handle list return
+                    spec_lists = new_arr.apply(
                         lambda x: help.spec_id_mods(x['S_APPLICATION'], x['S_TEST_GROUP'], x['S_GCAS'],
                                                     x['FP_SITECODE']), axis=1, result_type='reduce')
-                    spec = spec.drop_duplicates().reset_index(drop=True)
-                    id.append(spec)
+                    # Flatten the lists and get unique values
+                    all_specs = []
+                    for spec_list in spec_lists:
+                        all_specs.extend(spec_list)
+                    spec = pd.Series(all_specs).drop_duplicates().reset_index(drop=True)
+                    id.extend(spec.tolist())
 
-        list = pd.DataFrame(id).reset_index(drop=True)
-        list = list.drop_duplicates().reset_index(drop=True)
-        id = list.values.tolist()
-        id = str(id)
-        id = id.replace('[[', '').replace('], [', ',').replace(']]', '').replace("'", "")
-        id = id.split(", ")
-        return id
+        # Remove duplicates and return flattened list
+        unique_specs = list(set(id))
+        return unique_specs

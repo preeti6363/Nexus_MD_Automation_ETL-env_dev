@@ -909,32 +909,27 @@ class Extraction_Verification:
             print('assign Characteristics error:', str(e))
 
     def remove_existing_child_rec(self, new_arr):
-        # ---------------------------------------------------------------------------
-        # DESCRIPTION: Existing Child Table Filter  
-        # INPUTS:  
-        #     input_arr - enovia new_arr dataframe
-        # OUTPUTS:   
-        #     new_arr  - remove destination LV already exist records from new_arr
-        # NOTES: <any caveats to running of this script>  
-        # REVISION HISTORY  
-        # Name     Date         Reason          ALM
-        # Siraz    March-2021   Created         
-        # ---------------------------------------------------------------------------
         try:
-            # Specification records to drop already in LVS
-            specIDSeries = new_arr.apply(
+            # Updated to handle list return from spec_id_mods
+            spec_id_lists = new_arr.apply(
                 lambda x: self.help.spec_id_mods(x['S_APPLICATION'], x['S_TEST_GROUP'], x['S_GCAS'], x['FP_SITECODE']),
                 axis=1)
+            
+            # Flatten all spec IDs into a single series
+            all_spec_ids = []
+            for spec_list in spec_id_lists:
+                all_spec_ids.extend(spec_list)
+            
+            specIDSeries = pd.Series(all_spec_ids).drop_duplicates()
             specID = self.help.generate_unique_sql_string(specIDSeries, sep=',', are_strings=True)
             specID_sql = 'select distinct specid from spec where specid IN ({0})'.format(specID)
             specID_drop = self.help.sql_query_utility(specID_sql)
             spec_lst_to_drop = self.help.dataframe_tolist(specID_drop)
 
-            # Sampling plans records to drop already in LVS
+            # Rest of the method remains the same...
             sampIDSeries = st.checkSamplingPlanId(self.help, new_arr)
             sampID = self.help.generate_unique_sql_string(sampIDSeries, sep=',', are_strings=True)
-            samp_sql = 'select distinct S_SAMPLINGPLANID from S_SAMPLINGPLAN where S_SAMPLINGPLANID IN ({0})'.format(
-                sampID)
+            samp_sql = 'select distinct S_SAMPLINGPLANID from S_SAMPLINGPLAN where S_SAMPLINGPLANID IN ({0})'.format(sampID)
             sampID_drop = self.help.sql_query_utility(samp_sql)
             samp_lst_to_drop = self.help.dataframe_tolist(sampID_drop)
             new_arr = new_arr[~new_arr.S_GCAS.isin(samp_lst_to_drop) | ~new_arr.S_GCAS.isin(spec_lst_to_drop)]

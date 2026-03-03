@@ -60,9 +60,9 @@ class Specification_Transformation:
 
         # Assign the spec ID using logic stored in spec_id_mods function
         spec_frame['SpecID'] = new_arr.apply(lambda x: help.spec_id_mods(x['S_APPLICATION'], x['S_TEST_GROUP'], x['S_GCAS'], x['FP_SITECODE']), axis = 1)
-
-        spec_frame['SpecDescription'] =  new_arr.apply(lambda x: help.spec_id_mods(x['S_APPLICATION'], x['S_TEST_GROUP'], x['S_GCAS'], x['FP_SITECODE']), axis = 1)
-        spec_frame['SpecDescription'] = spec_frame['SpecDescription'].str.replace('_',' ', regex=True)
+        # Then expand rows for multiple SpecIDs
+        spec_frame = spec_frame.explode('SpecID').reset_index(drop=True)
+        spec_frame['SpecDescription'] = spec_frame['SpecID'].str.replace('_',' ', regex=True)
 
         spec_frame['SiteCode'] = new_arr['FP_SITECODE']
         spec_frame['ENOV_DATATYPES'] = new_arr.apply(lambda x: help.spec_check(x['S_TARGET'],
@@ -158,8 +158,8 @@ class Specification_Transformation:
         #---------------------------------------------------------------------------   
         spec_frame_sm = pd.DataFrame(columns=['SpecID', 'SpecDescription', 'RefKey', 'ParameterListID', 'Match', 'VariantID', 'ParameterID', 'ParameterType', 'LimitLabel', 'InSpecRefTypeValue', 'LowOperatorAlert', 'LowRoutineAlert', 'LowOperatorPass', 'LowSpecLimitPass', 'UpOperatorPass', 'UpSpecLimitPass', 'UpOperatorAlert', 'UpRoutineAlert', 'TargetValue', 'SpecType', 'Parent_ReleaseCriteria', 'ProcedureNumber', 'ENOV_DATATYPES', 'JoinKey', 'DataTypes','removeIfDuplicate','source_label_s_field', 'nexus_parameter_list_id', 'enovia_tm_specifics'])
         spec_frame_sm['SpecID'] =  concat_source_match.apply(lambda x: help.spec_id_mods(x['S_APPLICATION'], x['S_TEST_GROUP'], x['S_GCAS'], x['FP_SITECODE']), axis = 1)
-        spec_frame_sm['SpecDescription'] =  concat_source_match.apply(lambda x: help.spec_id_mods(x['S_APPLICATION'], x['S_TEST_GROUP'], x['S_GCAS'], x['FP_SITECODE']), axis = 1)#spec_frame['SpecID']
-        spec_frame_sm['SpecDescription'] = spec_frame_sm['SpecDescription'].str.replace('_',' ', regex=True)
+        
+        spec_frame_sm['SpecDescription'] = spec_frame_sm['SpecID'].str.replace('_', ' ', regex=True)
         # Below fields are from matched MDRelease Data
         spec_frame_sm['ParameterListID'] = concat_source_match['PARAMLISTID']
         spec_frame_sm['VariantID'] = concat_source_match['VARIANTID']
@@ -242,7 +242,7 @@ class Specification_Transformation:
         
         spec_frame_sm['JoinKey'] = concat_source_match['JoinKey']
         spec_frame_sm['JoinIndex'] = concat_source_match['JoinIndex']
-
+        spec_frame_sm = spec_frame_sm.explode('SpecID').reset_index(drop=True)
         if len(spec_frame_sm) > 0:
             dfNew1 = self.getspec_version(spec_frame_sm)
             sm_version, version_status = help.get_version_status_id(dfNew1)
