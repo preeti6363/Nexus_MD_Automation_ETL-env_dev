@@ -71,6 +71,7 @@ export class DatasetService {
       security_department_site: value.batch.site,
       inspection_type: value.batch.inspectionType,
       receive_samples: value.batch.receiveSamples,
+      group_samples: value.batch.groupSamples,
       samples: value.createSamples ? this.mapToSampleDtos(value) : []
     };
   }

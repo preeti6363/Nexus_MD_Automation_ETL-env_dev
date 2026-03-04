@@ -78,7 +78,8 @@ export class CreateDatasetComponent implements OnInit, OnDestroy {
         productVariant: this.fb.nonNullable.control(null, Validators.required),
         inspectionType: this.fb.nonNullable.control(null, []),
         site: this.fb.nonNullable.control(null, Validators.required),
-        receiveSamples: this.fb.nonNullable.control(false, [])
+        receiveSamples: this.fb.nonNullable.control(false, []),
+        groupSamples: this.fb.nonNullable.control(null, [])
       }),
       createSamples: this.fb.nonNullable.control(false),
       samples: this.fb.nonNullable.array<FormGroup<SamplesItemFormModel>>([])
@@ -131,7 +132,8 @@ export class CreateDatasetComponent implements OnInit, OnDestroy {
     product_type: 'batch.productType',
     product_variant: 'batch.productVariant',
     inspection_type: 'batch.inspectionType',
-    receive_samples: 'batch.receiveSamples'
+    receive_samples: 'batch.receiveSamples',
+    group_samples: 'batch.groupSamples'
   };
 
   private readonly backendSampleFieldToControlName: Record<string, string> = {
