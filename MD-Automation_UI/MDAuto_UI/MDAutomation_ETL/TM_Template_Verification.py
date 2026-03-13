@@ -8,7 +8,7 @@ from sqlalchemy import create_engine
 from sqlalchemy import exc
 import sqlalchemy as sa
 from datetime import date
-import cx_Oracle
+import oracledb
 import os
 import pandas as pd
 import numpy as np
@@ -30,7 +30,7 @@ import logging
 
 logger = logging.getLogger()
 today = date.today()
-key = MD_Load_Key()
+key = MD_Load_Key.get_instance()
 help = helper_functions()
 #test = Testing(help, key)
 site_info = Site_Info()
@@ -54,9 +54,9 @@ class TM_Template_Verification:
         # takes a table name and field name as input strings
         # returns of series of distinct id's on the field name for the table specified
         # select distinct(field_name) from table_name
-        # dsn_tns = cx_Oracle.makedsn(key.dest_cred.makedsn1, key.dest_cred.makedsn2, key.dest_cred.makedsn3)
-        # pool = cx_Oracle.SessionPool(dsn = dsn_tns, homogeneous = False, encoding = "UTF-8")
-        # conn = pool.acquire(user = key.dest_cred.user, password = key.dest_cred.password)
+        dsn_tns = oracledb.makedsn(key.dest_cred.makedsn1, key.dest_cred.makedsn2, key.dest_cred.makedsn3)
+        pool = oracledb.SessionPool(dsn = dsn_tns, homogeneous = False, encoding = "UTF-8")
+        conn = pool.acquire(user = key.dest_cred.user, password = key.dest_cred.password)
         sql = '''select distinct({}) from {} {}'''.format(field_name, table_name, optional_where)
         # distinct_series = pd.read_sql(sql, con = conn)
         # conn.close()

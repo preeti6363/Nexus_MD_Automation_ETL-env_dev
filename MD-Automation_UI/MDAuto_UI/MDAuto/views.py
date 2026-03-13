@@ -30,7 +30,7 @@ from django_pandas.io import read_frame
 from datetime import datetime
 from nexus.connectors.nexus_db import get_batch_types
 
-key = MD_Load_Key.MD_Load_Key()
+key = MD_Load_Key.MD_Load_Key.get_instance()
 help = helper_functions.helper_functions()
 logger = logging.getLogger()
 site_info = Site_Info.Site_Info()
@@ -186,7 +186,7 @@ def productapi(request):
     #     to display product details page using excel files created from MD tool
     # ---------------------------------------------------------------------------
     try:
-        key = MD_Load_Key.MD_Load_Key()
+        key = MD_Load_Key.MD_Load_Key.get_instance()
         result = json.loads(request.body)
         print("user selection", result)
         typeApprove = result['typeApprove']

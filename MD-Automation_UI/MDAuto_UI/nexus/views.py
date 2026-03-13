@@ -9,7 +9,7 @@ from .connectors.nexus_db import get_process_stages_and_inspection_types, get_pr
 class DepartmentListView(APIView):
     def get(self, request, *args, **kwargs):
         try:
-            config = MdmaConfig()
+            config = MdmaConfig.get_instance()
             client = Services(mdma_config=config)
             result = client.get_department_list()
             return Response({"result": result}, status=200)
@@ -27,7 +27,7 @@ class RevisionListView(APIView):
 class ChangeRequestListView(APIView):
     def get(self, request, *args, **kwargs):
         try:
-            config = MdmaConfig()
+            config = MdmaConfig.get_instance()
             client = Services(mdma_config=config)
             df_inprogress = client.get_change_request(changerequeststatus='In Progress')
             df_accepted = client.get_change_request(changerequeststatus='Accepted')

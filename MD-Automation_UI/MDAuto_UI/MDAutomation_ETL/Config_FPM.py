@@ -11,7 +11,7 @@ import os
 from cryptography.fernet import Fernet
 from MDAutomation_ETL.MD_Load_Key import MD_Load_Key
 
-key = MD_Load_Key()
+key = MD_Load_Key.get_instance()
 
 
 class Config_FPM():

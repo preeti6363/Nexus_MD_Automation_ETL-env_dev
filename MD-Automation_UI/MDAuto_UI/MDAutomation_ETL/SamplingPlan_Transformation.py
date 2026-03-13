@@ -3,8 +3,8 @@ import itertools
 import pandas as pd
 import numpy as np
 from MDAutomation_ETL.MD_Load_Key import MD_Load_Key
-import cx_Oracle
-key = MD_Load_Key()
+import oracledb
+key = MD_Load_Key.get_instance()
 
 class SamplingPlan_Transformation:
     # Initializer

@@ -1,7 +1,7 @@
 from re import S, match
 import pandas as pd
 import os
-import cx_Oracle
+import oracledb
 from pandas.core.frame import DataFrame
 import sqlalchemy as sa
 import numpy as np

@@ -2,9 +2,10 @@ import sys
 import json
 import os
 import tempfile
+import threading
 
 from dotenv import dotenv_values
-import cx_Oracle
+import oracledb
 import sqlalchemy as sa
 from azure.keyvault.secrets import SecretClient
 from azure.identity import ClientSecretCredential, DefaultAzureCredential, EnvironmentCredential
@@ -29,7 +30,7 @@ class Credential:
         self.category_tag = category_tag
 
     def get_engine(self):
-        return 'oracle://' + self.user + ':' + self.password + '@' + self.makedsn1 + ':' + self.makedsn2 + '/' + self.makedsn3
+        return 'oracle+oracledb://' + self.user + ':' + self.password + '@' + self.makedsn1 + ':' + self.makedsn2 + '/' + self.makedsn3
 
 
 class MD_Load_Key():
@@ -42,7 +43,7 @@ class MD_Load_Key():
     az_test = 'test'
     az_input = 'input'
 
-    cx_Oracle.init_oracle_client(lib_dir=r"{}\instantclient_21_9".format(md_folder_path))
+    oracledb.init_oracle_client(lib_dir=os.getenv('ORACLE_HOME'))
 
     # config map
     config_map = {
@@ -72,8 +73,9 @@ class MD_Load_Key():
         }
     }
 
-    def __init__(self, environment=get_env()):
-
+    def __init__(self, environment=None):
+        if environment is None:
+            environment = get_env()
         print('Instantitiating MD Load Key Class...')
         self.environment = environment
         self.config = self.config_map[environment]
@@ -140,7 +142,7 @@ class MD_Load_Key():
         self.cmt_cred = envir
         self.Token_id = creds.get('token') if 'Token' in creds.get('token') else 'Token ' + creds.get('token')
         oracle_db = sa.create_engine(
-            'oracle://' + user + ':' + password + '@' + server + ':' + port + '/' + sid)
+            'oracle+oracledb://' + user + ':' + password + '@' + server + ':' + port + '/' + sid)
 
 
         self.conn = oracle_db.connect()
@@ -175,6 +177,19 @@ class MD_Load_Key():
         creds = [self.get_credential(arg) for arg in args]
         return creds
 
+    # --- Singleton factory ---
+    _instance = None
+    _lock = threading.Lock()
+
+    @classmethod
+    def get_instance(cls) -> 'MD_Load_Key':
+        """Return a cached instance, creating it on first call. Thread-safe."""
+        if cls._instance is None:
+            with cls._lock:
+                if cls._instance is None:
+                    cls._instance = cls()
+        return cls._instance
+
     def conn_prod(self):
         # Instantiate Server Configuration Class Info.
         server = self.get_keyvault_secret("PROD-SERVER")
@@ -189,8 +204,8 @@ class MD_Load_Key():
             'username': username,
             'password': password,
         }
-        dsn_tns = cx_Oracle.makedsn(server, port, sid)
-        conn_prod = cx_Oracle.connect(user=username, password=password, dsn=dsn_tns, encoding='UTF-8')
+        dsn_tns = oracledb.makedsn(server, port, sid)
+        conn_prod = oracledb.connect(user=username, password=password, dsn=dsn_tns, encoding='UTF-8')
         return conn_prod
 
     # Method for closing the database connection.

@@ -15,7 +15,7 @@ import urllib3
 from .jparser import *
 from MDAutomation_ETL.MD_Load_Key import MD_Load_Key
 
-key = MD_Load_Key()
+key = MD_Load_Key.get_instance()
 
 ONLINE = True
 

@@ -199,7 +199,7 @@ class TriggerCopyfpc(APIView):
             item.save()
 
         # build labvantage class before triggering
-        LV = Services(MdmaConfig())
+        LV = Services(MdmaConfig.get_instance())
         if LV.rest_policy_connectivity_rest_test().ok:
             thread = threading.Thread(target=process_items, args=(queryset, LV))
             thread.start()

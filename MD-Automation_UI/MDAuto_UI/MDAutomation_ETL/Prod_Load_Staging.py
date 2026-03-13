@@ -1,5 +1,5 @@
 import pandas as pd
-import cx_Oracle
+import oracledb
 import numpy as np
 from datetime import datetime
 from datetime import date
@@ -12,7 +12,7 @@ from MDAutomation_ETL.Site_Info import Site_Info
 from MDAutomation_ETL.MD_Load_Key import MD_Load_Key
 
 site_info = Site_Info()
-key = MD_Load_Key()  # add to security and path
+key = MD_Load_Key.get_instance()  # add to security and path
 # test = Testing(help, key)
 
 st = SamplingPlan_Transformation(help, site_info, key)

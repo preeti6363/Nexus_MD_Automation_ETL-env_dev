@@ -39,25 +39,29 @@ class Config():
         }
     }
 
-    def __init__(self, environment=get_env()):
-        print('Fetching configs...')
+    def __init__(self, environment=None):
+        if environment is None:
+            environment = get_env()
         self.environment = environment
         self.config = self.config_map[environment]
-
-        # keyvault name
         self.__keyvault_name = 'mdauto'
+        # Secrets are fetched lazily on first access to avoid network calls at startup
+        self._mssql_secret = None
+        self._nexus_secret = None
 
-        # secret names
-        # nx_secret_name = self.config['nx']
-        mssql_secret_name = self.config['mssql']
-        nexus_secret_name = self.config['nexus']
+    @property
+    def mssql_secret(self):
+        if self._mssql_secret is None:
+            print('Fetching MSSQL secret...')
+            self._mssql_secret = json.loads(self.get_keyvault_secret(self.config['mssql']))
+        return self._mssql_secret
 
-        # secrets
-        # self.nx_secret = json.loads(self.get_keyvault_secret(nx_secret_name))
-        self.mssql_secret = json.loads(self.get_keyvault_secret(mssql_secret_name))
-        self.nexus_secret = json.loads(self.get_keyvault_secret(nexus_secret_name))
-
-        print('done.')
+    @property
+    def nexus_secret(self):
+        if self._nexus_secret is None:
+            print('Fetching Nexus secret...')
+            self._nexus_secret = json.loads(self.get_keyvault_secret(self.config['nexus']))
+        return self._nexus_secret
 
     def get_keyvault_secret(self, secret_name):
         key_vault_url = "https://kv-{key_vault_name}.vault.azure.net".format(key_vault_name=self.__keyvault_name)
