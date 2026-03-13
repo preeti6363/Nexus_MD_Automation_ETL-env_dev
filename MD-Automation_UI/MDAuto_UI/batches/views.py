@@ -14,6 +14,7 @@ from .serializers import BatchCreateSerializer, DataSetRunSerializer
 from .models import DataSetRun, PROGRESS, ERROR, SUCCESS
 from .batch_services import (
     create_batch_in_nexus,
+    create_qc_batches,
     process_existing_samples,
     extend_samples_for_variant_state,
     get_missing_batch_stages,
@@ -30,6 +31,7 @@ class BatchCreateView(APIView):
     def post(self, request, *args, **kwargs):
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
+        group_samples = serializer.validated_data.get('group_samples', False)
         
         # Create DataSetRun first
         data_set_run = DataSetRun.objects.create(title=request.data.get('title', ''), status=PROGRESS, details="Started")
@@ -72,6 +74,7 @@ class BatchCreateView(APIView):
                 sampling_plan_version,
             )
             samples_created.extend(additional_samples)
+            create_qc_batches(samples_created, group_samples, sampling_plan, sampling_plan_version)
             create_dataset_audit_record(data_set_run, batch_instance, batch_id, samples_created)
         except Exception as e:
             data_set_run.details = str(e)

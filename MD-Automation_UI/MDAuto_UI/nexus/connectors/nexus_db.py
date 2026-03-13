@@ -24,10 +24,26 @@ def get_sampling_plan_from_product_variant(product_variant_id: str) -> tuple[str
         S_PRODVARIANTID = '{product_variant_id}'
     """
     result = help.sql_query_utility(query)
-    if not result.empty:
-        # If samplingplanversiondid is null, return 1 as default version
-        return (result.iloc[0]['SAMPLINGPLANID'], result.iloc[0]['SAMPLINGPLANVERSIONID'] or 1)
-    return (None, None)
+
+    if result.empty:
+        return (None, None)
+    sampling_plan_id = result.iloc[0]['SAMPLINGPLANID']
+    sampling_plan_version_id = result.iloc[0]['SAMPLINGPLANVERSIONID']
+    
+    if sampling_plan_version_id == '' or sampling_plan_version_id is None:
+        query = f"""
+        SELECT
+            S_SAMPLINGPLANVERSIONID
+        FROM
+            S_SAMPLINGPLAN ss
+        WHERE
+            S_SAMPLINGPLANID = '{sampling_plan_id}' 
+            AND VERSIONSTATUS  = 'C'
+        """
+        version_result = help.sql_query_utility(query)
+        if not version_result.empty:
+            sampling_plan_version_id = version_result.iloc[0]['S_SAMPLINGPLANVERSIONID']
+    return (sampling_plan_id, sampling_plan_version_id)
 
 def get_batch_types() -> list[str]:
     query = f"""
@@ -130,6 +146,41 @@ def get_product_variant_state(product_variant: str) -> str | None:
         return result.iloc[0]['CURRENTSTATEID']
     return None
 
+def get_workitem_keys_for_sample(
+    sampling_plan: str,
+    sampling_plan_version: int,
+    process_stage_label: str,
+    level: str,
+    template: str,
+    source_label: str,
+) -> list[tuple[str, str]]:
+    result = help.sql_query_utility(f"""
+    SELECT si.ITEMKEYID1, si.ITEMKEYID2
+    FROM S_SPITEM si
+    INNER JOIN S_SPDETAILITEM sdi
+        ON si.S_SAMPLINGPLANID = sdi.S_SAMPLINGPLANID
+        AND si.S_SAMPLINGPLANVERSIONID = sdi.S_SAMPLINGPLANVERSIONID
+        AND si.S_SAMPLINGPLANITEMNO = sdi.S_SAMPLINGPLANITEMNO
+    INNER JOIN S_SPDETAIL sd
+        ON sdi.S_SAMPLINGPLANID = sd.S_SAMPLINGPLANID
+        AND sdi.S_SAMPLINGPLANVERSIONID = sd.S_SAMPLINGPLANVERSIONID
+        AND sdi.S_SAMPLINGPLANDETAILNO = sd.S_SAMPLINGPLANDETAILNO
+    INNER JOIN S_PROCESSSTAGE ps
+        ON sd.PROCESSSTAGEID = ps.S_PROCESSSTAGEID
+        AND sd.S_SAMPLINGPLANID = ps.S_SAMPLINGPLANID
+        AND sd.S_SAMPLINGPLANVERSIONID = ps.S_SAMPLINGPLANVERSIONID
+    WHERE si.S_SAMPLINGPLANID = '{sampling_plan}'
+    AND si.S_SAMPLINGPLANVERSIONID = '{sampling_plan_version}'
+    AND si.ITEMSDCID = 'WorkItem'
+    AND sd.LEVELID = '{level}'
+    AND sd.TEMPLATEKEYID1 = '{template}'
+    AND sd.SOURCELABEL = '{source_label}'
+    AND ps.LABEL = '{process_stage_label}'
+    """)
+    if result.empty:
+        return []
+    return list(zip(result['ITEMKEYID1'], result['ITEMKEYID2']))
+
 def get_level_samples(sampling_plan: str, sampling_plan_id: int, level_id: str):
     query = f"""
     SELECT
@@ -166,3 +217,19 @@ def get_level_samples(sampling_plan: str, sampling_plan_id: int, level_id: str):
         }
         for _, row in result.iterrows()
     ]
+
+def get_qcmethods_for_sampling_plan(sampling_plan: str, sampling_plan_version: int) -> dict[str, tuple[str, str]]:
+    result = help.sql_query_utility(f"""
+    SELECT si.ITEMKEYID1 AS WORKITEMID, qw.S_QCMETHODID, qw.S_QCMETHODVERSIONID
+    FROM S_SPITEM si
+    INNER JOIN S_QCMETHOD_WORKITEM qw ON si.ITEMKEYID1 = qw.WORKITEMID
+    WHERE si.S_SAMPLINGPLANID = '{sampling_plan}'
+    AND si.S_SAMPLINGPLANVERSIONID = '{sampling_plan_version}'
+    AND si.ITEMSDCID = 'WorkItem'
+    """)
+    if result.empty:
+        return {}
+    return {
+        row['WORKITEMID']: (row['S_QCMETHODID'], row['S_QCMETHODVERSIONID'])
+        for _, row in result.iterrows()
+    }

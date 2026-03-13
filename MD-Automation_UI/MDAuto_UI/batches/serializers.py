@@ -50,7 +50,8 @@ class BatchCreateSerializer(serializers.ModelSerializer):
             'security_department_site',
             'samples',
             'inspection_type',
-            'receive_samples'
+            'receive_samples',
+            'group_samples',
         ]
     @property
     def unique_sample_process_stages(self):

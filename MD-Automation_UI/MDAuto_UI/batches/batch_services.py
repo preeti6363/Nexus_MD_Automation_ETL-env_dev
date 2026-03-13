@@ -1,11 +1,20 @@
-from nexus.connectors.nexus_rest import post_addsdi, post_editsdi, get_samples
+from collections import defaultdict
+from nexus.connectors.nexus_rest import (
+    get_sample_tests,
+    post_action,
+    post_addsdi,
+    post_editsdi,
+    get_samples,
+)
 from nexus.connectors.nexus_db import (
     get_sampling_plan_from_product_variant,
     get_product_description,
     get_batch_stages,
     get_process_stages,
     get_product_variant_state,
-    get_level_samples
+    get_level_samples,
+    get_workitem_keys_for_sample,
+    get_qcmethods_for_sampling_plan,
 )
 
 from .serializers import BatchCreateSerializer, SamplesSerializer, RECEIVED
@@ -61,9 +70,11 @@ def create_additional_samples(
     sampling_plan: str,
     sampling_plan_version: int,
 ) -> list[str]:
-    """Create additional samples as specified in the serializer."""
-    if not serializer.validated_data.get('samples', []):
+    """Create additional samples as specified in the serializer and attach workitems."""
+    samples_data = serializer.validated_data.get('samples', [])
+    if not samples_data:
         return []
+
     samples_payload = serializer.get_samples_payload(
         batch_id=batch_id,
         sampling_plan=sampling_plan,
@@ -71,7 +82,34 @@ def create_additional_samples(
         description=product_description,
         batch_stages=batch_stages
     )
-    return create_samples_from_payloads(samples_payload)
+
+    all_sample_ids = []
+
+    for sample_data, payload in zip(samples_data, samples_payload):
+        response = post_addsdi(payload)
+        if response.get("code") == 500:
+            raise ValueError(response.get("message", "Unexpected Error"))
+        created_ids = response['output']['newkeyid1'].split(';')
+        all_sample_ids.extend(created_ids)
+
+        workitem_keys = get_workitem_keys_for_sample(
+            sampling_plan,
+            sampling_plan_version,
+            process_stage_label=sample_data.get('process_stage', ''),
+            level=sample_data.get('level', ''),
+            template=sample_data.get('template', ''),
+            source_label=sample_data.get('source_label', ''),
+        )
+        for sample_id in created_ids:
+            for item_key1, item_key2 in workitem_keys:
+                post_action("AddSDIWorkItem", {
+                    "sdcid": "Sample",
+                    "keyid1": sample_id,
+                    "workitemid": item_key1,
+                    "workitemversionid": item_key2,
+                })
+
+    return all_sample_ids
 
 
 def create_dataset_audit_record(data_set_run: DataSetRun, batch: Batch, batch_id: str, sample_ids: list[str]) -> None:
@@ -133,3 +171,50 @@ def extend_samples_for_variant_state(
             sample['receive_samples'] = serializer.validated_data.get('receive_samples', False)
             sample['type'] = serializer.validated_data.get('product_type', None)
         serializer._validated_data.setdefault('samples', []).extend(level_samples)
+
+def create_qc_batches(samples_created: list[str], group_samples: bool, sampling_plan: str, sampling_plan_version: int) -> None:
+    """
+    For each sample, fetch its tests and create QC batches in LabVantage.
+    QC method is resolved via workitems linked to the sampling plan.
+    If group_samples is True, group by (qcmethodid, qcmethodversionid).
+    """
+    qcmethod_lookup = get_qcmethods_for_sampling_plan(sampling_plan, sampling_plan_version)
+
+    sample_tests = []
+    for sample_id in samples_created:
+        data = get_sample_tests(sample_id) or {}
+        for sample in data.get("samples", []):
+            for test in sample.get("datasets", []):
+                qcmethod = qcmethod_lookup.get(test.get("sourceworkitemid", ""))
+                if qcmethod is None:
+                    continue
+                qcmethodid, qcmethodversionid = qcmethod
+                sample_tests.append({
+                    "sample_id": sample["s_sampleid"],
+                    "qcmethodid": qcmethodid,
+                    "qcmethodversionid": qcmethodversionid,
+                })
+
+    if not group_samples:
+        # Individual QC batch for each sample/test
+        for st in sample_tests:
+            payload = {
+                "keyid": st["sample_id"],
+                "qcmethodid": st["qcmethodid"],
+                "qcmethodversionid": st["qcmethodversionid"],
+            }
+            resp = post_action("CreateQCBatch", payload)
+
+    else:
+        # Grouped QC batch for each unique (qcmethodid, qcmethodversionid)
+        group_map = defaultdict(list)
+        for st in sample_tests:
+            key = (st["qcmethodid"], st["qcmethodversionid"])
+            group_map[key].append(st["sample_id"])
+        for (qcmethodid, qcmethodversionid), sample_ids in group_map.items():
+            payload = {
+                "keyid": ";".join(sample_ids),
+                "qcmethodid": qcmethodid,
+                "qcmethodversionid": qcmethodversionid,
+            }
+            resp = post_action("CreateQCBatch", payload)
