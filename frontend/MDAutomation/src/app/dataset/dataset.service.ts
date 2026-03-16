@@ -72,6 +72,8 @@ export class DatasetService {
       inspection_type: value.batch.inspectionType,
       receive_samples: value.batch.receiveSamples,
       group_samples: value.batch.groupSamples,
+      create_qc_batches: value.batch.createQcBatches,
+      create_qc_methods: value.batch.createQcMethods,
       samples: value.createSamples ? this.mapToSampleDtos(value) : []
     };
   }

@@ -39,3 +39,16 @@ tooltip{
 .row-pass {
   background-color: undefined !important;
 }
+
+.checkbox-disabled {
+  cursor: not-allowed;
+}
+
+.p-tooltip {
+  max-width: 20rem;
+  .p-tooltip-text {
+    font-size: 0.75rem;
+    padding: 8px 8px;
+    line-height: 1.4;
+  }
+}

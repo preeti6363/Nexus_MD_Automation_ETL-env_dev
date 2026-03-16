@@ -66,6 +66,8 @@ export class CreateDatasetComponent implements OnInit, OnDestroy {
     this.subscribeProductChanges();
     this.subscribeProductVariantChanges()
 
+    this.subscribeCreateQcBatchesChanges();
+
     this.subscribeSamplesPanelChange();
   }
 
@@ -79,7 +81,9 @@ export class CreateDatasetComponent implements OnInit, OnDestroy {
         inspectionType: this.fb.nonNullable.control(null, []),
         site: this.fb.nonNullable.control(null, Validators.required),
         receiveSamples: this.fb.nonNullable.control(false, []),
-        groupSamples: this.fb.nonNullable.control(null, [])
+        groupSamples: this.fb.nonNullable.control(null, []),
+        createQcBatches: this.fb.nonNullable.control(false, []),
+        createQcMethods: this.fb.nonNullable.control({value: false, disabled: true}, [])
       }),
       createSamples: this.fb.nonNullable.control(false),
       samples: this.fb.nonNullable.array<FormGroup<SamplesItemFormModel>>([])
@@ -154,6 +158,19 @@ export class CreateDatasetComponent implements OnInit, OnDestroy {
         } else {
           this.batchFormClass = 'col-12 batch-half';
           this.samplesFormClass = 'col-12 samples-half';
+        }
+      });
+  }
+
+  private subscribeCreateQcBatchesChanges(): void {
+    this.batchFormGroup.controls.createQcBatches.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(createQcBatches => {
+        if (!createQcBatches) {
+          this.batchFormGroup.controls.createQcMethods.disable();
+          this.batchFormGroup.controls.createQcMethods.setValue(false);
+        } else {
+          this.batchFormGroup.controls.createQcMethods.enable();
         }
       });
   }

@@ -27,6 +27,8 @@ export interface CreateDatasetDto {
   inspection_type: string;
   receive_samples: boolean;
   group_samples: boolean;
+  create_qc_batches: boolean;
+  create_qc_methods: boolean;
   samples: SampleDto[];
 }
 

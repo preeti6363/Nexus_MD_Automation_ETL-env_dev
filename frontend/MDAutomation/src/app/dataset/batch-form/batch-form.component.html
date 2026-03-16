@@ -5,7 +5,7 @@
                        controlName="title"
                        label="Title"
                        placeholder="Enter Dataset Title"
-                       tooltipText="This is the title of the something"
+                       tooltipText="Title of the dataset"
                        [validationErrors]="[{ errorCode: 'required', errorMessage: 'Title is required' }]">
     </app-md-text-field>
 
@@ -76,36 +76,39 @@
 
   </div>
 
-  <div class="grid gap-3 align-items-start">
+  <div class="flex gap-3 align-items-start">
 
-    <div class="flex flex-column col gap-2">
-      <label
-        class="field-label"
-        style="color: transparent; white-space: nowrap;"
-        for="product_receive_samples">
-        Receive Samples
-      </label>
-      <div class="flex align-items-center col gap-2">
+    <div class="flex">
       <p-checkbox id="product_receive_samples"
                   [binary]="true"
                   [formControl]="batchForm.controls.receiveSamples"
-      label="Receive Samples"/>
-      </div>
+                  label="Receive Samples"/>
     </div>
 
-    <div class="flex flex-column col gap-2">
-      <label
-        class="field-label"
-        style="color: transparent; white-space: nowrap;"
-        for="group_samples">
-        Group Samples
-      </label>
-      <div class="flex align-items-center col gap-2">
-        <p-checkbox id="group_samples"
-                    [binary]="true"
-                    [formControl]="batchForm.controls.groupSamples"
-                    label="Group Samples"/>
-      </div>
+    <div class="flex">
+      <p-checkbox id="group_samples"
+                  [binary]="true"
+                  [formControl]="batchForm.controls.groupSamples"
+                  label="Group Samples"/>
+    </div>
+  </div>
+
+  <div class="flex gap-3 align-items-start">
+    <div class="flex">
+      <p-checkbox id="create_qc_batches"
+                  [binary]="true"
+                  [formControl]="batchForm.controls.createQcBatches"
+                  label="Create QC Batches"/>
+    </div>
+
+    <div class="flex" [ngClass]="createQcMethodsControl.enabled ? '' : 'checkbox-disabled'">
+      <p-checkbox id="create_qc_methods"
+                  [binary]="true"
+                  pTooltip="Select 'Create QC Batches' to enable this option"
+                  tooltipPosition="top"
+                  [tooltipDisabled]="createQcMethodsControl.enabled"
+                  [formControl]="createQcMethodsControl"
+                  label="Create QC Methods"/>
     </div>
 
   </div>
