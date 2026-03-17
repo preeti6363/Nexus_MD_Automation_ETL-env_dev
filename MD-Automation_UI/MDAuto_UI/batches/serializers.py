@@ -51,7 +51,8 @@ class BatchCreateSerializer(serializers.ModelSerializer):
             'samples',
             'inspection_type',
             'receive_samples',
-            'group_samples',
+            'group_qc_methods',
+            'create_qc_batches',
         ]
     @property
     def unique_sample_process_stages(self):

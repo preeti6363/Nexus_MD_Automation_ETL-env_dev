@@ -31,7 +31,8 @@ class Batch(models.Model):
     data_set_run = models.ForeignKey(DataSetRun, related_name='batches', on_delete=models.CASCADE, null=True, blank=True)
     receive_samples = models.BooleanField(default=False)
     template = models.CharField(max_length=255, blank=True, null=True)
-    group_samples = models.BooleanField(default=False)
+    group_qc_methods = models.BooleanField(default=False)
+    create_qc_batches = models.BooleanField(default=False)
 
     def __str__(self):
         return self.data_set_run.title if self.data_set_run else 'Unknown dataset run'

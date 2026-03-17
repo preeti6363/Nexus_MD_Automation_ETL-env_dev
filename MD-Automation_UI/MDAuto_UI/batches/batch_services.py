@@ -172,11 +172,11 @@ def extend_samples_for_variant_state(
             sample['type'] = serializer.validated_data.get('product_type', None)
         serializer._validated_data.setdefault('samples', []).extend(level_samples)
 
-def create_qc_batches(samples_created: list[str], group_samples: bool, sampling_plan: str, sampling_plan_version: int) -> None:
+def create_qc_batches(samples_created: list[str], group_qc_methods: bool, sampling_plan: str, sampling_plan_version: int, security_department: str = '') -> None:
     """
     For each sample, fetch its tests and create QC batches in LabVantage.
     QC method is resolved via workitems linked to the sampling plan.
-    If group_samples is True, group by (qcmethodid, qcmethodversionid).
+    If group_qc_methods is True, group by (qcmethodid, qcmethodversionid).
     """
     qcmethod_lookup = get_qcmethods_for_sampling_plan(sampling_plan, sampling_plan_version)
 
@@ -193,15 +193,17 @@ def create_qc_batches(samples_created: list[str], group_samples: bool, sampling_
                     "sample_id": sample["s_sampleid"],
                     "qcmethodid": qcmethodid,
                     "qcmethodversionid": qcmethodversionid,
+                    "securitydepartment": security_department,
                 })
 
-    if not group_samples:
+    if not group_qc_methods:
         # Individual QC batch for each sample/test
         for st in sample_tests:
             payload = {
                 "keyid": st["sample_id"],
                 "qcmethodid": st["qcmethodid"],
                 "qcmethodversionid": st["qcmethodversionid"],
+                "securitydepartment": security_department,
             }
             resp = post_action("CreateQCBatch", payload)
 
@@ -216,5 +218,6 @@ def create_qc_batches(samples_created: list[str], group_samples: bool, sampling_
                 "keyid": ";".join(sample_ids),
                 "qcmethodid": qcmethodid,
                 "qcmethodversionid": qcmethodversionid,
+                "securitydepartment": security_department,
             }
             resp = post_action("CreateQCBatch", payload)

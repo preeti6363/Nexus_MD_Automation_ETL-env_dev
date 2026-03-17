@@ -31,7 +31,8 @@ class BatchCreateView(APIView):
     def post(self, request, *args, **kwargs):
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
-        group_samples = serializer.validated_data.get('group_samples', False)
+        group_qc_methods = serializer.validated_data.get('group_qc_methods', False)
+        should_create_qc_batches = serializer.validated_data.get('create_qc_batches', False)
         
         # Create DataSetRun first
         data_set_run = DataSetRun.objects.create(title=request.data.get('title', ''), status=PROGRESS, details="Started")
@@ -74,7 +75,14 @@ class BatchCreateView(APIView):
                 sampling_plan_version,
             )
             samples_created.extend(additional_samples)
-            create_qc_batches(samples_created, group_samples, sampling_plan, sampling_plan_version)
+            if should_create_qc_batches:
+                create_qc_batches(
+                    samples_created,
+                    group_qc_methods,
+                    sampling_plan,
+                    sampling_plan_version,
+                    serializer.validated_data['security_department_site'],
+                )
             create_dataset_audit_record(data_set_run, batch_instance, batch_id, samples_created)
         except Exception as e:
             data_set_run.details = str(e)
