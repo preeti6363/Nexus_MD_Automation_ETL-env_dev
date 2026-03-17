@@ -4,13 +4,14 @@ import os
 import tempfile
 import threading
 
-from dotenv import dotenv_values
+from dotenv import dotenv_values, load_dotenv
 import oracledb
 import sqlalchemy as sa
 from azure.keyvault.secrets import SecretClient
 from azure.identity import ClientSecretCredential, DefaultAzureCredential, EnvironmentCredential
 
 RUN_LOCAL = True
+load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), '..', '.env'), override=True)
 
 
 def get_env():
