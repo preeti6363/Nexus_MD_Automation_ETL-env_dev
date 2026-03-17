@@ -1,5 +1,5 @@
 import {Component, Input, OnDestroy, OnInit} from '@angular/core';
-import {FormGroup, FormsModule, ReactiveFormsModule} from "@angular/forms";
+import {FormControl, FormGroup, FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {SelectItem} from "primeng/api";
 import {MdTextFieldComponent} from "../../shared/form/md-text-field/md-text-field.component";
 import {MdDropdownComponent} from "../../shared/form/md-dropdown/md-dropdown.component";
@@ -8,8 +8,9 @@ import {forkJoin, Subject} from "rxjs";
 import {ToastService} from "../../shared/toast/toast.service";
 import {DatasetService} from "../dataset.service";
 import {DatasetOptionsFacade} from "../dataset-options.facade";
-import {AsyncPipe} from "@angular/common";
+import {AsyncPipe, NgClass} from "@angular/common";
 import {CheckboxModule} from "primeng/checkbox";
+import {TooltipModule} from "primeng/tooltip";
 
 @Component({
   selector: 'app-batch-form',
@@ -21,7 +22,9 @@ import {CheckboxModule} from "primeng/checkbox";
     MdTextFieldComponent,
     MdDropdownComponent,
     AsyncPipe,
-    CheckboxModule
+    CheckboxModule,
+    TooltipModule,
+    NgClass
   ],
   standalone: true
 })
@@ -66,6 +69,10 @@ export class BatchFormComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  get createQcMethodsControl(): FormControl<boolean> {
+    return this.batchForm.controls.createQcMethods;
   }
 
 }

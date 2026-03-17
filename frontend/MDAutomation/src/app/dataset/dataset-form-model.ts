@@ -15,6 +15,8 @@ export interface BatchFormModel {
   site: FormControl<string>;
   receiveSamples: FormControl<boolean>;
   groupSamples: FormControl<boolean>;
+  createQcBatches: FormControl<boolean>;
+  createQcMethods: FormControl<boolean>;
 }
 
 export interface SamplesItemFormModel {
