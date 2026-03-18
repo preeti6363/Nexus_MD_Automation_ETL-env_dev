@@ -71,8 +71,8 @@ export class BatchFormComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  get createQcMethodsControl(): FormControl<boolean> {
-    return this.batchForm.controls.createQcMethods;
+  get groupQcMethodsControl(): FormControl<boolean> {
+    return this.batchForm.controls.groupQcMethods;
   }
 
 }

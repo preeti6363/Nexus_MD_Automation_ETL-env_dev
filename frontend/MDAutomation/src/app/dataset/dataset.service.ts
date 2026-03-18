@@ -71,9 +71,8 @@ export class DatasetService {
       security_department_site: value.batch.site,
       inspection_type: value.batch.inspectionType,
       receive_samples: value.batch.receiveSamples,
-      group_samples: value.batch.groupSamples,
       create_qc_batches: value.batch.createQcBatches,
-      create_qc_methods: value.batch.createQcMethods,
+      group_qc_methods: value.batch.groupQcMethods,
       samples: value.createSamples ? this.mapToSampleDtos(value) : []
     };
   }

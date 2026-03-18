@@ -81,9 +81,8 @@ export class CreateDatasetComponent implements OnInit, OnDestroy {
         inspectionType: this.fb.nonNullable.control(null, []),
         site: this.fb.nonNullable.control(null, Validators.required),
         receiveSamples: this.fb.nonNullable.control(false, []),
-        groupSamples: this.fb.nonNullable.control(null, []),
         createQcBatches: this.fb.nonNullable.control(false, []),
-        createQcMethods: this.fb.nonNullable.control({value: false, disabled: true}, [])
+        groupQcMethods: this.fb.nonNullable.control({value: false, disabled: true}, [])
       }),
       createSamples: this.fb.nonNullable.control(false),
       samples: this.fb.nonNullable.array<FormGroup<SamplesItemFormModel>>([])
@@ -137,7 +136,6 @@ export class CreateDatasetComponent implements OnInit, OnDestroy {
     product_variant: 'batch.productVariant',
     inspection_type: 'batch.inspectionType',
     receive_samples: 'batch.receiveSamples',
-    group_samples: 'batch.groupSamples'
   };
 
   private readonly backendSampleFieldToControlName: Record<string, string> = {
@@ -167,10 +165,10 @@ export class CreateDatasetComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe(createQcBatches => {
         if (!createQcBatches) {
-          this.batchFormGroup.controls.createQcMethods.disable();
-          this.batchFormGroup.controls.createQcMethods.setValue(false);
+          this.batchFormGroup.controls.groupQcMethods.disable();
+          this.batchFormGroup.controls.groupQcMethods.setValue(false);
         } else {
-          this.batchFormGroup.controls.createQcMethods.enable();
+          this.batchFormGroup.controls.groupQcMethods.enable();
         }
       });
   }
