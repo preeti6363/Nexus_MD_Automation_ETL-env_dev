@@ -105,8 +105,18 @@ class BatchCreateSerializer(serializers.ModelSerializer):
             "productid": self.validated_data.get('product'),
             "batchstageid": next((stage_id for stage_id, label in batch_stages.items() if label == validated_data.get('process_stage', '')), None)
         } for validated_data in self.validated_data.get('samples', [])]
-    
-    
+
+
+class BatchUploadSerializer(serializers.Serializer):
+    site = serializers.CharField(max_length=50)
+    file = serializers.FileField()
+    title = serializers.CharField(max_length=255, required=False, allow_blank=True)
+
+    def validate_file(self, value):
+        name = value.name.lower()
+        if not (name.endswith('.csv') or name.endswith('.xlsx')):
+            raise serializers.ValidationError('Only .csv and .xlsx files are supported.')
+        return value
 
 class DataSetRunSerializer(serializers.ModelSerializer):
     objects_created = serializers.SerializerMethodField(read_only=True)
@@ -116,10 +126,29 @@ class DataSetRunSerializer(serializers.ModelSerializer):
         fields = ['id', 'title', 'created_at', 'status', 'objects_created', 'details']
 
     def get_objects_created(self, obj):
+        grouped = {}
+        for row in obj.audit_entries.all():
+            batch_id = row.batch_id
+            sample_id = row.sample_id
+            if not batch_id:
+                continue
+            grouped.setdefault(batch_id, set())
+            if sample_id:
+                grouped[batch_id].add(sample_id)
+
+        if grouped:
+            return [
+                {
+                    'batch_id': batch_id,
+                    'samples': sorted(sample_ids),
+                }
+                for batch_id, sample_ids in grouped.items()
+            ]
+
         return [
             {
-                "batch_id": batch.batch_id,
-                "samples": batch.samples.split(',') if batch.samples else []
+                'batch_id': batch.batch_id,
+                'samples': batch.samples.split(',') if batch.samples else []
             }
             for batch in obj.batches.all()
         ]

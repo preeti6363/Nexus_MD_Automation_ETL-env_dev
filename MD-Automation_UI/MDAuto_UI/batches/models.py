@@ -37,3 +37,16 @@ class Batch(models.Model):
     def __str__(self):
         return self.data_set_run.title if self.data_set_run else 'Unknown dataset run'
 
+
+class DataSetRunAuditEntry(models.Model):
+    data_set_run = models.ForeignKey(DataSetRun, related_name='audit_entries', on_delete=models.CASCADE)
+    batch_id = models.CharField(max_length=100, blank=True, default='')
+    sample_id = models.CharField(max_length=100, blank=True, default='')
+    worksheet_id = models.CharField(max_length=100, blank=True, default='')
+    qc_batch_id = models.CharField(max_length=100, blank=True, default='')
+    qc_method = models.CharField(max_length=100, blank=True, default='')
+    workitem = models.CharField(max_length=100, blank=True, default='')
+
+    class Meta:
+        ordering = ['id']
+

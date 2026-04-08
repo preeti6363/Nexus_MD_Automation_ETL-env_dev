@@ -1,4 +1,5 @@
 from collections import defaultdict
+from django.db import transaction
 from nexus.connectors.nexus_rest import (
     get_sample_tests,
     post_action,
@@ -18,7 +19,7 @@ from nexus.connectors.nexus_db import (
 )
 
 from .serializers import BatchCreateSerializer, SamplesSerializer, RECEIVED
-from .models import DataSetRun, SUCCESS, Batch
+from .models import Batch, DataSetRun, DataSetRunAuditEntry
 
 
 def create_batch_in_nexus(serializer: BatchCreateSerializer, product_description: str) -> str:
@@ -112,12 +113,41 @@ def create_additional_samples(
     return all_sample_ids
 
 
-def create_dataset_audit_record(data_set_run: DataSetRun, batch: Batch, batch_id: str, sample_ids: list[str]) -> None:
-    """Update batch with created IDs and link to DataSetRun."""
+def create_dataset_audit_record(
+    data_set_run: DataSetRun,
+    batch: Batch,
+    batch_id: str,
+    sample_ids: list[str],
+    audit_rows: list[dict],
+) -> None:
+    """Update batch with created IDs, link to DataSetRun and persist export rows."""
     batch.batch_id = batch_id
     batch.samples = ','.join(sample_ids)
     batch.data_set_run = data_set_run
     batch.save()
+
+    entries = [
+        DataSetRunAuditEntry(
+            data_set_run=data_set_run,
+            batch_id=row.get('batch_id', ''),
+            sample_id=row.get('sample_id', ''),
+            worksheet_id=row.get('worksheet_id', ''),
+            qc_batch_id=row.get('qc_batch_id', ''),
+            qc_method=row.get('qc_method', ''),
+            workitem=row.get('workitem', ''),
+        )
+        for row in audit_rows
+    ]
+    for entry in entries:
+        DataSetRunAuditEntry.objects.create(
+            data_set_run=entry.data_set_run,
+            batch_id=entry.batch_id,
+            sample_id=entry.sample_id,
+            worksheet_id=entry.worksheet_id,
+            qc_batch_id=entry.qc_batch_id,
+            qc_method=entry.qc_method,
+            workitem=entry.workitem,
+        )
 
 
 def get_missing_batch_stages(
@@ -221,3 +251,135 @@ def create_qc_batches(samples_created: list[str], group_qc_methods: bool, sampli
                 "securitydepartment": security_department,
             }
             resp = post_action("CreateQCBatch", payload)
+
+
+def execute_batch_creation(serializer: BatchCreateSerializer, data_set_run: DataSetRun) -> dict:
+    batch_instance = serializer.create()
+    product_description = get_product_description(serializer.validated_data['product'])
+    batch_id = create_batch_in_nexus(serializer, product_description)
+    sampling_plan, sampling_plan_version = get_sampling_plan_from_product_variant(
+        serializer.validated_data['product_variant']
+    )
+
+    if batch_instance.inspection_type:
+        samples_created = process_existing_samples(
+            batch_id,
+            serializer.validated_data.get('receive_samples', False),
+            product_description,
+        )
+    else:
+        extend_samples_for_variant_state(
+            serializer,
+            sampling_plan,
+            sampling_plan_version,
+            serializer.validated_data['product_variant'],
+        )
+        samples_created = []
+
+    batch_stages = get_missing_batch_stages(
+        serializer,
+        batch_id,
+        sampling_plan,
+        sampling_plan_version,
+    )
+    additional_samples = create_additional_samples(
+        serializer,
+        batch_id,
+        product_description,
+        batch_stages,
+        sampling_plan,
+        sampling_plan_version,
+    )
+    samples_created.extend(additional_samples)
+
+    if serializer.validated_data.get('create_qc_batches', False):
+        create_qc_batches(
+            samples_created,
+            serializer.validated_data.get('group_qc_methods', False),
+            sampling_plan,
+            sampling_plan_version,
+            serializer.validated_data['security_department_site'],
+        )
+
+    audit_rows = build_batch_audit_rows(batch_id, samples_created, sampling_plan, sampling_plan_version)
+    create_dataset_audit_record(data_set_run, batch_instance, batch_id, samples_created, audit_rows)
+
+    return {
+        'batch_id': batch_id,
+        'samples': samples_created,
+    }
+
+
+def build_batch_audit_rows(
+    batch_id: str,
+    sample_ids: list[str],
+    sampling_plan: str,
+    sampling_plan_version: int,
+) -> list[dict]:
+    qcmethod_lookup = get_qcmethods_for_sampling_plan(sampling_plan, sampling_plan_version)
+    audit_rows = []
+
+    for sample_id in sample_ids:
+        tests_response = get_sample_tests(sample_id) or {}
+        sample_rows = _extract_audit_rows_from_sample_tests(batch_id, sample_id, tests_response, qcmethod_lookup)
+        if sample_rows:
+            audit_rows.extend(sample_rows)
+            continue
+        audit_rows.append(
+            {
+                'batch_id': batch_id,
+                'sample_id': sample_id,
+                'worksheet_id': '',
+                'qc_batch_id': '',
+                'qc_method': '',
+                'workitem': '',
+            }
+        )
+
+    return audit_rows
+
+
+def _extract_audit_rows_from_sample_tests(
+    batch_id: str,
+    sample_id: str,
+    tests_response: dict,
+    qcmethod_lookup: dict[str, tuple[str, str]],
+) -> list[dict]:
+    audit_rows = []
+
+    for sample in tests_response.get('samples', []):
+        for test in sample.get('datasets', []):
+            workitem = _get_first_value(test, 'sourceworkitemid', 'workitemid')
+            qcmethod = qcmethod_lookup.get(workitem, ('', ''))
+            audit_rows.append(
+                {
+                    'batch_id': batch_id,
+                    'sample_id': sample.get('s_sampleid', sample_id),
+                    'worksheet_id': _get_first_value(
+                        test,
+                        'worksheetid',
+                        'worksheet_id',
+                        'worksheet',
+                        's_worksheetid',
+                    ),
+                    'qc_batch_id': _get_first_value(
+                        test,
+                        'qcbatchid',
+                        'qc_batch_id',
+                        'qcbatch',
+                        's_qcbatchid',
+                    ),
+                    'qc_method': qcmethod[0],
+                    'workitem': workitem,
+                }
+            )
+
+    return audit_rows
+
+
+def _get_first_value(payload: dict, *keys: str) -> str:
+    for key in keys:
+        value = payload.get(key)
+        if value not in (None, ''):
+            return str(value)
+    return ''

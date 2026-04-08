@@ -4,22 +4,13 @@ from rest_framework.views import APIView
 from rest_framework import viewsets
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.decorators import action
+from rest_framework.parsers import MultiPartParser, FormParser
 
-from nexus.connectors.nexus_db import (
-    get_sampling_plan_from_product_variant,
-    get_product_description,
-)
-
-from .serializers import BatchCreateSerializer, DataSetRunSerializer
+from .file_parsers import parse_batch_upload_file
+from .serializers import BatchCreateSerializer, BatchUploadSerializer, DataSetRunSerializer
 from .models import DataSetRun, PROGRESS, ERROR, SUCCESS
 from .batch_services import (
-    create_batch_in_nexus,
-    create_qc_batches,
-    process_existing_samples,
-    extend_samples_for_variant_state,
-    get_missing_batch_stages,
-    create_additional_samples,
-    create_dataset_audit_record,
+    execute_batch_creation,
 )
 
 
@@ -31,59 +22,9 @@ class BatchCreateView(APIView):
     def post(self, request, *args, **kwargs):
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
-        group_qc_methods = serializer.validated_data.get('group_qc_methods', False)
-        should_create_qc_batches = serializer.validated_data.get('create_qc_batches', False)
-        
-        # Create DataSetRun first
         data_set_run = DataSetRun.objects.create(title=request.data.get('title', ''), status=PROGRESS, details="Started")
         try:
-            batch_instance = serializer.create()
-            product_description = get_product_description(serializer.data['product'])
-            batch_id = create_batch_in_nexus(serializer, product_description)
-            sampling_plan, sampling_plan_version = get_sampling_plan_from_product_variant(
-                serializer.validated_data['product_variant']
-            )
-
-            # Handle samples
-            if batch_instance.inspection_type:
-                samples_created = process_existing_samples(
-                    batch_id,
-                    serializer.validated_data.get('receive_samples', False),
-                    product_description
-                )
-            else:
-                extend_samples_for_variant_state(
-                    serializer,
-                    sampling_plan,
-                    sampling_plan_version,
-                    serializer.validated_data['product_variant']
-                )
-                samples_created = []
-
-            batch_stages = get_missing_batch_stages(
-                serializer,
-                batch_id,
-                sampling_plan,
-                sampling_plan_version,
-            )
-            additional_samples = create_additional_samples(
-                serializer,
-                batch_id,
-                product_description,
-                batch_stages,
-                sampling_plan,
-                sampling_plan_version,
-            )
-            samples_created.extend(additional_samples)
-            if should_create_qc_batches:
-                create_qc_batches(
-                    samples_created,
-                    group_qc_methods,
-                    sampling_plan,
-                    sampling_plan_version,
-                    serializer.validated_data['security_department_site'],
-                )
-            create_dataset_audit_record(data_set_run, batch_instance, batch_id, samples_created)
+            result = execute_batch_creation(serializer, data_set_run)
         except Exception as e:
             data_set_run.details = str(e)
             data_set_run.status=ERROR
@@ -91,10 +32,47 @@ class BatchCreateView(APIView):
             raise e
         data_set_run.status=SUCCESS
         data_set_run.save()
-        return JsonResponse({
-            "batch_id": batch_id,
-            "samples": samples_created
-        }, status=201)
+        return JsonResponse(result, status=201)
+
+
+class BatchFileUploadView(APIView):
+    authentication_classes = []
+    permission_classes = []
+    parser_classes = [MultiPartParser, FormParser]
+    serializer_class = BatchUploadSerializer
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.serializer_class(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        upload_file = serializer.validated_data['file']
+        title = serializer.validated_data.get('title') or upload_file.name
+        data_set_run = DataSetRun.objects.create(title=title, status=PROGRESS, details='Started')
+
+        try:
+            batch_payloads = parse_batch_upload_file(upload_file, serializer.validated_data['site'])
+            created_batches = []
+            for batch_payload in batch_payloads:
+                batch_serializer = BatchCreateSerializer(data=batch_payload)
+                batch_serializer.is_valid(raise_exception=True)
+                created_batches.append(execute_batch_creation(batch_serializer, data_set_run))
+        except Exception as e:
+            data_set_run.details = str(e)
+            data_set_run.status = ERROR
+            data_set_run.save()
+            raise e
+
+        data_set_run.status = SUCCESS
+        data_set_run.details = f'Created {len(created_batches)} batches'
+        data_set_run.save()
+
+        return JsonResponse(
+            {
+                'dataset_run_id': data_set_run.id,
+                'batches': created_batches,
+            },
+            status=201,
+        )
 
 
 class DatasetsPagination(PageNumberPagination):
@@ -125,11 +103,15 @@ class DatasetViewSet(viewsets.ModelViewSet):
             headers={'Content-Disposition': f'attachment; filename="{dataset.created_at}.csv"'},
         )
         writer = csv.writer(response)
-        writer.writerow(['batch_id', 'sample_id'])
-        
-        for batch in dataset.batches.all():
-            batch_id = batch.batch_id
-            sample_ids = batch.samples.split(',') if batch.samples else []
-            for sample_id in sample_ids:
-                writer.writerow([batch_id, sample_id])
+        writer.writerow(['BatchID', 'SampleID', 'WorksheetId', 'QCBathID', 'QCMethod', 'WorkItem'])
+
+        for row in dataset.audit_entries.all():
+            writer.writerow([
+                row.batch_id,
+                row.sample_id,
+                row.worksheet_id,
+                row.qc_batch_id,
+                row.qc_method,
+                row.workitem,
+            ])
         return response

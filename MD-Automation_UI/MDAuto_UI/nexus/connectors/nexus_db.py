@@ -200,7 +200,7 @@ def get_level_samples(sampling_plan: str, sampling_plan_id: int, level_id: str):
         sp.S_SAMPLINGPLANID = '{sampling_plan}'
         AND sp.S_SAMPLINGPLANVERSIONID = {sampling_plan_id}
         AND sp.LEVELID = '{level_id}'
-        AND sp.COUNTRULE > 0
+        AND sp.COUNTRULE != '0'
     """
     result = help.sql_query_utility(query)
     
@@ -213,7 +213,7 @@ def get_level_samples(sampling_plan: str, sampling_plan_id: int, level_id: str):
             'template': row['TEMPLATEKEYID1'],
             'level': row['LEVELID'],
             'process_stage': row['LABEL'], 
-            'quantity': row['COUNTRULE'],
+            'quantity': int(row['COUNTRULE']) if str(row['COUNTRULE']).isdigit() else 1,
         }
         for _, row in result.iterrows()
     ]

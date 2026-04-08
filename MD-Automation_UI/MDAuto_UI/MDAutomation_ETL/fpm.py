@@ -176,7 +176,7 @@ class FPM:
 
             headers = {'Content-Type': 'application/json'}
             url = self.url + '/users/login'
-            body = '{"domain":"na.pg.com","username":"' + un + '","password":"' + pw + '"}'
+            body = '{"domain":"int.pg.com","username":"' + un + '","password":"' + pw + '"}'
 
             r = self.query_api(request_type='post', url=url, headers=headers, data=body)
             key = r.text
