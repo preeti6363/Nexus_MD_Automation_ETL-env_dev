@@ -1,0 +1,43 @@
+<div class="file-import-controls">
+  <div
+    class="file-drop-area"
+    [class.drag-over]="isDragOver"
+    [class.disabled]="disabled"
+    role="button"
+    [attr.aria-label]="ariaLabel"
+    [attr.aria-disabled]="disabled"
+    [attr.tabindex]="disabled ? -1 : 0"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave($event)"
+    (drop)="onDrop($event)"
+    (click)="openFilePicker(fileInput)"
+    (keydown)="onDropAreaKeydown($event, fileInput)"
+  >
+    <div class="drop-icon" aria-hidden="true">📁</div>
+    <div class="drop-text">
+      <span class="drop-text-main">{{ mainText }}</span>
+      <span class="drop-text-sub">{{ subText }}</span>
+    </div>
+  </div>
+
+  <input
+    #fileInput
+    type="file"
+    class="file-input-hidden"
+    [accept]="acceptAttribute"
+    [disabled]="disabled"
+    (change)="onFileSelect($event)"
+  />
+
+  <span class="file-format-hint">({{ formatHint }})</span>
+
+  <div *ngIf="displayedFileName" class="file-selected-info" [class.animate]="fileInfoAnimate" (animationend)="onFileInfoAnimationEnd()" role="status" aria-live="polite">
+    <span class="file-selected-label">Selected file:</span>
+    <span class="file-selected-name">{{ displayedFileName }}</span>
+  </div>
+
+  <div *ngIf="displayedErrorMessage" class="file-import-error" [class.animate]="errorAnimate" (animationend)="onErrorAnimationEnd()" role="alert">
+    {{ displayedErrorMessage }}
+  </div>
+</div>
+

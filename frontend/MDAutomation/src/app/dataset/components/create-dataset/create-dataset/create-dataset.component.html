@@ -1,0 +1,50 @@
+<form [formGroup]="datasetForm" class="page-wrapper">
+  <div class="flex flex-column">
+
+    <div class="grid">
+
+      <app-batch-form class="batch-form-col"
+        [ngClass]="batchFormClass"
+        [batchForm]="datasetForm.controls.batch"
+        [productTypes]="productTypes"
+        [sites]="sites"
+        [fetchingData]="fetchingData">
+      </app-batch-form>
+
+      <div class="samples-col flex flex-column gap-2" [ngClass]="samplesFormClass">
+        <label
+          for="samplesPanel"
+          class="field-label">
+          <b>Create Additional Samples</b>
+        </label>
+        <app-samples-panel
+          id="samplesPanel"
+          [switchControl]="datasetForm.controls.createSamples"
+          [samplesArray]="datasetForm.controls.samples">
+        </app-samples-panel>
+      </div>
+
+    </div>
+
+
+  </div>
+
+  <div class="flex justify-content-end gap-4 px-4 py-4 sticky-action">
+    <p-button class="main-button"
+              label="Cancel"
+              severity="secondary"
+              [raised]="true"
+              [outlined]="true"
+    ></p-button>
+    <p-button class="main-button"
+              label="Create Data"
+              icon="pi pi-check"
+              severity="success"
+              [loading]="savingDataset"
+              [raised]="true"
+              [disabled]="savingDataset || datasetForm.invalid || (datasetForm.controls.createSamples.value && datasetForm.controls.samples.length === 0)"
+              (onClick)="saveDataset()"
+    ></p-button>
+  </div>
+
+</form>
