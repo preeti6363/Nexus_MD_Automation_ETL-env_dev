@@ -1,5 +1,7 @@
 import csv
+import threading
 from django.http import JsonResponse, HttpResponse
+from django.db import close_old_connections
 from rest_framework.views import APIView
 from rest_framework import viewsets
 from rest_framework.pagination import PageNumberPagination
@@ -12,6 +14,30 @@ from .models import DataSetRun, PROGRESS, ERROR, SUCCESS
 from .batch_services import (
     execute_batch_creation,
 )
+
+
+def _execute_batch_upload_in_background(data_set_run_id: int, batch_payloads: list[dict]) -> None:
+    """Run Nexus batch creation outside request/response to keep uploads responsive."""
+    close_old_connections()
+    data_set_run = DataSetRun.objects.get(id=data_set_run_id)
+
+    try:
+        created_count = 0
+        for batch_payload in batch_payloads:
+            batch_serializer = BatchCreateSerializer(data=batch_payload)
+            batch_serializer.is_valid(raise_exception=True)
+            execute_batch_creation(batch_serializer, data_set_run)
+            created_count += 1
+
+        data_set_run.status = SUCCESS
+        data_set_run.details = f'Created {created_count} batches'
+        data_set_run.save(update_fields=['status', 'details'])
+    except Exception as e:
+        data_set_run.status = ERROR
+        data_set_run.details = str(e)
+        data_set_run.save(update_fields=['status', 'details'])
+    finally:
+        close_old_connections()
 
 
 class BatchCreateView(APIView):
@@ -46,30 +72,32 @@ class BatchFileUploadView(APIView):
         serializer.is_valid(raise_exception=True)
 
         upload_file = serializer.validated_data['file']
+        batch_payloads = parse_batch_upload_file(upload_file, serializer.validated_data['site'])
+
+        # Validate all parsed batch payloads up-front; heavy execution runs in a thread.
+        for batch_payload in batch_payloads:
+            batch_serializer = BatchCreateSerializer(data=batch_payload)
+            batch_serializer.is_valid(raise_exception=True)
+
         title = serializer.validated_data.get('title') or upload_file.name
-        data_set_run = DataSetRun.objects.create(title=title, status=PROGRESS, details='Started')
+        data_set_run = DataSetRun.objects.create(
+            title=title,
+            status=PROGRESS,
+            details=f'Queued {len(batch_payloads)} batches for processing',
+        )
 
-        try:
-            batch_payloads = parse_batch_upload_file(upload_file, serializer.validated_data['site'])
-            created_batches = []
-            for batch_payload in batch_payloads:
-                batch_serializer = BatchCreateSerializer(data=batch_payload)
-                batch_serializer.is_valid(raise_exception=True)
-                created_batches.append(execute_batch_creation(batch_serializer, data_set_run))
-        except Exception as e:
-            data_set_run.details = str(e)
-            data_set_run.status = ERROR
-            data_set_run.save()
-            raise e
-
-        data_set_run.status = SUCCESS
-        data_set_run.details = f'Created {len(created_batches)} batches'
-        data_set_run.save()
+        worker = threading.Thread(
+            target=_execute_batch_upload_in_background,
+            args=(data_set_run.id, batch_payloads),
+            daemon=True,
+        )
+        worker.start()
 
         return JsonResponse(
             {
                 'dataset_run_id': data_set_run.id,
-                'batches': created_batches,
+                'status': data_set_run.status,
+                'details': data_set_run.details,
             },
             status=201,
         )
@@ -103,7 +131,7 @@ class DatasetViewSet(viewsets.ModelViewSet):
             headers={'Content-Disposition': f'attachment; filename="{dataset.created_at}.csv"'},
         )
         writer = csv.writer(response)
-        writer.writerow(['BatchID', 'SampleID', 'WorksheetId', 'QCBathID', 'QCMethod', 'WorkItem'])
+        writer.writerow(['BatchID', 'SampleID', 'WorksheetID', 'QCBatchID', 'QCMethod', 'Test Method'])
 
         for row in dataset.audit_entries.all():
             writer.writerow([
