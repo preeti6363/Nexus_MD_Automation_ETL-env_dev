@@ -1,0 +1,58 @@
+<form [formGroup]="uploadForm" class="upload-form">
+  <div class="upload-layout">
+    <div class="upload-main">
+    <app-md-text-field
+      class="upload-field"
+      [control]="uploadForm.controls.title"
+      controlName="title"
+      label="Title"
+      placeholder="Enter Title"
+      tooltipText="Title"
+      [validationErrors]="[{ errorCode: 'required', errorMessage: 'Title is required' }]"
+    >
+    </app-md-text-field>
+
+    <app-md-dropdown
+      class="upload-field"
+      [control]="uploadForm.controls.site"
+      controlName="site"
+      [filterType]="'search'"
+      [loading]="savingUpload"
+      label="Site"
+      [options]="sites"
+      tooltipText="Choose the Site"
+      [validationErrors]="[{ errorCode: 'required', errorMessage: 'Site is required' }]"
+    >
+    </app-md-dropdown>
+    </div>
+
+    <div class="upload-side">
+      <app-file-drop-area
+        [acceptedFormats]="acceptedFormats"
+        [maxFileSizeBytes]="maxFileSizeBytes"
+        [disabled]="savingUpload"
+        [selectedFileName]="selectedFileName"
+        [externalErrorMessage]="uploadErrorMessage"
+        [ariaLabel]="'Dataset file upload area'"
+        (fileSelected)="onFileSelected($event)"
+        (validationError)="onFileValidationError($event)"
+      >
+      </app-file-drop-area>
+    </div>
+  </div>
+
+  <div class="upload-actions">
+    <p-button
+      class="main-button"
+      label="Upload Data"
+      icon="pi pi-upload"
+      severity="success"
+      [loading]="savingUpload"
+      [raised]="true"
+      [disabled]="savingUpload || uploadForm.invalid || !!fileValidationError"
+      (onClick)="submitUpload()"
+    >
+    </p-button>
+  </div>
+</form>
+

@@ -1,0 +1,12 @@
+<app-dataset-container [title]="'Create Batches & Samples'">
+
+  <p-tabView [activeIndex]="activeTabIndex" (onChange)="onTabChange($event.index)">
+    <p-tabPanel header="Create">
+      <app-create-dataset></app-create-dataset>
+    </p-tabPanel>
+    <p-tabPanel header="Upload">
+      <app-upload-dataset></app-upload-dataset>
+    </p-tabPanel>
+  </p-tabView>
+
+</app-dataset-container>

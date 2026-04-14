@@ -66,14 +66,8 @@ import {MaterialPreviousRunsComponent} from './previous-runs/material/previous-r
 import {EnoviaPreviousRunsComponent} from './previous-runs/enovia/previous-runs.component';
 import {MatProgressBarModule} from '@angular/material/progress-bar';
 import {MatExpansionModule} from '@angular/material/expansion';
-import {
-  DatasetTabsComponent
-} from './dataset/dataset-tabs/dataset-tabs.component';
-import {CreateDatasetComponent} from "./dataset/create-dataset/create-dataset.component";
-import {TabViewModule} from "primeng/tabview";
 import {ToastComponent} from "./shared/toast/toast.component";
 import {MessageService} from "primeng/api";
-import {DatasetContainerComponent} from "./dataset/dataset-container/dataset-container.component";
 import {DialogService} from 'primeng/dynamicdialog';
 import {FpcValueSelectorComponent} from './shared/fpc-value-selector';
 import {FpgcasListComponent} from './product-select/fpgcas-list/fpgcas-list.component';
@@ -99,7 +93,6 @@ import {FpgcasListComponent} from './product-select/fpgcas-list/fpgcas-list.comp
     FPCPreviousRunsComponent,
     EnoviaPreviousRunsComponent,
     MaterialPreviousRunsComponent,
-    DatasetTabsComponent,
     FpcComponent,
     FpcTemplateSingleComponent,
     MaterialComponent,
@@ -119,8 +112,6 @@ import {FpgcasListComponent} from './product-select/fpgcas-list/fpgcas-list.comp
         BrowserAnimationsModule,
         MatSelectModule,
         RouterModule,
-
-        CreateDatasetComponent,
 
         MatRippleModule,
         MatMenuModule,
@@ -152,9 +143,7 @@ import {FpgcasListComponent} from './product-select/fpgcas-list/fpgcas-list.comp
         InputTextModule,
         MatProgressBarModule,
         MatExpansionModule,
-        TabViewModule,
         ToastComponent,
-        DatasetContainerComponent,
         FpcValueSelectorComponent,
         FpgcasListComponent
     ],

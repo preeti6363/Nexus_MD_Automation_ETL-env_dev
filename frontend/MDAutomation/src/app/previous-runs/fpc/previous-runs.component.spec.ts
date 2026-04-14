@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { PreviousRunsComponent } from './previous-runs.component';
+import { FPCPreviousRunsComponent } from './previous-runs.component';
 
 describe('PreviousRunsComponent', () => {
-  let component: PreviousRunsComponent;
-  let fixture: ComponentFixture<PreviousRunsComponent>;
+  let component: FPCPreviousRunsComponent;
+  let fixture: ComponentFixture<FPCPreviousRunsComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PreviousRunsComponent]
+      declarations: [FPCPreviousRunsComponent]
     })
     .compileComponents();
-    
-    fixture = TestBed.createComponent(PreviousRunsComponent);
+
+    fixture = TestBed.createComponent(FPCPreviousRunsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
