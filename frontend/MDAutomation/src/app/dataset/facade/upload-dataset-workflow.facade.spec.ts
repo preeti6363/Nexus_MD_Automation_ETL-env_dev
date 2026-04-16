@@ -1,6 +1,8 @@
 import { of, throwError } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
+import { FormControl, FormGroup } from '@angular/forms';
 
+import { BackendValidationErrorService } from '../../shared/backend-validation-error.service';
 import { ToastService } from '../../shared/toast/toast.service';
 import { DatasetApiService } from '../api/dataset-api.service';
 import { UploadDatasetWorkflowFacade } from './upload-dataset-workflow.facade';
@@ -20,7 +22,9 @@ describe('UploadDatasetWorkflowFacade', () => {
   let datasetApiService: jasmine.SpyObj<DatasetApiService>;
   let datasetSitesFacade: jasmine.SpyObj<DatasetSitesFacade>;
   let toastService: jasmine.SpyObj<ToastService>;
+  let backendValidationErrorService: jasmine.SpyObj<BackendValidationErrorService>;
   let facade: UploadDatasetWorkflowFacade;
+  let uploadForm: FormGroup;
 
   const uploadModel: UploadDatasetModel = {
     title: 'Upload title',
@@ -32,7 +36,18 @@ describe('UploadDatasetWorkflowFacade', () => {
     datasetApiService = jasmine.createSpyObj<DatasetApiService>('DatasetApiService', ['uploadDataset']);
     datasetSitesFacade = jasmine.createSpyObj<DatasetSitesFacade>('DatasetSitesFacade', ['fetchSitesOptionsWithCache']);
     toastService = jasmine.createSpyObj<ToastService>('ToastService', ['showSuccess', 'showError']);
-    facade = new UploadDatasetWorkflowFacade(datasetApiService, datasetSitesFacade, toastService);
+    backendValidationErrorService = jasmine.createSpyObj<BackendValidationErrorService>(
+      'BackendValidationErrorService',
+      ['isValidationErrorPayload', 'applyValidationErrors']
+    );
+    backendValidationErrorService.isValidationErrorPayload.and.returnValue(false);
+    facade = new UploadDatasetWorkflowFacade(datasetApiService, datasetSitesFacade, toastService, backendValidationErrorService);
+
+    uploadForm = new FormGroup({
+      title: new FormControl('Upload title'),
+      site: new FormControl('B680'),
+      file: new FormControl(uploadModel.file)
+    });
   });
 
   it('loads sites and maps them to SelectItem[]', () => {
@@ -56,37 +71,92 @@ describe('UploadDatasetWorkflowFacade', () => {
   });
 
   it('submits upload and sets success state', () => {
-    datasetApiService.uploadDataset.and.returnValue(of({ message: 'ok' }));
+    datasetApiService.uploadDataset.and.returnValue(
+      of({ dataset_run_id: 164, status: 'InProgress', details: 'Queued 4 batches for processing' })
+    );
 
-    facade.submitUpload(uploadModel);
+    facade.submitUpload(uploadModel, uploadForm as any);
 
     expect(datasetApiService.uploadDataset).toHaveBeenCalled();
     expect(latestValue(facade.loading$)).toBe(false);
     expect(latestValue(facade.submitSuccess$)).toBe(true);
-    expect(latestValue(facade.errorMessage$)).toBeNull();
+    expect(latestValue(facade.submitSuccessData$)).toEqual({
+      dataset_run_id: 164,
+      status: 'InProgress',
+      details: 'Queued 4 batches for processing'
+    });
+    expect(latestValue(facade.unmappedErrorMessage$)).toBeNull();
     expect(toastService.showSuccess).toHaveBeenCalledWith('Dataset uploaded successfully');
   });
 
   it('sets error state and toast on upload failure', () => {
     datasetApiService.uploadDataset.and.returnValue(
-      throwError(new HttpErrorResponse({ status: 400, statusText: 'Bad Request' }))
+      throwError(
+        new HttpErrorResponse({
+          status: 400,
+          statusText: 'Bad Request',
+          error: {
+            file: ['Only .csv and .xlsx files are supported.'],
+            site: ['This field is required.']
+          }
+        })
+      )
     );
 
-    facade.submitUpload(uploadModel);
+    backendValidationErrorService.isValidationErrorPayload.and.returnValue(true);
+
+    facade.submitUpload(uploadModel, uploadForm as any);
 
     expect(latestValue(facade.loading$)).toBe(false);
     expect(latestValue(facade.submitSuccess$)).toBe(false);
-    expect(latestValue(facade.errorMessage$)).toBe('Upload failed. Please verify Title, Site and file format.');
-    expect(toastService.showError).toHaveBeenCalledWith('Upload failed. Please verify Title, Site and file format.');
+    expect(latestValue(facade.submitSuccessData$)).toBeNull();
+    expect(backendValidationErrorService.applyValidationErrors).toHaveBeenCalled();
+    expect(latestValue(facade.unmappedErrorMessage$)).toBeNull();
+    expect(toastService.showError).toHaveBeenCalledWith('Please fix the errors in the form');
+  });
+
+  it('shows modal error when backend payload cannot be mapped to controls', () => {
+    datasetApiService.uploadDataset.and.returnValue(
+      throwError(
+        new HttpErrorResponse({
+          status: 400,
+          statusText: 'Bad Request',
+          error: ['Row 7: Product Variant is required.']
+        })
+      )
+    );
+
+    facade.submitUpload(uploadModel, uploadForm as any);
+
+    expect(latestValue(facade.unmappedErrorMessage$)).toBe('Row 7: Product Variant is required.');
+    expect(toastService.showError).not.toHaveBeenCalledWith('Please fix the errors in the form');
+  });
+
+  it('uses generic message for server errors (500)', () => {
+    datasetApiService.uploadDataset.and.returnValue(
+      throwError(
+        new HttpErrorResponse({
+          status: 500,
+          statusText: 'Server Error',
+          error: { detail: 'Internal server error' }
+        })
+      )
+    );
+
+    facade.submitUpload(uploadModel, uploadForm as any);
+
+    expect(latestValue(facade.unmappedErrorMessage$)).toBe('Dataset upload failed. Please try again.');
   });
 
   it('maps unknown upload error to safe generic message', () => {
-    datasetApiService.uploadDataset.and.returnValue(throwError({ status: 500 }));
+    datasetApiService.uploadDataset.and.returnValue(
+      throwError(new HttpErrorResponse({ status: 500, statusText: 'Server Error', error: {} }))
+    );
 
-    facade.submitUpload(uploadModel);
+    facade.submitUpload(uploadModel, uploadForm as any);
 
-    expect(latestValue(facade.errorMessage$)).toBe('Dataset upload failed. Please try again.');
-    expect(toastService.showError).toHaveBeenCalledWith('Dataset upload failed. Please try again.');
+    expect(latestValue(facade.unmappedErrorMessage$)).toBe('Dataset upload failed. Please try again.');
+    expect(latestValue(facade.submitSuccessData$)).toBeNull();
   });
 
   it('does not keep loading when mapper throws synchronously', () => {
@@ -95,23 +165,24 @@ describe('UploadDatasetWorkflowFacade', () => {
       title: '   '
     } as UploadDatasetModel;
 
-    facade.submitUpload(invalidModel);
+    facade.submitUpload(invalidModel, uploadForm as any);
 
     expect(datasetApiService.uploadDataset).not.toHaveBeenCalled();
     expect(latestValue(facade.loading$)).toBe(false);
     expect(latestValue(facade.submitSuccess$)).toBe(false);
-    expect(latestValue(facade.errorMessage$)).toBe('Please provide Title, Site and a valid file');
+    expect(latestValue(facade.submitSuccessData$)).toBeNull();
     expect(toastService.showError).toHaveBeenCalledWith('Please provide Title, Site and a valid file');
   });
 
   it('resets local submit state', () => {
-    datasetApiService.uploadDataset.and.returnValue(of({ message: 'ok' }));
-    facade.submitUpload(uploadModel);
+    datasetApiService.uploadDataset.and.returnValue(of({ dataset_run_id: 164, status: 'InProgress', details: 'Queued' }));
+    facade.submitUpload(uploadModel, uploadForm as any);
 
     facade.resetState();
 
     expect(latestValue(facade.submitSuccess$)).toBe(false);
-    expect(latestValue(facade.errorMessage$)).toBeNull();
+    expect(latestValue(facade.submitSuccessData$)).toBeNull();
+    expect(latestValue(facade.unmappedErrorMessage$)).toBeNull();
   });
 });
 
