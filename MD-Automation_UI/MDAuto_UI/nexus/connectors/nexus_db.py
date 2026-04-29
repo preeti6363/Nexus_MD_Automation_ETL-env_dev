@@ -233,3 +233,30 @@ def get_qcmethods_for_sampling_plan(sampling_plan: str, sampling_plan_version: i
         row['WORKITEMID']: (row['S_QCMETHODID'], row['S_QCMETHODVERSIONID'])
         for _, row in result.iterrows()
     }
+
+
+def get_worksheet_ids_for_qc_batches(qc_batch_ids: list[str]) -> dict[str, str]:
+    """Resolve worksheet IDs by QC batch IDs using a single WORKSHEETSDI query."""
+    unique_ids = [qid for qid in dict.fromkeys(qc_batch_ids) if qid]
+    if not unique_ids:
+        return {}
+
+    in_clause = ', '.join(f"'{str(qid).replace(chr(39), chr(39)*2)}'" for qid in unique_ids)
+    result = help.sql_query_utility(
+        f"""
+        SELECT WORKSHEETID, KEYID1
+        FROM WORKSHEETSDI
+        WHERE KEYID1 IN ({in_clause})
+        """
+    )
+    if result.empty:
+        return {}
+
+    worksheet_ids: dict[str, str] = {}
+    for _, row in result.iterrows():
+        row_qc_batch_id = row['KEYID1']
+        worksheet_id = row['WORKSHEETID']
+        if worksheet_id:
+            worksheet_ids.setdefault(row_qc_batch_id, worksheet_id)
+
+    return worksheet_ids

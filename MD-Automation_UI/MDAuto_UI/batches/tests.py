@@ -5,6 +5,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from rest_framework.test import APIClient
 
+from .batch_services import build_batch_audit_rows
 from .file_parsers import parse_batch_upload_file
 from .models import Batch, DataSetRun, DataSetRunAuditEntry, SUCCESS
 
@@ -101,3 +102,62 @@ def test_dataset_download_uses_audit_entries(api_client):
     assert decoded[0] == 'BatchID,SampleID,WorksheetId,QCBathID,QCMethod,WorkItem'
     assert 'B-200,S-1,WS-1,QCB-1,QC-1,WI-1' in decoded
     assert 'B-200,S-2,WS-2,QCB-2,QC-2,WI-2' in decoded
+
+
+def test_build_batch_audit_rows_enriches_missing_worksheet_id_from_qc_batch():
+    with patch('batches.batch_services.get_qcmethods_for_sampling_plan', return_value={'WI-1': ('QC-1', '1')}), patch(
+        'batches.batch_services.get_sample_tests',
+        return_value={
+            'samples': [
+                {
+                    's_sampleid': 'S-1',
+                    'datasets': [
+                        {
+                            'sourceworkitemid': 'WI-1',
+                            'qcbatchid': 'QCB-1',
+                        }
+                    ],
+                }
+            ]
+        },
+    ), patch(
+        'batches.batch_services.get_worksheet_ids_for_qc_batches',
+        return_value={'QCB-1': 'WS-DB-1'},
+    ) as worksheet_lookup:
+        rows = build_batch_audit_rows('B-1', ['S-1'], 'SP-1', 1)
+
+    assert rows == [
+        {
+            'batch_id': 'B-1',
+            'sample_id': 'S-1',
+            'worksheet_id': 'WS-DB-1',
+            'qc_batch_id': 'QCB-1',
+            'qc_method': 'QC-1',
+            'workitem': 'WI-1',
+        }
+    ]
+    worksheet_lookup.assert_called_once_with(['QCB-1'])
+
+
+def test_build_batch_audit_rows_keeps_existing_worksheet_id():
+    with patch('batches.batch_services.get_qcmethods_for_sampling_plan', return_value={'WI-1': ('QC-1', '1')}), patch(
+        'batches.batch_services.get_sample_tests',
+        return_value={
+            'samples': [
+                {
+                    's_sampleid': 'S-1',
+                    'datasets': [
+                        {
+                            'sourceworkitemid': 'WI-1',
+                            'qcbatchid': 'QCB-1',
+                            'worksheetid': 'WS-API-1',
+                        }
+                    ],
+                }
+            ]
+        },
+    ), patch('batches.batch_services.get_worksheet_ids_for_qc_batches') as worksheet_lookup:
+        rows = build_batch_audit_rows('B-1', ['S-1'], 'SP-1', 1)
+
+    assert rows[0]['worksheet_id'] == 'WS-API-1'
+    worksheet_lookup.assert_not_called()

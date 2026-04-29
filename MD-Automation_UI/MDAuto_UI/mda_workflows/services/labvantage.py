@@ -1,4 +1,5 @@
 from datetime import date
+import threading
 import warnings
 import os
 import sys
@@ -19,6 +20,11 @@ except ImportError:
     from utils.db_utils import get_engine, query_str_to_df
 
 class Services:
+    # Engine cache: one SQLAlchemy engine per unique set of DB connection params.
+    # Engines are thread-safe and designed to be created once (they manage a connection pool internally).
+    _engine_cache: dict = {}
+    _engine_lock = threading.Lock()
+
     def __init__(self, mdma_config=None):
         # Instantiate with an instance of the mdma_config class.
         print("Initiating the LabVantage Services Class")
@@ -48,14 +54,25 @@ class Services:
         self.verify = False
         self.environment = mdma_config.environment
 
-        # SQLAlchemy Engine
-        self.conn = get_engine(
-            username=mdma_config.labvantage_database_username,
-            password=mdma_config.labvantage_database_password,
-            server=mdma_config.labvantage_database_server, 
-            port=mdma_config.labvantage_database_port, 
-            sid=mdma_config.labvantage_database_sid
+        # SQLAlchemy Engine — reuse a cached engine for the same DB connection params.
+        # Uses double-checked locking (same pattern as MdmaConfig.get_instance).
+        _cache_key = (
+            mdma_config.labvantage_database_username,
+            mdma_config.labvantage_database_server,
+            mdma_config.labvantage_database_port,
+            mdma_config.labvantage_database_sid,
         )
+        if _cache_key not in Services._engine_cache:
+            with Services._engine_lock:
+                if _cache_key not in Services._engine_cache:
+                    Services._engine_cache[_cache_key] = get_engine(
+                        username=mdma_config.labvantage_database_username,
+                        password=mdma_config.labvantage_database_password,
+                        server=mdma_config.labvantage_database_server,
+                        port=mdma_config.labvantage_database_port,
+                        sid=mdma_config.labvantage_database_sid,
+                    )
+        self.conn = Services._engine_cache[_cache_key]
     # ADDRESSES
 
     def get_addresses(self, addressid):

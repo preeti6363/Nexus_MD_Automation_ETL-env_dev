@@ -16,6 +16,7 @@ from nexus.connectors.nexus_db import (
     get_level_samples,
     get_workitem_keys_for_sample,
     get_qcmethods_for_sampling_plan,
+    get_worksheet_ids_for_qc_batches,
 )
 
 from .serializers import BatchCreateSerializer, SamplesSerializer, RECEIVED
@@ -336,6 +337,7 @@ def build_batch_audit_rows(
             }
         )
 
+    _populate_missing_worksheet_ids(audit_rows)
     return audit_rows
 
 
@@ -383,3 +385,19 @@ def _get_first_value(payload: dict, *keys: str) -> str:
         if value not in (None, ''):
             return str(value)
     return ''
+
+
+def _populate_missing_worksheet_ids(audit_rows: list[dict]) -> None:
+    qc_batch_ids = [
+        row.get('qc_batch_id', '')
+        for row in audit_rows
+        if not row.get('worksheet_id') and row.get('qc_batch_id')
+    ]
+    if not qc_batch_ids:
+        return
+
+    worksheet_lookup = get_worksheet_ids_for_qc_batches(qc_batch_ids)
+    for row in audit_rows:
+        if row.get('worksheet_id'):
+            continue
+        row['worksheet_id'] = worksheet_lookup.get(row.get('qc_batch_id', ''), '')

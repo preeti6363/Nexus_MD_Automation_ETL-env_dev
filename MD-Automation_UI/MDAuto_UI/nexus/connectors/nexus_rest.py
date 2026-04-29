@@ -27,6 +27,10 @@ def get_samples(batch_id: str) -> requests.Response | None:
     mdma_config = MdmaConfig.get_instance(download_cert=False)
     labvantage_service = Services(mdma_config=mdma_config)
     response = requests.get(labvantage_service.base_url + f'sdc/samples?queryid=ByBatch&param1={batch_id}', headers=labvantage_service.headers)
+    if response.status_code == 404:
+        body = response.json() if response.content else {}
+        if body.get('message') == 'No data found':
+            return {'samples': []}
     if response.status_code != 200:
         print(f'Error sending get_samples: {response.status_code} - {response.text}\n')
         return 
