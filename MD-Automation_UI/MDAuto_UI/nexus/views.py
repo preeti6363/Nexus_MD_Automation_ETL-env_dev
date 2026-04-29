@@ -48,6 +48,7 @@ class ProductVariantView(APIView):
         sampling_plan, sampling_plan_version = get_sampling_plan_from_product_variant(product_variant_id)
         if not sampling_plan:
             return Response({'product': "Product doesn't exist."}, status=HTTPStatus.NOT_FOUND)
+        sampling_plan_version = sampling_plan_version or 1
         process_stages, inspection_types = get_process_stages_and_inspection_types(sampling_plan, sampling_plan_version)
         source_labels, levels = get_source_labels_and_levels(sampling_plan, sampling_plan_version)
         return Response(

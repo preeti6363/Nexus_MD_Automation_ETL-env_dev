@@ -2,8 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { SelectItem } from 'primeng/api';
+import { Router } from '@angular/router';
 
 import { UploadDatasetWorkflowFacade } from '../../../facade/upload-dataset-workflow.facade';
+import { UploadDatasetResponseDto } from '../../../models/dataset.dto';
 import { UploadDatasetComponent } from './upload-dataset.component';
 
 describe('UploadDatasetComponent', () => {
@@ -11,31 +13,40 @@ describe('UploadDatasetComponent', () => {
   let component: UploadDatasetComponent;
 
   let sitesSubject: BehaviorSubject<SelectItem[]>;
+  let sitesLoadingSubject: BehaviorSubject<boolean>;
   let loadingSubject: BehaviorSubject<boolean>;
   let submitSuccessSubject: BehaviorSubject<boolean>;
-  let errorMessageSubject: BehaviorSubject<string | null>;
+  let submitSuccessDataSubject: BehaviorSubject<UploadDatasetResponseDto | null>;
+  let unmappedErrorMessageSubject: BehaviorSubject<string | null>;
   let facadeSpy: jasmine.SpyObj<UploadDatasetWorkflowFacade>;
+  let routerSpy: jasmine.SpyObj<Router>;
 
   beforeEach(async () => {
     sitesSubject = new BehaviorSubject<SelectItem[]>([]);
+    sitesLoadingSubject = new BehaviorSubject<boolean>(false);
     loadingSubject = new BehaviorSubject<boolean>(false);
     submitSuccessSubject = new BehaviorSubject<boolean>(false);
-    errorMessageSubject = new BehaviorSubject<string | null>(null);
+    submitSuccessDataSubject = new BehaviorSubject<UploadDatasetResponseDto | null>(null);
+    unmappedErrorMessageSubject = new BehaviorSubject<string | null>(null);
+    routerSpy = jasmine.createSpyObj<Router>('Router', ['navigate']);
 
     facadeSpy = jasmine.createSpyObj<UploadDatasetWorkflowFacade>(
       'UploadDatasetWorkflowFacade',
       ['loadSites', 'submitUpload', 'resetState'],
       {
         sites$: sitesSubject.asObservable(),
+        sitesLoading$: sitesLoadingSubject.asObservable(),
         loading$: loadingSubject.asObservable(),
         submitSuccess$: submitSuccessSubject.asObservable(),
-        errorMessage$: errorMessageSubject.asObservable()
+        submitSuccessData$: submitSuccessDataSubject.asObservable(),
+        unmappedErrorMessage$: unmappedErrorMessageSubject.asObservable()
       }
     );
 
     await TestBed.configureTestingModule({
       imports: [UploadDatasetComponent],
-      schemas: [NO_ERRORS_SCHEMA]
+      schemas: [NO_ERRORS_SCHEMA],
+      providers: [{ provide: Router, useValue: routerSpy }]
     })
       .overrideComponent(UploadDatasetComponent, {
         set: {
@@ -81,22 +92,45 @@ describe('UploadDatasetComponent', () => {
       title: 'Dataset title',
       site: 'B680',
       file
-    });
+    }, component.uploadForm);
   });
 
-  it('resets form and workflow state after successful upload', () => {
+  it('opens success modal with details and resets form after successful upload', () => {
     const file = new File(['csv'], 'dataset.csv', { type: 'text/csv' });
     component.uploadForm.controls.title.setValue('Dataset title');
     component.uploadForm.controls.site.setValue('B680');
     component.onFileSelected(file);
 
-    submitSuccessSubject.next(true);
+    submitSuccessDataSubject.next({
+      dataset_run_id: 164,
+      status: 'InProgress',
+      details: 'Queued 4 batches for processing'
+    });
 
+    expect(component.successModalVisible).toBe(true);
+    expect(component.successDetailsMessage).toBe('Queued 4 batches for processing');
     expect(component.uploadForm.controls.title.value).toBe('');
     expect(component.uploadForm.controls.site.value).toBeNull();
     expect(component.uploadForm.controls.file.value).toBeNull();
     expect(component.fileValidationError).toBeNull();
     expect(facadeSpy.resetState).toHaveBeenCalled();
+  });
+
+  it('closes success modal on Ok action', () => {
+    component.successModalVisible = true;
+
+    component.closeSuccessModal();
+
+    expect(component.successModalVisible).toBe(false);
+  });
+
+  it('navigates to recent runs when Show in Recent Runs is clicked', () => {
+    component.successModalVisible = true;
+
+    component.showInRecentRuns();
+
+    expect(component.successModalVisible).toBe(false);
+    expect(routerSpy.navigate).toHaveBeenCalledWith(['/home/dataset/recent-runs']);
   });
 
   it('stores file validation error and invalidates file control', () => {
@@ -116,15 +150,23 @@ describe('UploadDatasetComponent', () => {
     expect(component.selectedFileName).toBe('dataset.csv');
   });
 
-  it('clears currently selected file after upload error', () => {
+  it('opens backend error modal for unmapped backend message', () => {
     const file = new File(['csv'], 'dataset.csv', { type: 'text/csv' });
     component.onFileSelected(file);
 
-    errorMessageSubject.next('Upload failed');
+    unmappedErrorMessageSubject.next('Row 7: Product Variant is required.');
 
-    expect(component.uploadErrorMessage).toBe('Upload failed');
-    expect(component.uploadForm.controls.file.value).toBeNull();
-    expect(component.selectedFileName).toBeNull();
+    expect(component.backendErrorModalVisible).toBe(true);
+    expect(component.backendErrorModalMessage).toBe('Row 7: Product Variant is required.');
+    expect(component.uploadForm.controls.file.value).toEqual(file);
+  });
+
+  it('closes backend error modal on Ok action', () => {
+    component.backendErrorModalVisible = true;
+
+    component.closeBackendErrorModal();
+
+    expect(component.backendErrorModalVisible).toBe(false);
   });
 });
 

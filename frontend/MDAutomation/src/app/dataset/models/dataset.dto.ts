@@ -67,8 +67,8 @@ export interface BatchHistoryResponse {
 }
 
 export interface UploadDatasetResponseDto {
-  detail?: string;
-  message?: string;
-  [key: string]: unknown;
+  dataset_run_id: number;
+  status: string;
+  details: string;
 }
 

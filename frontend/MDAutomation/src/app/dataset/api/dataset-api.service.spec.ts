@@ -62,13 +62,15 @@ describe('DatasetApiService', () => {
     payload.append('file', new File(['csv'], 'dataset.csv', { type: 'text/csv' }));
 
     service.uploadDataset(payload).subscribe((response) => {
-      expect(response.message).toBe('ok');
+      expect(response.dataset_run_id).toBe(164);
+      expect(response.status).toBe('InProgress');
+      expect(response.details).toBe('Queued 4 batches for processing');
     });
 
     const request = httpMock.expectOne(`${environment.apiUrl}api/batch/upload/`);
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toBe(payload);
-    request.flush({ message: 'ok' });
+    request.flush({ dataset_run_id: 164, status: 'InProgress', details: 'Queued 4 batches for processing' });
   });
 
   it('requests batch history download as blob', () => {

@@ -1,6 +1,10 @@
+import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { Button } from 'primeng/button';
+import { DialogModule } from 'primeng/dialog';
+import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { SelectItem } from 'primeng/api';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -8,14 +12,16 @@ import { takeUntil } from 'rxjs/operators';
 import { MdTextFieldComponent } from '../../../../shared/form/md-text-field/md-text-field.component';
 import { MdDropdownComponent } from '../../../../shared/form/md-dropdown/md-dropdown.component';
 import { FileDropAreaComponent } from '../../../../shared/file-drop-area';
+import { UploadErrorDialogComponent } from '../../../../shared/upload-error-dialog';
 import { UploadDatasetWorkflowFacade } from '../../../facade/upload-dataset-workflow.facade';
+import { UploadDatasetResponseDto } from '../../../models/dataset.dto';
 import { UploadDatasetFormModel } from '../../../models/dataset-upload-form.model';
 import { buildUploadDatasetForm } from '../../../utils/upload-dataset-form.utils';
 
 @Component({
   selector: 'app-upload-dataset',
   standalone: true,
-  imports: [ReactiveFormsModule, MdTextFieldComponent, MdDropdownComponent, FileDropAreaComponent, Button],
+  imports: [CommonModule, ReactiveFormsModule, MdTextFieldComponent, MdDropdownComponent, FileDropAreaComponent, UploadErrorDialogComponent, Button, DialogModule, ProgressSpinnerModule],
   providers: [UploadDatasetWorkflowFacade],
   templateUrl: './upload-dataset.component.html',
   styleUrls: ['./upload-dataset.component.scss']
@@ -23,9 +29,16 @@ import { buildUploadDatasetForm } from '../../../utils/upload-dataset-form.utils
 export class UploadDatasetComponent implements OnInit, OnDestroy {
   uploadForm!: FormGroup<UploadDatasetFormModel>;
   sites: SelectItem[] = [];
+  loadingSites = false;
   savingUpload = false;
   fileValidationError: string | null = null;
-  uploadErrorMessage: string | null = null;
+  successModalVisible = false;
+  successDetailsMessage = '';
+  backendErrorModalVisible = false;
+  backendErrorModalMessage = '';
+
+  readonly recentRunsHint = "You can monitor processing status on the 'Recent Runs' page.";
+  readonly uploadInProgressMessage = 'Uploading file. This can take a while, please wait...';
 
   readonly acceptedFormats = ['.xlsx', '.xls', '.csv'];
   readonly maxFileSizeBytes = 25 * 1024 * 1024;
@@ -42,7 +55,8 @@ export class UploadDatasetComponent implements OnInit, OnDestroy {
 
   constructor(
     private readonly fb: FormBuilder,
-    private readonly workflowFacade: UploadDatasetWorkflowFacade
+    private readonly workflowFacade: UploadDatasetWorkflowFacade,
+    private readonly router: Router
   ) {}
 
   ngOnInit(): void {
@@ -58,7 +72,6 @@ export class UploadDatasetComponent implements OnInit, OnDestroy {
 
   onFileSelected(file: File): void {
     this.fileValidationError = null;
-    this.uploadErrorMessage = null;
     const fileControl = this.uploadForm.controls.file;
     fileControl.setValue(file);
     fileControl.markAsDirty();
@@ -67,7 +80,6 @@ export class UploadDatasetComponent implements OnInit, OnDestroy {
 
   onFileValidationError(error: string | null): void {
     this.fileValidationError = error;
-    this.uploadErrorMessage = error;
     const fileControl = this.uploadForm.controls.file;
 
     if (error) {
@@ -96,7 +108,21 @@ export class UploadDatasetComponent implements OnInit, OnDestroy {
       title: value.title,
       site: value.site,
       file: value.file
-    });
+    }, this.uploadForm);
+  }
+
+  closeSuccessModal(): void {
+    this.successModalVisible = false;
+  }
+
+  showInRecentRuns(): void {
+    this.successModalVisible = false;
+    this.router.navigate(['/home/dataset/recent-runs']);
+  }
+
+  closeBackendErrorModal(): void {
+    this.backendErrorModalVisible = false;
+    this.backendErrorModalMessage = '';
   }
 
   private bindWorkflowState(): void {
@@ -112,32 +138,44 @@ export class UploadDatasetComponent implements OnInit, OnDestroy {
         this.savingUpload = isLoading;
       });
 
-    this.workflowFacade.errorMessage$
+    this.workflowFacade.sitesLoading$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((isLoading) => {
+        this.loadingSites = isLoading;
+      });
+
+    this.workflowFacade.unmappedErrorMessage$
       .pipe(takeUntil(this.destroy$))
       .subscribe((message) => {
-        this.uploadErrorMessage = message;
         if (!message) {
           return;
         }
 
-        const fileControl = this.uploadForm.controls.file;
-        fileControl.setValue(null);
-        fileControl.markAsTouched();
-        fileControl.updateValueAndValidity();
+        this.backendErrorModalMessage = message;
+        this.backendErrorModalVisible = true;
       });
 
-    this.workflowFacade.submitSuccess$
+    this.workflowFacade.submitSuccessData$
       .pipe(takeUntil(this.destroy$))
-      .subscribe((isSuccess) => {
-        if (!isSuccess) {
+      .subscribe((response) => {
+        if (!response) {
           return;
         }
 
-        this.uploadForm.reset();
-        this.fileValidationError = null;
-        this.uploadErrorMessage = null;
-        this.workflowFacade.resetState();
+        this.successDetailsMessage = this.resolveSuccessMessage(response);
+        this.successModalVisible = true;
+        this.resetUploadFormState();
       });
+  }
+
+  private resetUploadFormState(): void {
+    this.uploadForm.reset();
+    this.fileValidationError = null;
+    this.workflowFacade.resetState();
+  }
+
+  private resolveSuccessMessage(response: UploadDatasetResponseDto): string {
+    return response.details || 'Dataset was queued for processing.';
   }
 }
 

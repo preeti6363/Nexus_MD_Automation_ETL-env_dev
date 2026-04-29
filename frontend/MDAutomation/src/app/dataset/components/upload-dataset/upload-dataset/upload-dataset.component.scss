@@ -31,6 +31,48 @@
   padding: 1rem 0;
 }
 
+.upload-message {
+  margin: 0;
+}
+
+.upload-success-hint {
+  margin: 0.75rem 0 0;
+}
+
+.upload-success-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.upload-loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1200;
+}
+
+.upload-loading-card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 1.25rem 1.5rem;
+  width: min(30rem, 92vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+.upload-loading-text {
+  margin: 0;
+  color: #000000;
+}
+
 @media screen and (min-width: 992px) {
   .upload-layout {
     grid-template-columns: minmax(0, 7fr) minmax(340px, 5fr);

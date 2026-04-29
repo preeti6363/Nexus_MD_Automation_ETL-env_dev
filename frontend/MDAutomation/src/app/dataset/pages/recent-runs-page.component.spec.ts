@@ -1,14 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { of } from 'rxjs';
 
 import { RecentRunsFacade } from '../facade/recent-runs.facade';
 import { RecentRunsComponent } from '../components/recent-runs/recent-runs/recent-runs.component';
+import { ProductService } from '../../services/product.service';
 import { RecentRunsPageComponent } from './recent-runs-page.component';
 
 describe('RecentRunsPageComponent', () => {
   let fixture: ComponentFixture<RecentRunsPageComponent>;
 
   it('renders route-level recent-runs selector', async () => {
+    const router = jasmine.createSpyObj<Router>('Router', ['navigate']);
+    const productService = jasmine.createSpyObj<ProductService>('ProductService', ['logout'], {
+      token: 'TestUser'
+    });
     const facadeStub = jasmine.createSpyObj('RecentRunsFacade', ['init', 'onPageChange', 'downloadRun'], {
       runs$: of([]),
       totalRecords$: of(0),
@@ -18,7 +24,11 @@ describe('RecentRunsPageComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [RecentRunsPageComponent]
+      imports: [RecentRunsPageComponent],
+      providers: [
+        { provide: Router, useValue: router },
+        { provide: ProductService, useValue: productService }
+      ]
     })
       .overrideComponent(RecentRunsComponent, {
         set: {

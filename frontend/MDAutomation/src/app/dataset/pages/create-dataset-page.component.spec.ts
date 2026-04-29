@@ -3,6 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { EMPTY } from 'rxjs';
 
 import { DatasetTabsComponent } from '../components/layout/dataset-tabs/dataset-tabs.component';
+import { ProductService } from '../../services/product.service';
 import { CreateDatasetPageComponent } from './create-dataset-page.component';
 
 describe('CreateDatasetPageComponent', () => {
@@ -13,6 +14,9 @@ describe('CreateDatasetPageComponent', () => {
       url: '/home/dataset/create',
       events: EMPTY
     });
+    const productService = jasmine.createSpyObj<ProductService>('ProductService', ['logout'], {
+      token: 'TestUser'
+    });
     router.parseUrl.and.returnValue({
       root: { children: { primary: { segments: [{ path: 'home' }, { path: 'dataset' }, { path: 'create' }] } } }
     } as any);
@@ -21,7 +25,8 @@ describe('CreateDatasetPageComponent', () => {
       imports: [CreateDatasetPageComponent],
       providers: [
         { provide: Router, useValue: router },
-        { provide: ActivatedRoute, useValue: {} }
+        { provide: ActivatedRoute, useValue: {} },
+        { provide: ProductService, useValue: productService }
       ]
     })
       .overrideComponent(DatasetTabsComponent, {
