@@ -121,6 +121,9 @@ class DatasetViewSet(viewsets.ModelViewSet):
         title = self.request.query_params.get('title')
         if title is not None:
             queryset = queryset.filter(title__icontains=title)
+        date_from = self.request.query_params.get('date_from')
+        if date_from is not None:
+            queryset = queryset.filter(created_at__date__gte=date_from)
         return queryset
 
     @action(detail=True)
