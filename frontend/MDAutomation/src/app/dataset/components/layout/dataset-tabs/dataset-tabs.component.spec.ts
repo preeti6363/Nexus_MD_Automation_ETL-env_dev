@@ -82,7 +82,7 @@ describe('DatasetTabsComponent', () => {
   });
 
   it('sets create tab as active for create url on init', () => {
-    expect(component.activeTabIndex).toBe(0);
+    expect(component.activeTabIndex).toBe(1);
   });
 
   it('renders upload component in real template scope', () => {
@@ -93,17 +93,17 @@ describe('DatasetTabsComponent', () => {
   it('synchronizes active tab with router navigation events', () => {
     routerEvents$.next(new NavigationEnd(1, '/home/dataset/upload', '/home/dataset/upload'));
 
-    expect(component.activeTabIndex).toBe(1);
+    expect(component.activeTabIndex).toBe(0);
   });
 
   it('navigates relatively to upload when upload tab is selected', () => {
-    component.onTabChange(1);
+    component.onTabChange(0);
 
     expect(router.navigate).toHaveBeenCalledWith(['../', 'upload'], { relativeTo: activatedRoute });
   });
 
   it('does not navigate when selected tab matches current segment', () => {
-    component.onTabChange(0);
+    component.onTabChange(1);
 
     expect(router.navigate).not.toHaveBeenCalled();
   });

@@ -43,8 +43,27 @@
 
   <div class="upload-actions">
     <p-button
+      label="Cancel"
+      severity="secondary"
+      [outlined]="true"
+      [disabled]="savingUpload"
+      (onClick)="onCancel()"
+    >
+    </p-button>
+
+    <p-button
+      label="Download Template"
+      icon="pi pi-download"
+      severity="secondary"
+      [outlined]="false"
+      [disabled]="savingUpload"
+      (onClick)="downloadTemplate()"
+    >
+    </p-button>
+
+    <p-button
       class="main-button"
-      label="Upload Data"
+      label="Upload Template File"
       icon="pi pi-upload"
       severity="success"
       [loading]="savingUpload"
@@ -64,7 +83,7 @@
 </form>
 
 <p-dialog
-  header="Dataset upload started"
+  header="Upload started"
   [(visible)]="successModalVisible"
   [modal]="true"
   [closable]="false"

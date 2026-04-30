@@ -16,7 +16,7 @@ import { DatasetContainerComponent } from '../dataset-container/dataset-containe
   styleUrl: './dataset-tabs.component.scss'
 })
 export class DatasetTabsComponent implements OnInit, OnDestroy {
-  private readonly tabSegments: string[] = ['create', 'upload'];
+  private readonly tabSegments: string[] = ['upload', 'create'];
   private readonly destroy$ = new Subject<void>();
 
   activeTabIndex = 0;

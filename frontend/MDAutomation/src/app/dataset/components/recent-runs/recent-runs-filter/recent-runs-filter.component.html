@@ -1,3 +1,50 @@
 <div class="recent-runs-filter">
-  <!-- Filter controls will be implemented here -->
+  <div class="filter-input-wrapper">
+    <div class="filter-main-controls">
+      <span class="p-input-icon-left filter-input">
+        <i class="pi pi-search"></i>
+        <input
+          #titleInput
+          id="recent-runs-title-filter"
+          pInputText
+          type="text"
+          aria-label="Search recent runs by title"
+          aria-controls="recent-runs-table"
+          [value]="titleFilter"
+          placeholder="Search by title..."
+          (input)="onTitleFilterInput(titleInput.value)"
+        />
+
+        <button
+          *ngIf="titleInput.value"
+          type="button"
+          class="filter-clear-icon"
+          aria-label="Clear title filter"
+          (click)="clearTitleFilter(titleInput)">
+          <i class="pi pi-times"></i>
+        </button>
+      </span>
+
+      <p-selectButton
+        class="date-scope-select"
+        [options]="scopeOptions"
+        optionLabel="label"
+        optionValue="value"
+        [allowEmpty]="false"
+        [ngModel]="dateScope"
+        (ngModelChange)="onDateScopeChange($event)">
+      </p-selectButton>
+    </div>
+
+    <p-button
+      styleClass="filter-refresh-btn"
+      type="button"
+      icon="pi pi-sync"
+      [text]="true"
+      [rounded]="true"
+      [raised]="true"
+      ariaLabel="Refresh results"
+      (click)="onRefreshClick()">
+    </p-button>
+  </div>
 </div>

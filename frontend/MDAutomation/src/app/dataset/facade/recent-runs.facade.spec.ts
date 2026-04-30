@@ -49,7 +49,11 @@ describe('RecentRunsFacade', () => {
 
     facade.init(destroy$);
 
-    expect(datasetApiService.fetchBatchHistory).toHaveBeenCalledWith(1, 15);
+    expect(datasetApiService.fetchBatchHistory).toHaveBeenCalledWith(
+      1,
+      30,
+      jasmine.objectContaining({ title: '', date_from: jasmine.any(String) })
+    );
     expect(latestValue(facade.totalRecords$)).toBe(1);
     expect(latestValue(facade.runs$)[0].totalSamples).toBe(2);
     expect(latestValue(facade.loading$)).toBe(false);
@@ -61,7 +65,11 @@ describe('RecentRunsFacade', () => {
 
     facade.onPageChange({ first: 30, rows: 15 });
 
-    expect(datasetApiService.fetchBatchHistory).toHaveBeenCalledWith(3, 15);
+    expect(datasetApiService.fetchBatchHistory).toHaveBeenCalledWith(
+      3,
+      15,
+      jasmine.objectContaining({ title: '', date_from: jasmine.any(String) })
+    );
     expect(latestValue(facade.first$)).toBe(30);
     expect(latestValue(facade.rows$)).toBe(15);
   });
@@ -115,8 +123,16 @@ describe('RecentRunsFacade', () => {
     secondPage$.next(secondResponse);
     secondPage$.complete();
 
-    expect(datasetApiService.fetchBatchHistory.calls.argsFor(0)).toEqual([1, 15]);
-    expect(datasetApiService.fetchBatchHistory.calls.argsFor(1)).toEqual([3, 15]);
+    expect(datasetApiService.fetchBatchHistory.calls.argsFor(0)).toEqual([
+      1,
+      30,
+      jasmine.objectContaining({ title: '', date_from: jasmine.any(String) })
+    ]);
+    expect(datasetApiService.fetchBatchHistory.calls.argsFor(1)).toEqual([
+      3,
+      15,
+      jasmine.objectContaining({ title: '', date_from: jasmine.any(String) })
+    ]);
     expect(latestValue(facade.runs$)[0].id).toBe(2);
     expect(latestValue(facade.loading$)).toBe(false);
   });
@@ -128,6 +144,58 @@ describe('RecentRunsFacade', () => {
 
     expect(toastService.showError).toHaveBeenCalledWith('Unexpected error: Boom');
     expect(latestValue(facade.loading$)).toBe(false);
+  });
+
+  it('applies title filter, trims input and resets paginator to first page', () => {
+    jasmine.clock().install();
+    try {
+      datasetApiService.fetchBatchHistory.and.returnValue(of(historyResponse));
+      facade.init(destroy$);
+      facade.onPageChange({ first: 30, rows: 15 });
+
+      facade.onTitleFilterChange('  Run 10  ');
+      jasmine.clock().tick(450);
+
+      expect(datasetApiService.fetchBatchHistory.calls.mostRecent().args).toEqual([
+        1,
+        15,
+        jasmine.objectContaining({ title: 'Run 10', date_from: jasmine.any(String) })
+      ]);
+      expect(latestValue(facade.first$)).toBe(0);
+      expect(latestValue(facade.titleFilter$)).toBe('Run 10');
+    } finally {
+      jasmine.clock().uninstall();
+    }
+  });
+
+  it('omits date_from when scope is set to show all', () => {
+    datasetApiService.fetchBatchHistory.and.returnValue(of(historyResponse));
+    facade.init(destroy$);
+
+    facade.onDateScopeChange('all');
+
+    expect(datasetApiService.fetchBatchHistory.calls.mostRecent().args).toEqual([1, 30, { title: '' }]);
+    expect(latestValue(facade.first$)).toBe(0);
+    expect(latestValue(facade.dateScope$)).toBe('all');
+  });
+
+  it('sends date_from in YYYY-MM-DD format for recent scope', () => {
+    datasetApiService.fetchBatchHistory.and.returnValue(of(historyResponse));
+
+    facade.init(destroy$);
+
+    const [, , queryParams] = datasetApiService.fetchBatchHistory.calls.mostRecent().args as [number, number, { date_from?: string }];
+    expect(queryParams.date_from).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it('reloads current data on manual refresh', () => {
+    datasetApiService.fetchBatchHistory.and.returnValue(of(historyResponse));
+    facade.init(destroy$);
+    const initialCalls = datasetApiService.fetchBatchHistory.calls.count();
+
+    facade.refresh();
+
+    expect(datasetApiService.fetchBatchHistory.calls.count()).toBe(initialCalls + 1);
   });
 
   it('downloads run file on success', () => {

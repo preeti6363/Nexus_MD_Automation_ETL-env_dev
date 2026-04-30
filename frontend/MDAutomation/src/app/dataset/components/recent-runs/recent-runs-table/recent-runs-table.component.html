@@ -1,4 +1,5 @@
 <p-table
+  id="recent-runs-table"
   [value]="tableValue"
   [rows]="rows"
   [totalRecords]="totalRecords"
@@ -11,15 +12,27 @@
   styleClass="p-datatable-striped"
   [tableStyle]="{'min-width': '50rem', 'table-layout': 'fixed'}">
 
+  <ng-template pTemplate="colgroup">
+    <colgroup>
+      <col style="width: 3.5rem;" />
+      <col />
+      <col style="width: 7.5rem;" />
+      <col style="width: 7.5rem;" />
+      <col style="width: 9rem;" />
+      <col style="width: 12rem;" />
+      <col style="width: 6rem;" />
+    </colgroup>
+  </ng-template>
+
   <ng-template pTemplate="header">
     <tr>
-      <th style="width: 3rem;"></th>
+      <th></th>
       <th>Title</th>
       <th>Batches</th>
       <th>Samples</th>
-      <th>Status</th>
+      <th><span class="status-header-text">Status</span></th>
       <th>Created At</th>
-      <th style="width: 4rem;"></th>
+      <th></th>
     </tr>
   </ng-template>
 
@@ -30,6 +43,7 @@
           <p-button
             type="button"
             pRipple
+            styleClass="expander-btn"
             [pRowToggler]="run"
             [text]="true"
             [rounded]="true"
@@ -76,7 +90,12 @@
       </td>
 
       <td>
-        <ng-container *ngIf="!loading; else skDate">{{ run.createdAt | date:'medium' }}</ng-container>
+        <ng-container *ngIf="!loading; else skDate">
+          <div class="created-at-cell">
+            <span class="created-at-date">{{ run.createdAt | date:'MMMM d, yyyy' }}</span>
+            <span class="created-at-time">{{ run.createdAt | date:'h:mm:ss a' }}</span>
+          </div>
+        </ng-container>
         <ng-template #skDate>
           <p-skeleton width="60%"></p-skeleton>
         </ng-template>
@@ -84,16 +103,23 @@
 
       <td>
         <ng-container *ngIf="!loading; else skDownload">
-          <p-button
-            type="button"
-            pRipple
-            [text]="true"
-            [rounded]="true"
-            icon="pi pi-download"
-            pTooltip="Download"
-            tooltipPosition="top"
-            (click)="downloadRun(run)">
-          </p-button>
+          <span
+            class="download-tooltip-anchor"
+            [pTooltip]="downloadDisabledTooltip"
+            [tooltipDisabled]="!isDownloadDisabled(run)"
+            [appendTo]="'body'"
+            tooltipPosition="top">
+            <p-button
+              type="button"
+              pRipple
+              styleClass="download-btn"
+              [text]="true"
+              [rounded]="true"
+              [disabled]="isDownloadDisabled(run)"
+              icon="pi pi-download"
+              (click)="downloadRun(run)">
+            </p-button>
+          </span>
         </ng-container>
         <ng-template #skDownload>
           <p-skeleton width="2rem" height="2rem" borderRadius="999px"></p-skeleton>
@@ -104,7 +130,7 @@
 
   <ng-template pTemplate="rowexpansion" let-run>
     <ng-container *ngIf="!loading">
-      <tr>
+      <tr class="recent-runs-expansion-row">
         <td colspan="7">
           <div class="expansion-content">
 

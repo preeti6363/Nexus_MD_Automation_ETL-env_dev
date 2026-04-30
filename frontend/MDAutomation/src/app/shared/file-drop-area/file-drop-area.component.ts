@@ -11,6 +11,7 @@ import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core
 export class FileDropAreaComponent implements OnDestroy {
   @Input() acceptedFormats: string[] = ['.xlsx', '.xls', '.csv'];
   @Input() maxFileSizeBytes = 25 * 1024 * 1024;
+  @Input() minHeightPx: number | null = null;
   @Input() disabled = false;
   @Input() selectedFileName: string | null | undefined = undefined;
   @Input() set externalErrorMessage(value: string | null) {

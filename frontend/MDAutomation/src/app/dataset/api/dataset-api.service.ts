@@ -1,10 +1,12 @@
 import { HttpClient } from '@angular/common/http';
+import { HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import {
   BatchHistoryResponse,
+  BatchHistoryQueryParams,
   CreateDatasetDto,
   MultipleOptionsResponse,
   ProductTypesResponse,
@@ -55,9 +57,23 @@ export class DatasetApiService {
     return this.httpClient.post<UploadDatasetResponseDto>(url, payload);
   }
 
-  fetchBatchHistory(page = 1, pageSize = 30): Observable<BatchHistoryResponse> {
-    const url = `${environment.apiUrl}api/batch/history/?page=${page}&page_size=${pageSize}`;
-    return this.httpClient.get<BatchHistoryResponse>(url);
+  fetchBatchHistory(page = 1, pageSize = 30, queryParams: BatchHistoryQueryParams = {}): Observable<BatchHistoryResponse> {
+    const url = `${environment.apiUrl}api/batch/history/`;
+    let params = new HttpParams()
+      .set('page', String(page))
+      .set('page_size', String(pageSize));
+
+    const trimmedTitle = queryParams.title?.trim();
+    if (trimmedTitle) {
+      params = params.set('title', trimmedTitle);
+    }
+
+    const trimmedDateFrom = queryParams.date_from?.trim();
+    if (trimmedDateFrom) {
+      params = params.set('date_from', trimmedDateFrom);
+    }
+
+    return this.httpClient.get<BatchHistoryResponse>(url, { params });
   }
 
   downloadBatchHistory(batchHistoryItemId: number): Observable<Blob> {
