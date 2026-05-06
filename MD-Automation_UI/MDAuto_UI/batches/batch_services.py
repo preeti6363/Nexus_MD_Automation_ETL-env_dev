@@ -203,6 +203,24 @@ def extend_samples_for_variant_state(
             sample['type'] = serializer.validated_data.get('product_type', None)
         serializer._validated_data.setdefault('samples', []).extend(level_samples)
 
+
+def _create_and_edit_qc_batch(keyid: str, qcmethodid: str, qcmethodversionid: str, security_department: str) -> None:
+    """Create a QC batch and update its security department."""
+    resp = post_action("CreateQCBatch", {
+        "keyid": keyid,
+        "qcmethodid": qcmethodid,
+        "qcmethodversionid": qcmethodversionid,
+        "sitedepartmentid": security_department,
+    })
+    qcbatchid = resp.get("output", {}).get("qcbatchid")
+    if qcbatchid:
+        post_action("EditSDI", {
+            "sdcid": "QCBatch",
+            "keyid1": qcbatchid,
+            "securitydepartment": security_department,
+        })
+
+
 def create_qc_batches(samples_created: list[str], group_qc_methods: bool, sampling_plan: str, sampling_plan_version: int, security_department: str = '') -> None:
     """
     For each sample, fetch its tests and create QC batches in LabVantage.
@@ -224,19 +242,18 @@ def create_qc_batches(samples_created: list[str], group_qc_methods: bool, sampli
                     "sample_id": sample["s_sampleid"],
                     "qcmethodid": qcmethodid,
                     "qcmethodversionid": qcmethodversionid,
-                    "securitydepartment": security_department,
+                    "sitedepartmentid": security_department,
                 })
 
     if not group_qc_methods:
         # Individual QC batch for each sample/test
         for st in sample_tests:
-            payload = {
-                "keyid": st["sample_id"],
-                "qcmethodid": st["qcmethodid"],
-                "qcmethodversionid": st["qcmethodversionid"],
-                "securitydepartment": security_department,
-            }
-            resp = post_action("CreateQCBatch", payload)
+            _create_and_edit_qc_batch(
+                keyid=st["sample_id"],
+                qcmethodid=st["qcmethodid"],
+                qcmethodversionid=st["qcmethodversionid"],
+                security_department=security_department,
+            )
 
     else:
         # Grouped QC batch for each unique (qcmethodid, qcmethodversionid)
@@ -245,13 +262,12 @@ def create_qc_batches(samples_created: list[str], group_qc_methods: bool, sampli
             key = (st["qcmethodid"], st["qcmethodversionid"])
             group_map[key].append(st["sample_id"])
         for (qcmethodid, qcmethodversionid), sample_ids in group_map.items():
-            payload = {
-                "keyid": ";".join(sample_ids),
-                "qcmethodid": qcmethodid,
-                "qcmethodversionid": qcmethodversionid,
-                "securitydepartment": security_department,
-            }
-            resp = post_action("CreateQCBatch", payload)
+            _create_and_edit_qc_batch(
+                keyid=";".join(sample_ids),
+                qcmethodid=qcmethodid,
+                qcmethodversionid=qcmethodversionid,
+                security_department=security_department,
+            )
 
 
 def execute_batch_creation(serializer: BatchCreateSerializer, data_set_run: DataSetRun) -> dict:
