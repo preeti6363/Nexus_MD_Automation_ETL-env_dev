@@ -42,7 +42,7 @@ export class UploadDatasetComponent implements OnInit, OnDestroy {
 
   readonly acceptedFormats = ['.xlsx', '.xls', '.csv'];
   readonly maxFileSizeBytes = 25 * 1024 * 1024;
-  readonly templateFileName = 'MD Automation Create Batches & Samples Template.xlsx';
+  readonly templateFileName = 'MD Automation Create Batches & Samples Template v001.xlsx';
 
   private readonly templateDirectory = 'assets/templates';
 
