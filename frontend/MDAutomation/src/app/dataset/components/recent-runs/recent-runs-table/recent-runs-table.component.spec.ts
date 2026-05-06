@@ -52,5 +52,16 @@ describe('RecentRunsTableComponent', () => {
 
     expect(emitSpy).toHaveBeenCalledWith(1);
   });
+
+  it('does not emit download request when status is error', () => {
+    const component = new RecentRunsTableComponent();
+    const emitSpy = spyOn(component.downloadRequested, 'emit');
+    const errorRun: RecentRunRowVm = { ...run, status: 'ERROR' };
+
+    component.downloadRun(errorRun);
+
+    expect(emitSpy).not.toHaveBeenCalled();
+    expect(component.isDownloadDisabled(errorRun)).toBe(true);
+  });
 });
 

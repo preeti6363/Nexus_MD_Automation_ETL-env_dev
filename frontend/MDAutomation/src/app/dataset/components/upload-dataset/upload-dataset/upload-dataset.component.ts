@@ -42,6 +42,9 @@ export class UploadDatasetComponent implements OnInit, OnDestroy {
 
   readonly acceptedFormats = ['.xlsx', '.xls', '.csv'];
   readonly maxFileSizeBytes = 25 * 1024 * 1024;
+  readonly templateFileName = 'MD Automation Create Batches & Samples Template.xlsx';
+
+  private readonly templateDirectory = 'assets/templates';
 
   get selectedFileName(): string | null {
     if (!this.uploadForm) {
@@ -109,6 +112,19 @@ export class UploadDatasetComponent implements OnInit, OnDestroy {
       site: value.site,
       file: value.file
     }, this.uploadForm);
+  }
+
+  onCancel(): void {
+    this.router.navigate(['/home/dataset']);
+  }
+
+  downloadTemplate(): void {
+    const link = document.createElement('a');
+    const encodedFileName = encodeURIComponent(this.templateFileName);
+
+    link.href = `${this.templateDirectory}/${encodedFileName}`;
+    link.download = this.templateFileName;
+    link.click();
   }
 
   closeSuccessModal(): void {

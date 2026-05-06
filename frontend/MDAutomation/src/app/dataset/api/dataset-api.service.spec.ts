@@ -82,6 +82,46 @@ describe('DatasetApiService', () => {
     request.flush(new Blob());
   });
 
+  it('passes title filter in fetchBatchHistory query params', () => {
+    service.fetchBatchHistory(2, 15, { title: '  Run 42  ' }).subscribe((response) => {
+      expect(response.count).toBe(0);
+    });
+
+    const request = httpMock.expectOne((req) => req.url === `${environment.apiUrl}api/batch/history/`);
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.get('page')).toBe('2');
+    expect(request.request.params.get('page_size')).toBe('15');
+    expect(request.request.params.get('title')).toBe('Run 42');
+    request.flush({ count: 0, next: null, previous: null, results: [] });
+  });
+
+  it('does not send empty title in fetchBatchHistory query params', () => {
+    service.fetchBatchHistory(1, 30, { title: '   ' }).subscribe();
+
+    const request = httpMock.expectOne((req) => req.url === `${environment.apiUrl}api/batch/history/`);
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.get('title')).toBeNull();
+    request.flush({ count: 0, next: null, previous: null, results: [] });
+  });
+
+  it('passes date_from filter in fetchBatchHistory query params', () => {
+    service.fetchBatchHistory(1, 30, { date_from: ' 2026-01-30 ' }).subscribe();
+
+    const request = httpMock.expectOne((req) => req.url === `${environment.apiUrl}api/batch/history/`);
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.get('date_from')).toBe('2026-01-30');
+    request.flush({ count: 0, next: null, previous: null, results: [] });
+  });
+
+  it('does not send empty date_from in fetchBatchHistory query params', () => {
+    service.fetchBatchHistory(1, 30, { date_from: '   ' }).subscribe();
+
+    const request = httpMock.expectOne((req) => req.url === `${environment.apiUrl}api/batch/history/`);
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.get('date_from')).toBeNull();
+    request.flush({ count: 0, next: null, previous: null, results: [] });
+  });
+
   it('propagates error for sample templates request', (done) => {
     service.fetchSampleTemplates().subscribe({
       next: () => {

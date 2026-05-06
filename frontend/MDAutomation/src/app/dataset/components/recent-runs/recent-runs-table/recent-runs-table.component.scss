@@ -1,6 +1,3 @@
-::ng-deep .p-button:focus {
-  box-shadow: none;
-}
 
 .expansion-content {
   padding: 1rem;
@@ -10,6 +7,26 @@
 
 .details-section {
   margin-bottom: 1rem;
+}
+
+.created-at-cell {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.created-at-date {
+  font-weight: 500;
+}
+
+.created-at-time {
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+
+.status-header-text {
+  display: inline-block;
+  transform: translateX(-3px);
 }
 
 .objects-section {
@@ -43,12 +60,57 @@
   margin-bottom: 0.25rem;
 }
 
-tr td:first-child { border-top-left-radius: 10px; }
-tr td:last-child { border-top-right-radius: 10px; }
-
-tr td:first-child { border-bottom-left-radius: 10px; }
-tr td:last-child { border-bottom-right-radius: 10px; }
+tr th:first-child { border-top-left-radius: 15px; border-left: 1px solid #e5e7eb; }
+tr th:last-child { border-top-right-radius: 15px; border-right: 1px solid #e5e7eb; }
+tr th { border-top: 1px solid #e5e7eb; }
 
 :host {
   overflow: hidden;
 }
+
+:host ::ng-deep .p-datatable-thead > tr > th:first-child,
+:host ::ng-deep .p-datatable-tbody > tr > td:first-child {
+  padding-right: 0.75rem;
+}
+
+/* Show focus ring only for keyboard navigation (expand + download). */
+:host ::ng-deep .expander-btn.p-button:focus:not(:focus-visible),
+:host ::ng-deep .download-btn.p-button:focus:not(:focus-visible) {
+  box-shadow: none;
+  outline: none;
+}
+
+:host ::ng-deep .expander-btn.p-button {
+  transform: translate(-7px);
+}
+
+/* Draw ring inside button so it is not clipped by table edges. */
+:host ::ng-deep .expander-btn.p-button:focus-visible,
+:host ::ng-deep .download-btn.p-button:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--primary-color);
+  outline: none;
+}
+
+:host ::ng-deep .download-btn .p-button-icon {
+  font-size: 1.2rem;
+}
+
+.download-tooltip-anchor {
+  display: inline-flex;
+}
+
+/* Override striped-row background for expansion rows. */
+:host ::ng-deep .p-datatable.p-datatable-striped .p-datatable-tbody > tr.recent-runs-expansion-row > td {
+  background: #fff;
+}
+
+/* Center header + body text in numeric/status columns. */
+:host ::ng-deep .p-datatable-thead > tr > th:nth-child(3),
+:host ::ng-deep .p-datatable-thead > tr > th:nth-child(4),
+:host ::ng-deep .p-datatable-thead > tr > th:nth-child(5),
+:host ::ng-deep .p-datatable-tbody > tr > td:nth-child(3),
+:host ::ng-deep .p-datatable-tbody > tr > td:nth-child(4),
+:host ::ng-deep .p-datatable-tbody > tr > td:nth-child(5) {
+  text-align: center;
+}
+

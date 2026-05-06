@@ -1,0 +1,36 @@
+<app-dataset-container [title]="">
+  <div class="dataset-home" role="main">
+    <div class="dataset-home-brand">
+      <img
+        class="dataset-home-icon"
+        ngSrc="assets/image-batches.png"
+        width="1646"
+        height="657"
+        priority
+        alt="Create Batches & Samples"
+      />
+    </div>
+
+    <h2 class="dataset-home-title">
+      Welcome to Create Batches & Samples.
+      <br />
+      <span class="dataset-home-subtitle">Let&apos;s create master data.</span>
+    </h2>
+
+    <div class="dataset-home-actions">
+      <p-button
+        *ngFor="let action of actions"
+        class="dataset-home-action"
+        [label]="action.label"
+        severity="secondary"
+        [raised]="true"
+        [text]="false"
+        [pTooltip]="action.hint"
+        tooltipPosition="bottom"
+        (onClick)="navigateTo(action.route)"
+      >
+      </p-button>
+    </div>
+  </div>
+</app-dataset-container>
+

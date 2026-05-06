@@ -1,20 +1,26 @@
 <app-dataset-container [title]="'Create Batches & Samples - Recent Runs'">
 
-  <app-recent-runs-filter></app-recent-runs-filter>
+  <app-recent-runs-filter
+    [titleFilter]="(titleFilter$ | async) ?? ''"
+    [dateScope]="(dateScope$ | async) ?? 'recent'"
+    (titleFilterChange)="onTitleFilterChange($event)"
+    (dateScopeChange)="onDateScopeChange($event)"
+    (refreshRequested)="onRefreshRequested()">
+  </app-recent-runs-filter>
 
   <app-recent-runs-table
     [runs]="(runs$ | async) ?? []"
     [totalRecords]="(totalRecords$ | async) ?? 0"
-    [rows]="(rows$ | async) ?? 15"
+    [rows]="(rows$ | async) ?? 30"
     [loading]="(loading$ | async) ?? false"
     (downloadRequested)="onDownloadRequested($event)">
   </app-recent-runs-table>
 
   <p-paginator
     [first]="(first$ | async) ?? 0"
-    [rows]="(rows$ | async) ?? 15"
+    [rows]="(rows$ | async) ?? 30"
     [totalRecords]="(totalRecords$ | async) ?? 0"
-    [rowsPerPageOptions]="[15, 30, 50]"
+    [rowsPerPageOptions]="[15, 30, 60]"
     (onPageChange)="onPageChange($event)">
   </p-paginator>
 

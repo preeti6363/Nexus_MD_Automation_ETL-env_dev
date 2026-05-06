@@ -66,6 +66,11 @@ export interface BatchHistoryResponse {
   results: BatchHistoryItem[];
 }
 
+export interface BatchHistoryQueryParams {
+  title?: string;
+  date_from?: string;
+}
+
 export interface UploadDatasetResponseDto {
   dataset_run_id: number;
   status: string;

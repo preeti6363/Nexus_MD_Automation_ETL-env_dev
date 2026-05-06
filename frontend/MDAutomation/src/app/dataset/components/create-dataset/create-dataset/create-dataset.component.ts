@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { SelectItem } from 'primeng/api';
 import { Button } from 'primeng/button';
 import { BlockUIModule } from 'primeng/blockui';
@@ -43,7 +44,8 @@ export class CreateDatasetComponent implements OnInit, OnDestroy {
 
   constructor(
     private readonly fb: FormBuilder,
-    private readonly workflowFacade: CreateDatasetWorkflowFacade
+    private readonly workflowFacade: CreateDatasetWorkflowFacade,
+    private readonly router: Router
   ) {}
 
   ngOnInit() {
@@ -55,6 +57,10 @@ export class CreateDatasetComponent implements OnInit, OnDestroy {
 
   saveDataset(): void {
     this.workflowFacade.saveDataset(this.datasetForm);
+  }
+
+  onCancel(): void {
+    this.router.navigate(['/home/dataset']);
   }
 
   private subscribeWorkflowState(): void {

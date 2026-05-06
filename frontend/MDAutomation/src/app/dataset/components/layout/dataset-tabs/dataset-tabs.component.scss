@@ -26,3 +26,43 @@
   min-height: 0;
 }
 /* tab scroll end*/
+
+:host ::ng-deep p-tabview.dataset-tabs-view.p-element {
+  margin-top: 28px;
+}
+
+:host ::ng-deep .dataset-tabs-view .p-tabview-nav {
+  width: 100%;
+  display: flex;
+  border-radius: 0;
+}
+
+:host ::ng-deep .dataset-tabs-view .p-tabview-nav {
+  border: none;
+}
+:host ::ng-deep .dataset-tabs-view .p-tabview-nav li {
+  flex: 1 1 0;
+  border-bottom: 1px solid gray;
+}
+
+:host ::ng-deep .dataset-tabs-view .p-tabview-nav li .p-tabview-nav-link {
+  width: 100%;
+  justify-content: center;
+  background: #ffffff;
+  color: currentColor;
+  border: none;
+  font-weight: 400;
+  padding: 0.9rem 0.85rem;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+}
+
+:host ::ng-deep .dataset-tabs-view .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+  background-color: #8dd2ed !important;
+  font-weight: 900;
+  border-radius: 5px 5px 0 0;
+  border-bottom: 4px solid #000000;
+  color: currentColor;
+  cursor: not-allowed;
+  pointer-events: none;
+  text-decoration: none;
+}

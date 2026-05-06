@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
 import { PaginatorModule, PaginatorState } from 'primeng/paginator';
 import { Subject } from 'rxjs';
 
@@ -20,7 +20,8 @@ import { RecentRunsTableComponent } from '../recent-runs-table/recent-runs-table
   ],
   providers: [RecentRunsFacade],
   templateUrl: './recent-runs.component.html',
-  styleUrls: ['./recent-runs.component.scss']
+  styleUrls: ['./recent-runs.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RecentRunsComponent implements OnInit, OnDestroy {
   private readonly destroy$ = new Subject<void>();
@@ -30,6 +31,8 @@ export class RecentRunsComponent implements OnInit, OnDestroy {
   readonly loading$ = this.recentRunsFacade.loading$;
   readonly rows$ = this.recentRunsFacade.rows$;
   readonly first$ = this.recentRunsFacade.first$;
+  readonly titleFilter$ = this.recentRunsFacade.titleFilter$;
+  readonly dateScope$ = this.recentRunsFacade.dateScope$;
 
   constructor(private readonly recentRunsFacade: RecentRunsFacade) {}
 
@@ -48,5 +51,17 @@ export class RecentRunsComponent implements OnInit, OnDestroy {
 
   onDownloadRequested(runId: number): void {
     this.recentRunsFacade.downloadRun(runId);
+  }
+
+  onTitleFilterChange(title: string): void {
+    this.recentRunsFacade.onTitleFilterChange(title);
+  }
+
+  onDateScopeChange(scope: 'recent' | 'all'): void {
+    this.recentRunsFacade.onDateScopeChange(scope);
+  }
+
+  onRefreshRequested(): void {
+    this.recentRunsFacade.refresh();
   }
 }

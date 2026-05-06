@@ -10,7 +10,7 @@
 .file-drop-area {
   width: 100%;
   min-width: 200px;
-  min-height: 150px;
+  min-height: 140px;
   box-sizing: border-box;
   border: 2px dashed #1976d2;
   border-radius: 8px;
@@ -21,7 +21,7 @@
   justify-content: center;
   gap: 10px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: border-color 0.3s ease, background-color 0.3s ease, transform 0.3s ease;
   padding: 15px;
 }
 

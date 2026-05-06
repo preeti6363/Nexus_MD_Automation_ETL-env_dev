@@ -1,14 +1,14 @@
 import { CreateDatasetPageComponent } from './create-dataset-page.component';
+import { DatasetHomePageComponent } from './dataset-home-page.component';
 import { RecentRunsPageComponent } from './recent-runs-page.component';
 import { UploadDatasetPageComponent } from './upload-dataset-page.component';
 import { DATASET_ROUTES } from '../dataset.routes';
 
 describe('DATASET_ROUTES', () => {
-  it('contains redirect from feature root to create', () => {
+  it('maps feature root to dataset home page', () => {
     expect(DATASET_ROUTES[0]).toEqual({
       path: '',
-      redirectTo: 'create',
-      pathMatch: 'full'
+      component: DatasetHomePageComponent
     });
   });
 

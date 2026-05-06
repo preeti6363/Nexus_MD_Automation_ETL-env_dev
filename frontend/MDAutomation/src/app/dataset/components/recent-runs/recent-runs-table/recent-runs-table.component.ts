@@ -35,6 +35,8 @@ import { RunStatusSeverityPipe } from '../pipes/run-status-severity.pipe';
   styleUrls: ['./recent-runs-table.component.scss']
 })
 export class RecentRunsTableComponent {
+  readonly downloadDisabledTooltip = 'Run failed. Expand the row to see more details.';
+
   @Input({ required: true })
   runs: RecentRunRowVm[] = [];
 
@@ -42,7 +44,7 @@ export class RecentRunsTableComponent {
   totalRecords = 0;
 
   @Input()
-  rows = 10;
+  rows = 30;
 
   @Input()
   loading = false;
@@ -87,7 +89,14 @@ export class RecentRunsTableComponent {
     this.setObjectsFilter(run, input?.value ?? '');
   }
 
+  isDownloadDisabled(run: RecentRunRowVm): boolean {
+    return (run.status ?? '').toLowerCase() === 'error';
+  }
+
   downloadRun(run: RecentRunRowVm): void {
+    if (this.isDownloadDisabled(run)) {
+      return;
+    }
     this.downloadRequested.emit(run.id);
   }
 }
