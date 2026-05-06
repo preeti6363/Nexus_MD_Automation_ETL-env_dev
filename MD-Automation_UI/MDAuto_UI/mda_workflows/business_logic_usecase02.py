@@ -572,14 +572,14 @@ class UseCase02LocalizeMaterial:
             return log
 
     def verify_enovia_mepsep(self, productid, enoviaproductrevision):
-        # Verify for the Product that there is at least one valid Enovia MEP/SEP in Release that has an Approved PQR for the site.
+        # Verify for the Product that there is at least one valid Enovia MEP/SEP in Release that has an PQR for the site.
         log = self.log
         log.method_name = self.verify_enovia_mepsep.__name__
 
         supplierids = self.enovia_target_site_supplierids
 
         # Passes if at least exactly one supplierid.
-        log.message = f'{len(supplierids)} valid Supplier IDs found in Enovia for GCAS={productid}.{enoviaproductrevision} with an Approved PQR in either the MEP or SEP'
+        log.message = f'{len(supplierids)} valid Supplier IDs found in Enovia for GCAS={productid}.{enoviaproductrevision} with an PQR in either the MEP or SEP'
         print('SUPPLIER COUNT', len(supplierids))
         if len(supplierids) > 0:
             log.success = True

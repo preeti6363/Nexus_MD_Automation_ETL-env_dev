@@ -14,7 +14,7 @@ class PipManager:
         self.packages = [
             'pandas',                   # For managing data.
             'requests',                 # For http requests
-            'cx_Oracle',                # To connect to the Oracle Database
+            'oracledb',                # To connect to the Oracle Database
             'azure-functions',          # To leverage Azure Function App
             'azure-identity',           # To Authenticate into Azure
             'azure-keyvault',           # To Work with Azure Keyu Vault

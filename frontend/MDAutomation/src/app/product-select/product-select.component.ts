@@ -1,11 +1,10 @@
 import {Component, OnInit, Inject, ViewEncapsulation} from '@angular/core';
-import { FormControl, FormGroup, FormBuilder, Validators, FormArray } from '@angular/forms';
+import { FormGroup, FormBuilder, Validators, FormArray } from '@angular/forms';
 import { ProductService } from '../services/product.service';
-import { Routes, RouterModule, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 import { AuditTrailService } from '../services/audit-trail.service';
-import {MatInputModule} from '@angular/material/input';
-import {ErrorStateMatcher} from '@angular/material/core';
+import { FileImportConfig } from '../shared/fpc-value-selector';
 
 @Component({
   selector: 'app-product-select',
@@ -28,7 +27,16 @@ export class ProductSelectComponent implements OnInit {
   isDisabled = false;
   autoBatchApproval: any = false;
   curTstMethodVersion: any = false;
-  //control: any = false;
+
+  // Configuration for file import component
+  fileImportConfig: FileImportConfig = {
+    defaultColumnName: 'Finished Product Name',
+    maxFileSize: 5 * 1024 * 1024, // 5MB
+    maxItemCount: 100,
+    itemValidatorPattern: /^\d{8}$/,
+    acceptedFormats: ['.txt', '.csv', '.xlsx', '.xls']
+  };
+
   selected:any;
   selectedTemplate:any;
   selectedSourceLabel:any;
@@ -46,7 +54,14 @@ export class ProductSelectComponent implements OnInit {
     { catalogname: '', value:'Select'},
     { catalogname: 'Retain', value:'Retain'}
   ];
-  constructor(private router: Router, private productservice: ProductService, private formBuilder: FormBuilder, @Inject(SESSION_STORAGE) private storage: StorageService ,private AuditTrailService: AuditTrailService) {
+
+  constructor(
+    private router: Router,
+    private productservice: ProductService,
+    private formBuilder: FormBuilder,
+    @Inject(SESSION_STORAGE) private storage: StorageService,
+    private AuditTrailService: AuditTrailService
+  ) {
     this.ProductDetails = this.formBuilder.group({
       SiteCode: [{value: '', disabled: false}, Validators.required],
       GCAS: [{value: '', disabled: false}, Validators.required],
@@ -104,6 +119,65 @@ export class ProductSelectComponent implements OnInit {
 
   removeFpGCAS(i:number) {
     this.FpGCAS().removeAt(i);
+  }
+
+  clearAllFpGCAS() {
+    while (this.FpGCAS().length > 0) {
+      this.FpGCAS().removeAt(0);
+    }
+  }
+
+  // Get all existing product codes from the form array
+  private getExistingProductCodes(): Set<string> {
+    const existingCodes = new Set<string>();
+    const fpGCASArray = this.FpGCAS();
+
+    for (let i = 0; i < fpGCASArray.length; i++) {
+      const control = fpGCASArray.at(i);
+      const value = control.get('FpGCAS')?.value;
+      if (value && value.trim().length > 0) {
+        existingCodes.add(value.trim());
+      }
+    }
+
+    return existingCodes;
+  }
+
+  // Event handlers for fpc-value-selector component
+  onValuesImported(values: string[]): void {
+    const existingCodes = this.getExistingProductCodes();
+    const newValues: string[] = [];
+    const duplicates: string[] = [];
+
+    // Filter out duplicates
+    values.forEach(value => {
+      const trimmedValue = value.trim();
+      if (existingCodes.has(trimmedValue)) {
+        duplicates.push(trimmedValue);
+      } else {
+        newValues.push(trimmedValue);
+        existingCodes.add(trimmedValue); // Add to set to prevent duplicates within imported batch
+      }
+    });
+
+    newValues.forEach(value => {
+      const newGroup = this.formBuilder.group({
+        FpGCAS: value
+      });
+      this.FpGCAS().push(newGroup);
+    });
+
+    if (duplicates.length > 0) {
+      console.log(`Skipped ${duplicates.length} duplicate(s):`, duplicates);
+    }
+
+    if (newValues.length > 0) {
+      console.log(`Added ${newValues.length} new product(s)`);
+    }
+  }
+
+  onImportError(error: string): void {
+    console.error('Import error:', error);
   }
 
   ngOnInit(): void {

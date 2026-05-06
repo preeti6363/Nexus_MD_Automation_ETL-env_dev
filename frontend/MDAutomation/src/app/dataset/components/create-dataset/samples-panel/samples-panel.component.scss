@@ -1,0 +1,24 @@
+::ng-deep .p-component-overlay-enter {
+  animation: p-component-overlay-enter-animation 0.35s forwards;
+}
+
+::ng-deep .p-component-overlay-leave {
+  animation: p-component-overlay-leave-animation 0.25s forwards;
+}
+
+.samples-panel-wrapper {
+  display: block;
+}
+
+.samples-panel {
+  border-radius: 6px;
+}
+
+:host ::ng-deep .p-panel .p-panel-icons-end {
+  width: 0;
+  visibility: hidden;
+}
+
+.samples-panel__body {
+  padding-top: 0.5rem;
+}

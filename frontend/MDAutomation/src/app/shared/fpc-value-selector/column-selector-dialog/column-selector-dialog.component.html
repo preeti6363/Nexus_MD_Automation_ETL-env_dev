@@ -1,0 +1,27 @@
+<div class="dialog-content">
+  <p>Could not automatically detect the column with FpGCAS values.</p>
+  <div class="field">
+    <label for="column-dropdown">Please select the column containing FpGCASes:</label>
+    <p-dropdown
+      id="column-dropdown"
+      [options]="headerOptions"
+      [(ngModel)]="selectedColumn"
+      placeholder="Select a column"
+      [style]="{'width': '100%', 'margin-top': '10px'}"
+      appendTo="body"
+    ></p-dropdown>
+  </div>
+  <div class="dialog-actions">
+    <p-button
+      label="Cancel"
+      severity="secondary"
+      (onClick)="onCancel()"
+      [style]="{'margin-right': '10px'}"
+    ></p-button>
+    <p-button
+      label="Add"
+      (onClick)="onAdd()"
+      [disabled]="!selectedColumn"
+    ></p-button>
+  </div>
+</div>

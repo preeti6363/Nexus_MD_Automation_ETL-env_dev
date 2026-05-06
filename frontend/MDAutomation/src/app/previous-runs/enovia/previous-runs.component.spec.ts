@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { PreviousRunsComponent } from './previous-runs.component';
+import { EnoviaPreviousRunsComponent } from './previous-runs.component';
 
 describe('PreviousRunsComponent', () => {
-  let component: PreviousRunsComponent;
-  let fixture: ComponentFixture<PreviousRunsComponent>;
+  let component: EnoviaPreviousRunsComponent;
+  let fixture: ComponentFixture<EnoviaPreviousRunsComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PreviousRunsComponent]
+      declarations: [EnoviaPreviousRunsComponent]
     })
     .compileComponents();
-    
-    fixture = TestBed.createComponent(PreviousRunsComponent);
+
+    fixture = TestBed.createComponent(EnoviaPreviousRunsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

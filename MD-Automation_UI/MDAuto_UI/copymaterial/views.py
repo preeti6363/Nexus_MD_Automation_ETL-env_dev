@@ -203,7 +203,7 @@ class TriggerCopymaterial(APIView):
             item.save()
 
         # build fpm for querying
-        mdma_config = MdmaConfig()
+        mdma_config = MdmaConfig.get_instance()
         cf = Config_FPM()
         my_fpm = FPM(cf.env(), cf.un(), cf.pw())
         fpm_token = my_fpm.login(cf.un(), cf.pw())

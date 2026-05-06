@@ -2,6 +2,7 @@ import json
 import sys
 import tempfile
 import os
+import threading
 from dotenv import dotenv_values
 
 # Azure Libraries
@@ -131,6 +132,19 @@ class MdmaConfig():
         client = SecretClient(vault_url=key_vault_url, credential=credential)
         secret = client.get_secret(secret_name)
         return json.loads(secret.value)
+
+    # --- Singleton factory ---
+    _instances: dict = {}
+    _lock = threading.Lock()
+
+    @classmethod
+    def get_instance(cls, download_cert: bool = True) -> 'MdmaConfig':
+        """Return a cached instance, creating it on first call. Thread-safe."""
+        if download_cert not in cls._instances:
+            with cls._lock:
+                if download_cert not in cls._instances:
+                    cls._instances[download_cert] = cls(download_cert=download_cert)
+        return cls._instances[download_cert]
 
 
 if __name__ == "__main__":

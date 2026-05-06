@@ -34,3 +34,4 @@ mda_workflows/services/test_scripts/temp/
 /frontend/MDAutomation/masterdata_old.crt
 /frontend/MDAutomation/masterdata_old.key
 /MD-Automation_UI/MDAuto_UI/.env
+MD_ETL/instantclient_*

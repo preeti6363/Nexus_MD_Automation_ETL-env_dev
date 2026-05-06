@@ -28,8 +28,9 @@ from .models import (ADataload, MDAutoPost, TrnUnits, ACounter)
 from .utils import store_data, store_data_append
 from django_pandas.io import read_frame
 from datetime import datetime
+from nexus.connectors.nexus_db import get_batch_types
 
-key = MD_Load_Key.MD_Load_Key()
+key = MD_Load_Key.MD_Load_Key.get_instance()
 help = helper_functions.helper_functions()
 logger = logging.getLogger()
 site_info = Site_Info.Site_Info()
@@ -133,6 +134,17 @@ def retaintemplate(request):
     return response
 
 @csrf_exempt
+def sampletemplates(request):
+    templates = ev.get_sample_templates()
+    return JsonResponse({'sample_templates': sorted(templates['S_SAMPLEID'].tolist())}, status=200)
+
+
+@csrf_exempt
+def batchtypes(request):
+    batch_types = get_batch_types()
+    return JsonResponse({"batch_types": sorted(batch_types)}, status=200)
+
+@csrf_exempt
 def homepage(request):
     data = request.body.decode('UTF-8')
     data = unquote(data)
@@ -174,7 +186,7 @@ def productapi(request):
     #     to display product details page using excel files created from MD tool
     # ---------------------------------------------------------------------------
     try:
-        key = MD_Load_Key.MD_Load_Key()
+        key = MD_Load_Key.MD_Load_Key.get_instance()
         result = json.loads(request.body)
         print("user selection", result)
         typeApprove = result['typeApprove']

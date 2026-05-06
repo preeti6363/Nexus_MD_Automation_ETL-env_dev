@@ -1,28 +1,148 @@
-from django.shortcuts import render
+import csv
+import threading
+from django.http import JsonResponse, HttpResponse
+from django.db import close_old_connections
 from rest_framework.views import APIView
-from .serializers import BatchCreateSerializer, SamplesSerializer
-from nexus.connectors.batch import post_addsdi
-from django.http import JsonResponse
+from rest_framework import viewsets
+from rest_framework.pagination import PageNumberPagination
+from rest_framework.decorators import action
+from rest_framework.parsers import MultiPartParser, FormParser
+
+from .file_parsers import parse_batch_upload_file
+from .serializers import BatchCreateSerializer, BatchUploadSerializer, DataSetRunSerializer
+from .models import DataSetRun, PROGRESS, ERROR, SUCCESS
+from .batch_services import (
+    execute_batch_creation,
+)
+
+
+def _execute_batch_upload_in_background(data_set_run_id: int, batch_payloads: list[dict]) -> None:
+    """Run Nexus batch creation outside request/response to keep uploads responsive."""
+    close_old_connections()
+    data_set_run = DataSetRun.objects.get(id=data_set_run_id)
+
+    try:
+        created_count = 0
+        for batch_payload in batch_payloads:
+            batch_serializer = BatchCreateSerializer(data=batch_payload)
+            batch_serializer.is_valid(raise_exception=True)
+            execute_batch_creation(batch_serializer, data_set_run)
+            created_count += 1
+
+        data_set_run.status = SUCCESS
+        data_set_run.details = f'Created {created_count} batches'
+        data_set_run.save(update_fields=['status', 'details'])
+    except Exception as e:
+        data_set_run.status = ERROR
+        data_set_run.details = str(e)
+        data_set_run.save(update_fields=['status', 'details'])
+    finally:
+        close_old_connections()
+
 
 class BatchCreateView(APIView):
-    authentication_classes = [] # TODO: Add authentication, as of writing there's none in whole app?
-    permission_classes = [] # TODO: Add permissions, as of writing there's none in whole app?
+    authentication_classes = []
+    permission_classes = []
     serializer_class = BatchCreateSerializer
 
     def post(self, request, *args, **kwargs):
-        samples_data = request.data.pop('samples', None)
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
-        batch_payload = serializer.get_payload()
-        response_data = post_addsdi(batch_payload)
-        batch_id = response_data['output']['newkeyid1']
-        if samples_data:
-            samples_serializer = SamplesSerializer(data={**samples_data, 'batch_id': batch_id})
-            samples_serializer.is_valid(raise_exception=True)
-            samples_payload = samples_serializer.get_payload()
-            response = post_addsdi(samples_payload)
-        if response_data is None: 
-            return JsonResponse({"error": "Failed to create batch"}, status=500)
-        return JsonResponse({
-                "message": f"Created batch with ID {batch_id}"
-            }, status=201)
+        data_set_run = DataSetRun.objects.create(title=request.data.get('title', ''), status=PROGRESS, details="Started")
+        try:
+            result = execute_batch_creation(serializer, data_set_run)
+        except Exception as e:
+            data_set_run.details = str(e)
+            data_set_run.status=ERROR
+            data_set_run.save()
+            raise e
+        data_set_run.status=SUCCESS
+        data_set_run.save()
+        return JsonResponse(result, status=201)
+
+
+class BatchFileUploadView(APIView):
+    authentication_classes = []
+    permission_classes = []
+    parser_classes = [MultiPartParser, FormParser]
+    serializer_class = BatchUploadSerializer
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.serializer_class(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        upload_file = serializer.validated_data['file']
+        batch_payloads = parse_batch_upload_file(upload_file, serializer.validated_data['site'])
+
+        # Validate all parsed batch payloads up-front; heavy execution runs in a thread.
+        for batch_payload in batch_payloads:
+            batch_serializer = BatchCreateSerializer(data=batch_payload)
+            batch_serializer.is_valid(raise_exception=True)
+
+        title = serializer.validated_data.get('title') or upload_file.name
+        data_set_run = DataSetRun.objects.create(
+            title=title,
+            status=PROGRESS,
+            details=f'Queued {len(batch_payloads)} batches for processing',
+        )
+
+        worker = threading.Thread(
+            target=_execute_batch_upload_in_background,
+            args=(data_set_run.id, batch_payloads),
+            daemon=True,
+        )
+        worker.start()
+
+        return JsonResponse(
+            {
+                'dataset_run_id': data_set_run.id,
+                'status': data_set_run.status,
+                'details': data_set_run.details,
+            },
+            status=201,
+        )
+
+
+class DatasetsPagination(PageNumberPagination):
+    page_size = 10
+    page_size_query_param = 'page_size'
+    max_page_size = 100
+    page_query_param = 'page'
+
+
+class DatasetViewSet(viewsets.ModelViewSet):
+    authentication_classes = []
+    permission_classes = []
+    serializer_class = DataSetRunSerializer
+    pagination_class = DatasetsPagination
+
+    def get_queryset(self):
+        queryset = DataSetRun.objects.all().order_by('-id')
+        title = self.request.query_params.get('title')
+        if title is not None:
+            queryset = queryset.filter(title__icontains=title)
+        date_from = self.request.query_params.get('date_from')
+        if date_from is not None:
+            queryset = queryset.filter(created_at__date__gte=date_from)
+        return queryset
+
+    @action(detail=True)
+    def download(self, request, pk=None):
+        dataset = self.get_object()
+        response = HttpResponse(
+            content_type='text/csv',
+            headers={'Content-Disposition': f'attachment; filename="{dataset.created_at}.csv"'},
+        )
+        writer = csv.writer(response)
+        writer.writerow(['BatchID', 'SampleID', 'WorksheetID', 'QCBatchID', 'QCMethod', 'Test Method'])
+
+        for row in dataset.audit_entries.all():
+            writer.writerow([
+                row.batch_id,
+                row.sample_id,
+                row.worksheet_id,
+                row.qc_batch_id,
+                row.qc_method,
+                row.workitem,
+            ])
+        return response

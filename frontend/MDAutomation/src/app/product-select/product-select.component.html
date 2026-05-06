@@ -12,18 +12,12 @@
             </td>
             <td>
               <input class="form-control" name="SiteCode" formControlName="SiteCode" placeholder="SiteCode" [ngClass]="(ProductDetails.controls['SiteCode'].invalid && ProductDetails.controls['SiteCode'].touched && ProductDetails.controls['SiteCode'].errors!.required)? 'alert-danger':'defaultStyle'">
-              <!--mat-error class="alert alert-danger" *ngIf="ProductDetails.controls['SiteCode'].invalid && ProductDetails.controls['SiteCode'].touched && ProductDetails.controls['SiteCode'].errors!.required">SiteCode is required. </mat-error-->
             </td>
             <td align="left">
               <label class="center-block">Enter Product<span><b>*</b></span>:</label>
             </td>
             <td>
               <input class="form-control" formControlName="GCAS" placeholder="Product GCAS" [ngClass]="(ProductDetails.controls['GCAS'].invalid && ProductDetails.controls['GCAS'].touched && ProductDetails.controls['GCAS'].errors!.required)? 'alert-danger':'defaultStyle'">
-              <!-- div *ngIf="ProductDetails.controls['GCAS'].invalid && ProductDetails.controls['GCAS'].touched " class="alert alert-danger">
-                <div *ngIf="ProductDetails.controls['GCAS'].errors!.required">
-                  <p>FPGCAS is required.</p>
-                </div>
-              </div-->
             </td>
           </tr>
           <tr>
@@ -112,51 +106,38 @@
               </div>
             </td>
           </tr>
-          <!--tr>
-          <td align="left">
-            <div>
-              <label for="checkbox1" id = "control" class="">Control/Non-Control Release:</label>
-            </div>
-          </td>
-          <td align="left">
-            <div>
-              <label class="switch">
-                <input class="form-control" formControlName="control" type="checkbox" (change)="toggleControl($any($event))" id = "control" [disabled]="loading">
-                <span class="slider round"></span>
-              </label>
-            </div>
-          </td>
-          <td align="left"><div></div></td>
-          <td><div></div></td>
-        </tr-->
           <tr>
             <td colspan="4">
               <div class="center-align">
                 <div class="form-group" formArrayName="FpGCAS">
-                  <p class="center-align" matTooltipClass="mdc-tooltip__surface" matTooltip="Click ‘Add More FpGCAS’ to add multiple FPCs that use the same FC/FOP when creating multiple finished products, materials, and intermediates." matTooltipPosition="above"><strong>Add Multiple FpGCASs:</strong></p>
-                  <!-- moved to next row -->
-                  <button type="button" (click)="addFpGCAS()" class="btn btn-primary" style="background-color:#4CAF50" [disabled]="loading">Add More FpGCAS</button>
-                  <div *ngFor="let FpGCAS of FpGCAS().controls; let i=index" [formGroupName]="i">
-                    Enter FpGCAS :
-                    <input type="text" formControlName="FpGCAS" class="form-control" placeholder="Finished Product GCAS">
-                    <button (click)="removeFpGCAS(i)" class="btn btn-danger" style="background-color:#ff0000" [disabled]="loading">Remove</button>
-                  </div>
+                  <p class="center-align gap-1"
+                     matTooltipClass="mdc-tooltip__surface"
+                     matTooltipPosition="above"
+                     matTooltip="Add multiple FPCs that use the same FC/FOP when creating multiple finished products, materials, and intermediates.">
+                    <strong>Add Multiple FpGCASes</strong>
+                  </p>
+
+                  <!-- FPC Value Selector Component -->
+                  <app-fpc-value-selector
+                    [config]="fileImportConfig"
+                    [disabled]="loading"
+                    [itemCount]="FpGCAS().length"
+                    (valuesImported)="onValuesImported($event)"
+                    (importError)="onImportError($event)"
+                    (clearAll)="clearAllFpGCAS()"
+                  >
+                    <!-- FpGCAS List Component (projected content) -->
+                    <app-fpgcas-list
+                      [fpgcasArray]="FpGCAS()"
+                      [loading]="loading"
+                      (removeItem)="removeFpGCAS($event)"
+                    ></app-fpgcas-list>
+                  </app-fpc-value-selector>
                 </div>
               </div>
 
             </td>
           </tr>
-          <!-- <hr>
-          <div class="form-check" id = 'checkboxDiv'>
-            <label class="form-check-label" for="checkbox1" id = "loadLabel"><strong> Split By Type </strong></label>
-            <label class="switch">
-              <input type="checkbox" (change)="toggleLoad($event)" id = "loadCheckbox" [disabled]="loading">
-              <span class="slider round"></span>
-            </label>
-            <p class="center-align"><strong>Check the box: </strong>Separates the Data Load into 3 different data loads by the Part Types (Raw Material, Formulation & Packaging) this allow the user to load raw materials before loading packaging materials etc. </p><br>
-            <p class="center-align"><strong>Leave the box unchecked: </strong> All products types will be included in one load. Use this option if all product types will be loaded at once.</p><br>
-          </div>
-          <hr> -->
           <tr>
             <td colspan="4">
               <p class="center-align"><strong>Assign a Change Request to a Data Load: </strong> Choose A or B (NOT BOTH)</p><br>
@@ -170,12 +151,6 @@
             </td>
             <td>
               <input class="form-control" formControlName="CRExist" placeholder="Change Request ID"  (keyup)="disableButton()" [ngClass]="(ProductDetails.controls['CRExist'].invalid && ProductDetails.controls['CRExist'].touched && ProductDetails.controls['CRExist'].errors!.required)? 'alert-danger':'defaultStyle'">
-              <!--div *ngIf="ProductDetails.controls['CRExist'].invalid && ProductDetails.controls['CRExist'].touched
-                  && !ProductDetails.controls['CRCreate'].value" class="alert alert-danger">
-                <div *ngIf="ProductDetails.controls['CRExist'].errors!.required">
-                  Change Request ID is required.
-                </div>
-              </div-->
             </td>
             <td align="left">
               <div class="form-group">
@@ -183,14 +158,7 @@
               </div>
             </td>
             <td colspan="2">
-              <!-- and Provide Description: -->
               <input class="form-control" formControlName="CRCreate" placeholder="Max length 255 Char" (keyup)="disableButton()" [ngClass]="(ProductDetails.controls['CRCreate'].invalid && ProductDetails.controls['CRCreate'].touched && ProductDetails.controls['CRCreate'].errors!.required)? 'alert-danger':'defaultStyle'">
-              <!--div *ngIf="ProductDetails.controls['CRCreate'].invalid && ProductDetails.controls['CRCreate'].touched
-                    && !ProductDetails.controls['CRExist'].value" class="alert alert-danger">
-                <div *ngIf="ProductDetails.controls['CRCreate'].errors!.required">
-                  Change Request ID is required.
-                </div>
-              </div-->
             </td>
           </tr>
           <tr>

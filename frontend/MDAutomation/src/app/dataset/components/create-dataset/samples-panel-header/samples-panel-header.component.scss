@@ -1,0 +1,63 @@
+:host {
+  display: block;
+}
+
+.samples-panel__header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.samples-only-label {
+  align-self: center;
+  display: inline-flex;
+  gap: 0.2rem;
+  align-items: center;
+}
+
+:host ::ng-deep .small-switch {
+  transform: scale(0.9);
+  display: block;
+}
+
+:host ::ng-deep .p-inputswitch {
+  display: block;
+}
+
+
+
+:host ::ng-deep .create-samples-button .p-button-icon {
+  display: inline-block;
+  animation: pulse-icon 4s linear infinite;
+}
+
+:host ::ng-deep .create-samples-button .pi {
+  font-weight: bold;
+}
+
+:host ::ng-deep .create-samples-button .p-button {
+  padding: .7rem 0.5rem;
+}
+
+:host ::ng-deep .create-samples-button .p-button.p-button-rounded {
+  border-radius: 1rem;
+}
+
+:host ::ng-deep .create-samples-button .p-button.p-button-outlined {
+  border: 2px solid;
+}
+
+@keyframes pulse-icon {
+  0% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.55);
+  }
+  33% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
