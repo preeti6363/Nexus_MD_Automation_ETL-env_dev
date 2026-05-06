@@ -8,7 +8,7 @@ from sqlalchemy import create_engine
 from sqlalchemy import exc
 import sqlalchemy as sa
 from datetime import date
-import cx_Oracle
+import oracledb
 import os
 import pandas as pd
 import numpy as np
@@ -32,7 +32,7 @@ logger = logging.getLogger()
 
 today = date.today()
 
-key = MD_Load_Key()
+key = MD_Load_Key.get_instance()
 help = helper_functions()
 #test = Testing(help, key)
 site_info = Site_Info()

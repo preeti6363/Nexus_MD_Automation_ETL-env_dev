@@ -1,0 +1,42 @@
+<div class="samples-panel__header justify-content-between">
+
+  <div class="flex gap-2 align-items-center">
+    <label *ngIf="!switchControl.value"
+           class="samples-only-label"
+           for="switchControl"
+           [pTooltip]="defaultTooltip"
+           tooltipPosition="top">
+      Create Samples
+    </label>
+
+    <p-button class="create-samples-button"
+              *ngIf="switchControl.value"
+              icon="pi pi-plus"
+              label="Create Samples"
+              (onClick)="onCreateClick()"
+              outlined="true"
+              [rounded]="true">
+    </p-button>
+  </div>
+
+  <div class="flex gap-2">
+    <small *ngIf="showValidationMessage" class="error-text text-center">
+      You must create at least one additional sample or<br>disable this panel to proceed without additional samples.
+    </small>
+    <p-inputSwitch
+      id="switchControl"
+      [formControl]="switchControl"
+      class="small-switch">
+    </p-inputSwitch>
+  </div>
+
+</div>
+
+<ng-template #defaultTooltip>
+  <div class="flex align-items-center">
+      <span>
+        <b>Create Samples</b>
+        <span>&nbsp;– to create additional samples, first enable the switch located on the right side of this panel.</span>
+      </span>
+  </div>
+</ng-template>

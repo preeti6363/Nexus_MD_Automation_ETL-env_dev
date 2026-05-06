@@ -1,0 +1,69 @@
+<div class="flex flex-column gap-2">
+
+  <label
+    class="field-label"
+    [for]="controlName"
+    [pTooltip]="tooltipTemplate || defaultTooltip"
+    tooltipPosition="top"
+    [tooltipDisabled]="!tooltipTemplate && !tooltipText">
+
+    {{ label }}
+
+    <span
+      *ngIf="!disableAsterisk"
+      class="required-asterisk"
+      aria-hidden="true">
+      *
+    </span>
+  </label>
+
+
+  <ng-template #normalInput>
+  <input
+    pInputText
+    [id]="controlName"
+    [placeholder]="placeholder"
+    [formControl]="control"
+    [attr.inputmode]="digitsOnly ? 'numeric' : null"
+    [attr.maxlength]="digitsOnly && maxLength ? maxLength : null"
+    (input)="onInput($event)"/>
+  </ng-template>
+
+  <ng-container *ngIf="withInputMask; else normalInput">
+    <p-inputMask
+      [id]="controlName"
+      [formControl]="control"
+      mask="PV-99-99999999"
+      [unmask]="false"
+      [placeholder]="placeholder">
+    </p-inputMask>
+  </ng-container>
+
+  <div *ngIf="showErrors">
+    <ng-container *ngFor="let err of validationErrors">
+      <small
+        *ngIf="control?.hasError(err.errorCode)"
+        class="error-text">
+        {{ err.errorMessage }}
+      </small>
+    </ng-container>
+  </div>
+
+  <div *ngIf="showBackendErrors">
+    <small class="error-text">
+      {{ control?.errors?.['backend'] }}
+    </small>
+  </div>
+
+  <ng-template #defaultTooltip>
+    <div class="flex align-items-center" *ngIf="tooltipText">
+      <span>
+        <b>{{ label }}</b>
+        <span>&nbsp;– {{ tooltipText }}</span>
+      </span>
+    </div>
+  </ng-template>
+
+  <ng-content select="ng-template#tooltipTemplate"></ng-content>
+
+</div>

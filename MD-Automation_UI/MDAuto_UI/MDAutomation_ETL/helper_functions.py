@@ -23,10 +23,38 @@ import requests
 from azure.storage.blob import BlobServiceClient
 
 site_info = Site_Info()
-key = MD_Load_Key()
+key = MD_Load_Key.get_instance()
 ev = Extraction_Verification(help, site_info, key)
 
-
+PROCESS_STAGE_MAPPING = {
+    'vendor': 'VEND',
+    'bulk': 'BULK',
+    'bulk as made': 'BAM',
+    'bulk as packed': 'BAP',
+    'bulk as received': 'BAR',
+    'bulk as shipped': 'BAS',
+    'changeover': 'CO',
+    'consumer level': 'CONSL',
+    'converting': 'CONV',
+    'customer level': 'CUSTL',
+    'finished product standards': 'FPS',
+    'inner pack': 'INPACK',
+    'intermediate': 'INT',
+    'pack received': 'PRC',
+    'packed release': 'PRL',
+    'papermaking': 'PM',
+    'premix': 'PRM',
+    'print quality': 'PQ',
+    'raw material received': 'RMR',
+    'transport level': 'TL',
+    'washout': 'WO',
+    'process controlled': 'PC',
+    'stability': 'STAB',
+    'in process': 'IP',
+    'bulk release': 'BR',
+    'packed': 'PACK',
+    'aged product': 'AP'
+}
 class helper_functions: # TODO: Split it into classes
     def __init__(self):
         self.site_info = site_info
@@ -34,42 +62,31 @@ class helper_functions: # TODO: Split it into classes
         self.where = 'WHERE rownum < 10000'
 
     def spec_id_mods(self, application, test_group, product_gcas, sitecode):
-        PROCESS_STAGE_MAPPING = {
-            'vendor': 'VEND',
-            'bulk': 'BULK',
-            'bulk as made': 'BAM',
-            'bulk as packed': 'BAP',
-            'bulk as received': 'BAR',
-            'bulk as shipped': 'BAS',
-            'changeover': 'CO',
-            'consumer level': 'CONSL',
-            'converting': 'CONV',
-            'customer level': 'CUSTL',
-            'finished product standards': 'FPS',
-            'inner pack': 'INPACK',
-            'intermediate': 'INT',
-            'pack received': 'PRC',
-            'packed release': 'PRL',
-            'papermaking': 'PM',
-            'premix': 'PRM',
-            'print quality': 'PQ',
-            'raw material received': 'RMR',
-            'transport level': 'TL',
-            'washout': 'WO',
-            'process controlled': 'PC',
-            'stability': 'STAB',
-            'in process': 'IP',
-            'bulk release': 'BR',
-            'packed': 'PACK',
-            'aged product': 'AP'
-        }
+        default_abbreviation = 'ALL'
         
         test_group = test_group.lower()
         application = application.upper()
+        
+        # Handle RECONTROL REUSE case first
         if "RECONTROL REUSE" in application:
-            return (product_gcas + "_Common_AP_" + sitecode)  # change to AP?
-        abbreviation = PROCESS_STAGE_MAPPING.get(test_group, 'ALL')
-        return (f"{product_gcas}_Common_{abbreviation}_{sitecode}")
+            return [product_gcas + "_Common_AP_" + sitecode]
+        
+        # Check if test_group contains multiple values separated by commas
+        if ',' in test_group:
+            # Split by comma, strip whitespace, and process each value
+            test_groups = [tg.strip() for tg in test_group.split(',')]
+            spec_ids = []
+            
+            for tg in test_groups:
+                abbreviation = PROCESS_STAGE_MAPPING.get(tg, default_abbreviation)
+                spec_id = f"{product_gcas}_Common_{abbreviation}_{sitecode}"
+                spec_ids.append(spec_id)
+            
+            return spec_ids
+        else:
+            # Single test group - original logic
+            abbreviation = PROCESS_STAGE_MAPPING.get(test_group, default_abbreviation)
+            return [f"{product_gcas}_Common_{abbreviation}_{sitecode}"]
 
     def spec_operators(self, target, low, up):
         '''
@@ -2359,7 +2376,7 @@ class helper_functions: # TODO: Split it into classes
 
     def sql_query_utility(self, sql):
         oracle_db = sa.create_engine(
-            'oracle://' + self.key.ref_cred.user + ':' + self.key.ref_cred.password + '@' + self.key.ref_cred.makedsn1 + ':' + self.key.ref_cred.makedsn2 + '/' + self.key.ref_cred.makedsn3)
+            'oracle+oracledb://' + self.key.ref_cred.user + ':' + self.key.ref_cred.password + '@' + self.key.ref_cred.makedsn1 + ':' + self.key.ref_cred.makedsn2 + '/' + self.key.ref_cred.makedsn3)
         conn = oracle_db.connect()
         print('ORACLE:\n', sql)
         df = pd.read_sql(sql, con=conn)

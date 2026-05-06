@@ -1,0 +1,103 @@
+<div class="fpc-value-selector-wrapper">
+  <div class="input-sections">
+    <div class="manual-input-section">
+      <label class="section-label">Enter multiple FpGCASes</label>
+      <div class="manual-input-wrapper">
+        <textarea
+          id="manual-input"
+          class="manual-input-field"
+          [(ngModel)]="manualInputValue"
+          [disabled]="disabled"
+          placeholder="Enter FpGCASes separated by spaces, commas or semicolons.
+
+Press Enter to add or use green plus button."
+          rows="6"
+          (keydown)="onEnterKeyPress($event)"
+        ></textarea>
+        <div class="manual-input-buttons">
+          <p-button
+            type="button"
+            icon="pi pi-plus"
+            [disabled]="disabled || !manualInputValue || manualInputValue.trim().length === 0"
+            (onClick)="onManualInputSubmit()"
+            [style]="{'background-color': '#4CAF50', 'border-color': '#4CAF50'}"
+            styleClass="add-button"
+            pTooltip="Add products"
+            tooltipPosition="top"
+          ></p-button>
+          <p-button
+            type="button"
+            icon="pi pi-times"
+            severity="secondary"
+            [disabled]="disabled || !manualInputValue || manualInputValue.trim().length === 0"
+            (onClick)="onManualInputClear()"
+            styleClass="clear-input-button"
+            pTooltip="Clear input"
+            tooltipPosition="top"
+          ></p-button>
+        </div>
+      </div>
+    </div>
+
+    <div class="file-import-section">
+      <label class="section-label">Import FpGCASes from file</label>
+      <div class="file-import-controls">
+        <div
+          class="file-drop-area"
+          [class.drag-over]="isDragOver"
+          [class.disabled]="disabled"
+          (dragover)="onDragOver($event)"
+          (dragleave)="onDragLeave($event)"
+          (drop)="onDrop($event)"
+          (click)="fileInput.click()"
+        >
+          <div class="drop-icon">📁</div>
+          <div class="drop-text">
+            <span class="drop-text-main">Drag & drop file here</span>
+            <span class="drop-text-sub">or click to browse</span>
+          </div>
+        </div>
+
+        <input
+          #fileInput
+          type="file"
+          [accept]="(config.acceptedFormats || ['.txt', '.csv', '.xlsx', '.xls']).join(',')"
+          (change)="onFileSelect($event)"
+          [disabled]="disabled"
+          class="file-input-hidden"
+        />
+
+        <span class="file-format-hint">
+          ({{ (config.acceptedFormats || ['.txt', '.csv', '.xlsx', '.xls']).join(', ') }})
+        </span>
+      </div>
+    </div>
+
+    <div *ngIf="fileImportError" class="alert-danger file-import-error">
+      {{ fileImportError }}
+    </div>
+  </div>
+
+  <div class="fpgcas-list-side">
+    <div class="fpgcas-list-header">
+      <span class="list-title">Added FpGCASes</span>
+      <p-button
+        type="button"
+        label="Clear All"
+        severity="warning"
+        *ngIf="itemCount > 0"
+        (onClick)="onClearAll()"
+        [disabled]="disabled"
+        styleClass="clear-all-btn"
+      ></p-button>
+    </div>
+    <div class="fpgcas-list-container-fixed">
+      <div class="fpgcas-list-scroll">
+        <div *ngIf="itemCount === 0" class="empty-list-message">
+          No products added yet
+        </div>
+        <ng-content></ng-content>
+      </div>
+    </div>
+  </div>
+</div>

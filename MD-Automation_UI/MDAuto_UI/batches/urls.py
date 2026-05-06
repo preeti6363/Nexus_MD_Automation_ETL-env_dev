@@ -1,8 +1,14 @@
 from django.urls import path
-from .views import BatchCreateView, ProductVariantView
+from rest_framework.routers import DefaultRouter
+from .views import BatchCreateView, BatchFileUploadView, DatasetViewSet
 
 
-urlpatterns=[
-    path("batch/create/", BatchCreateView.as_view(), name="create"),
-    path("product_variant/<str:product_variant_id>", ProductVariantView.as_view(), name="product_variant_info"),
+urlpatterns= [
+    path("batch/create/", BatchCreateView.as_view(), name="batch_create"),
+    path("batch/upload/", BatchFileUploadView.as_view(), name="batch_upload"),
 ]
+
+router = DefaultRouter()
+router.register('batch/history', DatasetViewSet, basename='batch_history')
+
+urlpatterns += router.urls

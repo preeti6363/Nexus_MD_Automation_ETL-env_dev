@@ -4,6 +4,7 @@ from MDAuto_UI.settings.common import *
 
 import sys
 import os
+from dotenv import dotenv_values
 DEBUG = False
 ALLOWED_HOSTS = ['*']
 # print('In deve',MD_Load_Key.token_auth)
@@ -28,16 +29,17 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
-SESSION_COOKIE_SECURE = True
-CSRF_COOKIE_SECURE = True
-SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-SECURE_SSL_REDIRECT=True
-ACCOUNT_DEFAULT_HTTP_PROTOCOL = "https"
+SESSION_COOKIE_SECURE = False
+CSRF_COOKIE_SECURE = False
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'http')
+SECURE_SSL_REDIRECT=False
+ACCOUNT_DEFAULT_HTTP_PROTOCOL = "http"
 CORS_ALLOW_ALL_ORIGINS = True
 
 # DB CREDENTIALS
 default = CONFIG.mssql_secret
 ora = CONFIG.nexus_secret
+env_config = dotenv_values(".env")
 
 # https://docs.djangoproject.com/en/3.1/ref/settings/#databases
 DATABASES = {
@@ -49,7 +51,7 @@ DATABASES = {
         'HOST': CONFIG.extract_hostname(default['redirect_url']),
         'PORT': '1433',
         'OPTIONS': {
-            'driver': 'ODBC Driver 17 for SQL Server',
+            'driver': env_config.get('SQL_SERVER_ODBC_DRIVER', 'ODBC Driver 17 for SQL Server'),
         }},
     'mdps': {
         'ENGINE': 'django.db.backends.oracle',

@@ -1,5 +1,5 @@
 import pandas as pd
-import cx_Oracle
+import oracledb
 import numpy as np
 from datetime import datetime
 from datetime import date
@@ -12,7 +12,7 @@ from MDAutomation_ETL.Site_Info import Site_Info
 from MDAutomation_ETL.MD_Load_Key import MD_Load_Key
 
 site_info = Site_Info()
-key = MD_Load_Key()  # add to security and path
+key = MD_Load_Key.get_instance()  # add to security and path
 # test = Testing(help, key)
 
 st = SamplingPlan_Transformation(help, site_info, key)
@@ -98,11 +98,7 @@ class Prod_Load_Staging:
         prod_var_id = self.help.sql_query_utility(sql)
         pv_id = prod_var_id.max()
         pv_id = pv_id.str.lstrip('PV-')
-        pv_id = pv_id.str.lstrip('25-')
-        pv_id = pv_id.str.lstrip('24-')
-        pv_id = pv_id.str.lstrip('23-')
-        pv_id = pv_id.str.lstrip('22-')
-        pv_id = pv_id.str.lstrip('21-')
+        pv_id = pv_id.str.replace(r'^\d{2}-', '', regex=True)
         # pv_id = pv_id.str.lstrip('20-')
         version = new_arr['BAP_VERSION'].astype(str).replace('\.0', '', regex=True)
         version = version.str.zfill(3)
@@ -346,27 +342,33 @@ class Prod_Load_Staging:
                         id.append("")
                         return pd.DataFrame(id).reset_index(drop=True)
                     else:
-                        spec = new_arr.apply(
+                        # Updated to handle list return
+                        spec_lists = new_arr.apply(
                             lambda x: help.spec_id_mods(x['S_APPLICATION'], x['S_TEST_GROUP'], x['S_GCAS'],
                                                         x['FP_SITECODE']), axis=1, result_type='reduce')
-                        spec = spec.drop_duplicates().reset_index(drop=True)
-                        id.append(spec)
+                        # Flatten the lists and get unique values
+                        all_specs = []
+                        for spec_list in spec_lists:
+                            all_specs.extend(spec_list)
+                        spec = pd.Series(all_specs).drop_duplicates().reset_index(drop=True)
+                        id.extend(spec.tolist())
         else:
             for i in product_api_call_list:
                 if i["SamplingPlanId"] == "":
                     id.append("")
                     return pd.DataFrame(id).reset_index(drop=True)
                 else:
-                    spec = new_arr.apply(
+                    # Updated to handle list return
+                    spec_lists = new_arr.apply(
                         lambda x: help.spec_id_mods(x['S_APPLICATION'], x['S_TEST_GROUP'], x['S_GCAS'],
                                                     x['FP_SITECODE']), axis=1, result_type='reduce')
-                    spec = spec.drop_duplicates().reset_index(drop=True)
-                    id.append(spec)
+                    # Flatten the lists and get unique values
+                    all_specs = []
+                    for spec_list in spec_lists:
+                        all_specs.extend(spec_list)
+                    spec = pd.Series(all_specs).drop_duplicates().reset_index(drop=True)
+                    id.extend(spec.tolist())
 
-        list = pd.DataFrame(id).reset_index(drop=True)
-        list = list.drop_duplicates().reset_index(drop=True)
-        id = list.values.tolist()
-        id = str(id)
-        id = id.replace('[[', '').replace('], [', ',').replace(']]', '').replace("'", "")
-        id = id.split(", ")
-        return id
+        # Remove duplicates and return flattened list
+        unique_specs = list(set(id))
+        return unique_specs

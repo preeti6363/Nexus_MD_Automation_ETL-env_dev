@@ -1,0 +1,129 @@
+<form [formGroup]="uploadForm" class="upload-form">
+  <div class="upload-layout">
+    <div class="upload-main">
+    <app-md-text-field
+      class="upload-field"
+      [control]="uploadForm.controls.title"
+      controlName="title"
+      label="Title"
+      placeholder="Enter Title"
+      tooltipText="Title"
+      [validationErrors]="[{ errorCode: 'required', errorMessage: 'Title is required' }]"
+    >
+    </app-md-text-field>
+
+    <app-md-dropdown
+      class="upload-field"
+      [control]="uploadForm.controls.site"
+      controlName="site"
+      [filterType]="'search'"
+      [loading]="loadingSites"
+      label="Site"
+      [options]="sites"
+      tooltipText="Choose the Site"
+      [validationErrors]="[{ errorCode: 'required', errorMessage: 'Site is required' }]"
+    >
+    </app-md-dropdown>
+    </div>
+
+    <div class="upload-side">
+      <app-file-drop-area
+        [acceptedFormats]="acceptedFormats"
+        [maxFileSizeBytes]="maxFileSizeBytes"
+        [disabled]="savingUpload"
+        [selectedFileName]="selectedFileName"
+        [externalErrorMessage]="fileValidationError"
+        [ariaLabel]="'Dataset file upload area'"
+        (fileSelected)="onFileSelected($event)"
+        (validationError)="onFileValidationError($event)"
+      >
+      </app-file-drop-area>
+    </div>
+  </div>
+
+  <div class="upload-actions">
+    <p-button
+      label="Cancel"
+      severity="secondary"
+      [outlined]="true"
+      [disabled]="savingUpload"
+      (onClick)="onCancel()"
+    >
+    </p-button>
+
+    <p-button
+      label="Download Template"
+      icon="pi pi-download"
+      severity="secondary"
+      [outlined]="false"
+      [disabled]="savingUpload"
+      (onClick)="downloadTemplate()"
+    >
+    </p-button>
+
+    <p-button
+      class="main-button"
+      label="Upload Template File"
+      icon="pi pi-upload"
+      severity="success"
+      [loading]="savingUpload"
+      [raised]="true"
+      [disabled]="savingUpload || uploadForm.invalid || !!fileValidationError"
+      (onClick)="submitUpload()"
+    >
+    </p-button>
+  </div>
+
+  <small
+    *ngIf="uploadForm.controls.file.errors?.['backend'] && !fileValidationError"
+    class="error-text"
+  >
+    {{ uploadForm.controls.file.errors?.['backend'] }}
+  </small>
+</form>
+
+<p-dialog
+  header="Upload started"
+  [(visible)]="successModalVisible"
+  [modal]="true"
+  [closable]="false"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '32rem', maxWidth: '95vw' }"
+>
+  <p class="upload-message">{{ successDetailsMessage }}</p>
+  <p class="upload-success-hint">{{ recentRunsHint }}</p>
+
+  <ng-template pTemplate="footer">
+    <div class="upload-success-actions">
+      <p-button
+        label="Ok"
+        severity="secondary"
+        (onClick)="closeSuccessModal()"
+      >
+      </p-button>
+      <p-button
+        label="Show in Recent Runs"
+        severity="success"
+        (onClick)="showInRecentRuns()"
+      >
+      </p-button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<div *ngIf="savingUpload" class="upload-loading-overlay" aria-live="polite" aria-busy="true">
+  <div class="upload-loading-card">
+    <p-progressSpinner strokeWidth="4" fill="transparent" animationDuration="1s" [style]="{ width: '50px', height: '50px' }"></p-progressSpinner>
+    <p class="upload-loading-text">{{ uploadInProgressMessage }}</p>
+  </div>
+</div>
+
+<app-upload-error-dialog
+  [(visible)]="backendErrorModalVisible"
+  [title]="'Upload error'"
+  [message]="backendErrorModalMessage"
+  (closed)="closeBackendErrorModal()"
+>
+</app-upload-error-dialog>
+

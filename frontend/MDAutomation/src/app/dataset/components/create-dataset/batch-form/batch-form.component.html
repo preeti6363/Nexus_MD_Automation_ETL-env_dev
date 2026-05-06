@@ -1,0 +1,109 @@
+<div class="flex flex-column gap-3">
+  <div class="grid align-items-start">
+    <app-md-text-field class="col-12 xl:col-6"
+                       [control]="batchForm.controls.title"
+                       controlName="title"
+                       label="Title"
+                       placeholder="Enter Title"
+                       tooltipText="Title"
+                       [validationErrors]="[{ errorCode: 'required', errorMessage: 'Title is required' }]">
+    </app-md-text-field>
+
+    <app-md-dropdown class="col-12 xl:col-6"
+                     [control]="batchForm.controls.productType"
+                     controlName="productType"
+                     [filterType]="'search'"
+                     [loading]="fetchingData"
+                     label="Product Type"
+                     [options]="productTypes"
+                     tooltipText="Choose the appropriate Product Type"
+                     [validationErrors]="[{ errorCode: 'required', errorMessage: 'Product Type is required' }]">
+    </app-md-dropdown>
+  </div>
+
+  <div class="grid align-items-start">
+    <app-md-text-field class="col-12 lg:col-6"
+                       [control]="batchForm.controls.product"
+                       controlName="product"
+                       label="Product"
+                       placeholder="8-digit code"
+                       tooltipText="Enter 8-digit Product Code"
+                       [digitsOnly]="true"
+                       [maxLength]="8"
+                       [validationErrors]="[{ errorCode: 'required', errorMessage: 'Product is required' }]">
+    </app-md-text-field>
+    <app-md-dropdown class="col-12 lg:col-6"
+                     [control]="batchForm.controls.productVariant"
+                     controlName="productVariant"
+                     [filterType]="'search'"
+                     [loading]="this.optionsFacade.loadingPV$ | async"
+                     label="Product Variant"
+                     [disabled]="!(optionsFacade.validProductProvided$ | async)"
+                     controlDisabledText="Provide Product first!"
+                     [options]="this.optionsFacade.productVariants$ | async"
+                     tooltipText="Choose the appropriate Product Variant"
+                     [validationErrors]="[{ errorCode: 'required', errorMessage: 'Product Variant is required' }]">
+    </app-md-dropdown>
+  </div>
+
+
+  <div class="grid align-items-start">
+
+    <app-md-dropdown class="col-12 lg:col-6"
+                     [control]="batchForm.controls.inspectionType"
+                     controlName="inspectionType"
+                     [disableAsterisk]="true"
+                     [filterType]="'none'"
+                     [loading]="this.optionsFacade.loading$ | async"
+                     label="Inspection Type"
+                     [showClear]="true"
+                     [disabled]="!(optionsFacade.productVariantSelected$ | async)"
+                     controlDisabledText="Select Product Variant first!"
+                     [options]="this.optionsFacade.inspectionTypes$ | async"
+                     tooltipText="Choose the appropriate Inspection Type">
+    </app-md-dropdown>
+
+    <app-md-dropdown class="col-12 lg:col-6"
+                     [control]="batchForm.controls.site"
+                     controlName="site"
+                     [filterType]="'search'"
+                     [loading]="fetchingData"
+                     label="Site"
+                     [options]="sites"
+                     tooltipText="Choose the Site"
+                     [validationErrors]="[{ errorCode: 'required', errorMessage: 'Site is required' }]">
+    </app-md-dropdown>
+
+  </div>
+
+  <div class="flex gap-3 align-items-start">
+
+    <div class="flex">
+      <p-checkbox id="product_receive_samples"
+                  [binary]="true"
+                  [formControl]="batchForm.controls.receiveSamples"
+                  label="Receive Samples"/>
+    </div>
+  </div>
+
+  <div class="flex gap-3 align-items-start">
+    <div class="flex">
+      <p-checkbox id="create_qc_batches"
+                  [binary]="true"
+                  [formControl]="batchForm.controls.createQcBatches"
+                  label="Create QC Batches"/>
+    </div>
+
+    <div class="flex" [ngClass]="groupQcMethodsControl.enabled ? '' : 'checkbox-disabled'">
+      <p-checkbox id="group_qc_methods"
+                  [binary]="true"
+                  pTooltip="Select 'Create QC Batches' to enable this option"
+                  tooltipPosition="top"
+                  [tooltipDisabled]="groupQcMethodsControl.enabled"
+                  [formControl]="groupQcMethodsControl"
+                  label="Group QC Methods"/>
+    </div>
+
+  </div>
+
+</div>

@@ -6,8 +6,18 @@
 @import "../node_modules/ag-grid-community/styles/ag-grid.css";
 @import "../node_modules/ag-grid-community/styles/ag-theme-alpine";
 
-html, body { height: 100%; }
+.error-text {
+  display: block;
+  color: red;
+  font-size: 0.8rem;
+}
+
+html, body { height: 100%; margin: 0;}
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif;}
+
+mat-sidenav-container, mat-sidenav-content, .my-drawer-content, app-root {
+  height: 100%;
+}
 
 tooltip{
   max-width: 256px !important;
@@ -28,4 +38,17 @@ tooltip{
 
 .row-pass {
   background-color: undefined !important;
+}
+
+.checkbox-disabled {
+  cursor: not-allowed;
+}
+
+.p-tooltip {
+  max-width: 20rem;
+  .p-tooltip-text {
+    font-size: 0.75rem;
+    padding: 8px 8px;
+    line-height: 1.4;
+  }
 }

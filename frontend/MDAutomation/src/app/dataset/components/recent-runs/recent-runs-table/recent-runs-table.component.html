@@ -1,0 +1,195 @@
+<p-table
+  id="recent-runs-table"
+  [value]="tableValue"
+  [rows]="rows"
+  [totalRecords]="totalRecords"
+  [loading]="loading"
+  [showLoader]="false"
+  [expandedRowKeys]="expandedRows"
+  dataKey="id"
+  [scrollable]="true"
+  scrollHeight="flex"
+  styleClass="p-datatable-striped"
+  [tableStyle]="{'min-width': '50rem', 'table-layout': 'fixed'}">
+
+  <ng-template pTemplate="colgroup">
+    <colgroup>
+      <col style="width: 3.5rem;" />
+      <col />
+      <col style="width: 7.5rem;" />
+      <col style="width: 7.5rem;" />
+      <col style="width: 9rem;" />
+      <col style="width: 12rem;" />
+      <col style="width: 6rem;" />
+    </colgroup>
+  </ng-template>
+
+  <ng-template pTemplate="header">
+    <tr>
+      <th></th>
+      <th>Title</th>
+      <th>Batches</th>
+      <th>Samples</th>
+      <th><span class="status-header-text">Status</span></th>
+      <th>Created At</th>
+      <th></th>
+    </tr>
+  </ng-template>
+
+  <ng-template pTemplate="body" let-run let-expanded="expanded">
+    <tr>
+      <td>
+        <ng-container *ngIf="!loading; else skToggle">
+          <p-button
+            type="button"
+            pRipple
+            styleClass="expander-btn"
+            [pRowToggler]="run"
+            [text]="true"
+            [rounded]="true"
+            [plain]="true"
+            [icon]="expanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'">
+          </p-button>
+        </ng-container>
+        <ng-template #skToggle>
+          <p-skeleton width="2rem" height="2rem" borderRadius="999px"></p-skeleton>
+        </ng-template>
+      </td>
+
+      <td>
+        <ng-container *ngIf="!loading; else skTitle">{{ run.title }}</ng-container>
+        <ng-template #skTitle>
+          <p-skeleton width="70%"></p-skeleton>
+        </ng-template>
+      </td>
+
+      <td>
+        <ng-container *ngIf="!loading; else skBatch">{{ run.totalBatches }}</ng-container>
+        <ng-template #skBatch>
+          <p-skeleton width="50%"></p-skeleton>
+        </ng-template>
+      </td>
+
+      <td>
+        <ng-container *ngIf="!loading; else skCount">{{ run.totalSamples }}</ng-container>
+        <ng-template #skCount>
+          <p-skeleton width="3rem"></p-skeleton>
+        </ng-template>
+      </td>
+
+      <td>
+        <ng-container *ngIf="!loading; else skStatus">
+          <p-badge
+            [value]="run.status"
+            [severity]="run.status | runStatusSeverity">
+          </p-badge>
+        </ng-container>
+        <ng-template #skStatus>
+          <p-skeleton width="6rem" height="1.5rem" borderRadius="999px"></p-skeleton>
+        </ng-template>
+      </td>
+
+      <td>
+        <ng-container *ngIf="!loading; else skDate">
+          <div class="created-at-cell">
+            <span class="created-at-date">{{ run.createdAt | date:'MMMM d, yyyy' }}</span>
+            <span class="created-at-time">{{ run.createdAt | date:'h:mm:ss a' }}</span>
+          </div>
+        </ng-container>
+        <ng-template #skDate>
+          <p-skeleton width="60%"></p-skeleton>
+        </ng-template>
+      </td>
+
+      <td>
+        <ng-container *ngIf="!loading; else skDownload">
+          <span
+            class="download-tooltip-anchor"
+            [pTooltip]="downloadDisabledTooltip"
+            [tooltipDisabled]="!isDownloadDisabled(run)"
+            [appendTo]="'body'"
+            tooltipPosition="top">
+            <p-button
+              type="button"
+              pRipple
+              styleClass="download-btn"
+              [text]="true"
+              [rounded]="true"
+              [disabled]="isDownloadDisabled(run)"
+              icon="pi pi-download"
+              (click)="downloadRun(run)">
+            </p-button>
+          </span>
+        </ng-container>
+        <ng-template #skDownload>
+          <p-skeleton width="2rem" height="2rem" borderRadius="999px"></p-skeleton>
+        </ng-template>
+      </td>
+    </tr>
+  </ng-template>
+
+  <ng-template pTemplate="rowexpansion" let-run>
+    <ng-container *ngIf="!loading">
+      <tr class="recent-runs-expansion-row">
+        <td colspan="7">
+          <div class="expansion-content">
+
+            <div class="details-section">
+              <strong>Details:</strong> {{ run.details || 'No details available' }}
+            </div>
+
+            <div class="objects-section flex flex-column gap-3" *ngIf="run.objectsCreated?.length > 0">
+              <!-- Batches Created Section -->
+              <div class="batches-section flex flex-column gap-2">
+                <div><strong>Batches:</strong></div>
+                <div class="flex flex-wrap gap-2 justify-content-start">
+                  <p-chip *ngFor="let batchId of run.batches"
+                          [label]="batchId"
+                          [class.batch-chip-selected]="isBatchSelected(run, batchId)"
+                          class="batch-chip"
+                          (click)="onBatchChipClick(run, batchId)">
+                  </p-chip>
+                </div>
+              </div>
+
+              <!-- Objects Created Section -->
+              <div class="flex align-items-center gap-4 flex-wrap gap-2">
+                <div><strong>Samples:</strong></div>
+
+                <span class="p-input-icon-left">
+              <i class="pi pi-search"></i>
+              <input
+                pInputText
+                type="text"
+                class="p-inputtext-sm"
+                placeholder="Filter samples..."
+                [value]="getObjectsFilter(run)"
+                (input)="onObjectsFilterInput(run, $event)"
+              />
+            </span>
+              </div>
+
+              <div class="flex flex-wrap gap-2 justify-content-start">
+                <ng-container *ngFor="let sampleWithBatch of (run.samplesWithBatch | objectsLike: getObjectsFilter(run) : getSelectedBatch(run))">
+                  <p-chip [label]="sampleWithBatch.sample"
+                          [pTooltip]="'Batch: ' + sampleWithBatch.batch_id"
+                          tooltipPosition="top">
+                  </p-chip>
+                </ng-container>
+              </div>
+            </div>
+
+          </div>
+
+        </td>
+      </tr>
+    </ng-container>
+  </ng-template>
+
+  <ng-template pTemplate="emptymessage">
+    <tr>
+      <td colspan="7" style="text-align: center;">No recent runs found.</td>
+    </tr>
+  </ng-template>
+
+</p-table>

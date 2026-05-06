@@ -8,9 +8,9 @@ from MDAutomation_ETL.Extraction_Verification import Extraction_Verification
 from MDAutomation_ETL.Site_Info import Site_Info
 from MDAutomation_ETL.MD_Load_Key import MD_Load_Key
 import sys
-import cx_Oracle
+import oracledb
 
-key = MD_Load_Key()
+key = MD_Load_Key.get_instance()
 # test = Testing(help, key)
 site_info = Site_Info()
 ev = Extraction_Verification(help, site_info, key)
@@ -1290,9 +1290,9 @@ class TestMethod_Transformation:
         model_methods = ev.sandbox_pull_no_trn(modm_clause)
         model_methods['ModelIndex'] = model_methods.index.astype(str)
 
-        # dsn_tns = cx_Oracle.makedsn(self.key.ref_cred.makedsn1, self.key.ref_cred.makedsn2, self.key.ref_cred.makedsn3)
-        # pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
-        # conn = pool.acquire(user=self.key.ref_cred.user, password=self.key.ref_cred.password)
+        dsn_tns = oracledb.makedsn(self.key.ref_cred.makedsn1, self.key.ref_cred.makedsn2, self.key.ref_cred.makedsn3)
+        pool = oracledb.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
+        conn = pool.acquire(user=self.key.ref_cred.user, password=self.key.ref_cred.password)
 
         sql = ''' 
         select distinct
@@ -1852,12 +1852,12 @@ class TestMethod_Transformation:
                 tmID = self.help.generate_unique_sql_string(tmIDSeries, sep=',', are_strings=True)
                 tmID_sql = 'select distinct workitemid as newtm from workitem where workitemid IN ({0})'.format(tmID)
 
-                # dsn_tns = cx_Oracle.makedsn(self.key.dest_cred.makedsn1, self.key.dest_cred.makedsn2,
-                #                             self.key.dest_cred.makedsn3)
-                # pool = cx_Oracle.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
-                # conn = pool.acquire(user=self.key.dest_cred.user, password=self.key.dest_cred.password)
-                # tmID_drop = pd.read_sql(tmID_sql, con=conn)
-                # conn.close()
+                dsn_tns = oracledb.makedsn(self.key.dest_cred.makedsn1, self.key.dest_cred.makedsn2,
+                                            self.key.dest_cred.makedsn3)
+                pool = oracledb.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
+                conn = pool.acquire(user=self.key.dest_cred.user, password=self.key.dest_cred.password)
+                tmID_drop = pd.read_sql(tmID_sql, con=conn)
+                conn.close()
                 tmID_drop = self.help.sql_query_utility(tmID_sql)
                 # tm_lst_to_drop = self.help.dataframe_tolist(tmID_drop)
                 # make match_bool = 'T'

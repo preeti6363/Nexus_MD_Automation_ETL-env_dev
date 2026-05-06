@@ -1,0 +1,29 @@
+.cell-invalid {
+  color: red;
+  font-weight: bold;
+}
+.row-invalid {
+  background-color: #ffcccc !important;
+}
+
+::ng-deep .p-datatable-table {
+  border-spacing: 0 0.5rem;
+}
+
+tr td:first-child { border-top-left-radius: 10px; }
+tr td:last-child { border-top-right-radius: 10px; }
+
+tr td:first-child { border-bottom-left-radius: 10px; }
+tr td:last-child { border-bottom-right-radius: 10px; }
+
+:host ::ng-deep .edit-bump .p-button {
+  animation: editBump 1s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes editBump {
+  0%   { transform: translateY(0); }
+  20%  { transform: translateY(-4px); }
+  40%  { transform: translateY(0); }
+  100% { transform: translateY(0); }
+}

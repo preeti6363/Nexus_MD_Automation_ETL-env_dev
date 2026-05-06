@@ -1,7 +1,19 @@
 from MDAutomation_ETL import helper_functions
 help = helper_functions.helper_functions() 
 
-# TODO: Write db handlers for batches
+def get_product_variants_from_product(product_id: str) -> list[str]:
+    query = f"""
+    SELECT 
+        S_PRODVARIANTID 
+    FROM 
+        S_PRODVARIANT
+    WHERE 
+        PRODUCTID = '{product_id}'
+    """
+
+    result = help.sql_query_utility(query)
+    return result['S_PRODVARIANTID'].tolist()
+
 def get_sampling_plan_from_product_variant(product_variant_id: str) -> tuple[str, str] | tuple[None, None]:
     query = f"""
     SELECT 
@@ -12,33 +24,239 @@ def get_sampling_plan_from_product_variant(product_variant_id: str) -> tuple[str
         S_PRODVARIANTID = '{product_variant_id}'
     """
     result = help.sql_query_utility(query)
-    if not result.empty:
-        # If samplingplanversiondid is null, return 1 as default version
-        return (result.iloc[0]['SAMPLINGPLANID'], result.iloc[0]['SAMPLINGPLANVERSIONID'] or 1)
-    return (None, None)
 
-def get_process_stages_from_sampling_plan(sampling_plan_id: str, sampling_plan_version_id: str) -> list[str]:
+    if result.empty:
+        return (None, None)
+    sampling_plan_id = result.iloc[0]['SAMPLINGPLANID']
+    sampling_plan_version_id = result.iloc[0]['SAMPLINGPLANVERSIONID']
+    
+    if sampling_plan_version_id == '' or sampling_plan_version_id is None:
+        query = f"""
+        SELECT
+            S_SAMPLINGPLANVERSIONID
+        FROM
+            S_SAMPLINGPLAN ss
+        WHERE
+            S_SAMPLINGPLANID = '{sampling_plan_id}' 
+            AND VERSIONSTATUS  = 'C'
+        """
+        version_result = help.sql_query_utility(query)
+        if not version_result.empty:
+            sampling_plan_version_id = version_result.iloc[0]['S_SAMPLINGPLANVERSIONID']
+    return (sampling_plan_id, sampling_plan_version_id)
+
+def get_batch_types() -> list[str]:
     query = f"""
-    SELECT 
-        LABEL
+    SELECT UNIQUE 
+        BATCHTYPE
+    FROM 
+        S_BATCH
+    """
+
+    result = help.sql_query_utility(query)
+    return result['BATCHTYPE'].tolist()
+
+def get_process_stages_and_inspection_types(sampling_plan: str, sampling_plan_id: int) -> tuple[list[str], list[str]]:
+    query = f"""
+    SELECT UNIQUE 
+        LABEL, U_INSPECTIONTYPE
     FROM
         S_PROCESSSTAGE
     WHERE 
-        S_SAMPLINGPLANID =  '{sampling_plan_id}' AND 
-        S_SAMPLINGPLANVERSIONID = {sampling_plan_version_id}
+        S_SAMPLINGPLANID = '{sampling_plan}'
+        AND S_SAMPLINGPLANVERSIONID  = {sampling_plan_id}
     """
     result = help.sql_query_utility(query)
-    return result['LABEL'].tolist()
+    return list(result['LABEL'].unique()), list(result['U_INSPECTIONTYPE'].unique())
 
-def get_source_labels_from_sampling_plan(sampling_plan_id: str, sampling_plan_version_id: str) -> list[str]:
+def get_product_description(product_id: str) -> None | str:
     query = f"""
     SELECT 
-        SOURCELABEL
+        PRODUCTDESC
+    FROM 
+        S_PRODUCT 
+    WHERE 
+        S_PRODUCTID = '{product_id}'
+    ORDER BY 
+        S_PRODUCTVERSIONID 
+    DESC 
+    """
+    result = help.sql_query_utility(query)
+    if not result.empty:
+        return result.iloc[0]['PRODUCTDESC']
+    return None
+
+def get_source_labels_and_levels(sampling_plan: str, sampling_plan_id: int) -> tuple[list[str], list[str]]:
+    query = f"""
+    SELECT UNIQUE
+        LEVELID, SOURCELABEL 
     FROM 
         S_SPDETAIL 
     WHERE 
-        S_SAMPLINGPLANID =  '{sampling_plan_id}' AND 
-        S_SAMPLINGPLANVERSIONID = {sampling_plan_version_id}
+        S_SAMPLINGPLANID = '{sampling_plan}'
+        AND S_SAMPLINGPLANVERSIONID  = {sampling_plan_id}
     """
     result = help.sql_query_utility(query)
-    return result['SOURCELABEL'].tolist()
+    return list(result['SOURCELABEL'].unique()), list(result['LEVELID'].unique())
+
+def get_batch_stages(batch_id: str) -> dict[str, str]:
+    query = f"""
+    SELECT
+        S_BATCHSTAGEID, LABEL
+    FROM 
+        S_BATCHSTAGE
+    WHERE 
+        BATCHID  = '{batch_id}'
+    """
+    result = help.sql_query_utility(query)
+    if result.empty:
+        return {}
+    
+    # Convert DataFrame to dictionary: stage_id -> label
+    return dict(zip(result['S_BATCHSTAGEID'], result['LABEL']))
+
+def get_process_stages(sampling_plan: str, sampling_plan_id: int, labels: list[str]) -> dict[str, int]:
+    query = f"""
+    SELECT
+        LABEL, S_PROCESSSTAGEID
+    FROM
+        S_PROCESSSTAGE
+    WHERE
+        S_SAMPLINGPLANID = '{sampling_plan}'
+        AND S_SAMPLINGPLANVERSIONID = {sampling_plan_id}
+        AND LABEL IN ({"'" + "', '".join(labels) + "'"})
+    """
+    result = help.sql_query_utility(query)
+    if result.empty:
+        return {}
+    
+    return dict(zip(result['LABEL'], result['S_PROCESSSTAGEID']))
+
+def get_product_variant_state(product_variant: str) -> str | None:
+    query = f"""
+    SELECT
+        CURRENTSTATEID
+    FROM
+        S_PRODVARIANT
+    WHERE
+        S_PRODVARIANTID = '{product_variant}'
+    """
+    result = help.sql_query_utility(query)
+    if not result.empty:
+        return result.iloc[0]['CURRENTSTATEID']
+    return None
+
+def get_workitem_keys_for_sample(
+    sampling_plan: str,
+    sampling_plan_version: int,
+    process_stage_label: str,
+    level: str,
+    template: str,
+    source_label: str,
+) -> list[tuple[str, str]]:
+    result = help.sql_query_utility(f"""
+    SELECT si.ITEMKEYID1, si.ITEMKEYID2
+    FROM S_SPITEM si
+    INNER JOIN S_SPDETAILITEM sdi
+        ON si.S_SAMPLINGPLANID = sdi.S_SAMPLINGPLANID
+        AND si.S_SAMPLINGPLANVERSIONID = sdi.S_SAMPLINGPLANVERSIONID
+        AND si.S_SAMPLINGPLANITEMNO = sdi.S_SAMPLINGPLANITEMNO
+    INNER JOIN S_SPDETAIL sd
+        ON sdi.S_SAMPLINGPLANID = sd.S_SAMPLINGPLANID
+        AND sdi.S_SAMPLINGPLANVERSIONID = sd.S_SAMPLINGPLANVERSIONID
+        AND sdi.S_SAMPLINGPLANDETAILNO = sd.S_SAMPLINGPLANDETAILNO
+    INNER JOIN S_PROCESSSTAGE ps
+        ON sd.PROCESSSTAGEID = ps.S_PROCESSSTAGEID
+        AND sd.S_SAMPLINGPLANID = ps.S_SAMPLINGPLANID
+        AND sd.S_SAMPLINGPLANVERSIONID = ps.S_SAMPLINGPLANVERSIONID
+    WHERE si.S_SAMPLINGPLANID = '{sampling_plan}'
+    AND si.S_SAMPLINGPLANVERSIONID = '{sampling_plan_version}'
+    AND si.ITEMSDCID = 'WorkItem'
+    AND sd.LEVELID = '{level}'
+    AND sd.TEMPLATEKEYID1 = '{template}'
+    AND sd.SOURCELABEL = '{source_label}'
+    AND ps.LABEL = '{process_stage_label}'
+    """)
+    if result.empty:
+        return []
+    return list(zip(result['ITEMKEYID1'], result['ITEMKEYID2']))
+
+def get_level_samples(sampling_plan: str, sampling_plan_id: int, level_id: str):
+    query = f"""
+    SELECT
+        sp.SOURCELABEL, 
+        sp.TEMPLATEKEYID1, 
+        sp.LEVELID, 
+        sp.PROCESSSTAGEID,
+        sp.COUNTRULE,
+        ps.LABEL
+    FROM 
+        S_SPDETAIL sp
+    INNER JOIN 
+        S_PROCESSSTAGE ps ON sp.PROCESSSTAGEID = ps.S_PROCESSSTAGEID 
+        AND sp.S_SAMPLINGPLANID = ps.S_SAMPLINGPLANID 
+        AND sp.S_SAMPLINGPLANVERSIONID = ps.S_SAMPLINGPLANVERSIONID
+    WHERE 
+        sp.S_SAMPLINGPLANID = '{sampling_plan}'
+        AND sp.S_SAMPLINGPLANVERSIONID = {sampling_plan_id}
+        AND sp.LEVELID = '{level_id}'
+        AND sp.COUNTRULE != '0'
+    """
+    result = help.sql_query_utility(query)
+    
+    if result.empty:
+        return []
+    
+    return [
+        {
+            'source_label': row['SOURCELABEL'],
+            'template': row['TEMPLATEKEYID1'],
+            'level': row['LEVELID'],
+            'process_stage': row['LABEL'], 
+            'quantity': int(row['COUNTRULE']) if str(row['COUNTRULE']).isdigit() else 1,
+        }
+        for _, row in result.iterrows()
+    ]
+
+def get_qcmethods_for_sampling_plan(sampling_plan: str, sampling_plan_version: int) -> dict[str, tuple[str, str]]:
+    result = help.sql_query_utility(f"""
+    SELECT si.ITEMKEYID1 AS WORKITEMID, qw.S_QCMETHODID, qw.S_QCMETHODVERSIONID
+    FROM S_SPITEM si
+    INNER JOIN S_QCMETHOD_WORKITEM qw ON si.ITEMKEYID1 = qw.WORKITEMID
+    WHERE si.S_SAMPLINGPLANID = '{sampling_plan}'
+    AND si.S_SAMPLINGPLANVERSIONID = '{sampling_plan_version}'
+    AND si.ITEMSDCID = 'WorkItem'
+    """)
+    if result.empty:
+        return {}
+    return {
+        row['WORKITEMID']: (row['S_QCMETHODID'], row['S_QCMETHODVERSIONID'])
+        for _, row in result.iterrows()
+    }
+
+
+def get_worksheet_ids_for_qc_batches(qc_batch_ids: list[str]) -> dict[str, str]:
+    """Resolve worksheet IDs by QC batch IDs using a single WORKSHEETSDI query."""
+    unique_ids = [qid for qid in dict.fromkeys(qc_batch_ids) if qid]
+    if not unique_ids:
+        return {}
+
+    in_clause = ', '.join(f"'{str(qid).replace(chr(39), chr(39)*2)}'" for qid in unique_ids)
+    result = help.sql_query_utility(
+        f"""
+        SELECT WORKSHEETID, KEYID1
+        FROM WORKSHEETSDI
+        WHERE KEYID1 IN ({in_clause})
+        """
+    )
+    if result.empty:
+        return {}
+
+    worksheet_ids: dict[str, str] = {}
+    for _, row in result.iterrows():
+        row_qc_batch_id = row['KEYID1']
+        worksheet_id = row['WORKSHEETID']
+        if worksheet_id:
+            worksheet_ids.setdefault(row_qc_batch_id, worksheet_id)
+
+    return worksheet_ids

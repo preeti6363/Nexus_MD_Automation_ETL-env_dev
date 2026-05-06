@@ -1,0 +1,17 @@
+<div class="dialog-content">
+  <p class="error-message">{{data.message}}</p>
+  <div *ngIf="data.errors && data.errors.length > 0" class="error-list">
+    <div class="error-list-header">Validation Errors:</div>
+    <ul>
+      <li *ngFor="let error of data.errors">{{error}}</li>
+    </ul>
+  </div>
+  <div class="dialog-actions">
+    <p-button
+      label="OK"
+      (onClick)="onClose()"
+      severity="danger"
+    ></p-button>
+  </div>
+</div>
+

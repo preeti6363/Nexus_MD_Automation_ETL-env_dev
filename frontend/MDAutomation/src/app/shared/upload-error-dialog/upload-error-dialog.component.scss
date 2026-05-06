@@ -1,0 +1,27 @@
+.upload-error-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.25rem;
+}
+
+.upload-error-icon {
+  color: #d32f2f;
+  font-size: 1.5rem;
+  padding-bottom: 1px;
+}
+
+.upload-error-title {
+  color: #d32f2f;
+  font-weight: 600;
+}
+
+.upload-error-message {
+  margin: 0;
+}
+
+.upload-error-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+

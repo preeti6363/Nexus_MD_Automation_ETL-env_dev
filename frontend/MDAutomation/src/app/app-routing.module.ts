@@ -1,6 +1,5 @@
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
-import { from } from 'rxjs';
 import { ProductSelectComponent } from './product-select/product-select.component';
 import { ProductComponent } from './product/product.component';
 import { WelcomeDetailComponent } from './welcome-detail/welcome-detail.component';
@@ -25,6 +24,7 @@ import {MaterialTemplateSingleComponent} from './material-template-single/materi
 import {FPCPreviousRunsComponent} from './previous-runs/fpc/previous-runs.component';
 import {MaterialPreviousRunsComponent} from './previous-runs/material/previous-runs.component';
 import {EnoviaPreviousRunsComponent} from './previous-runs/enovia/previous-runs.component';
+import { DATASET_ROUTES } from './dataset/dataset.routes';
 
 const routes: Routes = [
   {path: 'home/enovia/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review/sme-review/model-assign/data-load', component: DataLoadComponent},
@@ -52,6 +52,7 @@ const routes: Routes = [
   {path: 'home/material/material-template-single', component: MaterialTemplateSingleComponent},
   {path: 'home/material/material-template-single/new-template', component: MaterialTemplateSingleComponent},
   {path: 'home/material/material-template-single/completed-templates', component: MaterialTemplateSingleComponent},
+  { path: 'home/dataset', children: DATASET_ROUTES },
   {path: 'home/help-desk', component: HelpDeskComponent},
   {path: 'home', component: HomeComponent},
   {path: '**', component: LoginPageComponent}
