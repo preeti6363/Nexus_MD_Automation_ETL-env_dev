@@ -212,7 +212,7 @@ def _create_and_edit_qc_batch(keyid: str, qcmethodid: str, qcmethodversionid: st
         "qcmethodversionid": qcmethodversionid,
         "sitedepartmentid": security_department,
     })
-    qcbatchid = resp.get("output", {}).get("qcbatchid")
+    qcbatchid = resp.get("output", {}).get("qcbatchid") if resp else None
     if qcbatchid:
         post_action("EditSDI", {
             "sdcid": "QCBatch",
