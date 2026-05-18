@@ -128,7 +128,7 @@ class SamplingPlan_Transformation:
             "JoinKey", "PART_TYPE", "PART_DESC", "source_label_s_field", "GeneratedTMID", "SuggestedParameter",
             "WORKITEMID", "PARAMID", "MASTER_VERSION", "MASTER_GCAS", "temp_key", "T_PRIMARYKEY", "U_PROCEDURENUMBER",
             "WORKITEMDESC", "WORKITEMVERSIONID", "PARAMLISTID", "VARIANTID", "PARAMLISTVERSIONID", "PARAMTYPE", "DATATYPES",
-            "ENTRYREFTYPEID", "DISPLAYFORMAT", "TRANSFORMRULE", "match_bool", "JoinIndex", "TestMethodID"
+            "ENTRYREFTYPEID", "DISPLAYFORMAT", "TRANSFORMRULE", "match_bool", "JoinIndex", "TestMethodID", "isValid"
         ]
 
         # Optionally add 'nexus_parameter_list_id' if it exists
@@ -137,9 +137,9 @@ class SamplingPlan_Transformation:
         if 'enovia_tm_specifics' not in new_arr.columns:
             new_arr['enovia_tm_specifics'] = ''
 
-        # Build the full lists
-        index_cols_with_joinkey = index_cols_with_joinkey_extra + index_cols_common
-        index_cols_without_joinkey = index_cols_common.copy()
+        # Build the full lists, filtering to only columns that exist in new_arr
+        index_cols_with_joinkey = [col for col in index_cols_with_joinkey_extra + index_cols_common if col in new_arr.columns]
+        index_cols_without_joinkey = [col for col in index_cols_common if col in new_arr.columns]
 
         if 'JoinKey' in new_arr:
             new_arr = new_arr.set_index(index_cols_with_joinkey).apply(lambda x: x.str.split(',').explode()).reset_index()
