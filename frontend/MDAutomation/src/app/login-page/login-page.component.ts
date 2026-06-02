@@ -148,7 +148,7 @@ export class LoginPageComponent implements OnInit {
           this.productservice.setProductFrame(this.loginForm);
           console.log("url top test")
           this.AuditTrailService.storeOnLocalStorage("userid", this.loginForm['user']);
-            if(environment.skipSSO){
+            if(environment.skipSSO || this.loginForm['skip_sso'] === true){
               console.log("skipping SSO")
               this.document.location.href = '/home';
               this.AuditTrailService.storeOnLocalStorage('samltoken','123');

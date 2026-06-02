@@ -9,6 +9,7 @@ from urllib.parse import urlencode
 import urllib.parse
 from lxml import etree
 from urllib.parse import unquote
+from MDAuto_UI.settings.config import Config
 
 pd.options.mode.chained_assignment = None
 from django.http import JsonResponse
@@ -32,6 +33,16 @@ from nexus.connectors.nexus_db import get_batch_types
 
 key = MD_Load_Key.MD_Load_Key.get_instance()
 help = helper_functions.helper_functions()
+
+
+def get_robot_users():
+    """
+    Configure ROBOT_USERS as a comma-separated list in .env (local) 
+    Example: ROBOT_USERS=mfgtester600.im,mfgtester601.im,mfgtester602.im
+    """
+    raw = Config.get_credential('ROBOT_USERS') or ''
+    return [u.strip().lower() for u in raw.split(',') if u.strip()]
+
 logger = logging.getLogger()
 site_info = Site_Info.Site_Info()
 api_ld = API_Load.API_Load(help, site_info, key, logger)
@@ -103,10 +114,26 @@ class MDAutoPostViewSet(viewsets.ModelViewSet):
 def loginapi(request):
     try:
         result = json.loads(request.body)
-        username = ev.check_login(result['username'])
+        submitted_username = result['username']
+
+        # Robot users bypass SSO — validate against the DB but skip PingID redirect
+        robot_users = get_robot_users()
+        if submitted_username.lower() in robot_users:
+            username = ev.check_login(submitted_username)
+            if username != 'Invalid':
+                context = {'user': username, 'skip_sso': True}
+                return JsonResponse(context)
+            else:
+                response_data = {'error': 'Invalid user'}
+                response = HttpResponse(json.dumps(response_data), content_type="application/json")
+                response.status_code = 400
+                return response
+
+        # Normal SSO flow
+        username = ev.check_login(submitted_username)
         if (username != 'Invalid'):
-            if (username.lower() == result['username'].lower()):
-                context = {'user': username}
+            if (username.lower() == submitted_username.lower()):
+                context = {'user': username, 'skip_sso': False}
                 return JsonResponse(context)
     except Exception as e:
         print(traceback.format_exc())
