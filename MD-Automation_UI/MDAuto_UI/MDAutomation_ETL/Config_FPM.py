@@ -51,7 +51,7 @@ class Config_FPM():
     # Helper method to encrypt passwords
     def encrypt_new_pw(self):
         # This is the environmental varable.  You can name it what you want, but for this example it is 'PythonEncryptionKey'
-        key = os.environ.get('PyEncryptionKey') or self.key.get_credential('PyEncryptionKey')
+        key = os.environ.get('PythonEncryptionKey') or self.key.get_credential('PythonEncryptionKey')
         pw = getpass.getpass(prompt='\nPlease Enter Your Password: ')
         epw = pw.encode()
         f = Fernet(key.encode())
@@ -72,7 +72,7 @@ class Config_FPM():
 
     # Required method which will return a non-encrypted password.  This method leverages a encryption key stored as an environmenal variable, which is used to decrypt the password.
     def pw(self):
-        key = os.environ.get('PyEncryptionKey') or self.key.get_credential('PyEncryptionKey')
+        key = os.environ.get('PythonEncryptionKey') or self.key.get_credential('PythonEncryptionKey')
         epw = self.key.get_keyvault_secret('FPM-AUTH-KEY')
         pw = self.decrypt(epw, key)
         return pw

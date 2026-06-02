@@ -182,45 +182,48 @@ class TriggerCopymaterial(APIView):
         return Response(serializer.data, status=200)
 
     def post(self, request, *args, **kwargs):
-        queryset = CopyMaterialItem.objects.none()
-        obj_id = request.query_params.get('id')
-        filename = request.query_params.get('filename')
+        try:
+            queryset = CopyMaterialItem.objects.none()
+            obj_id = request.query_params.get('id')
+            filename = request.query_params.get('filename')
 
-        if obj_id is not None:
-            queryset = CopyMaterialItem.objects.filter(id=obj_id)
-        elif filename is not None:
-            queryset = CopyMaterialItem.objects.filter(filename=filename)
-        else:
-            return Response({"detail": "No valid identifier provided."}, status=400)
+            if obj_id is not None:
+                queryset = CopyMaterialItem.objects.filter(id=obj_id)
+            elif filename is not None:
+                queryset = CopyMaterialItem.objects.filter(filename=filename)
+            else:
+                return Response({"detail": "No valid identifier provided."}, status=400)
 
-        if not queryset.exists():
-            return Response({"detail": "No results for given parameters"}, status=404)
+            if not queryset.exists():
+                return Response({"detail": "No results for given parameters"}, status=404)
 
-        # Set all items as 'Queued'
-        for item in queryset:
-            item.status = 'Queued'
-            item.details = ''
-            item.save()
+            # Set all items as 'Queued'
+            for item in queryset:
+                item.status = 'Queued'
+                item.details = ''
+                item.save()
 
-        # build fpm for querying
-        mdma_config = MdmaConfig.get_instance()
-        cf = Config_FPM()
-        my_fpm = FPM(cf.env(), cf.un(), cf.pw())
-        fpm_token = my_fpm.login(cf.un(), cf.pw())
-        print("fpm_token")
-        print(fpm_token)
+            # build fpm for querying
+            mdma_config = MdmaConfig.get_instance()
+            cf = Config_FPM()
+            my_fpm = FPM(cf.env(), cf.un(), cf.pw())
+            fpm_token = my_fpm.login(cf.un(), cf.pw())
+            print("fpm_token")
+            print(fpm_token)
 
-        # build labvantage class before triggering
-        LV = Services(mdma_config)
-        E = Enovia(mdma_config, fpm_token)
-        if LV.rest_policy_connectivity_rest_test().ok:
-            thread = threading.Thread(target=process_items, args=(queryset, LV, E))
-            thread.start()
-        else:
-            return Response({'message': "Could not connect to Labvantage Serivce."}, status=500)
+            # build labvantage class before triggering
+            LV = Services(mdma_config)
+            E = Enovia(mdma_config, fpm_token)
+            if LV.rest_policy_connectivity_rest_test().ok:
+                thread = threading.Thread(target=process_items, args=(queryset, LV, E))
+                thread.start()
+            else:
+                return Response({'message': "Could not connect to Labvantage Serivce."}, status=500)
 
-        target = filename or obj_id
-        return Response({'message': f"{target} triggered. All items set as Queued"}, status=200)
+            target = filename or obj_id
+            return Response({'message': f"{target} triggered. All items set as Queued"}, status=200)
+        except Exception as e:
+            return Response({'message': str(e)}, status=500)
 
 
 
