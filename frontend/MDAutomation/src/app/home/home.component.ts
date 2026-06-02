@@ -46,6 +46,15 @@ export class HomeComponent implements OnInit {
       return;
     }
 
+    // Robot users have samltoken set during login (no SAML flow), skip the API fetch
+    if(this.storage.get('samltoken') && !this.route.snapshot.queryParamMap.get('shortname')){
+      this.productservice.username = this.username;
+      this.productservice.token = this.productservice.username;
+      this.AuditTrailService.storeOnLocalStorage('username', this.username);
+      this.loading = false;
+      return;
+    }
+
     if(!this.productservice.username){
       //get saml token from backend api
       this.productservice.getsamlresponseapi(this.body)
