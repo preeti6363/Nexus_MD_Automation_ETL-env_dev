@@ -96,7 +96,10 @@ Replace <token> with a labvantage token.
 
 Following containers are required:
 
- - `certs` to hold certificates
+ - `certs` — holds X.509 certificates used for signature validation
+   - **PingID signing certificate** must be uploaded here as a PEM file.
+     The default blob name is `ping-signing.pem`; override with the
+     `PING_CERT_BLOB` environment variable / `.env` key.
  - `cmtinput`
  - `input`
  - `loadtemplates`

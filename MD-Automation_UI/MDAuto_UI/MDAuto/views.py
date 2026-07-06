@@ -30,6 +30,7 @@ from .utils import store_data, store_data_append
 from django_pandas.io import read_frame
 from datetime import datetime
 from nexus.connectors.nexus_db import get_batch_types
+from MDAuto.saml_validator import get_ping_certificate, validate_saml_response, InvalidSignature
 
 key = MD_Load_Key.MD_Load_Key.get_instance()
 help = helper_functions.helper_functions()
@@ -177,7 +178,22 @@ def homepage(request):
     data = unquote(data)
     data = data.replace("SAMLResponse=", "")
 
-    saml_data = base64.b64decode(data).decode(('UTF-8'))
+    saml_data = base64.b64decode(data).decode('UTF-8')
+
+    # Validate the SAML response signature against the PingID certificate
+    # hosted in the Azure Blob Storage 'certs' container.
+    # Set PING_CERT_BLOB in the environment / .env to override the blob name.
+    try:
+        cert_blob = Config.get_credential('PING_CERT_BLOB') or 'ping-signing.pem'
+        cert_pem = get_ping_certificate(key.sa_account, key.sa_account_key, cert_blob)
+        validate_saml_response(saml_data, cert_pem)
+    except InvalidSignature as exc:
+        logger.error('SAML signature validation failed: %s', exc)
+        return HttpResponse('Unauthorized: invalid SAML signature', status=403)
+    except Exception as exc:
+        logger.error('SAML certificate fetch or validation error: %s', exc)
+        return HttpResponse('Service unavailable: unable to validate SAML response', status=503)
+
     saml_xml = f'''{saml_data}'''
     root = etree.fromstring(saml_xml)
     attributes = {}
