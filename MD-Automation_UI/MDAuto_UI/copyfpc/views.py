@@ -46,6 +46,8 @@ class CopyfpcItemListView(APIView):
         serializer.save()
         return Response(serializer.data, status=201)
     queryset = CopyFpcItem.objects.all()
+
+class CopyfpcItemView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = CopyFpcItemSerializer
     lookup_field = 'pk'
     permission_classes = [permissions.AllowAny]
