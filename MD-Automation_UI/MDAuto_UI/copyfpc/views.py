@@ -40,14 +40,15 @@ class CopyfpcItemListView(APIView):
         user_departments = get_user_departments(created_by or '')
         if not user_departments or department not in user_departments:
             return Response(
-                {"error": f"User does not have access to department '{department}'"},
+                {"department": f"User does not have access to department '{department}'"},
                 status=403
             )
         serializer.save()
         return Response(serializer.data, status=201)
-    queryset = CopyFpcItem.objects.all()
+    
 
 class CopyfpcItemView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = CopyFpcItem.objects.all()
     serializer_class = CopyFpcItemSerializer
     lookup_field = 'pk'
     permission_classes = [permissions.AllowAny]

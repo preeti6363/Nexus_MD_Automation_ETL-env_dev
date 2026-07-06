@@ -43,12 +43,13 @@ class CopyMaterialItemListView(APIView):
         user_departments = get_user_departments(created_by or '')
         source_site = serializer.validated_data.get('source_site', '')
         target_site = serializer.validated_data.get('target_site', '')
-        denied = [s for s in [source_site, target_site] if s not in user_departments]
-        if not user_departments or denied:
-            return Response(
-                {"error": f"User does not have access to site(s): {', '.join(denied)}"},
-                status=403
-            )
+        permission_errors = {}
+        if not user_departments or source_site not in user_departments:
+            permission_errors['source_site'] = f"User does not have access to site '{source_site}'"
+        if not user_departments or target_site not in user_departments:
+            permission_errors['target_site'] = f"User does not have access to site '{target_site}'"
+        if permission_errors:
+            return Response(permission_errors, status=403)
         serializer.save()
         return Response(serializer.data, status=201)
 
