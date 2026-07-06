@@ -1,13 +1,14 @@
 import { CreateDatasetDto, SampleDto } from './dataset.dto';
 import { DatasetRawModel } from './dataset-form.model';
 
-export function toCreateDatasetDto(value: DatasetRawModel): CreateDatasetDto {
+export function toCreateDatasetDto(value: DatasetRawModel, userId: string): CreateDatasetDto {
   const productId = Number(value.batch.product);
   if (!Number.isFinite(productId)) {
     throw new Error('Invalid product id');
   }
 
   return {
+    user_id: userId,
     title: value.batch.title,
     product: productId,
     product_type: value.batch.productType,

@@ -22,6 +22,7 @@ export interface MultipleOptionsResponse {
 }
 
 export interface CreateDatasetDto {
+  user_id: string;
   title: string;
   product: number;
   product_type: string;

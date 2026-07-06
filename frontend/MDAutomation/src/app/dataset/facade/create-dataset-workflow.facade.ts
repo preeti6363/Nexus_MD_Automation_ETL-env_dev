@@ -14,6 +14,7 @@ import { toCreateDatasetDto } from '../models/dataset.mapper';
 import { resetDependentSamplesControls } from '../utils/create-dataset-form.utils';
 import { DatasetSitesFacade } from './dataset-sites.facade';
 import { DatasetOptionsFacade } from './dataset-options.facade';
+import { ProductService } from '../../services/product.service';
 
 @Injectable()
 export class CreateDatasetWorkflowFacade {
@@ -36,7 +37,8 @@ export class CreateDatasetWorkflowFacade {
     private readonly datasetSitesFacade: DatasetSitesFacade,
     private readonly toastService: ToastService,
     private readonly errorService: BackendValidationErrorService,
-    private readonly optionsFacade: DatasetOptionsFacade
+    private readonly optionsFacade: DatasetOptionsFacade,
+    private readonly productService: ProductService
   ) {}
 
   init(datasetForm: FormGroup<DatasetFormModel>, destroy$: Observable<void>): void {
@@ -52,7 +54,7 @@ export class CreateDatasetWorkflowFacade {
 
   saveDataset(datasetForm: FormGroup<DatasetFormModel>): void {
     this.savingSubject.next(true);
-    defer(() => this.datasetApiService.saveDataset(toCreateDatasetDto(datasetForm.getRawValue())))
+    defer(() => this.datasetApiService.saveDataset(toCreateDatasetDto(datasetForm.getRawValue(), this.productService.username)))
       .pipe(finalize(() => this.savingSubject.next(false)))
       .subscribe({
         next: () => {

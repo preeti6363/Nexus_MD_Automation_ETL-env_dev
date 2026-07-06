@@ -29,7 +29,7 @@ from .models import (ADataload, MDAutoPost, TrnUnits, ACounter)
 from .utils import store_data, store_data_append
 from django_pandas.io import read_frame
 from datetime import datetime
-from nexus.connectors.nexus_db import get_batch_types
+from nexus.connectors.nexus_db import get_batch_types, get_user_departments
 from MDAuto.saml_validator import get_ping_certificate, validate_saml_response, InvalidSignature
 
 key = MD_Load_Key.MD_Load_Key.get_instance()
@@ -280,6 +280,13 @@ def productapi(request):
             return JsonResponse({'crError': 'Please enter Valid Change request ID'})
         elif (CRNew != None) & (CRExist != None):
             return JsonResponse({'crError_1': 'Please choose one Change request ID for Validation'})
+        # Verify user has access to the resolved department in Nexus
+        user_departments = get_user_departments(username)
+        if not user_departments or DepartmentID not in user_departments:
+            return JsonResponse(
+                {'permissionError': f"User does not have access to department '{DepartmentID}'"},
+                status=403
+            )
         # PULL SOURCE DATA FROM FPM through API call
         new_arr, units_dict, df_componentEquivalents = ev.data_pull_multiple_fp(gcas_list, site_code_list, help,
                                                                                 site_info, key)

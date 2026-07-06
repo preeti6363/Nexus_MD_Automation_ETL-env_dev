@@ -13,10 +13,15 @@ export function toUploadDatasetFormData(model: UploadDatasetModel): FormData {
     throw new Error('File is required');
   }
 
+  if (!model.userId?.trim()) {
+    throw new Error('User ID is required');
+  }
+
   const formData = new FormData();
   formData.append('title', model.title.trim());
   formData.append('site', model.site.trim());
   formData.append('file', model.file);
+  formData.append('user_id', model.userId.trim());
 
   return formData;
 }

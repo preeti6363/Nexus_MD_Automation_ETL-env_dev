@@ -18,6 +18,7 @@ from mda_workflows.services.enovia import Enovia
 
 from MDAutomation_ETL.Config_FPM import Config_FPM
 from MDAutomation_ETL.fpm import FPM
+from nexus.connectors.nexus_db import get_user_departments
 
 
 class CopyMaterialItemListView(APIView):
@@ -81,6 +82,22 @@ class FileUploadView(generics.CreateAPIView):
                              "hint": f"Validator error. Make sure you used the official template."},
                             status=400)
         dict_data = validator.parse_df_to_dict() 
+
+
+        # Verify user has access to all source and target sites referenced in the file
+        user_departments = get_user_departments(user_id)
+        if 'source_site' in validator.df.columns and 'target_site' in validator.df.columns:
+            required_sites = set(
+                validator.df['source_site'].dropna().tolist() +
+                validator.df['target_site'].dropna().tolist()
+            )
+            denied = [s for s in required_sites if s not in user_departments]
+            if not user_departments or denied:
+                denied_str = ', '.join(sorted(denied)) if denied else 'none'
+                return Response(
+                    {"error": f"User does not have access to site(s): {denied_str}"},
+                    status=403
+                )
 
 
         try:

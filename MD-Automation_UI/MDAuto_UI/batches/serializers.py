@@ -109,6 +109,7 @@ class BatchCreateSerializer(serializers.ModelSerializer):
 
 class BatchUploadSerializer(serializers.Serializer):
     site = serializers.CharField(max_length=50)
+    user_id = serializers.CharField(max_length=100)
     file = serializers.FileField()
     title = serializers.CharField(max_length=255, required=False, allow_blank=True)
 

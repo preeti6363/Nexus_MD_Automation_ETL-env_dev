@@ -17,6 +17,7 @@ import { UploadDatasetWorkflowFacade } from '../../../facade/upload-dataset-work
 import { UploadDatasetResponseDto } from '../../../models/dataset.dto';
 import { UploadDatasetFormModel } from '../../../models/dataset-upload-form.model';
 import { buildUploadDatasetForm } from '../../../utils/upload-dataset-form.utils';
+import { ProductService } from '../../../../services/product.service';
 
 @Component({
   selector: 'app-upload-dataset',
@@ -59,7 +60,8 @@ export class UploadDatasetComponent implements OnInit, OnDestroy {
   constructor(
     private readonly fb: FormBuilder,
     private readonly workflowFacade: UploadDatasetWorkflowFacade,
-    private readonly router: Router
+    private readonly router: Router,
+    private readonly productService: ProductService
   ) {}
 
   ngOnInit(): void {
@@ -110,7 +112,8 @@ export class UploadDatasetComponent implements OnInit, OnDestroy {
     this.workflowFacade.submitUpload({
       title: value.title,
       site: value.site,
-      file: value.file
+      file: value.file,
+      userId: this.productService.username
     }, this.uploadForm);
   }
 

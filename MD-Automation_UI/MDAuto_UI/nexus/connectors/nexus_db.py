@@ -1,5 +1,22 @@
 from MDAutomation_ETL import helper_functions
-help = helper_functions.helper_functions() 
+help = helper_functions.helper_functions()
+
+
+def get_user_departments(logon_name: str) -> list[str]:
+    """Return the list of department IDs the user is assigned to in Nexus."""
+    result = help.sql_query_utility(
+        f"""
+        SELECT d.DEPARTMENTID
+        FROM DEPARTMENTSYSUSER d
+        INNER JOIN SYSUSER s ON d.SYSUSERID = s.SYSUSERID
+        WHERE s.LOGONNAME = '{logon_name}'
+        """
+    )
+    if result.empty:
+        return []
+    return result['DEPARTMENTID'].tolist()
+
+
 
 def get_product_variants_from_product(product_id: str) -> list[str]:
     query = f"""

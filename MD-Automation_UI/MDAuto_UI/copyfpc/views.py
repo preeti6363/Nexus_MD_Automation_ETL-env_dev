@@ -14,6 +14,7 @@ from .models import CopyFpcItem
 from mda_workflows.services.config import MdmaConfig
 from mda_workflows.services.labvantage import Services
 from mda_workflows.business_logic_usecase01 import UseCase01NewFppReplacesOldFpp
+from nexus.connectors.nexus_db import get_user_departments
 
 
 class CopyfpcItemListView(APIView):
@@ -68,6 +69,14 @@ class FileUploadView(generics.CreateAPIView):
             filename = f"copyfpc_{user_id}_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}"
         if CopyFpcItem.objects.filter(filename=filename).exists():
             return Response({"error": f"File {filename} already exists. Choose different name or leave blank"}, status=400)
+
+        # Verify user has access to the requested department in Nexus
+        user_departments = get_user_departments(user_id)
+        if not user_departments or department not in user_departments:
+            return Response(
+                {"error": f"User does not have access to department '{department}'"},
+                status=403
+            )
 
         # Instantiate and use the custom validator
         try:
