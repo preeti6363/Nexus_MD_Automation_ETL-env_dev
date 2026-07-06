@@ -35,11 +35,16 @@ class CopyfpcItemListView(APIView):
     def post(self, request, *args, **kwargs):
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
+        department = serializer.validated_data.get('department', '')
+        created_by = serializer.validated_data.get('created_by', '')
+        user_departments = get_user_departments(created_by or '')
+        if not user_departments or department not in user_departments:
+            return Response(
+                {"error": f"User does not have access to department '{department}'"},
+                status=403
+            )
         serializer.save()
         return Response(serializer.data, status=201)
-
-
-class CopyfpcItemView(generics.RetrieveUpdateDestroyAPIView):
     queryset = CopyFpcItem.objects.all()
     serializer_class = CopyFpcItemSerializer
     lookup_field = 'pk'
@@ -139,6 +144,15 @@ def process_items(queryset, labvantage):
         print(item.id)
         item.status = 'Running'
         item.save()
+
+        # Verify user still has access to the department before running
+        user_departments = get_user_departments(item.created_by or '')
+        if not user_departments or item.department not in user_departments:
+            item.status = 'Failed'
+            item.details = f"Permission denied: user does not have access to department '{item.department}'"
+            item.save()
+            continue
+
         workflow = UseCase01NewFppReplacesOldFpp(
             new_fpp_gcas=item.new_fpp_gcas,
             new_fpp_revision=item.new_fpp_revision,

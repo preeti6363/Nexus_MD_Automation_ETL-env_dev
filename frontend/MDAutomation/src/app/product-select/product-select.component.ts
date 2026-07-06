@@ -273,6 +273,12 @@ export class ProductSelectComponent implements OnInit {
             this.ProductDetails.enable();
             this.router.navigate(['/home/enovia/prod-select']);
           }
+          else if(this.products['permissionError']){
+            this.errorDefault = this.products['permissionError'];
+            this.loading = false;
+            this.ProductDetails.enable();
+            this.router.navigate(['/home/enovia/prod-select']);
+          }
           else {
             this.loading = false;
             this.productservice.setProductFrame(this.products);

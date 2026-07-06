@@ -39,6 +39,16 @@ class CopyMaterialItemListView(APIView):
     def post(self, request, *args, **kwargs):
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
+        created_by = serializer.validated_data.get('created_by', '')
+        user_departments = get_user_departments(created_by or '')
+        source_site = serializer.validated_data.get('source_site', '')
+        target_site = serializer.validated_data.get('target_site', '')
+        denied = [s for s in [source_site, target_site] if s not in user_departments]
+        if not user_departments or denied:
+            return Response(
+                {"error": f"User does not have access to site(s): {', '.join(denied)}"},
+                status=403
+            )
         serializer.save()
         return Response(serializer.data, status=201)
 
@@ -147,6 +157,16 @@ def process_items(queryset, labvantage, enovia):
         print(item.id)
         item.status = 'Running'
         item.save()
+
+        # Verify user still has access to source and target sites before running
+        user_departments = get_user_departments(item.created_by or '')
+        denied = [s for s in [item.source_site, item.target_site] if s not in user_departments]
+        if not user_departments or denied:
+            item.status = 'Failed'
+            item.details = f"Permission denied: user does not have access to site(s): {', '.join(denied)}"
+            item.save()
+            continue
+
         try:
             workflow = UseCase02LocalizeMaterial(
                 productid=item.product_id,
