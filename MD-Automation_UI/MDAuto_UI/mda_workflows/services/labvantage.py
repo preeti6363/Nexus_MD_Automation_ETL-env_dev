@@ -566,6 +566,7 @@ class Services:
                     "u_autoreleaseflag": row['u_autoreleaseflag'] or '',
                     "u_distributionregion": row['u_distributionregion'] or '',
                     "u_typeofwork": row.get('u_typeofwork') ,
+                    "u_provisionalflag": "Y",
                     "checkinsdiflag": checkinsdiflag,         
                 }
             print(body)
@@ -594,6 +595,7 @@ class Services:
             "supplieraddressid": supplieraddressid,
             "u_autoreleaseflag": u_autoreleaseflag or '',       
             "u_typeofwork": u_typeofwork,
+            "u_provisionalflag": "Y",
             "checkinsdiflag": checkinsdiflag,         
         }
 
@@ -632,6 +634,7 @@ class Services:
                 "checkinsdiflag": 'Y',
                 "productid": new_productid, # NEW PV DESC
                 "productversionid": new_productversionid, # NEW PV DESC
+                "u_provisionalflag": "Y",
             }
 
         print(body)
