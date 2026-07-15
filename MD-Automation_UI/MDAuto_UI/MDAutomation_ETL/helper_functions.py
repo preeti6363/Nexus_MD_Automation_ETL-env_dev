@@ -1461,7 +1461,9 @@ class helper_functions: # TODO: Split it into classes
         nested_val_addsdi = self.create_nested_lst(list_val, num)
         nested_dict_addsdi = []
         for i in range(len(nested_val_addsdi)):
-            nested_dict_addsdi.append(dict(zip(key_prodvariant_addsdi, nested_val_addsdi[i])))
+            d = dict(zip(key_prodvariant_addsdi, nested_val_addsdi[i]))
+            d["u_provisionalflag"] = "Y"
+            nested_dict_addsdi.append(d)
 
         return nested_dict_addsdi
 
