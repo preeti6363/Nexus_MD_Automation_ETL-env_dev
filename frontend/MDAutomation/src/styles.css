@@ -19,6 +19,10 @@ mat-sidenav-container, mat-sidenav-content, .my-drawer-content, app-root {
   height: 100%;
 }
 
+.cdk-drag-animating {
+  transition: transform 150ms ease;
+}
+
 tooltip{
   max-width: 256px !important;
 }
@@ -42,6 +46,33 @@ tooltip{
 
 .checkbox-disabled {
   cursor: not-allowed;
+}
+
+.enovia-nav-button {
+  align-items: center;
+  border: none;
+  border-radius: 6px;
+  box-sizing: border-box;
+  color: white;
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 1rem;
+  font-weight: 600;
+  height: 100%;
+  justify-content: center;
+  margin: 0 1px;
+  padding: 0;
+  text-align: center;
+  text-decoration: none;
+  width: 100px;
+}
+
+.enovia-nav-button-back {
+  background-color: #ff0000;
+}
+
+.enovia-nav-button-next {
+  background-color: #4CAF50;
 }
 
 .p-tooltip {

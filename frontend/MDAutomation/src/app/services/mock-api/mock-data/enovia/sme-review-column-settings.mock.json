@@ -1,0 +1,56 @@
+{
+  "table_id": "enovia.sme-review",
+  "version": 1,
+  "updated_at": "2026-07-07T07:00:00.000Z",
+  "columns": [
+    {
+      "column_name": "JoinKey",
+      "column_label": "Part GCAS",
+      "hidden": false,
+      "order_num": 0
+    },
+    {
+      "column_name": "PART_TYPE",
+      "column_label": "Part Type",
+      "hidden": false,
+      "order_num": 1
+    },
+    {
+      "column_name": "source_label_s_field",
+      "column_label": "Source Label(s)",
+      "hidden": false,
+      "order_num": 2
+    },
+    {
+      "column_name": "TestMethodID",
+      "column_label": "Test Method ID",
+      "hidden": false,
+      "order_num": 3
+    },
+    {
+      "column_name": "TestMethodDesc",
+      "column_label": "Test Method Desc",
+      "hidden": false,
+      "order_num": 4
+    },
+    {
+      "column_name": "Parameter_Consumable_Instrument",
+      "column_label": "Parameter ID",
+      "hidden": false,
+      "order_num": 5
+    },
+    {
+      "column_name": "RefKey",
+      "column_label": "Procedure Number",
+      "hidden": false,
+      "order_num": 6
+    },
+    {
+      "column_name": "Refsys",
+      "column_label": "Procedure Source",
+      "hidden": false,
+      "order_num": 7
+    }
+  ]
+}
+

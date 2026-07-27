@@ -1,0 +1,91 @@
+{
+  "table_id": "enovia.master-frame",
+  "version": 1,
+  "updated_at": "2026-06-25T00:00:00.000Z",
+  "columns": [
+    {
+      "column_name": "MASTER_VERSION",
+      "column_label": "ENOV Master Rev",
+      "hidden": false,
+      "order_num": 0
+    },
+    {
+      "column_name": "S_NO",
+      "column_label": "ENOV Spec No",
+      "hidden": false,
+      "order_num": 1
+    },
+    {
+      "column_name": "TestMethodID",
+      "column_label": "Generated Test ID",
+      "hidden": false,
+      "order_num": 2
+    },
+    {
+      "column_name": "S_CHARACTERISTIC",
+      "column_label": "ENOV Characteristic",
+      "hidden": false,
+      "order_num": 3
+    },
+    {
+      "column_name": "S_CHARACTERISTIC_SPECIFICS",
+      "column_label": "ENOV Char Spec",
+      "hidden": false,
+      "order_num": 4
+    },
+    {
+      "column_name": "S_APPLICATION",
+      "column_label": "ENOV Application",
+      "hidden": false,
+      "order_num": 5
+    },
+    {
+      "column_name": "S_TEST_METHOD_SPECIFICS",
+      "column_label": "ENOV TM Specifics",
+      "hidden": false,
+      "order_num": 6
+    },
+    {
+      "column_name": "S_TEST_GROUP",
+      "column_label": "ENOV Test Group",
+      "hidden": false,
+      "order_num": 7
+    },
+    {
+      "column_name": "PLANT_TESTING_LEVEL",
+      "column_label": "ENOV Plnt Tsting",
+      "hidden": false,
+      "order_num": 8
+    },
+    {
+      "column_name": "REPORT_TYPE",
+      "column_label": "ENOV Rep Type",
+      "hidden": false,
+      "order_num": 9
+    },
+    {
+      "column_name": "RELEASE_CRITERIA",
+      "column_label": "ENOV Rel Criteria",
+      "hidden": false,
+      "order_num": 10
+    },
+    {
+      "column_name": "ACTION_REQUIRED",
+      "column_label": "ENOV Action Req",
+      "hidden": false,
+      "order_num": 11
+    },
+    {
+      "column_name": "CRITICALITY_FACTOR",
+      "column_label": "ENOV Criticality Factor",
+      "hidden": false,
+      "order_num": 12
+    },
+    {
+      "column_name": "RefKey",
+      "column_label": "TM Ref Key",
+      "hidden": false,
+      "order_num": 13
+    }
+  ]
+}

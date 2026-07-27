@@ -1,0 +1,56 @@
+{
+  "table_id": "enovia.master-method-match",
+  "version": 1,
+  "updated_at": "2026-06-29T00:00:00.000Z",
+  "columns": [
+    {
+      "column_name": "MASTER_VERSION",
+      "column_label": "Master Rev",
+      "hidden": false,
+      "order_num": 0
+    },
+    {
+      "column_name": "source_label_s_field",
+      "column_label": "Source Label(s)",
+      "hidden": false,
+      "order_num": 1
+    },
+    {
+      "column_name": "incoming_method_id",
+      "column_label": "ENOV Method ID",
+      "hidden": false,
+      "order_num": 2
+    },
+    {
+      "column_name": "incoming_reportable_parameter",
+      "column_label": "ENOV Reportable Parameter",
+      "hidden": false,
+      "order_num": 3
+    },
+    {
+      "column_name": "enovia_tm_specifics",
+      "column_label": "Enovia TM Specifies",
+      "hidden": false,
+      "order_num": 4
+    },
+    {
+      "column_name": "existing_method_id",
+      "column_label": "NEXUS Method ID",
+      "hidden": false,
+      "order_num": 5
+    },
+    {
+      "column_name": "existing_reportable_parameter",
+      "column_label": "NEXUS Reportable Parameter",
+      "hidden": false,
+      "order_num": 6
+    },
+    {
+      "column_name": "nexus_parameter_list_id",
+      "column_label": "Nexus Parameter List ID",
+      "hidden": false,
+      "order_num": 7
+    }
+  ]
+}
+

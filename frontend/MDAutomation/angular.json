@@ -73,6 +73,10 @@
                 {
                   "replace": "src/environments/environment.ts",
                   "with": "src/environments/environment.local.ts"
+                },
+                {
+                  "replace": "src/app/services/mock-api.routes.ts",
+                  "with": "src/app/services/mock-api.routes.local.ts"
                 }
               ]
             },
@@ -153,16 +157,17 @@
           }
         },
         "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
+          "builder": "@angular-eslint/builder:lint",
           "options": {
-            "tsConfig": [
-              "tsconfig.app.json",
-              "tsconfig.spec.json",
-              "e2e/tsconfig.json"
+            "lintFilePatterns": [
+              "src/app/column-manager/**/*.ts",
+              "src/app/column-manager/**/*.html",
+              "src/app/services/mock-api*.ts",
+              "src/app/services/mock-api/**/*.ts",
+              "src/app/home/home.component.html",
+              "src/app/home/home.component.spec.ts"
             ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "cache": true
           }
         },
         "e2e": {

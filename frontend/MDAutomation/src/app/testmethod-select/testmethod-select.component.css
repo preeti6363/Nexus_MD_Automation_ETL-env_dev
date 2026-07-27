@@ -10,33 +10,44 @@ table, th , td  {
   background-color: #ffffff;
 }
 
-.button {
-border: none;
-color: white;
-padding: 0;
-text-align: center;
-text-decoration: none;
-display: inline-block;
-font-size: 12px;
-margin: 2px 1px;
-cursor: pointer;
-width: 100px;
-height: 30px;
-}
-.button1 {background-color: #4CAF50;}
-.button2 {background-color: #ff0000;}
 
 .center-align{
   /*height: 14em;*/
   display: flex;
   align-items: center;
   justify-content: center;
+  margin-bottom: 15px;
 }
 
 .buttons-align{
   /* height: 8em; */
   text-align: center;
   position: relative;
+}
+
+.column-manager-toolbar {
+  align-items: center;
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  width: 100%;
+}
+
+.column-manager-toolbar__primary {
+  grid-column: 1;
+  justify-self: start;
+  min-width: 0;
+}
+
+.column-manager-toolbar__secondary {
+  gap: 10px;
+  align-items: stretch;
+  align-self: stretch;
+  box-sizing: border-box;
+  display: inline-flex;
+  grid-column: 2;
+  justify-self: center;
+  padding: 7px 0;
 }
 
 ::ng-deep .mat-expansion-panel-header-title{

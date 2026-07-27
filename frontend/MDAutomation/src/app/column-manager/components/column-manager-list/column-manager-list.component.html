@@ -1,0 +1,67 @@
+<section class="column-manager-list" [attr.aria-labelledby]="headingId">
+  <!--<div class="column-manager-list__header">
+    <div>
+      &lt;!&ndash;<h3 class="column-manager-list__title" [id]="headingId">{{ listTitle }}</h3>&ndash;&gt;
+      &lt;!&ndash;<p class="column-manager-list__subtitle">{{ columns.length }} column(s)</p>&ndash;&gt;
+    </div>
+  </div>-->
+
+  <div
+    cdkDropList
+    [id]="listId"
+    [cdkDropListData]="columns"
+    [cdkDropListDisabled]="disabled"
+    class="column-manager-list__dropzone"
+    [class.column-manager-list__dropzone--empty]="!columns.length"
+    [attr.aria-label]="listAriaLabel"
+    role="list"
+    (cdkDropListDropped)="onDrop($event)"
+  >
+    @if (columns.length) {
+      @for (column of columns; track column.name; let index = $index) {
+        <div
+          cdkDrag
+          cdkDragLockAxis="y"
+          [cdkDragData]="column"
+          [cdkDragDisabled]="isDragDisabled()"
+          class="column-manager-list__item"
+          [class.column-manager-list__item--hidden]="column.hidden"
+          role="listitem"
+        >
+          <div class="column-manager-list__item-main">
+            <button
+              type="button"
+              class="column-manager-list__drag-handle"
+              cdkDragHandle
+              [disabled]="isDragDisabled()"
+              [attr.aria-label]="'Drag ' + column.label + ' column'"
+            >
+              <i class="pi pi-bars" aria-hidden="true"></i>
+            </button>
+
+            <div class="column-manager-list__content">
+              <span class="column-manager-list__label">{{ column.label }}</span>
+            </div>
+          </div>
+
+          <div class="column-manager-list__actions">
+            <p-button
+              [icon]="getVisibilityToggleIcon(column)"
+              [text]="true"
+              [rounded]="true"
+              [severity]="getVisibilityToggleSeverity(column)"
+              [disabled]="isVisibilityToggleDisabled(column)"
+              [ariaLabel]="getVisibilityToggleAriaLabel(column)"
+              (onClick)="onToggleVisibility(index)"
+            ></p-button>
+          </div>
+        </div>
+      }
+    } @else {
+      <div class="column-manager-list__empty-state" aria-live="polite">
+        <i class="pi pi-inbox" aria-hidden="true"></i>
+        <span>{{ emptyStateLabel }}</span>
+      </div>
+    }
+  </div>
+</section>

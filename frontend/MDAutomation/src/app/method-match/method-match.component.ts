@@ -4,13 +4,34 @@ import { AgGridAngular } from 'ag-grid-angular';
 import { Router } from '@angular/router';
 import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 import { AuditTrailService } from '../services/audit-trail.service';
-import {CellValueChangedEvent, GridReadyEvent, IRowNode} from 'ag-grid-community';
+import {CellValueChangedEvent, ColDef, GridApi, GridReadyEvent} from 'ag-grid-community';
 import { mastermethodmatch, mastermethodmatchseletion } from '../model/body';
+import {
+  ColumnManagerApiService,
+  ColumnManagerColumn,
+  ColumnManagerSaveResult,
+  ManagedColumnDef,
+  applyColumnManagerConfigToGrid,
+  buildColumnManagerDefaults,
+  toAgGridColumnDefs,
+} from '../column-manager';
+import {
+  ENOVIA_GRID_PAGE_SIZE,
+  ENOVIA_GRID_PAGE_SIZE_OPTIONS,
+  ENOVIA_GRID_TOOLTIP_SHOW_DELAY,
+  ENOVIA_GRID_TOOLTIP_SHOW_MODE,
+  ENOVIA_WRAPPED_TEXT_COLUMN_TYPE,
+  createEnoviaColumnTypes,
+  createEnoviaDefaultColDef,
+} from '../shared/enovia-grid/enovia-grid.config';
 
 @Component({
   selector: 'app-method-match',
   templateUrl: './method-match.component.html',
-  styleUrls: ['./method-match.component.css']
+  styleUrls: [
+    '../shared/styles/enovia-table-page-layout.css',
+    './method-match.component.css',
+  ]
 })
 export class MethodMatchComponent implements OnInit {
   panelOpenState: boolean = false;
@@ -22,37 +43,53 @@ export class MethodMatchComponent implements OnInit {
   SelectedTM: any = [];
   errMsg: any = [];
   errorDefault: any = [];
-  isGridAPIReady: any = true;
   components: any;
   savedErrResp : any = [];
   modifiedResp : any = [];
-  constructor(private productservice: ProductService, private router: Router, @Inject(SESSION_STORAGE) private storage: StorageService, private AuditTrailService: AuditTrailService) { }
+  private gridApi: GridApi | null = null;
+
+  readonly columnManagerTableId = 'enovia.method-match';
+  readonly columnManagerTableLabel = 'Method table';
+  readonly paginationPageSize = ENOVIA_GRID_PAGE_SIZE;
+  readonly paginationPageSizeOptions = [...ENOVIA_GRID_PAGE_SIZE_OPTIONS];
+  readonly tooltipShowMode = ENOVIA_GRID_TOOLTIP_SHOW_MODE;
+  readonly tooltipShowDelay = ENOVIA_GRID_TOOLTIP_SHOW_DELAY;
+  readonly defaultColDef: ColDef = createEnoviaDefaultColDef();
+  readonly columnTypes = createEnoviaColumnTypes();
+
+  constructor(
+    private productservice: ProductService,
+    private router: Router,
+    @Inject(SESSION_STORAGE) private storage: StorageService,
+    private AuditTrailService: AuditTrailService,
+    private columnManagerApiService: ColumnManagerApiService,
+  ) { }
   rowOptions = {
     // set background colour on every row, this is probably bad, should be using CSS classes
     "row-fail": (params)=>{return !params.data.isValid;},
     "row-pass": (params)=>{return params.data.isValid;}
   }
-  columnDefs = [
-    { field: 'approve_match', sortable: true, filter: true, headerName: '', resizable: true, suppressSizeToFit: true, cellRenderer: this.checkseln.bind(this), checkboxSelection: true, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true, maxWidth: 50},
-    { field: 'source_label_s_field',sortable: true, filter: true,  headerName: 'Source Label(s)', resizable: true, suppressSizeToFit: true, editable: true, headerCheckboxSelection: false, headerCheckboxSelectionFilteredOnly: false, maxWidth: 180,
+  readonly baseColumnDefs: readonly ManagedColumnDef[] = [
+    { field: 'approve_match', sortable: true, filter: true, headerName: '', resizable: true, suppressSizeToFit: true, tooltipValueGetter: () => null, cellRenderer: this.checkseln.bind(this), checkboxSelection: true, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true, maxWidth: 50, columnManager: { system: true, systemOrder: 0 }},
+    { field: 'source_label_s_field',sortable: true, filter: true,  headerName: 'Source Label(s)', resizable: true, suppressSizeToFit: true, editable: true, tooltipValueGetter: this.defaultColDef.tooltipValueGetter, headerCheckboxSelection: false, headerCheckboxSelectionFilteredOnly: false, maxWidth: 180,
       cellRenderer: function(params:any) {
         return '<span><i class="material-symbols-outlined" style="font-size:16px;text-align: right">edit</i>' + params.value + '</span>'
       }},
     { field: 'part_gcas', sortable: true, filter: true, headerName: 'Part GCAS', suppressSizeToFit: true, resizable: true, minWidth:100,width:100},
     { field: 'part_type', sortable: true, filter: true,  headerName: 'Part Type', resizable: true, suppressSizeToFit: true, minWidth:100,width:120},
-    { field: 'part_description', sortable: true, filter: true,  headerName: 'Part Description', resizable: true, suppressSizeToFit: true, minWidth:100,width:210},
-    { field: 'incoming_method_id', sortable: true, filter: true,  headerName: 'ENOV Method ID', resizable: true, suppressSizeToFit: true, minWidth:100,width: 360},
+    { field: 'part_description', sortable: true, filter: true,  headerName: 'Part Description', resizable: true, type: ENOVIA_WRAPPED_TEXT_COLUMN_TYPE, minWidth:100,width:300},
+    { field: 'incoming_method_id', sortable: true, filter: true,  headerName: 'ENOV Method ID', resizable: true, type: ENOVIA_WRAPPED_TEXT_COLUMN_TYPE, minWidth:100,width:300},
     { field: 'incoming_reportable_parameter', sortable: true, filter: true,  headerName: 'ENOV Reportable Parameter', resizable: true, suppressSizeToFit: true, minWidth:100,width: 230},
     { field: 'enovia_tm_specifics', sortable: true, filter: true,  headerName: 'Enovia TM Specifies', resizable: true, suppressSizeToFit: true, minWidth:70, width: 200},
-    { field: 'existing_method_id', sortable: true, filter: true,  headerName: 'NEXUS Method ID', resizable: true, suppressSizeToFit: true, editable: true, minWidth:100,width: 320,
+    { field: 'existing_method_id', sortable: true, filter: true,  headerName: 'NEXUS Method ID', resizable: true, suppressSizeToFit: true, editable: true, tooltipValueGetter: this.defaultColDef.tooltipValueGetter, minWidth:100,width: 320,
       cellRenderer: function(params:any) {
         return '<span><i class="material-symbols-outlined" style="font-size:16px;text-align: right">edit</i>' + params.value + '</span>'
       }},
-    { field: 'existing_reportable_parameter', sortable: true, filter: true,  headerName: 'NEXUS Reportable Parameter', resizable: true, suppressSizeToFit: true, editable: true, minWidth:100,width: 250,
+    { field: 'existing_reportable_parameter', sortable: true, filter: true,  headerName: 'NEXUS Reportable Parameter', resizable: true, suppressSizeToFit: true, editable: true, tooltipValueGetter: this.defaultColDef.tooltipValueGetter, minWidth:100,width: 250,
       cellRenderer: function(params:any) {
         return '<span><i class="material-symbols-outlined" style="font-size:16px;text-align: right">edit</i>' + params.value + '</span>'
       }},
-    { field: 'nexus_parameter_list_id', sortable: true, filter: true,  headerName: 'Nexus Parameter List ID', resizable: true, suppressSizeToFit: true, editable: true, minWidth:70, width: 200,
+    { field: 'nexus_parameter_list_id', sortable: true, filter: true,  headerName: 'Nexus Parameter List ID', resizable: true, suppressSizeToFit: true, editable: true, tooltipValueGetter: this.defaultColDef.tooltipValueGetter, minWidth:70, width: 200,
       cellRenderer: function(params:any) {
         return '<span><i class="material-symbols-outlined" style="font-size:16px;text-align: right">edit</i>' + params.value + '</span>'
       }},
@@ -60,6 +97,23 @@ export class MethodMatchComponent implements OnInit {
     { field: 'MASTER_GCAS', sortable: true, filter: true,  headerName: 'Master GCAS', resizable: true, suppressSizeToFit: true},
     { field: 'MASTER_VERSION', sortable: true, filter: true,  headerName: 'Master Rev', resizable: true, suppressSizeToFit: true, minWidth:100,width: 160}
       ];
+
+  columnDefs: ColDef[] = toAgGridColumnDefs(this.baseColumnDefs);
+
+  readonly columnManagerColumns: readonly ColumnManagerColumn[] =
+    buildColumnManagerDefaults(this.baseColumnDefs);
+
+  get hasErrorDefaultMessage(): boolean {
+    if (Array.isArray(this.errorDefault)) {
+      return this.errorDefault.some(value => String(value ?? '').trim() !== '');
+    }
+
+    if (this.errorDefault == null) {
+      return false;
+    }
+
+    return String(this.errorDefault).trim() !== '';
+  }
 
   ngOnInit(): void {
     this.savedErrResp=this.productservice.getMasterMatchError();
@@ -69,8 +123,7 @@ export class MethodMatchComponent implements OnInit {
     }
     else if((this.storage.get(this.productservice.username)) && ('match_store' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===false)){
       this.res = this.productservice.getMMFrame();
-      let orgResp  : any = []
-      orgResp = this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-match_store');
+      let orgResp  : any = this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-match_store');
 
       let selectedRowsData=this.productservice.getMethodMatchSelection()
       if (selectedRowsData && selectedRowsData.mastermethodmatch!=null && selectedRowsData.mastermethodmatch.length!=0) {
@@ -158,7 +211,8 @@ export class MethodMatchComponent implements OnInit {
     }
     return response;
   }
-  onGridReady = (params: any) => {
+  onGridReady(params: GridReadyEvent) {
+    this.gridApi = params.api;
     // actions that complete upon creation of the grid
     // Autosize columns to the screen size
     params.api.sizeColumnsToFit();
@@ -167,13 +221,27 @@ export class MethodMatchComponent implements OnInit {
         Node.setSelected(Node.data.approve_match == 'Y');
       })
     }
+    this.loadColumnManagerConfig();
+  }
+
+  onColumnManagerConfigSaved(result: ColumnManagerSaveResult): void {
+    this.applyColumnManagerConfig(result.columns);
+  }
+
+  private loadColumnManagerConfig(): void {
+    this.columnManagerApiService
+      .loadColumnConfig(this.columnManagerTableId, this.columnManagerColumns)
+      .subscribe(config => this.applyColumnManagerConfig(config.columns));
+  }
+
+  private applyColumnManagerConfig(columns: readonly ColumnManagerColumn[]): void {
+    const result = applyColumnManagerConfigToGrid(columns, this.baseColumnDefs, this.gridApi);
+    this.columnDefs = result.columnDefs;
   }
   checkseln (params: any): any {
     // actions that complete upon creation of the grid
     // Autosize columns to the screen size
     params.api.sizeColumnsToFit();
-    let selectedRows
-    let storedRowIds
     let selectedRowsData=this.productservice.getMethodMatchSelection()
 
     if (selectedRowsData && selectedRowsData.mastermethodmatch!=null && selectedRowsData.mastermethodmatch.length!=0) {
@@ -192,9 +260,8 @@ export class MethodMatchComponent implements OnInit {
   updateSelection(){
     // retrieve selected rows from UI grid
     const selectedNodes = this.agGrid.api.getSelectedNodes();
-    const selectedData = selectedNodes.map(node => node.data );
     // set selected product data, saving it in the service
-    this.SelectedTM = selectedData;
+    this.SelectedTM = selectedNodes.map(node => node.data );
     this.productservice.setMMFrame(this.SelectedTM);
 
     const selectionMap = new mastermethodmatchseletion();
@@ -235,10 +302,10 @@ export class MethodMatchComponent implements OnInit {
   returnWelcome() {
     this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match']);
   }
-  onRowSelected(event) {
+  onRowSelected(_event) {
     this.updateSelection();
   }
-  onCellValueChanged(event: CellValueChangedEvent) {
+  onCellValueChanged(_event: CellValueChangedEvent) {
     // You can now access event.data, event.newValue, event.oldValue, etc.
     // Call your desired method here, e.g., update a backend service
     this.updateSelection();

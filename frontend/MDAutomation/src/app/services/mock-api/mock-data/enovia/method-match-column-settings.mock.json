@@ -1,0 +1,86 @@
+{
+  "table_id": "enovia.method-match",
+  "version": 1,
+  "updated_at": "2026-07-06T00:00:00.000Z",
+  "columns": [
+    {
+      "column_name": "source_label_s_field",
+      "column_label": "Source Label(s)",
+      "hidden": false,
+      "order_num": 0
+    },
+    {
+      "column_name": "part_gcas",
+      "column_label": "Part GCAS",
+      "hidden": false,
+      "order_num": 1
+    },
+    {
+      "column_name": "part_type",
+      "column_label": "Part Type",
+      "hidden": false,
+      "order_num": 2
+    },
+    {
+      "column_name": "part_description",
+      "column_label": "Part Description",
+      "hidden": false,
+      "order_num": 3
+    },
+    {
+      "column_name": "incoming_method_id",
+      "column_label": "ENOV Method ID",
+      "hidden": false,
+      "order_num": 4
+    },
+    {
+      "column_name": "incoming_reportable_parameter",
+      "column_label": "ENOV Reportable Parameter",
+      "hidden": false,
+      "order_num": 5
+    },
+    {
+      "column_name": "enovia_tm_specifics",
+      "column_label": "Enovia TM Specifies",
+      "hidden": false,
+      "order_num": 6
+    },
+    {
+      "column_name": "existing_method_id",
+      "column_label": "NEXUS Method ID",
+      "hidden": false,
+      "order_num": 7
+    },
+    {
+      "column_name": "existing_reportable_parameter",
+      "column_label": "NEXUS Reportable Parameter",
+      "hidden": false,
+      "order_num": 8
+    },
+    {
+      "column_name": "nexus_parameter_list_id",
+      "column_label": "Nexus Parameter List ID",
+      "hidden": false,
+      "order_num": 9
+    },
+    {
+      "column_name": "method_gcas",
+      "column_label": "Method GCAS",
+      "hidden": false,
+      "order_num": 10
+    },
+    {
+      "column_name": "MASTER_GCAS",
+      "column_label": "Master GCAS",
+      "hidden": false,
+      "order_num": 11
+    },
+    {
+      "column_name": "MASTER_VERSION",
+      "column_label": "Master Rev",
+      "hidden": false,
+      "order_num": 12
+    }
+  ]
+}
+

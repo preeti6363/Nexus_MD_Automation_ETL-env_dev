@@ -1,42 +1,63 @@
-<div class="center-align">
-  <mat-expansion-panel [expanded]="allExpandState" (opened)="panelOpenState = true" (closed)="panelOpenState = false" hideToggle="true">
-    <mat-expansion-panel-header>
-      <mat-panel-title>
-        <h1 style="text-align: center;">ALL ROW SELECTOR:</h1>
-        <mat-icon class="mat-icon-spacing" *ngIf="!panelOpenState">info</mat-icon>
-        <mat-icon class="mat-icon-spacing" *ngIf="panelOpenState">arrow_drop_up</mat-icon>
-      </mat-panel-title>
-    </mat-expansion-panel-header>
-    <h3><p>Click the box next to each Generated Test Method ID & ENOV Characteristics to load from the performance specification.</p>
+<section class="enovia-table-page">
+  <div class="enovia-table-page__instructions center-align">
+    <mat-expansion-panel [expanded]="allExpandState" (opened)="panelOpenState = true" (closed)="panelOpenState = false" hideToggle="true">
+      <mat-expansion-panel-header>
+        <mat-panel-title>
+          <h1 style="text-align: center;">ALL ROW SELECTOR:</h1>
+          <mat-icon class="mat-icon-spacing" *ngIf="!panelOpenState">info</mat-icon>
+          <mat-icon class="mat-icon-spacing" *ngIf="panelOpenState">arrow_drop_up</mat-icon>
+        </mat-panel-title>
+      </mat-expansion-panel-header>
+      <h3><p>Click the box next to each Generated Test Method ID & ENOV Characteristics to load from the performance specification.</p>
+        <dl>
+          <dt>Select only the test method(s) that your site uses. </dt>
+          <dd>When selections are made in the previous Master Row Selector page, they are carried over and presented per part in this page.</dd>
+          <dd>Use the ‘BACK’ button to reselect in the previous page when you do not see the test method needed.</dd>
+          <dt>Click Next.</dt>
+        </dl>
+      </h3>
       <dl>
-        <dt>Select only the test method(s) that your site uses. </dt>
-        <dd>When selections are made in the previous Master Row Selector page, they are carried over and presented per part in this page.</dd>
-        <dd>Use the ‘BACK’ button to reselect in the previous page when you do not see the test method needed.</dd>
-        <dt>Click Next.</dt>
+        <dt>Helpful Hints:</dt>
+        <dt>The filters in each column will help you limit the list for ease of making the selection(s). The pages are shown at the bottom right.</dt>
+        <dt>You may ‘drag and drop’ each column to change the order that is desired to make the selection(s).</dt>
       </dl>
-    </h3>
-    <dl>
-      <dt>Helpful Hints:</dt>
-      <dt>The filters in each column will help you limit the list for ease of making the selection(s). The pages are shown at the bottom right.</dt>
-      <dt>You may ‘drag and drop’ each column to change the order that is desired to make the selection(s).</dt>
-    </dl>
-  </mat-expansion-panel>
-</div>
-<div class="buttons-align">
-  <button class="button button2" (click)="returnWelcome()"> Back</button>
-  <button class="button button1" (click)="getSelectedRows()">Next ></button>
-</div>
-<ag-grid-angular
-  style="width: 70%"
-  (gridReady)="onGridReady($event)"
-  #agGrid
-  style="width: 100%; height: 1000px;"
-  class="ag-theme-alpine"
-  [rowData]="res.testMethods"
-  [columnDefs]="columnDefs"
-  rowSelection="multiple"
-  [pagination]="true"
-  [paginationAutoPageSize]="true"
-  [suppressRowClickSelection]="true"
-  (rowSelected)="onRowSelected($event)">
-</ag-grid-angular>
+    </mat-expansion-panel>
+  </div>
+
+  <div class="enovia-table-page__toolbar buttons-align column-manager-toolbar">
+    <div class="column-manager-toolbar__primary">
+      <app-column-manager-trigger
+        [tableId]="columnManagerTableId"
+        [tableLabel]="columnManagerTableLabel"
+        [columns]="columnManagerColumns"
+        buttonLabel="Manage columns"
+        buttonIcon="pi pi-sliders-h"
+        (configSaved)="onColumnManagerConfigSaved($event)"
+      ></app-column-manager-trigger>
+    </div>
+    <div class="column-manager-toolbar__secondary">
+      <button class="enovia-nav-button enovia-nav-button-back" (click)="returnWelcome()"> Back</button>
+      <button class="enovia-nav-button enovia-nav-button-next" (click)="getSelectedRows()">Next ></button>
+    </div>
+  </div>
+
+  <div class="enovia-table-page__grid">
+    <ag-grid-angular
+      (gridReady)="onGridReady($event)"
+      #agGrid
+      class="ag-theme-alpine enovia-data-grid"
+      [rowData]="res.testMethods"
+      [columnDefs]="columnDefs"
+      [defaultColDef]="defaultColDef"
+      [columnTypes]="columnTypes"
+      rowSelection="multiple"
+      [pagination]="true"
+      [paginationPageSize]="paginationPageSize"
+      [paginationPageSizeSelector]="paginationPageSizeOptions"
+      [tooltipShowMode]="tooltipShowMode"
+      [tooltipShowDelay]="tooltipShowDelay"
+      [suppressRowClickSelection]="true"
+      (rowSelected)="onRowSelected()">
+    </ag-grid-angular>
+  </div>
+</section>

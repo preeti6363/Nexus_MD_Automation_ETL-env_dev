@@ -13,6 +13,8 @@
   ],
   "include": [
     "src/**/*.spec.ts",
+    "src/app/services/mock-api*.ts",
+    "src/app/services/mock-api/**/*.ts",
     "src/**/*.d.ts"
   ]
 }

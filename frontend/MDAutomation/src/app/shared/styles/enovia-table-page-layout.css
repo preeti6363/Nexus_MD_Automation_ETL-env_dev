@@ -1,0 +1,123 @@
+:host {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  padding-bottom: 15px;
+  padding-left: 15px;
+  padding-right: 15px;
+}
+
+.enovia-table-page {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  width: 100%;
+}
+
+.enovia-table-page__instructions {
+  flex: 0 1 auto;
+  max-height: 40vh;
+  max-height: 40dvh;
+  min-height: 0;
+  min-width: 0;
+  overscroll-behavior: contain;
+  overflow-y: auto;
+}
+
+.enovia-table-page__instructions.center-align {
+  align-items: flex-start;
+}
+
+.enovia-table-page__toolbar {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.enovia-table-page__message {
+  flex: 0 1 auto;
+  max-height: 20vh;
+  max-height: 20dvh;
+  min-height: 0;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-wrap: anywhere;
+  overflow-y: auto;
+}
+
+.enovia-table-page__grid {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  width: 100%;
+}
+
+.enovia-table-page__grid > ag-grid-angular {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+:host ::ng-deep .enovia-data-grid .ag-paging-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  position: relative;
+}
+
+:host ::ng-deep .enovia-data-grid .ag-paging-page-size {
+  inset-inline-start: 0;
+  position: absolute;
+}
+
+:host ::ng-deep .enovia-data-grid .ag-paging-row-summary-panel {
+  grid-column: 1;
+  justify-self: end;
+}
+
+:host ::ng-deep .enovia-data-grid .ag-paging-page-summary-panel {
+  grid-column: 2;
+}
+
+:host ::ng-deep .enovia-data-grid .enovia-two-line-header .ag-header-cell-text {
+  display: -webkit-box;
+  line-height: 1.2;
+  max-height: 2.4em;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+@media (max-width: 1899.98px) {
+  :host ::ng-deep .enovia-data-grid .ag-cell,
+  :host ::ng-deep .enovia-data-grid .ag-header-cell,
+  :host ::ng-deep .enovia-data-grid .ag-header-group-cell {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
+
+@media (max-height: 480px) {
+  :host {
+    overflow-y: auto;
+  }
+
+  .enovia-table-page {
+    flex: 0 0 auto;
+    min-height: 480px;
+  }
+
+  .enovia-table-page__grid {
+    flex: 1 0 240px;
+    min-height: 240px;
+  }
+}

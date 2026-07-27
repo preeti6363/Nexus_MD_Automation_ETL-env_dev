@@ -1,21 +1,45 @@
-<div class="center-align">
-  <h1>Select Finished, Raw and Intermediate Products</h1>
-</div>
-<div class="alert alert-danger"><p>{{errorMsg}}</p></div>
-<div class="buttons-align">
-  <button class="button button2" (click)="returnWelcome()">Back</button>
-  <button class="button button1" (click)="getSelectedRows()">Next ></button>
-</div>
-<ag-grid-angular
-  style="width: 100%"
-  (gridReady)="onGridReady($event)"
-  #agGrid
-  style="width: 100%; height: 1000px;"
-  class="ag-theme-alpine"
-  [rowData]="res.products"
-  [columnDefs]="columnDefs"
-  rowSelection="multiple"
-  [pagination]="true"
-  [paginationAutoPageSize]="true"
-  [suppressRowClickSelection]="true">
-</ag-grid-angular>
+<section class="enovia-table-page">
+  <div class="enovia-table-page__instructions center-align">
+    <h1>Select Finished, Raw and Intermediate Products</h1>
+  </div>
+
+  <div *ngIf="errorMsg.trim()" class="enovia-table-page__message alert-danger" role="alert" tabindex="0">
+    <p>{{errorMsg}}</p>
+  </div>
+
+  <div class="enovia-table-page__toolbar buttons-align column-manager-toolbar">
+    <div class="column-manager-toolbar__primary">
+      <app-column-manager-trigger
+        [tableId]="columnManagerTableId"
+        [tableLabel]="columnManagerTableLabel"
+        [columns]="columnManagerColumns"
+        buttonLabel="Manage columns"
+        buttonIcon="pi pi-sliders-h"
+        (configSaved)="onColumnManagerConfigSaved($event)"
+      ></app-column-manager-trigger>
+    </div>
+    <div class="column-manager-toolbar__secondary">
+      <button class="enovia-nav-button enovia-nav-button-back" (click)="returnWelcome()">Back</button>
+      <button class="enovia-nav-button enovia-nav-button-next" (click)="getSelectedRows()">Next ></button>
+    </div>
+  </div>
+
+  <div class="enovia-table-page__grid">
+    <ag-grid-angular
+      (gridReady)="onGridReady($event)"
+      #agGrid
+      class="ag-theme-alpine enovia-data-grid"
+      [rowData]="res.products"
+      [columnDefs]="columnDefs"
+      [defaultColDef]="defaultColDef"
+      [columnTypes]="columnTypes"
+      rowSelection="multiple"
+      [pagination]="true"
+      [paginationPageSize]="paginationPageSize"
+      [paginationPageSizeSelector]="paginationPageSizeOptions"
+      [tooltipShowMode]="tooltipShowMode"
+      [tooltipShowDelay]="tooltipShowDelay"
+      [suppressRowClickSelection]="true">
+    </ag-grid-angular>
+  </div>
+</section>

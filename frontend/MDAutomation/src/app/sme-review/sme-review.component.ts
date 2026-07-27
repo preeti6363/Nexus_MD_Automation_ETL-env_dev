@@ -4,12 +4,33 @@ import { AgGridAngular } from 'ag-grid-angular';
 import { Router } from '@angular/router';
 import { AuditTrailService } from '../services/audit-trail.service';
 import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
-import {mastermethodmatch, mastermethodmatchseletion, smereview, smereviewseletion} from '../model/body';
+import {ColDef, GridApi, GridReadyEvent} from 'ag-grid-community';
+import {smereview, smereviewseletion} from '../model/body';
+import {
+  ColumnManagerApiService,
+  ColumnManagerColumn,
+  ColumnManagerSaveResult,
+  ManagedColumnDef,
+  applyColumnManagerConfigToGrid,
+  buildColumnManagerDefaults,
+  toAgGridColumnDefs,
+} from '../column-manager';
+import {
+  ENOVIA_GRID_PAGE_SIZE,
+  ENOVIA_GRID_PAGE_SIZE_OPTIONS,
+  ENOVIA_GRID_TOOLTIP_SHOW_DELAY,
+  ENOVIA_GRID_TOOLTIP_SHOW_MODE,
+  createEnoviaColumnTypes,
+  createEnoviaDefaultColDef,
+} from '../shared/enovia-grid/enovia-grid.config';
 
 @Component({
   selector: 'app-sme-review',
   templateUrl: './sme-review.component.html',
-  styleUrls: ['./sme-review.component.css']
+  styleUrls: [
+    '../shared/styles/enovia-table-page-layout.css',
+    './sme-review.component.css',
+  ]
 })
 export class SmeReviewComponent implements OnInit {
   panelOpenState: boolean = false;
@@ -20,37 +41,58 @@ export class SmeReviewComponent implements OnInit {
   body: any = [];
   SelectedRev: any = [];
   errMsg: any = '';
+  private gridApi: GridApi | null = null;
 
-  constructor(private productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService) { }
-  columnDefs = [
-    { field: '', headerName: '', checkboxSelection: true, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true, cellRenderer: this.checkseln.bind(this)},
+  readonly columnManagerTableId = 'enovia.sme-review';
+  readonly columnManagerTableLabel = 'SME Review';
+  readonly paginationPageSize = ENOVIA_GRID_PAGE_SIZE;
+  readonly paginationPageSizeOptions = [...ENOVIA_GRID_PAGE_SIZE_OPTIONS];
+  readonly tooltipShowMode = ENOVIA_GRID_TOOLTIP_SHOW_MODE;
+  readonly tooltipShowDelay = ENOVIA_GRID_TOOLTIP_SHOW_DELAY;
+  readonly defaultColDef: ColDef = createEnoviaDefaultColDef();
+  readonly columnTypes = createEnoviaColumnTypes();
+
+  constructor(
+    private productservice: ProductService,
+    private router: Router,
+    private AuditTrailService: AuditTrailService,
+    @Inject(SESSION_STORAGE) private storage: StorageService,
+    private columnManagerApiService: ColumnManagerApiService,
+  ) { }
+  readonly baseColumnDefs: readonly ManagedColumnDef[] = [
+    { field: '__selection', headerName: '', checkboxSelection: true, headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true, cellRenderer: this.checkseln.bind(this), tooltipValueGetter: () => null, columnManager: { system: true, systemOrder: 0 }},
     { field: 'JoinKey', sortable: true, filter: true,  headerName: 'Part GCAS', resizable: true, suppressSizeToFit: false},
     { field: 'PART_TYPE', sortable: true, filter: true,  headerName: 'Part Type', resizable: true, suppressSizeToFit: false},
-    { field: 'source_label_s_field', sortable: true, filter: true,  headerName: 'Source Label(s)', resizable: true, suppressSizeToFit: false, editable: true,
+    { field: 'source_label_s_field', sortable: true, filter: true,  headerName: 'Source Label(s)', resizable: true, suppressSizeToFit: false, editable: true, tooltipValueGetter: this.defaultColDef.tooltipValueGetter,
       cellRenderer: function(params:any) {
         return '<span><i class="material-symbols-outlined" style="font-size:16px;text-align: right">edit</i>' + params.value + '</span>'
       }},
-    { field: 'TestMethodID', editable: true , sortable: true, filter: true,  headerName: 'Test Method ID', resizable: true, suppressSizeToFit: false,
+    { field: 'TestMethodID', editable: true , sortable: true, filter: true,  headerName: 'Test Method ID', resizable: true, suppressSizeToFit: false, tooltipValueGetter: this.defaultColDef.tooltipValueGetter,
       cellRenderer: function(params:any) {
         return '<span><i class="material-symbols-outlined" style="font-size:16px;text-align: right">edit</i>' + params.value + '</span>'
       }},
-    { field: 'TestMethodDesc', editable: true ,sortable: true, filter: true,  headerName: 'Test Method Desc', resizable: true, suppressSizeToFit: false,
+    { field: 'TestMethodDesc', editable: true ,sortable: true, filter: true,  headerName: 'Test Method Desc', resizable: true, suppressSizeToFit: false, tooltipValueGetter: this.defaultColDef.tooltipValueGetter,
       cellRenderer: function(params:any) {
         return '<span><i class="material-symbols-outlined" style="font-size:16px;text-align: right">edit</i>' + params.value + '</span>'
       }},
-    { field: 'Parameter_Consumable_Instrument', editable: true ,sortable: true, filter: true,  headerName: 'Parameter ID', resizable: true, suppressSizeToFit: false,
+    { field: 'Parameter_Consumable_Instrument', editable: true ,sortable: true, filter: true,  headerName: 'Parameter ID', resizable: true, suppressSizeToFit: false, tooltipValueGetter: this.defaultColDef.tooltipValueGetter,
       cellRenderer: function(params:any) {
         return '<span><i class="material-symbols-outlined" style="font-size:16px;text-align: right">edit</i>' + params.value + '</span>'
       }},
-    { field: 'RefKey', editable: true ,sortable: true, filter: true,  headerName: 'Procedure Number', resizable: true, suppressSizeToFit: false,
+    { field: 'RefKey', editable: true ,sortable: true, filter: true,  headerName: 'Procedure Number', resizable: true, suppressSizeToFit: false, tooltipValueGetter: this.defaultColDef.tooltipValueGetter,
       cellRenderer: function(params:any) {
         return '<span><i class="material-symbols-outlined" style="font-size:16px;text-align: right">edit</i>' + params.value + '</span>'
       }},
-    { field: 'Refsys', editable: true ,sortable: true, filter: true,  headerName: 'Procedure Source', resizable: true, suppressSizeToFit: false,
+    { field: 'Refsys', editable: true ,sortable: true, filter: true,  headerName: 'Procedure Source', resizable: true, suppressSizeToFit: false, tooltipValueGetter: this.defaultColDef.tooltipValueGetter,
       cellRenderer: function(params:any) {
         return '<span><i class="material-symbols-outlined" style="font-size:16px;text-align: right">edit</i>' + params.value + '</span>'
       }},
    ];
+
+  columnDefs: ColDef[] = toAgGridColumnDefs(this.baseColumnDefs);
+
+  readonly columnManagerColumns: readonly ColumnManagerColumn[] =
+    buildColumnManagerDefaults(this.baseColumnDefs);
 
   ngOnInit(): void {
     // Check authentication
@@ -112,19 +154,35 @@ export class SmeReviewComponent implements OnInit {
     })
   }
 
-  onGridReady(params: { api: { sizeColumnsToFit: () => void; }; }) {
+  onGridReady(params: GridReadyEvent) {
+    this.gridApi = params.api;
     // actions that complete upon creation of the grid
     // Autosize columns to the screen size
-    // params.api.sizeColumnsToFit();
+    params.api.sizeColumnsToFit();
+    this.loadColumnManagerConfig();
+  }
+
+  onColumnManagerConfigSaved(result: ColumnManagerSaveResult): void {
+    this.applyColumnManagerConfig(result.columns);
+  }
+
+  private loadColumnManagerConfig(): void {
+    this.columnManagerApiService
+      .loadColumnConfig(this.columnManagerTableId, this.columnManagerColumns)
+      .subscribe(config => this.applyColumnManagerConfig(config.columns));
+  }
+
+  private applyColumnManagerConfig(columns: readonly ColumnManagerColumn[]): void {
+    const result = applyColumnManagerConfigToGrid(columns, this.baseColumnDefs, this.gridApi);
+    this.columnDefs = result.columnDefs;
   }
 
   getSelectedRows() {
     // retrieve selected rows from UI grid
     const selectedNodes = this.agGrid.api.getSelectedNodes();
-    const selectedData = selectedNodes.map(node => node.data );
     // const selectedData = selectedNodes;
     // set selected product data, saving it in the service
-    this.SelectedRev = selectedData;
+    this.SelectedRev = selectedNodes.map(node => node.data );
     this.productservice.setReviewFrame(this.SelectedRev);
     const selectionMap = new smereviewseletion();
     selectedNodes.forEach(obj => {
@@ -148,4 +206,3 @@ export class SmeReviewComponent implements OnInit {
   }
 
 }
-

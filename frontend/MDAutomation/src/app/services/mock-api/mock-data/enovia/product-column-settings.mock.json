@@ -1,0 +1,44 @@
+{
+  "table_id": "enovia.prod",
+  "version": 1,
+  "updated_at": "2026-06-18T00:00:00.000Z",
+  "columns": [
+    {
+      "column_name": "U_REFERENCEKEY",
+      "column_label": "Part GCAS",
+      "hidden": false,
+      "order_num": 0
+    },
+    {
+      "column_name": "PRODUCTDESC",
+      "column_label": "Part Description",
+      "hidden": false,
+      "order_num": 1
+    },
+    {
+      "column_name": "SAMPLETYPEID",
+      "column_label": "Part Type",
+      "hidden": false,
+      "order_num": 2
+    },
+    {
+      "column_name": "PRODUCTCLASSIFICATION",
+      "column_label": "Part Classification",
+      "hidden": false,
+      "order_num": 3
+    },
+    {
+      "column_name": "U_ENOVIAPRODSTATUS",
+      "column_label": "ENOV Status",
+      "hidden": false,
+      "order_num": 4
+    },
+    {
+      "column_name": "U_REVISIONNUMBER",
+      "column_label": "Part Revision",
+      "hidden": true,
+      "order_num": 5
+    }
+  ]
+}
+

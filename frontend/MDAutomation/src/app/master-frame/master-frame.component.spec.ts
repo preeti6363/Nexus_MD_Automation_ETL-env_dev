@@ -1,14 +1,75 @@
+import { CommonModule } from '@angular/common';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { GridApi, GridReadyEvent } from 'ag-grid-community';
+import { SESSION_STORAGE } from 'ngx-webstorage-service';
+import { of } from 'rxjs';
 
+import { ColumnManagerApiService } from '../column-manager';
+import { AuditTrailService } from '../services/audit-trail.service';
+import {
+  ENOVIA_WRAPPED_TEXT_COLUMN_TYPE,
+  createEnoviaColumnTypes,
+  createEnoviaDefaultColDef,
+} from '../shared/enovia-grid/enovia-grid.config';
+import { ProductService } from '../services/product.service';
 import { MasterFrameComponent } from './master-frame.component';
 
 describe('MasterFrameComponent', () => {
   let component: MasterFrameComponent;
   let fixture: ComponentFixture<MasterFrameComponent>;
+  let columnManagerApiService: jasmine.SpyObj<ColumnManagerApiService>;
 
   beforeEach(async () => {
+    columnManagerApiService = jasmine.createSpyObj<ColumnManagerApiService>('ColumnManagerApiService', ['loadColumnConfig']);
+    columnManagerApiService.loadColumnConfig.and.callFake((tableId, columns) => of({
+      tableId,
+      columns,
+    }));
+
     await TestBed.configureTestingModule({
-      declarations: [ MasterFrameComponent ]
+      imports: [CommonModule],
+      declarations: [ MasterFrameComponent ],
+      providers: [
+        {
+          provide: ProductService,
+          useValue: {
+            token: 'token',
+            username: 'user',
+            getProductSelect: () => [],
+            postMasterFrame: () => of({ master_frame: [] }),
+            logout: jasmine.createSpy('logout'),
+            setMasterFrame: jasmine.createSpy('setMasterFrame'),
+          },
+        },
+        {
+          provide: AuditTrailService,
+          useValue: {
+            AuditFilter: false,
+            AuditValues: { master_frame: [] },
+            getFromLocalStorage: jasmine.createSpy('getFromLocalStorage'),
+            storeOnLocalStorage: jasmine.createSpy('storeOnLocalStorage'),
+          },
+        },
+        {
+          provide: Router,
+          useValue: {
+            navigate: jasmine.createSpy('navigate'),
+          },
+        },
+        {
+          provide: SESSION_STORAGE,
+          useValue: {
+            get: () => null,
+          },
+        },
+        {
+          provide: ColumnManagerApiService,
+          useValue: columnManagerApiService,
+        },
+      ],
+      schemas: [NO_ERRORS_SCHEMA],
     })
     .compileComponents();
   });
@@ -22,4 +83,296 @@ describe('MasterFrameComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should render the shared Enovia table page structure', () => {
+    const element = fixture.nativeElement as HTMLElement;
+    const page = element.querySelector('.enovia-table-page');
+    const instructions = page?.querySelector('.enovia-table-page__instructions');
+    const toolbar = page?.querySelector('.enovia-table-page__toolbar');
+    const gridWrapper = page?.querySelector('.enovia-table-page__grid');
+
+    expect(page).not.toBeNull();
+    expect(instructions).not.toBeNull();
+    expect(instructions?.getAttribute('tabindex')).toBe('0');
+    expect(instructions?.getAttribute('role')).toBe('region');
+    expect(instructions?.getAttribute('aria-label')).toBe('Master row selector instructions');
+    expect(toolbar).not.toBeNull();
+    expect(gridWrapper).not.toBeNull();
+    expect(gridWrapper?.querySelector('ag-grid-angular.enovia-data-grid')).not.toBeNull();
+  });
+
+  it('should not set a fixed inline height on ag-Grid', () => {
+    const grid = fixture.nativeElement.querySelector('ag-grid-angular') as HTMLElement;
+
+    expect(grid.style.height).toBe('');
+    expect(grid.getAttribute('style')).not.toContain('1000px');
+  });
+
+  it('should use 50 rows by default and expose the supported page sizes', () => {
+    expect(component.paginationPageSize).toBe(50);
+    expect(component.paginationPageSizeOptions).toEqual([5, 20, 35, 50]);
+    expect(component.paginationPageSizeOptions).toContain(component.paginationPageSize);
+  });
+
+  it('should create isolated shared grid configuration objects', () => {
+    const firstDefaultColDef = createEnoviaDefaultColDef();
+    const secondDefaultColDef = createEnoviaDefaultColDef();
+    const firstColumnTypes = createEnoviaColumnTypes();
+    const secondColumnTypes = createEnoviaColumnTypes();
+
+    expect(firstDefaultColDef).not.toBe(secondDefaultColDef);
+    expect(firstColumnTypes).not.toBe(secondColumnTypes);
+    expect(firstColumnTypes[ENOVIA_WRAPPED_TEXT_COLUMN_TYPE])
+      .not.toBe(secondColumnTypes[ENOVIA_WRAPPED_TEXT_COLUMN_TYPE]);
+    expect(firstColumnTypes[ENOVIA_WRAPPED_TEXT_COLUMN_TYPE].cellStyle)
+      .not.toBe(secondColumnTypes[ENOVIA_WRAPPED_TEXT_COLUMN_TYPE].cellStyle);
+  });
+
+  it('should wrap column headers and clamp them to two lines', () => {
+    expect(component.defaultColDef).toEqual({
+      headerClass: 'enovia-two-line-header',
+      tooltipValueGetter: jasmine.any(Function),
+      wrapHeaderText: true,
+    });
+    expect(documentContainsCss('.enovia-data-grid .enovia-two-line-header .ag-header-cell-text')).toBeTrue();
+    expect(documentContainsCss('-webkit-line-clamp: 2')).toBeTrue();
+    expect(documentContainsCss('max-height: 2.4em')).toBeTrue();
+    expect(documentContainsCss('overflow-wrap: anywhere')).toBeTrue();
+  });
+
+  it('should configure truncated-only tooltips for all columns with half the default delay', () => {
+    expect(component.tooltipShowMode).toBe('whenTruncated');
+    expect(component.tooltipShowDelay).toBe(1000);
+    expect(component.defaultColDef.tooltipValueGetter).toEqual(jasmine.any(Function));
+    expect(component.baseColumnDefs[0].tooltipValueGetter).toEqual(jasmine.any(Function));
+    expect(component.columnDefs[0].tooltipValueGetter).toBe(component.baseColumnDefs[0].tooltipValueGetter);
+  });
+
+  it('should reduce horizontal header and cell padding below 1900px viewport width', () => {
+    expect(documentContainsCss('@media (max-width: 1899.98px)')).toBeTrue();
+    expect(documentContainsCss('.enovia-data-grid .ag-cell')).toBeTrue();
+    expect(documentContainsCss('.enovia-data-grid .ag-header-cell')).toBeTrue();
+    expect(documentContainsCss('.enovia-data-grid .ag-header-group-cell')).toBeTrue();
+    expect(documentContainsCss('padding-left: 8px')).toBeTrue();
+    expect(documentContainsCss('padding-right: 8px')).toBeTrue();
+  });
+
+  it('should use the shared wrapped-text type with screen-local widths', () => {
+    expect(component.columnTypes[ENOVIA_WRAPPED_TEXT_COLUMN_TYPE]).toEqual({
+      autoHeight: true,
+      cellStyle: {
+        lineHeight: '1.3',
+        paddingTop: '6px',
+        paddingBottom: '6px',
+      },
+      suppressSizeToFit: true,
+      wrapText: true,
+    });
+
+    for (const field of ['S_TEST_METHOD_SPECIFICS', 'RELEASE_CRITERIA']) {
+      const baseColumn = component.baseColumnDefs.find(c => c.field === field);
+      const runtimeColumn = component.columnDefs.find(c => c.field === field);
+
+      for (const column of [baseColumn, runtimeColumn]) {
+        expect(column).toBeDefined();
+        expect(column!.width).toBe(400);
+        expect(column!.minWidth).toBe(200);
+        expect(column!.maxWidth).toBeUndefined();
+        expect(column!.resizable).toBeTrue();
+        expect(column!.type).toBe(ENOVIA_WRAPPED_TEXT_COLUMN_TYPE);
+        expect(column!.wrapText).toBeUndefined();
+        expect(column!.autoHeight).toBeUndefined();
+        expect(column!.cellStyle).toBeUndefined();
+      }
+    }
+  });
+
+  it('should center the page summary and place the row summary immediately to its left', () => {
+    const grid = fixture.nativeElement.querySelector('ag-grid-angular') as HTMLElement;
+    const paginationPanel = document.createElement('div');
+    const pageSizePanel = document.createElement('div');
+    const rowSummaryPanel = document.createElement('div');
+    const pageSummaryPanel = document.createElement('div');
+    const externalPaginationPanel = document.createElement('div');
+    paginationPanel.className = 'ag-paging-panel';
+    paginationPanel.style.width = '800px';
+    pageSizePanel.className = 'ag-paging-page-size';
+    pageSizePanel.textContent = `Page size: ${component.paginationPageSize}`;
+    rowSummaryPanel.className = 'ag-paging-row-summary-panel';
+    rowSummaryPanel.textContent = `1 to ${component.paginationPageSize} of 100`;
+    pageSummaryPanel.className = 'ag-paging-page-summary-panel';
+    pageSummaryPanel.textContent = `Page 1 of ${Math.ceil(100 / component.paginationPageSize)}`;
+    externalPaginationPanel.className = 'ag-paging-panel';
+    paginationPanel.append(pageSizePanel, rowSummaryPanel, pageSummaryPanel);
+    grid.appendChild(paginationPanel);
+    document.body.appendChild(externalPaginationPanel);
+
+    try {
+      const paginationRect = paginationPanel.getBoundingClientRect();
+      const rowSummaryRect = rowSummaryPanel.getBoundingClientRect();
+      const pageSummaryRect = pageSummaryPanel.getBoundingClientRect();
+      const paginationCenter = paginationRect.left + paginationRect.width / 2;
+      const pageSummaryCenter = pageSummaryRect.left + pageSummaryRect.width / 2;
+
+      expect(getComputedStyle(paginationPanel).display).toBe('grid');
+      expect(Math.abs(pageSummaryCenter - paginationCenter)).toBeLessThan(0.5);
+      expect(rowSummaryRect.right).toBeLessThanOrEqual(pageSummaryRect.left);
+      expect(getComputedStyle(pageSizePanel).position).toBe('absolute');
+      expect(getComputedStyle(pageSizePanel).insetInlineStart).toBe('0px');
+      expect(getComputedStyle(rowSummaryPanel).gridColumnStart).toBe('1');
+      expect(getComputedStyle(rowSummaryPanel).justifySelf).toBe('end');
+      expect(getComputedStyle(pageSummaryPanel).gridColumnStart).toBe('2');
+      expect(pageSizePanel.getBoundingClientRect().top).toBe(pageSummaryRect.top);
+      expect(getComputedStyle(externalPaginationPanel).display).not.toBe('grid');
+    } finally {
+      externalPaginationPanel.remove();
+    }
+  });
+
+  it('should apply the shared flex and overflow layout contract', () => {
+    const host = fixture.nativeElement as HTMLElement;
+    const page = host.querySelector('.enovia-table-page') as HTMLElement;
+    const instructions = host.querySelector('.enovia-table-page__instructions') as HTMLElement;
+    const gridWrapper = host.querySelector('.enovia-table-page__grid') as HTMLElement;
+
+    expect(getComputedStyle(host).display).toBe('flex');
+    expect(getComputedStyle(host).paddingBottom).toBe('15px');
+    expect(getComputedStyle(host).paddingLeft).toBe('15px');
+    expect(getComputedStyle(host).paddingRight).toBe('15px');
+    expect(getComputedStyle(page).display).toBe('flex');
+    expect(getComputedStyle(page).minWidth).toBe('0px');
+    expect(getComputedStyle(instructions).alignItems).toBe('flex-start');
+    expect(getComputedStyle(instructions).overflowY).toBe('auto');
+    expect(getComputedStyle(gridWrapper).flexGrow).toBe('1');
+    expect(getComputedStyle(gridWrapper).overflow).toBe('hidden');
+  });
+
+  it('should include the low viewport host scroll fallback', () => {
+    expect(documentContainsCss('@media (max-height: 480px)')).toBeTrue();
+    expect(documentContainsCss('min-height: 480px')).toBeTrue();
+    expect(documentContainsCss('min-height: 240px')).toBeTrue();
+  });
+
+  it('should keep 15 master-frame columns in ag-Grid and expose 14 managed columns to Column Manager', () => {
+    expect(component.baseColumnDefs.length).toBe(15);
+    expect(component.columnDefs.length).toBe(15);
+    expect(component.columnManagerColumns.length).toBe(14);
+    expect(component.columnManagerColumns.map(c => c.name)).toEqual([
+      'MASTER_VERSION',
+      'S_NO',
+      'TestMethodID',
+      'S_CHARACTERISTIC',
+      'S_CHARACTERISTIC_SPECIFICS',
+      'S_APPLICATION',
+      'S_TEST_METHOD_SPECIFICS',
+      'S_TEST_GROUP',
+      'PLANT_TESTING_LEVEL',
+      'REPORT_TYPE',
+      'RELEASE_CRITERIA',
+      'ACTION_REQUIRED',
+      'CRITICALITY_FACTOR',
+      'RefKey',
+    ]);
+  });
+
+  it('should mark MASTER_GCAS selection column as system and keep it out of manager defaults', () => {
+    const masterGcasBaseColumn = component.baseColumnDefs.find(c => c.field === 'MASTER_GCAS');
+    const masterGcasColumn = component.columnManagerColumns.find(c => c.name === 'MASTER_GCAS');
+
+    expect(masterGcasBaseColumn).toBeDefined();
+    expect(masterGcasBaseColumn!.columnManager).toEqual({ system: true, systemOrder: 0 });
+    expect(masterGcasColumn).toBeUndefined();
+  });
+
+  it('should not pass app-only metadata to ag-Grid runtime definitions', () => {
+    expect(component.baseColumnDefs[0].columnManager).toEqual({ system: true, systemOrder: 0 });
+    expect(component.columnDefs[0].field).toBe('MASTER_GCAS');
+    expectNoAppOnlyMetadata(component.columnDefs);
+  });
+
+  it('should load saved config on grid ready and preserve ag-Grid column capabilities', () => {
+    const gridApi = createGridApi();
+
+    component.onGridReady({ api: gridApi } as GridReadyEvent);
+
+    expect(gridApi.sizeColumnsToFit).toHaveBeenCalled();
+    expect(columnManagerApiService.loadColumnConfig)
+      .toHaveBeenCalledWith('enovia.master-frame', component.columnManagerColumns);
+    expect(gridApi.applyColumnState).toHaveBeenCalled();
+    expect(component.columnDefs.length).toBe(15);
+    expect(component.columnDefs[0].field).toBe('MASTER_GCAS');
+    expect(component.columnDefs[0].cellRenderer).toBe(component.baseColumnDefs[0].cellRenderer);
+    expect(component.columnDefs[0].tooltipValueGetter).toBe(component.baseColumnDefs[0].tooltipValueGetter);
+    expect(component.columnDefs[0].checkboxSelection).toBeTrue();
+    expectNoAppOnlyMetadata(component.columnDefs);
+    expect(gridApi.applyColumnState).toHaveBeenCalledWith(jasmine.objectContaining({
+      state: jasmine.arrayContaining([{ colId: 'MASTER_GCAS', hide: false }]),
+      applyOrder: true,
+    }));
+  });
+
+  it('should apply configSaved result without losing cellRenderer for MASTER_GCAS', () => {
+    component.onColumnManagerConfigSaved({
+      tableId: 'enovia.master-frame',
+      columns: component.columnManagerColumns,
+    });
+
+    expect(component.columnDefs.length).toBe(15);
+    expect(component.columnDefs[0].field).toBe('MASTER_GCAS');
+    expect(component.columnDefs[0].cellRenderer).toBe(component.baseColumnDefs[0].cellRenderer);
+    expect(component.columnDefs[0].tooltipValueGetter).toBe(component.baseColumnDefs[0].tooltipValueGetter);
+    for (const field of ['S_TEST_METHOD_SPECIFICS', 'RELEASE_CRITERIA']) {
+      expect(component.columnDefs.find(column => column.field === field)).toEqual(jasmine.objectContaining({
+        width: 400,
+        minWidth: 200,
+        type: ENOVIA_WRAPPED_TEXT_COLUMN_TYPE,
+      }));
+    }
+    expectNoAppOnlyMetadata(component.columnDefs);
+  });
+
+  it('should apply host defaults immediately when reset result is emitted as configSaved', () => {
+    component.onColumnManagerConfigSaved({
+      tableId: 'enovia.master-frame',
+      columns: component.columnManagerColumns.map(column => ({
+        ...column,
+        hidden: column.name === 'RefKey',
+      })),
+    });
+
+    expect(component.columnDefs[0].field).toBe('MASTER_GCAS');
+    expect(component.columnDefs.map(column => column.field)).not.toContain('RefKey');
+
+    component.onColumnManagerConfigSaved({
+      tableId: 'enovia.master-frame',
+      columns: component.columnManagerColumns,
+    });
+
+    expect(component.columnDefs.length).toBe(15);
+    expect(component.columnDefs[0].field).toBe('MASTER_GCAS');
+    expect(component.columnDefs[0].cellRenderer).toBe(component.baseColumnDefs[0].cellRenderer);
+    expect(component.columnDefs.map(column => column.field)).toContain('RefKey');
+    expectNoAppOnlyMetadata(component.columnDefs);
+  });
 });
+
+function expectNoAppOnlyMetadata(definitions: readonly object[]): void {
+  expect(definitions.every(columnDef => !('columnManager' in columnDef))).toBeTrue();
+}
+
+function documentContainsCss(fragment: string): boolean {
+  return Array.from(document.styleSheets).some(styleSheet => {
+    try {
+      return Array.from(styleSheet.cssRules).some(rule => rule.cssText.includes(fragment));
+    } catch {
+      return false;
+    }
+  });
+}
+
+function createGridApi(): GridApi {
+  return {
+    sizeColumnsToFit: jasmine.createSpy('sizeColumnsToFit'),
+    applyColumnState: jasmine.createSpy('applyColumnState'),
+  } as unknown as GridApi;
+}

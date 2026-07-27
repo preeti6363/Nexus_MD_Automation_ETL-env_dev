@@ -1,18 +1,36 @@
-import {Component, OnInit, ViewChild, Inject, Injectable, numberAttribute} from '@angular/core';
-import { Body } from '../model/body';
+import {Component, Inject, OnInit, ViewChild} from '@angular/core';
 import { ProductService } from '../services/product.service';
-import { ProductSelectComponent} from '../product-select/product-select.component';
-import { FormControl, FormGroup } from '@angular/forms';
 import { AgGridAngular } from 'ag-grid-angular';
-import { Routes, RouterModule, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { AuditTrailService } from '../services/audit-trail.service';
 import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
-import {ColDef, GridApi, GridReadyEvent, RowNode, RowSelectedEvent} from 'ag-grid-community';
+import {ColDef, GridApi, GridReadyEvent} from 'ag-grid-community';
+import {
+  ColumnManagerColumn,
+  ColumnManagerSaveResult,
+  ColumnManagerApiService,
+  ManagedColumnDef,
+  buildColumnManagerDefaults,
+  applyColumnManagerConfigToGrid,
+  toAgGridColumnDefs,
+} from '../column-manager';
+import {
+  ENOVIA_GRID_PAGE_SIZE,
+  ENOVIA_GRID_PAGE_SIZE_OPTIONS,
+  ENOVIA_GRID_TOOLTIP_SHOW_DELAY,
+  ENOVIA_GRID_TOOLTIP_SHOW_MODE,
+  ENOVIA_WRAPPED_TEXT_COLUMN_TYPE,
+  createEnoviaColumnTypes,
+  createEnoviaDefaultColDef,
+} from '../shared/enovia-grid/enovia-grid.config';
 
 @Component({
   selector: 'app-master-frame',
   templateUrl: './master-frame.component.html',
-  styleUrls: ['./master-frame.component.css']
+  styleUrls: [
+    '../shared/styles/enovia-table-page-layout.css',
+    './master-frame.component.css',
+  ]
 })
 export class MasterFrameComponent implements OnInit {
   panelOpenState: boolean = false;
@@ -22,29 +40,51 @@ export class MasterFrameComponent implements OnInit {
   res: any = [];
   body: any = [];
   SelectedTM: any = [];
-  colResizeDefault: 'shift' = 'shift';
-  constructor(public productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService) { }
+  private gridApi: GridApi | null = null;
+
+  readonly columnManagerTableId = 'enovia.master-frame';
+  readonly columnManagerTableLabel = 'Master Frame table';
+  readonly paginationPageSize = ENOVIA_GRID_PAGE_SIZE;
+  readonly paginationPageSizeOptions = [...ENOVIA_GRID_PAGE_SIZE_OPTIONS];
+  readonly tooltipShowMode = ENOVIA_GRID_TOOLTIP_SHOW_MODE;
+  readonly tooltipShowDelay = ENOVIA_GRID_TOOLTIP_SHOW_DELAY;
+  readonly defaultColDef: ColDef = createEnoviaDefaultColDef();
+  readonly columnTypes = createEnoviaColumnTypes();
+
+  constructor(
+    public productservice: ProductService,
+    private router: Router,
+    private AuditTrailService: AuditTrailService,
+    @Inject(SESSION_STORAGE) private storage: StorageService,
+    private columnManagerApiService: ColumnManagerApiService,
+  ) { }
    // Column properties for Ag-Grid
-   columnDefs : ColDef[] =  [
+   readonly baseColumnDefs: readonly ManagedColumnDef[] =  [
      //{ field: '',  checkboxSelection: true, headerName: '', headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true},
-     { field: 'MASTER_GCAS', cellRenderer: this.checkseln.bind(this), sortable: true, filter: true, checkboxSelection: true, headerName: 'ENOV Master GCAS',  resizable: true, sort: 'asc', headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true},
+     { field: 'MASTER_GCAS', cellRenderer: this.checkseln.bind(this), tooltipValueGetter: () => null, sortable: true, filter: true, checkboxSelection: true, headerName: 'ENOV Master GCAS',  resizable: true, sort: 'asc', headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true, columnManager: { system: true, systemOrder: 0 }},
     { field: 'MASTER_VERSION', sortable: true, filter: true,  headerName: 'ENOV Master Rev', resizable: true, suppressSizeToFit: true,  width:120,minWidth:80},
     { field: 'S_NO',sortable: true, filter: true,  headerName: 'ENOV Spec No', resizable: true, suppressSizeToFit: true, width:120,minWidth:80},
     { field: 'TestMethodID', sortable: true, filter: true,  headerName: 'Generated Test ID', resizable: true, suppressSizeToFit: true, minWidth:315},
     { field: 'S_CHARACTERISTIC', sortable: true, filter: true,  headerName: 'ENOV Characteristic',  resizable: true, suppressSizeToFit: true, width:150,minWidth:100},
     { field: 'S_CHARACTERISTIC_SPECIFICS', sortable: true, filter: true,  headerName: 'ENOV Char Spec', resizable: true, suppressSizeToFit: true, width:100,minWidth:80},
     { field: 'S_APPLICATION', sortable: true, filter: true,  headerName: 'ENOV Application', resizable: true, suppressSizeToFit: true, width:100, minWidth:80},
-    { field: 'S_TEST_METHOD_SPECIFICS', sortable: true, filter: true,  headerName: 'ENOV TM Specifics', resizable: true, suppressSizeToFit: true, minWidth: 1200},
+    { field: 'S_TEST_METHOD_SPECIFICS', sortable: true, filter: true,  headerName: 'ENOV TM Specifics', resizable: true, type: ENOVIA_WRAPPED_TEXT_COLUMN_TYPE, width: 400, minWidth: 200 },
     { field: 'S_TEST_GROUP', sortable: true, filter: true,  headerName: 'ENOV Test Group', resizable: true, suppressSizeToFit: true, width:100,minWidth:80},
     { field: 'PLANT_TESTING_LEVEL', sortable: true, filter: true,  headerName: 'ENOV Plnt Tsting', resizable: true, suppressSizeToFit: true, width:100,minWidth:80},
     { field: 'REPORT_TYPE', sortable: true, filter: true,  headerName: 'ENOV Rep Type', resizable: true, suppressSizeToFit: true, width:120,minWidth:110},
-    { field: 'RELEASE_CRITERIA', sortable: true, filter: true,  headerName: 'ENOV Rel Criteria', resizable: true, suppressSizeToFit: true, width:1600, minWidth:500, maxWidth:1600},
+    { field: 'RELEASE_CRITERIA', sortable: true, filter: true,  headerName: 'ENOV Rel Criteria', resizable: true, type: ENOVIA_WRAPPED_TEXT_COLUMN_TYPE, width: 400, minWidth: 200 },
     { field: 'ACTION_REQUIRED', sortable: true, filter: true,  headerName: 'ENOV Action Req', resizable: true, suppressSizeToFit: true, width:120,minWidth:110},
     { field: 'CRITICALITY_FACTOR', sortable: true, filter: true,  headerName: 'ENOV Criticality Factor', resizable: true, suppressSizeToFit: true, width:100,minWidth:80},
     // { field: 'BAP_SAP_DESCRIPTION', sortable: true, filter: true,  headerName: 'ENOV Prod Description', resizable: true, suppressSizeToFit: true},
     // { field: 'tm_gcas', sortable: true, filter: true,  headerName: 'FP GCAS', resizable: true, suppressSizeToFit: true},
     { field: 'RefKey', sortable: true, filter: true,  headerName: 'TM Ref Key', resizable: true, suppressSizeToFit: true,  width:130}
   ];
+
+  columnDefs: ColDef[] = toAgGridColumnDefs(this.baseColumnDefs);
+
+  readonly columnManagerColumns: readonly ColumnManagerColumn[] =
+    buildColumnManagerDefaults(this.baseColumnDefs);
+
   ngOnInit(): void {
     // Check authentication
     if (!this.productservice.token) {
@@ -93,7 +133,7 @@ export class MasterFrameComponent implements OnInit {
     }
     params.api.forEachLeafNode( (Node: any) => {
       if (storedRowIds) {
-        const selectNode = selectedRows.forEach(item => {
+        selectedRows.forEach(item => {
           // Perform operations on each item
           if(Node.id === item) {
             Node.setSelected(true);
@@ -102,25 +142,33 @@ export class MasterFrameComponent implements OnInit {
       }
     })
   }
-  onGridReady(params: any) {
+  onGridReady(params: GridReadyEvent) {
+    this.gridApi = params.api;
     // actions that complete upon creation of the grid
     // Autosize columns to the screen size
     params.api.sizeColumnsToFit()
-    this.agGrid.api.sizeColumnsToFit()
+    this.loadColumnManagerConfig();
+  }
 
-    const allColumnIds: string[] = [];
-    for(let x=0; x<this.columnDefs.length; x++){
-      console.log(this.columnDefs[x]);
-      //allColumnIds.push(this.columnDefs[x].field);
-    }
-    console.log(allColumnIds)
+  onColumnManagerConfigSaved(result: ColumnManagerSaveResult): void {
+    this.applyColumnManagerConfig(result.columns);
+  }
+
+  private loadColumnManagerConfig(): void {
+    this.columnManagerApiService
+      .loadColumnConfig(this.columnManagerTableId, this.columnManagerColumns)
+      .subscribe(config => this.applyColumnManagerConfig(config.columns));
+  }
+
+  private applyColumnManagerConfig(columns: readonly ColumnManagerColumn[]): void {
+    const result = applyColumnManagerConfigToGrid(columns, this.baseColumnDefs, this.gridApi);
+    this.columnDefs = result.columnDefs;
   }
   getSelectedRows() {
     // retrieve selected rows from UI grid
     const selectedNodes = this.agGrid.api.getSelectedNodes();
-    const selectedData = selectedNodes.map(node => node.data );
     // set selected product data, saving it in the service
-    this.SelectedTM = selectedData;
+    this.SelectedTM = selectedNodes.map(node => node.data );
     this.productservice.setMasterFrame(this.SelectedTM);
 
     const selectedRowIds = selectedNodes.map(node => node.id);

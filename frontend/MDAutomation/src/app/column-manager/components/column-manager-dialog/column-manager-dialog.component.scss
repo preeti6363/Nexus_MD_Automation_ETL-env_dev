@@ -1,0 +1,131 @@
+:host {
+  display: block;
+  min-height: 0;
+}
+
+:host ::ng-deep .column-manager-dialog-panel {
+  height: min(44rem, var(--column-manager-dialog-max-height, calc(100vh - 2rem)));
+  max-height: var(--column-manager-dialog-max-height, calc(100vh - 2rem));
+  display: flex;
+  flex-direction: column;
+}
+
+:host ::ng-deep .column-manager-dialog-panel .p-dialog-header,
+:host ::ng-deep .column-manager-dialog-panel .p-dialog-footer {
+  flex-shrink: 0;
+}
+
+:host ::ng-deep .column-manager-dialog-panel .p-dialog-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.column-manager-dialog {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1rem;
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.column-manager-dialog__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.column-manager-dialog__title {
+  margin: 0;
+  color: black;
+  font-size: 2rem;
+  font-weight: 700;
+  text-align: start;
+}
+
+.column-manager-dialog__subtitle {
+  margin: 0.25rem 0 0;
+  text-align: start;
+  color: var(--text-color-secondary, var(--text-color));
+}
+
+.column-manager-dialog__status {
+  flex-shrink: 0;
+  /*min-height: 1.5rem;*/
+}
+
+.column-manager-dialog__error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--red-300);
+  border-radius: 12px;
+  background: var(--red-50);
+  color: var(--red-700);
+}
+
+.column-manager-dialog__loading {
+  display: flex;
+  min-height: 20rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  color: var(--text-color-secondary, var(--text-color));
+}
+
+.column-manager-dialog__lists {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.column-manager-dialog__list-column {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.column-manager-dialog__list-column > app-column-manager-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}
+
+.column-manager-dialog__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.column-manager-dialog__actions-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+
+  .column-manager-dialog__actions,
+  .column-manager-dialog__actions-right {
+    width: 100%;
+  }
+
+  .column-manager-dialog__actions-right {
+    justify-content: stretch;
+  }
+}

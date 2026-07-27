@@ -1,0 +1,29 @@
+<button
+  #triggerButton
+  type="button"
+  pButton
+  class="column-manager-trigger__button"
+  [disabled]="disabled"
+  [attr.aria-label]="buttonAccessibleLabel"
+  (click)="openDialog()"
+>
+  <span class="column-manager-trigger__content">
+    <span class="column-manager-trigger__main-row">
+      @if (buttonIcon) {
+        <span [attr.class]="buttonIcon + ' column-manager-trigger__icon'" aria-hidden="true"></span>
+      }
+      <span class="column-manager-trigger__label">{{ buttonLabel }}</span>
+    </span>
+    <span class="column-manager-trigger__hidden-count">{{ hiddenColumnsText }}</span>
+  </span>
+</button>
+
+<app-column-manager-dialog
+  [visible]="visible"
+  [tableId]="tableId"
+  [tableLabel]="tableLabel"
+  [columns]="columns"
+  [dialogMaxHeight]="dialogMaxHeight"
+  (visibleChange)="onDialogVisibleChange($event)"
+  (saved)="onDialogSaved($event)"
+></app-column-manager-dialog>

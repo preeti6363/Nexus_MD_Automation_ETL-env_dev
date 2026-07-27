@@ -5,7 +5,7 @@ import {AppRoutingModule} from './app-routing.module';
 import {RouterModule} from '@angular/router';
 import {AppComponent} from './app.component';
 import {ProductComponent} from './product/product.component';
-import {HttpClientModule} from '@angular/common/http';
+import {HTTP_INTERCEPTORS, HttpClientModule} from '@angular/common/http';
 import {ProductSelectComponent} from './product-select/product-select.component';
 import {WelcomeDetailComponent} from './welcome-detail/welcome-detail.component';
 import {AgGridModule} from 'ag-grid-angular';
@@ -20,7 +20,6 @@ import {ProductService} from './services/product.service';
 import {CmtInputPageComponent} from './cmt-input-page/cmt-input-page.component';
 import {CmtOutputPageComponent} from './cmt-output-page/cmt-output-page.component';
 import {AuditDataLoadComponent} from './audit-data-load/audit-data-load.component';
-import {StorageServiceModule} from 'ngx-webstorage-service';
 import {MasterFrameComponent} from './master-frame/master-frame.component';
 import {MasterMethodMatchComponent} from './master-method-match/master-method-match.component';
 import {MasterSmeReviewComponent} from './master-sme-review/master-sme-review.component';
@@ -68,9 +67,13 @@ import {MatProgressBarModule} from '@angular/material/progress-bar';
 import {MatExpansionModule} from '@angular/material/expansion';
 import {ToastComponent} from "./shared/toast/toast.component";
 import {MessageService} from "primeng/api";
-import {DialogService} from 'primeng/dynamicdialog';
+import {DialogService, DynamicDialogModule} from 'primeng/dynamicdialog';
 import {FpcValueSelectorComponent} from './shared/fpc-value-selector';
 import {FpgcasListComponent} from './product-select/fpgcas-list/fpgcas-list.component';
+import {ColumnManagerTriggerComponent} from './column-manager';
+import {MockApiInterceptor} from './services/mock-api.interceptor';
+import {MOCK_API_ROUTES} from './services/mock-api.models';
+import {mockApiRoutes} from './services/mock-api.routes';
 
 @NgModule({
   declarations: [
@@ -102,54 +105,63 @@ import {FpgcasListComponent} from './product-select/fpgcas-list/fpgcas-list.comp
     DragDirective,
     OnlyNumberDirective
   ],
-    imports: [
-        BrowserModule,
-        AppRoutingModule,
-        HttpClientModule,
-        FormsModule,
-        ReactiveFormsModule,
-        AgGridModule,
-        BrowserAnimationsModule,
-        MatSelectModule,
-        RouterModule,
+  imports: [
+    BrowserModule,
+    AppRoutingModule,
+    HttpClientModule,
+    FormsModule,
+    ReactiveFormsModule,
+    AgGridModule,
+    BrowserAnimationsModule,
+    MatSelectModule,
+    RouterModule,
 
-        MatRippleModule,
-        MatMenuModule,
-        MatButtonModule,
-        MatIconModule,
-        MatCardModule,
-        MatTabsModule,
-        MatSidenavModule,
-        MatListModule,
-        MatToolbarModule,
-        MatTooltipModule,
-        MatInputModule,
-        MatTableModule,
-        MatPaginatorModule,
-        MatSortModule,
-        MatProgressSpinnerModule,
-        MatStepperModule,
-        MatDialogModule,
-        MatCheckboxModule,
-        DragDropModule,
-        MatRadioModule,
-        MatSliderModule,
-        MatDatepickerModule,
-        MatNativeDateModule,
-        MatGridListModule,
-        MatTreeModule,
-        ScrollingModule,
-        DropdownModule,
-        InputTextModule,
-        MatProgressBarModule,
-        MatExpansionModule,
-        ToastComponent,
-        FpcValueSelectorComponent,
-        FpgcasListComponent
-    ],
+    MatRippleModule,
+    MatMenuModule,
+    MatButtonModule,
+    MatIconModule,
+    MatCardModule,
+    MatTabsModule,
+    MatSidenavModule,
+    MatListModule,
+    MatToolbarModule,
+    MatTooltipModule,
+    MatInputModule,
+    MatTableModule,
+    MatPaginatorModule,
+    MatSortModule,
+    MatProgressSpinnerModule,
+    MatStepperModule,
+    MatDialogModule,
+    MatCheckboxModule,
+    DragDropModule,
+    MatRadioModule,
+    MatSliderModule,
+    MatDatepickerModule,
+    MatNativeDateModule,
+    MatGridListModule,
+    MatTreeModule,
+    ScrollingModule,
+    DropdownModule,
+    InputTextModule,
+    MatProgressBarModule,
+    MatExpansionModule,
+    DynamicDialogModule,
+    ToastComponent,
+    ColumnManagerTriggerComponent,
+    FpcValueSelectorComponent,
+    FpgcasListComponent
+  ],
   providers: [ProductService, {
     provide: MAT_FORM_FIELD_DEFAULT_OPTIONS,
     useValue: {appearance: 'fill'}
+  }, {
+    provide: HTTP_INTERCEPTORS,
+    useClass: MockApiInterceptor,
+    multi: true
+  }, {
+    provide: MOCK_API_ROUTES,
+    useValue: mockApiRoutes
   }, MessageService, DialogService],
   bootstrap: [AppComponent]
 })

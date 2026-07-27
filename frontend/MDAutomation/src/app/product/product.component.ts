@@ -1,18 +1,37 @@
-import { Component, OnInit, ViewChild, Inject, Injectable } from '@angular/core';
-import { Body } from '../model/body';
+import { Component, OnInit, ViewChild, Inject } from '@angular/core';
 import { ProductService } from '../services/product.service';
-import { ProductSelectComponent} from '../product-select/product-select.component';
-import { FormControl, FormGroup } from '@angular/forms';
 import { AgGridAngular } from 'ag-grid-angular';
-import { Routes, RouterModule, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { AuditTrailService } from '../services/audit-trail.service';
 import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
-import {ColDef} from 'ag-grid-community';
+import { ColDef, GridApi, GridReadyEvent } from 'ag-grid-community';
+import {
+  ColumnManagerColumn,
+  ColumnManagerSaveResult,
+  ColumnManagerApiService,
+  ManagedColumnDef,
+  buildColumnManagerDefaults,
+  applyColumnManagerConfigToGrid,
+  toAgGridColumnDefs,
+} from '../column-manager';
+import {
+  ENOVIA_GRID_PAGE_SIZE,
+  ENOVIA_GRID_PAGE_SIZE_OPTIONS,
+  ENOVIA_GRID_TOOLTIP_SHOW_DELAY,
+  ENOVIA_GRID_TOOLTIP_SHOW_MODE,
+  ENOVIA_WRAPPED_TEXT_COLUMN_TYPE,
+  EnoviaColumnTypes,
+  createEnoviaColumnTypes,
+  createEnoviaDefaultColDef,
+} from '../shared/enovia-grid/enovia-grid.config';
 
 @Component({
   selector: 'app-product',
   templateUrl: './product.component.html',
-  styleUrls: ['./product.component.css']
+  styleUrls: [
+    '../shared/styles/enovia-table-page-layout.css',
+    './product.component.css',
+  ],
 })
 export class ProductComponent implements OnInit {
   @ViewChild('agGrid')
@@ -22,27 +41,51 @@ export class ProductComponent implements OnInit {
   SelectedProd: any = [];
   public data: any = [];
   errorMsg = '';
-  constructor(private productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService) { }
-  // Column properties for Ag-Grid
-  columnDefs : ColDef[] = [
-    { field: 'U_REFERENCEKEY', sortable: true, filter: true, checkboxSelection: true, headerName: 'Part GCAS',  resizable: true, suppressSizeToFit: false, sort: 'asc', headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true, minWidth: 150},
+
+  private gridApi: GridApi | null = null;
+
+  // ── Enovia Grid shared contract ────────────────────────────────────────────
+  readonly defaultColDef: ColDef = createEnoviaDefaultColDef();
+  readonly columnTypes: EnoviaColumnTypes = createEnoviaColumnTypes();
+  readonly paginationPageSize = ENOVIA_GRID_PAGE_SIZE;
+  readonly paginationPageSizeOptions = [...ENOVIA_GRID_PAGE_SIZE_OPTIONS];
+  readonly tooltipShowMode = ENOVIA_GRID_TOOLTIP_SHOW_MODE;
+  readonly tooltipShowDelay = ENOVIA_GRID_TOOLTIP_SHOW_DELAY;
+
+  readonly columnManagerTableId = 'enovia.prod';
+  readonly columnManagerTableLabel = 'Product table';
+
+  // Base column definitions — source of truth for ag-Grid capabilities
+  readonly baseColumnDefs: readonly ManagedColumnDef[] = [
+    { field: 'U_REFERENCEKEY', sortable: true, filter: true, checkboxSelection: true, headerName: 'Part GCAS', resizable: true, suppressSizeToFit: false, sort: 'asc', headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true, minWidth: 150, tooltipValueGetter: () => null, columnManager: { canHide: false } },
     { field: 'SAMPLETYPEID', sortable: true, filter: true, headerName: 'Part Type', resizable: true, suppressSizeToFit: false },
     { field: 'PRODUCTCLASSIFICATION', sortable: true, filter: true, headerName: 'Part Classification', resizable: true, suppressSizeToFit: false },
-    { field: 'PRODUCTDESC', sortable: true, filter: true, headerName: 'Part Description', resizable: true, suppressSizeToFit: false },
+    { field: 'PRODUCTDESC', sortable: true, filter: true, headerName: 'Part Description', resizable: true, type: ENOVIA_WRAPPED_TEXT_COLUMN_TYPE, width: 400, minWidth: 200 },
     { field: 'U_REVISIONNUMBER', sortable: true, filter: true, headerName: 'Part Revision', resizable: true, suppressSizeToFit: true },
     { field: 'U_ENOVIAPRODSTATUS', sortable: true, filter: true, headerName: 'ENOV Status', resizable: true, suppressSizeToFit: true }
   ];
 
+  columnDefs: ColDef[] = toAgGridColumnDefs(this.baseColumnDefs);
+
+  // Column Manager defaults — Part GCAS cannot be hidden, declared next to its ag-Grid definition.
+  readonly columnManagerColumns: readonly ColumnManagerColumn[] =
+    buildColumnManagerDefaults(this.baseColumnDefs);
+
+  constructor(
+    private productservice: ProductService,
+    private router: Router,
+    private AuditTrailService: AuditTrailService,
+    @Inject(SESSION_STORAGE) private storage: StorageService,
+    private columnManagerApiService: ColumnManagerApiService,
+  ) {}
+
   ngOnInit() {
-    // Retrieve product data from backend through product service
     if (!this.productservice.token) {
       this.productservice.logout()
       this.router.navigate(['/'])
     }
-
     else if ((this.storage.get(this.productservice.username)) && ('products' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===false)){
       this.res = this.storage.get(this.productservice.username);
-
     }
     else if ((this.storage.get(this.productservice.username)) && ('products' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===true)){
       this.res = this.AuditTrailService.AuditValues;
@@ -54,26 +97,30 @@ export class ProductComponent implements OnInit {
       this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-product_load', this.res.product_load);
       this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-product_api_call', this.res.product_api_call);
     }
-}
-
-  onGridReady(params: { api: { sizeColumnsToFit: () => void; }; }) {
-    // actions that complete upon creation of the grid
-    // Autosize columns to the screen size
-    params.api.sizeColumnsToFit();
   }
 
-  isSelected() {
-    const selectedNodes = this.agGrid.api.getSelectedNodes();
-    const selectedData = selectedNodes.map(node => node.data );
-    if(selectedData.length==0){
-      return false;
-    } else {
-      return true;
-    }
+  onGridReady(params: GridReadyEvent) {
+    this.gridApi = params.api;
+    params.api.sizeColumnsToFit();
+    this.loadColumnManagerConfig();
+  }
+
+  onColumnManagerConfigSaved(result: ColumnManagerSaveResult): void {
+    this.applyColumnManagerConfig(result.columns);
+  }
+
+  private loadColumnManagerConfig(): void {
+    this.columnManagerApiService
+      .loadColumnConfig(this.columnManagerTableId, this.columnManagerColumns)
+      .subscribe(config => this.applyColumnManagerConfig(config.columns));
+  }
+
+  private applyColumnManagerConfig(columns: readonly ColumnManagerColumn[]): void {
+    const result = applyColumnManagerConfigToGrid(columns, this.baseColumnDefs, this.gridApi);
+    this.columnDefs = result.columnDefs;
   }
 
   getSelectedRows() {
-    // retrieve selected rows from UI grid
     const selectedNodes = this.agGrid.api.getSelectedNodes();
     const selectedData = selectedNodes.map(node => node.data );
     let finishedItem=0;
@@ -96,11 +143,11 @@ export class ProductComponent implements OnInit {
     this.AuditTrailService.clearStorageKey(this.productservice.username+'-method_match_selection');
     this.productservice.resetSelections();
 
-    // set selected product data, saving it in the service
     this.SelectedProd = selectedData;
     this.productservice.setProductSelect(this.SelectedProd);
     this.router.navigate(['home/enovia/prod-select/prod/master-frame']);
   }
+
   returnWelcome() {
     this.router.navigate(['home/enovia/prod-select']);
   }
