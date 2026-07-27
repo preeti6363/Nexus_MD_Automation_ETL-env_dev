@@ -4,6 +4,7 @@ from .views import (productapi, transformapi, homepage, testmethodapi, matchinga
                     dataloadapi, getsamlresponseapi, masterframeapi, mastermatchingapi, masterReviewapi, savedataapi)
 from rest_framework import routers
 from . import views
+from columnsettings.views import TableColumnSettingsView
 
 router = routers.DefaultRouter(trailing_slash=False)
 router.register(r'posts', views.MDAutoPostViewSet)
@@ -38,6 +39,7 @@ urlpatterns = [
     path('dataloadapi/', dataloadapi, name="dataloadapi"),
     path('savedataapi/', savedataapi, name="savedataapi"),
     path('getsamlresponseapi/', getsamlresponseapi, name="getsamlresponseapi"),
+    path('table-column-settings/', TableColumnSettingsView.as_view(), name='table-column-settings'),
     path(r'api/', include(router.urls)),
     path(r'', views.index, name='index'),
 ]

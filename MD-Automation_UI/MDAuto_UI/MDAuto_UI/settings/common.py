@@ -16,6 +16,7 @@ import os, sys
 import datetime
 
 from MDAuto_UI.settings.config import Config
+from corsheaders.defaults import default_headers
 
 CONFIG = Config()
 import django
@@ -45,6 +46,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'MDAuto',
+    'columnsettings',
     'rest_framework',
     'sslserver',
     'corsheaders',
@@ -145,6 +147,10 @@ CACHES = {
 #CORS_ORIGIN_ALLOW_ALL = True
 #CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_HEADERS = list(default_headers) + [
+    'x-mdauto-user',
+]
+CORS_PREFLIGHT_MAX_AGE = 86400
 SECURE_SSL_REDIRECT = True
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True

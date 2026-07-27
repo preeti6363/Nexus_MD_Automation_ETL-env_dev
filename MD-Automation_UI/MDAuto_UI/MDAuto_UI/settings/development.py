@@ -50,6 +50,8 @@ DATABASES = {
         'PASSWORD': default['password_azw'],
         'HOST': CONFIG.extract_hostname(default['redirect_url']),
         'PORT': '1433',
+        'CONN_MAX_AGE': 300,
+        'CONN_HEALTH_CHECKS': True,
         'OPTIONS': {
             'driver': env_config.get('SQL_SERVER_ODBC_DRIVER', 'ODBC Driver 17 for SQL Server'),
         }},
