@@ -660,17 +660,6 @@ class UseCase02LocalizeMaterial:
         samplingplanid = df.iloc[0]['samplingplanid']
         samplingplanversionid = df.iloc[0]['samplingplanversionid']
 
-        # If the Sampling Plan Version in the Product Variant is NULL, then Lab Vantage uses the Version of the Sampling Plan that is in the Current State.
-        if samplingplanversionid == None:
-            sql = f"""
-                SELECT *
-                FROM lv_sensory_prod.s_samplingplan
-                WHERE s_samplingplanid = '{samplingplanid}'
-                    AND versionstatus = 'C'
-            """
-            df = self.LV.query_oracle_to_df(sql)
-            samplingplanversionid = df.iloc[0]['s_samplingplanversionid']
-
         log.message = f'{records} unique valid sampling plans were found for u_referencekey={productid}, u_revisionnumber={productrevision}.'
         if records == 1:
             log.success = True
