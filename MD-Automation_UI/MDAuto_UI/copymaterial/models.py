@@ -42,7 +42,8 @@ class CopyMaterialItem(models.Model):
     type_of_work = models.CharField(max_length=50, choices=TOW_CHOICES, null=True, blank=True)
     is_auto_batch_release = models.BooleanField(default=True)
     spec_version_status = models.CharField(max_length=1, choices=FPP_STATUS_CHOICES, default='P')
-    sampling_plan_version_status = models.CharField(max_length=1, choices=FPP_STATUS_CHOICES, default='P')
+    sampling_plan_version_status = models.CharField(max_length=1, choices=FPP_STATUS_CHOICES, default='P',
+                                                    null=True, blank=True)
     source_site_nexus_version = models.CharField(max_length=50, null=True, blank=True)
     ou = models.CharField(max_length=50, choices=OU_CHOICES, blank=True)
     created = models.DateTimeField(auto_now_add=True)
