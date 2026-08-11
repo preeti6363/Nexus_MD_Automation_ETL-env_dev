@@ -56,7 +56,7 @@ class BatchCreateSerializer(serializers.ModelSerializer):
         ]
     @property
     def unique_sample_process_stages(self):
-        return {sample['process_stage'] for sample in self.validated_data['samples']}
+        return {sample['process_stage'] for sample in self.validated_data.get('samples', [])}
     
     def create(self):
         validated_data = self.validated_data.copy()
