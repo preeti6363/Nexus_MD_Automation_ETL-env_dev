@@ -188,9 +188,15 @@ class UseCase02LocalizeMaterial:
 
         # Tests to ensure only one valid record exists for source site.
         if self.source_site_nexus_version:
-            sublog, df = self.verify_spec_for_site(self.productid, self.sourcesite, specverstat=['C', 'P'], productversion=self.source_site_nexus_version)
+            sublog, df = self.verify_spec_for_site(
+                self.productid,
+                self.sourcesite,
+                specverstat=['C', 'P'],
+                spverstat=['C', 'P'],
+                productversion=self.source_site_nexus_version
+            )
         else:
-            sublog, df = self.verify_spec_for_site(self.productid, self.sourcesite, self.productrevision, specverstat=['C', 'P'])
+            sublog, df = self.verify_spec_for_site(self.productid, self.sourcesite, self.productrevision, specverstat=['C', 'P'], spverstat=['C', 'P'])
         print(sublog)
         if not sublog.success: return sublog
 

@@ -715,7 +715,7 @@ class Services:
     def copy_sampling_plan(self, old_sampling_plan_id,old_sampling_plan_version_id,new_sampling_plan_id, versionstatus='P', keyid2='1'):
        
         print('*** COPYING SAMPLING PLAN...')
-        old_sampling_plan_version_id = str(old_sampling_plan_version_id)
+        old_sampling_plan_version_id = str(old_sampling_plan_version_id) if old_sampling_plan_version_id else '1'
         
         url = self.addsdi_url  
 
@@ -724,7 +724,7 @@ class Services:
                 "keyid1": new_sampling_plan_id,
                 "keyid2": keyid2,
                 "templatekeyid1": old_sampling_plan_id,
-                "templatekeyid2": str(old_sampling_plan_version_id),
+                "templatekeyid2": old_sampling_plan_version_id,
                 "copysdi": 'Y',
                 "checkinsdiflag": 'Y',  # NOTE: For tracability always copy checked in, then check out to department to make any modifications.
                 'samplingplandesc': new_sampling_plan_id,
@@ -742,7 +742,7 @@ class Services:
     def copy_sampling_plan_use_case_02(self, old_sampling_plan_id,old_sampling_plan_version_id,new_sampling_plan_id, security_department, description, versionstatus='P', keyid2='1'):
        
         print('*** COPYING SAMPLING PLAN...')
-        old_sampling_plan_version_id = str(old_sampling_plan_version_id)
+        old_sampling_plan_version_id = str(old_sampling_plan_version_id) if old_sampling_plan_version_id else '1'
         
         url = self.addsdi_url  
 
@@ -751,7 +751,7 @@ class Services:
                 "keyid1": new_sampling_plan_id,
                 "keyid2": keyid2,
                 "templatekeyid1": old_sampling_plan_id,
-                "templatekeyid2": str(old_sampling_plan_version_id),
+                "templatekeyid2": old_sampling_plan_version_id,
                 "copysdi": 'Y',
                 "checkinsdiflag": 'Y',  # NOTE: For tracability always copy checked in, then check out to department to make any modifications.
                 'samplingplandesc': description,
