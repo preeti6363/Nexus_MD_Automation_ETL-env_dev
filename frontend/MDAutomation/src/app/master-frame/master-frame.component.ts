@@ -90,6 +90,7 @@ export class MasterFrameComponent implements OnInit {
     if (!this.productservice.token) {
       this.productservice.logout()
       this.router.navigate(['/'])
+      return;
     }
 
     else if ((this.storage.get(this.productservice.username)) && ('master_frame' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===false)){
@@ -120,7 +121,10 @@ export class MasterFrameComponent implements OnInit {
           this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-finished_product', this.res.finished_product);
         },
       )
-  }}
+    }
+
+    this.loadColumnManagerConfig();
+  }
   checkseln (params: any): any {
     // actions that complete upon creation of the grid
     // Autosize columns to the screen size
@@ -147,7 +151,6 @@ export class MasterFrameComponent implements OnInit {
     // actions that complete upon creation of the grid
     // Autosize columns to the screen size
     params.api.sizeColumnsToFit()
-    this.loadColumnManagerConfig();
   }
 
   onColumnManagerConfigSaved(result: ColumnManagerSaveResult): void {

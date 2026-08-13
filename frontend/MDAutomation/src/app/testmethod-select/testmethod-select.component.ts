@@ -92,6 +92,7 @@ export class TestmethodSelectComponent implements OnInit {
     if (!this.productservice.token) {
       this.productservice.logout()
       this.router.navigate(['/'])
+      return;
     }
 
     else if ((this.storage.get(this.productservice.username)) && ('testMethods' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===false)){
@@ -120,14 +121,16 @@ export class TestmethodSelectComponent implements OnInit {
           this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_frame_testmethod', this.res.tm_frame_testmethod);
                 },
       )
-  }}
+    }
+
+    this.loadColumnManagerConfig();
+  }
 
   onGridReady(params: GridReadyEvent) {
     this.gridApi = params.api;
     // actions that complete upon creation of the grid
     // Autosize columns to the screen size
     params.api.sizeColumnsToFit();
-    this.loadColumnManagerConfig();
   }
 
   onColumnManagerConfigSaved(result: ColumnManagerSaveResult): void {

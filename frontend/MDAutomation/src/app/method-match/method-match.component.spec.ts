@@ -139,27 +139,63 @@ describe('MethodMatchComponent', () => {
     expectNoAppOnlyMetadata(component.columnDefs);
   });
 
-  it('should load saved config on grid ready and preserve approve_match preselection', () => {
+  it('should load saved config in ngOnInit before grid ready, without a second load on grid ready, and preserve approve_match preselection', () => {
+    const hiddenColumn = component.columnManagerColumns.find(column => column.name === 'MASTER_VERSION')!;
+    columnManagerApiService.loadColumnConfig.and.returnValue(of({
+      tableId: component.columnManagerTableId,
+      columns: component.columnManagerColumns.map(column => ({
+        ...column,
+        hidden: column.name === hiddenColumn.name,
+      })),
+    }));
+    columnManagerApiService.loadColumnConfig.calls.reset();
+
+    const localFixture = TestBed.createComponent(MethodMatchComponent);
+    const localComponent = localFixture.componentInstance;
+    localFixture.detectChanges();
+
+    expect(columnManagerApiService.loadColumnConfig)
+      .toHaveBeenCalledOnceWith('enovia.method-match', localComponent.columnManagerColumns);
+    expect(localComponent.columnDefs.map(column => column.field)).not.toContain(hiddenColumn.name);
+    expect(localComponent.columnDefs[0].field).toBe('approve_match');
+    expectColumnContracts(localComponent);
+    expectNoAppOnlyMetadata(localComponent.columnDefs);
+
+    const callsBeforeGridReady = columnManagerApiService.loadColumnConfig.calls.count();
     const approvedNode = createLeafNode('Y');
     const rejectedNode = createLeafNode('N');
     const gridApi = createGridApi([approvedNode, rejectedNode]);
 
-    component.onGridReady({ api: gridApi } as GridReadyEvent);
+    localComponent.onGridReady({ api: gridApi } as GridReadyEvent);
 
     expect(gridApi.sizeColumnsToFit).toHaveBeenCalled();
     expect(gridApi.forEachLeafNode).toHaveBeenCalled();
     expect(approvedNode.setSelected).toHaveBeenCalledWith(true);
     expect(rejectedNode.setSelected).toHaveBeenCalledWith(false);
-    expect(columnManagerApiService.loadColumnConfig)
-      .toHaveBeenCalledWith('enovia.method-match', component.columnManagerColumns);
+    expect(columnManagerApiService.loadColumnConfig.calls.count()).toBe(callsBeforeGridReady);
+
+    // The GridApi captured by onGridReady must still be wired for later config applications.
+    localComponent.onColumnManagerConfigSaved({
+      tableId: 'enovia.method-match',
+      columns: localComponent.columnManagerColumns,
+    });
+
     expect(gridApi.applyColumnState).toHaveBeenCalledWith(jasmine.objectContaining({
       state: jasmine.arrayContaining([{ colId: 'approve_match', hide: false }]),
       applyOrder: true,
     }));
-    expect(component.columnDefs.length).toBe(14);
-    expect(component.columnDefs[0].field).toBe('approve_match');
-    expectColumnContracts(component);
-    expectNoAppOnlyMetadata(component.columnDefs);
+  });
+
+  it('should not request Column Manager config when there is no active session token', () => {
+    productService.token = '';
+    columnManagerApiService.loadColumnConfig.calls.reset();
+
+    const localFixture = TestBed.createComponent(MethodMatchComponent);
+    localFixture.detectChanges();
+
+    expect(productService.logout).toHaveBeenCalled();
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/']);
+    expect(columnManagerApiService.loadColumnConfig).not.toHaveBeenCalled();
   });
 
   it('should apply configSaved result without losing editable columns, wrapped columns or tooltip contracts', () => {

@@ -95,6 +95,7 @@ export class MasterMethodMatchComponent implements OnInit {
     if (!this.productservice.token) {
       this.productservice.logout()
       this.router.navigate(['/'])
+      return;
     }
     else if((this.storage.get(this.productservice.username)) && ('master_match' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===false)){
       this.res = this.storage.get(this.productservice.username);
@@ -129,6 +130,7 @@ export class MasterMethodMatchComponent implements OnInit {
                 }        )
               }
 
+    this.loadColumnManagerConfig();
   }
   onGridReady(params: GridReadyEvent) {
     this.gridApi = params.api;
@@ -138,7 +140,6 @@ export class MasterMethodMatchComponent implements OnInit {
     params.api.forEachLeafNode( (Node: any) => {
       Node.setSelected(Node.data.approve_match == 'Y');
     })
-    this.loadColumnManagerConfig();
   }
 
   onColumnManagerConfigSaved(result: ColumnManagerSaveResult): void {

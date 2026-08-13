@@ -290,25 +290,61 @@ describe('MasterFrameComponent', () => {
     expectNoAppOnlyMetadata(component.columnDefs);
   });
 
-  it('should load saved config on grid ready and preserve ag-Grid column capabilities', () => {
+  it('should load saved config in ngOnInit before grid ready, without a second load on grid ready, and preserve ag-Grid column capabilities', () => {
+    const hiddenColumn = component.columnManagerColumns.find(column => column.canHide !== false)!;
+    columnManagerApiService.loadColumnConfig.and.returnValue(of({
+      tableId: component.columnManagerTableId,
+      columns: component.columnManagerColumns.map(column => ({
+        ...column,
+        hidden: column.name === hiddenColumn.name,
+      })),
+    }));
+    columnManagerApiService.loadColumnConfig.calls.reset();
+
+    const localFixture = TestBed.createComponent(MasterFrameComponent);
+    const localComponent = localFixture.componentInstance;
+    localFixture.detectChanges();
+
+    expect(columnManagerApiService.loadColumnConfig)
+      .toHaveBeenCalledOnceWith('enovia.master-frame', localComponent.columnManagerColumns);
+    expect(localComponent.columnDefs.map(column => column.field)).not.toContain(hiddenColumn.name);
+    expect(localComponent.columnDefs[0].field).toBe('MASTER_GCAS');
+    expect(localComponent.columnDefs[0].cellRenderer).toBe(localComponent.baseColumnDefs[0].cellRenderer);
+    expect(localComponent.columnDefs[0].tooltipValueGetter).toBe(localComponent.baseColumnDefs[0].tooltipValueGetter);
+    expect(localComponent.columnDefs[0].checkboxSelection).toBeTrue();
+    expectNoAppOnlyMetadata(localComponent.columnDefs);
+
+    const callsBeforeGridReady = columnManagerApiService.loadColumnConfig.calls.count();
     const gridApi = createGridApi();
 
-    component.onGridReady({ api: gridApi } as GridReadyEvent);
+    localComponent.onGridReady({ api: gridApi } as GridReadyEvent);
 
     expect(gridApi.sizeColumnsToFit).toHaveBeenCalled();
-    expect(columnManagerApiService.loadColumnConfig)
-      .toHaveBeenCalledWith('enovia.master-frame', component.columnManagerColumns);
-    expect(gridApi.applyColumnState).toHaveBeenCalled();
-    expect(component.columnDefs.length).toBe(15);
-    expect(component.columnDefs[0].field).toBe('MASTER_GCAS');
-    expect(component.columnDefs[0].cellRenderer).toBe(component.baseColumnDefs[0].cellRenderer);
-    expect(component.columnDefs[0].tooltipValueGetter).toBe(component.baseColumnDefs[0].tooltipValueGetter);
-    expect(component.columnDefs[0].checkboxSelection).toBeTrue();
-    expectNoAppOnlyMetadata(component.columnDefs);
+    expect(columnManagerApiService.loadColumnConfig.calls.count()).toBe(callsBeforeGridReady);
+
+    // The GridApi captured by onGridReady must still be wired for later config applications.
+    localComponent.onColumnManagerConfigSaved({
+      tableId: 'enovia.master-frame',
+      columns: localComponent.columnManagerColumns,
+    });
+
     expect(gridApi.applyColumnState).toHaveBeenCalledWith(jasmine.objectContaining({
       state: jasmine.arrayContaining([{ colId: 'MASTER_GCAS', hide: false }]),
       applyOrder: true,
     }));
+  });
+
+  it('should not request Column Manager config when there is no active session token', () => {
+    const productService = TestBed.inject(ProductService);
+    productService.token = '';
+    columnManagerApiService.loadColumnConfig.calls.reset();
+
+    const localFixture = TestBed.createComponent(MasterFrameComponent);
+    localFixture.detectChanges();
+
+    expect(productService.logout).toHaveBeenCalled();
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/']);
+    expect(columnManagerApiService.loadColumnConfig).not.toHaveBeenCalled();
   });
 
   it('should apply configSaved result without losing cellRenderer for MASTER_GCAS', () => {

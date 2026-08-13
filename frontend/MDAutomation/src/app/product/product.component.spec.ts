@@ -263,6 +263,51 @@ describe('ProductComponent', () => {
     });
   });
 
+  // ── Column Manager initialization order ────────────────────────────────────
+
+  describe('Column Manager initialization order', () => {
+    it('should apply the loaded config in ngOnInit before the grid becomes ready, and not reload it in onGridReady', () => {
+      const hiddenColumn = component.columnManagerColumns.find(column => column.canHide !== false)!;
+      columnManagerApiService.loadColumnConfig.and.returnValue(of({
+        tableId: component.columnManagerTableId,
+        columns: component.columnManagerColumns.map(column => ({
+          ...column,
+          hidden: column.name === hiddenColumn.name,
+        })),
+      }));
+      columnManagerApiService.loadColumnConfig.calls.reset();
+
+      const localFixture = TestBed.createComponent(ProductComponent);
+      const localComponent = localFixture.componentInstance;
+      localFixture.detectChanges();
+
+      expect(columnManagerApiService.loadColumnConfig)
+        .toHaveBeenCalledOnceWith('enovia.prod', localComponent.columnManagerColumns);
+      expect(localComponent.columnDefs.map(column => column.field)).not.toContain(hiddenColumn.name);
+
+      const callsBeforeGridReady = columnManagerApiService.loadColumnConfig.calls.count();
+      const gridApi = createGridApi();
+
+      localComponent.onGridReady({ api: gridApi } as GridReadyEvent);
+
+      expect(gridApi.sizeColumnsToFit).toHaveBeenCalled();
+      expect(columnManagerApiService.loadColumnConfig.calls.count()).toBe(callsBeforeGridReady);
+    });
+
+    it('should not request Column Manager config when there is no active session token', () => {
+      const productService = TestBed.inject(ProductService);
+      productService.token = '';
+      columnManagerApiService.loadColumnConfig.calls.reset();
+
+      const localFixture = TestBed.createComponent(ProductComponent);
+      localFixture.detectChanges();
+
+      expect(productService.logout).toHaveBeenCalled();
+      expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/']);
+      expect(columnManagerApiService.loadColumnConfig).not.toHaveBeenCalled();
+    });
+  });
+
   // ── Layout — common contract ───────────────────────────────────────────────
 
   describe('Layout — common contract', () => {

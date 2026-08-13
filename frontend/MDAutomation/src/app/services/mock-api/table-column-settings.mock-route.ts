@@ -24,6 +24,12 @@ interface MockTableColumnSettingsDto extends MockApiJsonObject {
   readonly updated_at?: string;
 }
 
+interface MockTableColumnSettingsListDto extends MockApiJsonObject {
+  readonly settings: readonly MockTableColumnSettingsDto[];
+}
+
+const TABLE_COLUMN_SETTINGS_USER_HEADER = 'X-MDAuto-User';
+
 const tableColumnSettingsSeedByTableId: Readonly<Record<string, MockTableColumnSettingsDto>> = {
   'enovia.master-frame': enoviaMasterFrameColumnSettingsMockResponse,
   'enovia.master-method-match': enoviaMasterMethodMatchColumnSettingsMockResponse,
@@ -70,6 +76,11 @@ export function createTableColumnSettingsMockRoutes(
       match: request => supportsTableColumnSettingsRequest(request, tableColumnSettingsStoreByTableId),
       response: request => saveTableColumnSettings(request, tableColumnSettingsStoreByTableId),
     },
+    {
+      method: 'GET',
+      path: '/mdauto/table-column-settings/all/',
+      response: request => getAllTableColumnSettings(request, tableColumnSettingsStoreByTableId),
+    },
   ];
 }
 
@@ -111,6 +122,23 @@ function saveTableColumnSettings(
   storeByTableId[tableId] = cloneTableColumnSettings(nextConfig);
 
   return cloneTableColumnSettings(nextConfig);
+}
+
+function getAllTableColumnSettings(
+  request: HttpRequest<unknown>,
+  storeByTableId: Readonly<Record<string, MockTableColumnSettingsDto>>
+): MockTableColumnSettingsListDto | MockApiResponse {
+  const userKey = (request.headers.get(TABLE_COLUMN_SETTINGS_USER_HEADER) || '').trim();
+
+  if (!userKey) {
+    return validationError('Header X-MDAuto-User is required.').response;
+  }
+
+  const settings = Object.keys(storeByTableId)
+    .sort()
+    .map(tableId => cloneTableColumnSettings(storeByTableId[tableId]));
+
+  return {settings};
 }
 
 function getTableId(request: HttpRequest<unknown>): string {

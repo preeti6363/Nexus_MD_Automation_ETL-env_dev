@@ -37,10 +37,12 @@ Mock data must never be enabled, imported, bundled, deployed, or served by any n
 - The `local` configuration in `angular.json` replaces `mock-api.routes.ts` with `mock-api.routes.local.ts`. Only the local registry and local-only route modules imported from it may import mock JSON files.
 - Mock JSON files live under `src/app/services/mock-api/mock-data/<domain>/`.
 - Local route modules live under `src/app/services/mock-api/` and keep route-specific mock logic out of `mock-api.routes.local.ts`.
-- Currently mocked endpoints:
+- Column settings routes are implemented and tested in `table-column-settings.mock-route.ts`, but their spread remains intentionally commented out in `mock-api.routes.local.ts`; therefore these routes currently pass through to the backend even in the `local` configuration.
+- Routes available in the local mock modules (subject to the registry note above):
   - `POST /mdauto/productapi/`, returning `src/app/services/mock-api/mock-data/enovia/productapi.mock.json`,
   - `POST /mdauto/masterframeapi/`, returning `src/app/services/mock-api/mock-data/enovia/masterframeapi.mock.json`,
   - `POST /mdauto/mastermatchingapi/`, returning `src/app/services/mock-api/mock-data/enovia/mastermatchingapi.mock.json`,
+  - available after enabling the column-settings route spread: `GET /mdauto/table-column-settings/all/`, returning every saved column config for the current user (`{ settings: TableColumnConfigDto[] }`, sorted deterministically by `table_id`) from the same shared runtime store as the per-table routes below; requires the `X-MDAuto-User` header (missing header → `400`),
   - `GET /mdauto/table-column-settings/?tableid=enovia.prod`, returning user column settings from a local runtime store seeded with `src/app/services/mock-api/mock-data/enovia/product-column-settings.mock.json`,
   - `PUT /mdauto/table-column-settings/?tableid=enovia.prod`, updating the same local runtime store for the current browser session; `columns: []` is accepted as the reset marker,
   - `GET /mdauto/table-column-settings/?tableid=enovia.master-frame`, returning user column settings from a local runtime store seeded with `src/app/services/mock-api/mock-data/enovia/master-frame-column-settings.mock.json`,

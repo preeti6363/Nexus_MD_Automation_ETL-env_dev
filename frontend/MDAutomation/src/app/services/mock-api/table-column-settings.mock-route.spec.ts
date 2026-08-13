@@ -1,4 +1,4 @@
-import {HttpRequest} from '@angular/common/http';
+import {HttpHeaders, HttpRequest} from '@angular/common/http';
 
 import enoviaMasterFrameColumnSettingsMockResponse from './mock-data/enovia/master-frame-column-settings.mock.json';
 import enoviaMasterMethodMatchColumnSettingsMockResponse from './mock-data/enovia/master-method-match-column-settings.mock.json';
@@ -560,10 +560,58 @@ describe('tableColumnSettingsMockRoutes', () => {
 
     expectBadRequest(response, 'Column PRODUCTDESC must have order_num as a finite number greater than or equal to 0.');
   });
+
+  it('bulk route requires the X-MDAuto-User header', () => {
+    const bulkRoute = findRoute(routes, 'GET', BULK_TABLE_COLUMN_SETTINGS_PATH);
+    const response = resolveRouteResponse(bulkRoute, createBulkRequest(undefined)) as MockApiResponse;
+
+    expectBadRequest(response, 'Header X-MDAuto-User is required.');
+  });
+
+  it('bulk route returns every seeded table config sorted deterministically by table_id', () => {
+    const bulkRoute = findRoute(routes, 'GET', BULK_TABLE_COLUMN_SETTINGS_PATH);
+    const response = resolveRouteResponse(bulkRoute, createBulkRequest('user-a')) as { settings: readonly TableColumnSettingsMockResponse[] };
+
+    expect(response.settings.map(entry => entry.table_id)).toEqual([
+      'enovia.master-frame',
+      'enovia.master-method-match',
+      'enovia.master-sme-review',
+      'enovia.method-match',
+      'enovia.prod',
+      'enovia.sme-review',
+      'enovia.test-method',
+    ]);
+    expect(response.settings.find(entry => entry.table_id === 'enovia.prod'))
+      .toEqual(enoviaProductColumnSettingsMockResponse as TableColumnSettingsMockResponse);
+  });
+
+  it('bulk route reflects a saved config from the shared runtime store', () => {
+    const putRoute = findRoute(routes, 'PUT');
+    const bulkRoute = findRoute(routes, 'GET', BULK_TABLE_COLUMN_SETTINGS_PATH);
+    const savedColumns = [createValidColumn('PRODUCTDESC')];
+
+    resolveRouteResponse(putRoute, createRequest('PUT', 'enovia.prod', {
+      table_id: 'enovia.prod',
+      columns: savedColumns,
+    }));
+
+    const response = resolveRouteResponse(bulkRoute, createBulkRequest('user-a')) as { settings: readonly TableColumnSettingsMockResponse[] };
+    const savedEntry = response.settings.find(entry => entry.table_id === 'enovia.prod');
+
+    expect(savedEntry?.columns).toEqual(savedColumns);
+  });
 });
 
 function createRequest(method: string, tableId: string, body?: unknown): HttpRequest<unknown> {
   return new HttpRequest(method, `/mdauto/table-column-settings/?tableid=${encodeURIComponent(tableId)}`, body);
+}
+
+const BULK_TABLE_COLUMN_SETTINGS_PATH = '/mdauto/table-column-settings/all/';
+
+function createBulkRequest(user: string | undefined): HttpRequest<unknown> {
+  return new HttpRequest('GET', BULK_TABLE_COLUMN_SETTINGS_PATH, null, {
+    headers: user === undefined ? undefined : new HttpHeaders({'X-MDAuto-User': user}),
+  });
 }
 
 function createValidColumn(columnName: string, orderNum = 0): TableColumnSettingsColumnMockResponse {
@@ -575,8 +623,12 @@ function createValidColumn(columnName: string, orderNum = 0): TableColumnSetting
   };
 }
 
-function findRoute(routes: readonly MockApiRoute[], method: string): MockApiRoute {
-  const route = routes.find(candidate => candidate.method === method);
+function findRoute(
+  routes: readonly MockApiRoute[],
+  method: string,
+  path: string = '/mdauto/table-column-settings/'
+): MockApiRoute {
+  const route = routes.find(candidate => candidate.method === method && candidate.path === path);
   expect(route).toBeDefined();
   return route as MockApiRoute;
 }

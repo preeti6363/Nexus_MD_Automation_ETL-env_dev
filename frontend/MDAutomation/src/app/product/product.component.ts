@@ -58,11 +58,11 @@ export class ProductComponent implements OnInit {
   // Base column definitions — source of truth for ag-Grid capabilities
   readonly baseColumnDefs: readonly ManagedColumnDef[] = [
     { field: 'U_REFERENCEKEY', sortable: true, filter: true, checkboxSelection: true, headerName: 'Part GCAS', resizable: true, suppressSizeToFit: false, sort: 'asc', headerCheckboxSelection: true, headerCheckboxSelectionFilteredOnly: true, minWidth: 150, tooltipValueGetter: () => null, columnManager: { canHide: false } },
-    { field: 'SAMPLETYPEID', sortable: true, filter: true, headerName: 'Part Type', resizable: true, suppressSizeToFit: false },
-    { field: 'PRODUCTCLASSIFICATION', sortable: true, filter: true, headerName: 'Part Classification', resizable: true, suppressSizeToFit: false },
-    { field: 'PRODUCTDESC', sortable: true, filter: true, headerName: 'Part Description', resizable: true, type: ENOVIA_WRAPPED_TEXT_COLUMN_TYPE, width: 400, minWidth: 200 },
-    { field: 'U_REVISIONNUMBER', sortable: true, filter: true, headerName: 'Part Revision', resizable: true, suppressSizeToFit: true },
-    { field: 'U_ENOVIAPRODSTATUS', sortable: true, filter: true, headerName: 'ENOV Status', resizable: true, suppressSizeToFit: true }
+    { field: 'SAMPLETYPEID', sortable: true, filter: true, headerName: 'Part Type', resizable: true, suppressSizeToFit: false, width: 210, minWidth: 100 },
+    { field: 'PRODUCTCLASSIFICATION', sortable: true, filter: true, headerName: 'Part Classification', resizable: true, suppressSizeToFit: false, width: 250, minWidth: 100 },
+    { field: 'PRODUCTDESC', sortable: true, filter: true, headerName: 'Part Description', resizable: true, type: ENOVIA_WRAPPED_TEXT_COLUMN_TYPE, width: 400, minWidth: 100 },
+    { field: 'U_REVISIONNUMBER', sortable: true, filter: true, headerName: 'Part Revision', resizable: true, suppressSizeToFit: true, width: 100, minWidth: 50 },
+    { field: 'U_ENOVIAPRODSTATUS', sortable: true, filter: true, headerName: 'ENOV Status', resizable: true, suppressSizeToFit: true, width: 120, minWidth: 50 }
   ];
 
   columnDefs: ColDef[] = toAgGridColumnDefs(this.baseColumnDefs);
@@ -83,6 +83,7 @@ export class ProductComponent implements OnInit {
     if (!this.productservice.token) {
       this.productservice.logout()
       this.router.navigate(['/'])
+      return;
     }
     else if ((this.storage.get(this.productservice.username)) && ('products' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===false)){
       this.res = this.storage.get(this.productservice.username);
@@ -97,12 +98,13 @@ export class ProductComponent implements OnInit {
       this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-product_load', this.res.product_load);
       this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-product_api_call', this.res.product_api_call);
     }
+
+    this.loadColumnManagerConfig();
   }
 
   onGridReady(params: GridReadyEvent) {
     this.gridApi = params.api;
     params.api.sizeColumnsToFit();
-    this.loadColumnManagerConfig();
   }
 
   onColumnManagerConfigSaved(result: ColumnManagerSaveResult): void {

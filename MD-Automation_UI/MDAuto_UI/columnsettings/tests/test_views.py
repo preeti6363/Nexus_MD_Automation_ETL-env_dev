@@ -5,6 +5,7 @@ from columnsettings.models import TableColumnSettings
 
 
 TABLE_SETTINGS_URL = '/mdauto/table-column-settings/'
+TABLE_SETTINGS_ALL_URL = '/mdauto/table-column-settings/all/'
 
 
 @pytest.fixture
@@ -16,6 +17,13 @@ def _get(api_client, tableid='enovia.prod', user='user-a'):
     return api_client.get(
         TABLE_SETTINGS_URL,
         {'tableid': tableid},
+        HTTP_X_MDAUTO_USER=user,
+    )
+
+
+def _get_all(api_client, user='user-a'):
+    return api_client.get(
+        TABLE_SETTINGS_ALL_URL,
         HTTP_X_MDAUTO_USER=user,
     )
 
@@ -238,4 +246,107 @@ def test_put_unknown_tableid_returns_404_and_does_not_save(api_client):
     assert response.json() == {'detail': 'Unknown tableid.'}
     assert not TableColumnSettings.objects.exists()
 
+
+@pytest.mark.django_db
+def test_get_all_returns_empty_settings_when_user_has_no_records(api_client):
+    response = _get_all(api_client)
+
+    assert response.status_code == 200
+    assert response.json() == {'settings': []}
+
+
+@pytest.mark.django_db
+def test_get_all_returns_every_record_for_user_ordered_by_table_id(api_client):
+    TableColumnSettings.objects.create(
+        user_key='user-a',
+        table_id='enovia.test-method',
+        columns_json=_columns('U_REFERENCEKEY'),
+    )
+    TableColumnSettings.objects.create(
+        user_key='user-a',
+        table_id='enovia.master-frame',
+        columns_json=_columns('U_REVISIONNUMBER'),
+    )
+    TableColumnSettings.objects.create(
+        user_key='user-a',
+        table_id='enovia.prod',
+        columns_json=_columns('PRODUCTDESC'),
+    )
+
+    response = _get_all(api_client)
+    data = response.json()
+
+    assert response.status_code == 200
+    assert [entry['table_id'] for entry in data['settings']] == [
+        'enovia.master-frame',
+        'enovia.prod',
+        'enovia.test-method',
+    ]
+    assert data['settings'][1]['columns'] == _columns('PRODUCTDESC')
+    assert data['settings'][1]['version']
+    assert data['settings'][1]['updated_at']
+
+
+@pytest.mark.django_db
+def test_get_all_excludes_records_outside_supported_table_ids(api_client):
+    TableColumnSettings.objects.create(
+        user_key='user-a',
+        table_id='legacy.unsupported',
+        columns_json=_columns('LEGACY_COLUMN'),
+    )
+    TableColumnSettings.objects.create(
+        user_key='user-a',
+        table_id='enovia.prod',
+        columns_json=_columns('U_REFERENCEKEY'),
+    )
+
+    response = _get_all(api_client)
+
+    assert response.status_code == 200
+    assert [entry['table_id'] for entry in response.json()['settings']] == ['enovia.prod']
+
+
+@pytest.mark.django_db
+def test_get_all_isolates_settings_between_users(api_client):
+    TableColumnSettings.objects.create(
+        user_key='user-a',
+        table_id='enovia.prod',
+        columns_json=_columns('U_REFERENCEKEY'),
+    )
+    TableColumnSettings.objects.create(
+        user_key='user-b',
+        table_id='enovia.prod',
+        columns_json=_columns('U_REVISIONNUMBER'),
+    )
+    TableColumnSettings.objects.create(
+        user_key='user-b',
+        table_id='enovia.master-frame',
+        columns_json=_columns('U_REVISIONNUMBER'),
+    )
+
+    response = _get_all(api_client, user='user-b')
+    data = response.json()
+
+    assert response.status_code == 200
+    assert [entry['table_id'] for entry in data['settings']] == [
+        'enovia.master-frame',
+        'enovia.prod',
+    ]
+    assert all(entry['columns'] == _columns('U_REVISIONNUMBER') for entry in data['settings'])
+
+
+@pytest.mark.django_db
+def test_get_all_missing_user_header_returns_400(api_client):
+    response = api_client.get(TABLE_SETTINGS_ALL_URL)
+
+    assert response.status_code == 400
+    assert response.json() == {'detail': 'Header X-MDAuto-User is required.'}
+
+
+@pytest.mark.django_db
+def test_get_all_invalid_user_header_returns_400(api_client):
+    response = _get_all(api_client, user='user a')
+
+    assert response.status_code == 400
+    assert response.json() == {'detail': 'Invalid X-MDAuto-User header.'}
 

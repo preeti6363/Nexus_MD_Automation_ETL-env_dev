@@ -72,3 +72,11 @@ export interface TableColumnConfigDto {
   readonly version?: number;
   readonly updated_at?: string;
 }
+
+/**
+ * Envelope returned by the bulk `GET /mdauto/table-column-settings/all/` endpoint:
+ * every saved `TableColumnConfigDto` for the current `X-MDAuto-User`, ordered by `table_id`.
+ */
+export interface TableColumnConfigListDto {
+  readonly settings: readonly TableColumnConfigDto[];
+}

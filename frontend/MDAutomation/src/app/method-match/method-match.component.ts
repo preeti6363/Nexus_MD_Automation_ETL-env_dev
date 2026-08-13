@@ -120,6 +120,7 @@ export class MethodMatchComponent implements OnInit {
     if (!this.productservice.token) {
       this.productservice.logout()
       this.router.navigate(['/'])
+      return;
     }
     else if((this.storage.get(this.productservice.username)) && ('match_store' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===false)){
       this.res = this.productservice.getMMFrame();
@@ -192,6 +193,7 @@ export class MethodMatchComponent implements OnInit {
                 }        )
               }
 
+    this.loadColumnManagerConfig();
   }
   getModifiedData(resp:any):any{
     let response : any = [];
@@ -221,7 +223,6 @@ export class MethodMatchComponent implements OnInit {
         Node.setSelected(Node.data.approve_match == 'Y');
       })
     }
-    this.loadColumnManagerConfig();
   }
 
   onColumnManagerConfigSaved(result: ColumnManagerSaveResult): void {

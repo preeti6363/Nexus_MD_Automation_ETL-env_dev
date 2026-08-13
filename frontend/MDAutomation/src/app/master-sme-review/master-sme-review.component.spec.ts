@@ -130,26 +130,62 @@ describe('MasterSmeReviewComponent', () => {
     expectNoAppOnlyMetadata(component.columnDefs);
   });
 
-  it('should load saved config on grid ready and preserve selection/editable column capabilities', () => {
+  it('should load saved config in ngOnInit before grid ready, without a second load on grid ready, and preserve selection/editable column capabilities', () => {
+    const hiddenColumn = component.columnManagerColumns.find(column => column.canHide !== false)!;
+    columnManagerApiService.loadColumnConfig.and.returnValue(of({
+      tableId: component.columnManagerTableId,
+      columns: component.columnManagerColumns.map(column => ({
+        ...column,
+        hidden: column.name === hiddenColumn.name,
+      })),
+    }));
+    columnManagerApiService.loadColumnConfig.calls.reset();
+
+    const localFixture = TestBed.createComponent(MasterSmeReviewComponent);
+    const localComponent = localFixture.componentInstance;
+    localFixture.detectChanges();
+
+    expect(columnManagerApiService.loadColumnConfig)
+      .toHaveBeenCalledOnceWith('enovia.master-sme-review', localComponent.columnManagerColumns);
+    expect(localComponent.columnDefs.map(column => column.field)).not.toContain(hiddenColumn.name);
+    expect(localComponent.columnDefs[0].field).toBe('MASTER_GCAS');
+    expect(findRuntimeColumn(localComponent.columnDefs, 'MASTER_GCAS').cellRenderer)
+      .toBe(localComponent.baseColumnDefs[0].cellRenderer);
+    expect(findRuntimeColumn(localComponent.columnDefs, 'MASTER_GCAS').checkboxSelection).toBeTrue();
+    expect(findRuntimeColumn(localComponent.columnDefs, 'source_label_s_field').editable).toBeTrue();
+    expect(findRuntimeColumn(localComponent.columnDefs, 'Refsys').editable).toBeTrue();
+    expectNoAppOnlyMetadata(localComponent.columnDefs);
+
+    const callsBeforeGridReady = columnManagerApiService.loadColumnConfig.calls.count();
     const gridApi = createGridApi();
 
-    component.onGridReady({ api: gridApi } as GridReadyEvent);
+    localComponent.onGridReady({ api: gridApi } as GridReadyEvent);
 
     expect(gridApi.sizeColumnsToFit).toHaveBeenCalled();
-    expect(columnManagerApiService.loadColumnConfig)
-      .toHaveBeenCalledWith('enovia.master-sme-review', component.columnManagerColumns);
+    expect(columnManagerApiService.loadColumnConfig.calls.count()).toBe(callsBeforeGridReady);
+
+    // The GridApi captured by onGridReady must still be wired for later config applications.
+    localComponent.onColumnManagerConfigSaved({
+      tableId: 'enovia.master-sme-review',
+      columns: localComponent.columnManagerColumns,
+    });
+
     expect(gridApi.applyColumnState).toHaveBeenCalledWith(jasmine.objectContaining({
       state: jasmine.arrayContaining([{ colId: 'MASTER_GCAS', hide: false }]),
       applyOrder: true,
     }));
-    expect(component.columnDefs.length).toBe(8);
-    expect(component.columnDefs[0].field).toBe('MASTER_GCAS');
-    expect(findRuntimeColumn(component.columnDefs, 'MASTER_GCAS').cellRenderer)
-      .toBe(component.baseColumnDefs[0].cellRenderer);
-    expect(findRuntimeColumn(component.columnDefs, 'MASTER_GCAS').checkboxSelection).toBeTrue();
-    expect(findRuntimeColumn(component.columnDefs, 'source_label_s_field').editable).toBeTrue();
-    expect(findRuntimeColumn(component.columnDefs, 'Refsys').editable).toBeTrue();
-    expectNoAppOnlyMetadata(component.columnDefs);
+  });
+
+  it('should not request Column Manager config when there is no active session token', () => {
+    productService.token = '';
+    columnManagerApiService.loadColumnConfig.calls.reset();
+
+    const localFixture = TestBed.createComponent(MasterSmeReviewComponent);
+    localFixture.detectChanges();
+
+    expect(productService.logout).toHaveBeenCalled();
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/']);
+    expect(columnManagerApiService.loadColumnConfig).not.toHaveBeenCalled();
   });
 
   it('should apply configSaved result without losing editable columns or cell renderers', () => {

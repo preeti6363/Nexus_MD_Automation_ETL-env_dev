@@ -99,6 +99,7 @@ export class SmeReviewComponent implements OnInit {
     if (!this.productservice.token) {
       this.productservice.logout()
       this.router.navigate(['/'])
+      return;
     }
     else if ((this.storage.get(this.productservice.username)) && ('review_frame' in this.storage.get(this.productservice.username)) && (this.AuditTrailService.AuditFilter===false)){
       this.res = this.storage.get(this.productservice.username);
@@ -128,6 +129,8 @@ export class SmeReviewComponent implements OnInit {
         }
       )
     }
+
+    this.loadColumnManagerConfig();
   }
 
   checkseln (params: any): any {
@@ -159,7 +162,6 @@ export class SmeReviewComponent implements OnInit {
     // actions that complete upon creation of the grid
     // Autosize columns to the screen size
     params.api.sizeColumnsToFit();
-    this.loadColumnManagerConfig();
   }
 
   onColumnManagerConfigSaved(result: ColumnManagerSaveResult): void {

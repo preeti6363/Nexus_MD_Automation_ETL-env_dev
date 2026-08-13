@@ -433,7 +433,407 @@ describe('ColumnManagerApiService', () => {
     expect(resetError?.error).toEqual({ detail: 'Reset failed' });
   });
 
-  function expectColumnSettingsRequest(tableId: string, method = 'GET') {
+  it('prefetches every saved config over the bulk endpoint and populates the cache for immediate cache-hit loads', () => {
+    let prefetchCompleted = false;
+    service.prefetchAllColumnConfigs().subscribe({ complete: () => prefetchCompleted = true });
+
+    expectBulkColumnSettingsRequest().flush({
+      settings: [
+        { table_id: 'table.prefetched', columns: [{ column_name: 'status', column_label: 'Status', hidden: true, order_num: 0 }] }
+      ]
+    });
+
+    expect(prefetchCompleted).toBeTrue();
+
+    const defaults = [{ name: 'status', label: 'Status', hidden: false, orderNum: 0 }];
+    let result: ColumnManagerConfig | undefined;
+    service.loadColumnConfig('table.prefetched', defaults).subscribe((config) => {
+      result = config;
+    });
+
+    expect(result?.columns).toEqual([{ name: 'status', label: 'Status', hidden: true, orderNum: 0 }]);
+
+    expectColumnSettingsRequest('table.prefetched').flush({
+      table_id: 'table.prefetched',
+      columns: [{ column_name: 'status', column_label: 'Status', hidden: true, order_num: 0 }]
+    });
+  });
+
+  it('propagates a controlled prefetch error without sending the bulk GET when user key is unavailable', () => {
+    userKeyResolver.resolveUserKey.and.returnValue(null);
+    let prefetchError: ColumnManagerUserKeyMissingError | undefined;
+
+    service.prefetchAllColumnConfigs().subscribe({
+      next: () => fail('Expected missing user key prefetch error'),
+      error: (error: ColumnManagerUserKeyMissingError) => prefetchError = error
+    });
+
+    httpMock.expectNone(`${environment.apiUrl}mdauto/table-column-settings/all/`);
+    expect(prefetchError instanceof ColumnManagerUserKeyMissingError).toBeTrue();
+  });
+
+  it('replaces the previous cache atomically so a table missing from a later prefetch is no longer served as cached', () => {
+    service.prefetchAllColumnConfigs().subscribe();
+    expectBulkColumnSettingsRequest().flush({
+      settings: [
+        { table_id: 'table.stale', columns: [{ column_name: 'status', column_label: 'Status', hidden: true, order_num: 0 }] }
+      ]
+    });
+
+    service.prefetchAllColumnConfigs().subscribe();
+    expectBulkColumnSettingsRequest().flush({ settings: [] });
+
+    const defaults = [{ name: 'status', label: 'Status', hidden: false, orderNum: 0 }];
+    let result: ColumnManagerConfig | undefined;
+    service.loadColumnConfig('table.stale', defaults).subscribe((config) => {
+      result = config;
+    });
+
+    expect(result).toBeUndefined();
+
+    expectColumnSettingsRequest('table.stale').flush({
+      table_id: 'table.stale',
+      columns: [{ column_name: 'status', column_label: 'Status', hidden: false, order_num: 0 }]
+    });
+
+    expect(result?.columns).toEqual([{ name: 'status', label: 'Status', hidden: false, orderNum: 0 }]);
+  });
+
+  it('keeps the existing cache when a later bulk response is invalid', () => {
+    service.prefetchAllColumnConfigs().subscribe();
+    expectBulkColumnSettingsRequest().flush({
+      settings: [
+        { table_id: 'table.valid-cache', columns: [{ column_name: 'status', column_label: 'Status', hidden: true, order_num: 0 }] }
+      ]
+    });
+
+    let prefetchError: Error | undefined;
+    service.prefetchAllColumnConfigs().subscribe({
+      error: (error: Error) => prefetchError = error
+    });
+    expectBulkColumnSettingsRequest().flush({
+      settings: [
+        { table_id: '   ', columns: [] }
+      ]
+    });
+
+    expect(prefetchError?.message).toBe('Table id is required');
+
+    const defaults = [{ name: 'status', label: 'Status', hidden: false, orderNum: 0 }];
+    let result: ColumnManagerConfig | undefined;
+    service.loadColumnConfig('table.valid-cache', defaults).subscribe((config) => {
+      result = config;
+    });
+
+    expect(result?.columns).toEqual([{ name: 'status', label: 'Status', hidden: true, orderNum: 0 }]);
+    expectColumnSettingsRequest('table.valid-cache').flush({
+      table_id: 'table.valid-cache',
+      columns: [{ column_name: 'status', column_label: 'Status', hidden: true, order_num: 0 }]
+    });
+  });
+
+  it('emits the cached config immediately and a second result once the synced effective columns changed', () => {
+    service.prefetchAllColumnConfigs().subscribe();
+    expectBulkColumnSettingsRequest().flush({
+      settings: [
+        { table_id: 'table.cache-changed', columns: [{ column_name: 'status', column_label: 'Status', hidden: false, order_num: 0 }] }
+      ]
+    });
+
+    const defaults = [{ name: 'status', label: 'Status', hidden: false, orderNum: 0 }];
+    const emissions: ColumnManagerConfig[] = [];
+    service.loadColumnConfig('table.cache-changed', defaults).subscribe((config) => {
+      emissions.push(config);
+    });
+
+    expect(emissions.length).toBe(1);
+    expect(emissions[0].columns).toEqual([{ name: 'status', label: 'Status', hidden: false, orderNum: 0 }]);
+
+    expectColumnSettingsRequest('table.cache-changed').flush({
+      table_id: 'table.cache-changed',
+      columns: [{ column_name: 'status', column_label: 'Status', hidden: true, order_num: 0 }]
+    });
+
+    expect(emissions.length).toBe(2);
+    expect(emissions[1].columns).toEqual([{ name: 'status', label: 'Status', hidden: true, orderNum: 0 }]);
+  });
+
+  it('does not emit a second result when the synced effective columns are unchanged from the cached ones', () => {
+    service.prefetchAllColumnConfigs().subscribe();
+    expectBulkColumnSettingsRequest().flush({
+      settings: [
+        { table_id: 'table.cache-same', columns: [{ column_name: 'status', column_label: 'Status', hidden: false, order_num: 0 }] }
+      ]
+    });
+
+    const defaults = [{ name: 'status', label: 'Status', hidden: false, orderNum: 0 }];
+    const emissions: ColumnManagerConfig[] = [];
+    service.loadColumnConfig('table.cache-same', defaults).subscribe((config) => {
+      emissions.push(config);
+    });
+
+    expect(emissions.length).toBe(1);
+
+    expectColumnSettingsRequest('table.cache-same').flush({
+      table_id: 'table.cache-same',
+      version: 9,
+      updated_at: '2026-07-01T00:00:00.000Z',
+      columns: [{ column_name: 'status', column_label: 'Status', hidden: false, order_num: 0 }]
+    });
+
+    expect(emissions.length).toBe(1);
+  });
+
+  it('keeps the cached config and completes without error when the sync request fails', () => {
+    service.prefetchAllColumnConfigs().subscribe();
+    expectBulkColumnSettingsRequest().flush({
+      settings: [
+        { table_id: 'table.cache-error', columns: [{ column_name: 'status', column_label: 'Status', hidden: false, order_num: 0 }] }
+      ]
+    });
+
+    const defaults = [{ name: 'status', label: 'Status', hidden: false, orderNum: 0 }];
+    const emissions: ColumnManagerConfig[] = [];
+    let completed = false;
+    let errored = false;
+    service.loadColumnConfig('table.cache-error', defaults).subscribe({
+      next: (config) => emissions.push(config),
+      error: () => errored = true,
+      complete: () => completed = true
+    });
+
+    expectColumnSettingsRequest('table.cache-error').flush(
+      { detail: 'Sync failed' },
+      { status: 500, statusText: 'Internal Server Error' }
+    );
+
+    expect(errored).toBeFalse();
+    expect(completed).toBeTrue();
+    expect(emissions.length).toBe(1);
+    expect(emissions[0].columns).toEqual([{ name: 'status', label: 'Status', hidden: false, orderNum: 0 }]);
+  });
+
+  it('clears the previous user cache when the resolved user key changes, so the new user never sees stale cached settings', () => {
+    service.prefetchAllColumnConfigs().subscribe();
+    expectBulkColumnSettingsRequest().flush({
+      settings: [
+        { table_id: 'table.user-isolated', columns: [{ column_name: 'status', column_label: 'Status', hidden: true, order_num: 0 }] }
+      ]
+    });
+
+    userKeyResolver.resolveUserKey.and.returnValue('other.user');
+
+    const defaults = [{ name: 'status', label: 'Status', hidden: false, orderNum: 0 }];
+    let result: ColumnManagerConfig | undefined;
+    service.loadColumnConfig('table.user-isolated', defaults).subscribe((config) => {
+      result = config;
+    });
+
+    expect(result).toBeUndefined();
+
+    const request = expectColumnSettingsRequest('table.user-isolated', 'GET', 'other.user');
+    request.flush({
+      table_id: 'table.user-isolated',
+      columns: [{ column_name: 'status', column_label: 'Status', hidden: false, order_num: 0 }]
+    });
+
+    expect(result?.columns).toEqual([{ name: 'status', label: 'Status', hidden: false, orderNum: 0 }]);
+  });
+
+  it('ignores an in-flight bulk response after the resolved user changes', () => {
+    service.prefetchAllColumnConfigs().subscribe();
+    const firstUserRequest = expectBulkColumnSettingsRequest();
+
+    userKeyResolver.resolveUserKey.and.returnValue('other.user');
+    firstUserRequest.flush({
+      settings: [
+        { table_id: 'table.user-race', columns: [{ column_name: 'status', column_label: 'Status', hidden: true, order_num: 0 }] }
+      ]
+    });
+
+    const defaults = [{ name: 'status', label: 'Status', hidden: false, orderNum: 0 }];
+    let result: ColumnManagerConfig | undefined;
+    service.loadColumnConfig('table.user-race', defaults).subscribe((config) => {
+      result = config;
+    });
+
+    expect(result).toBeUndefined();
+    expectColumnSettingsRequest('table.user-race', 'GET', 'other.user').flush({
+      table_id: 'table.user-race',
+      columns: [{ column_name: 'status', column_label: 'Status', hidden: false, order_num: 0 }]
+    });
+    expect(result?.columns).toEqual(defaults);
+  });
+
+  it('does not emit an in-flight per-table response after the resolved user changes', () => {
+    const defaults = [{ name: 'status', label: 'Status', hidden: false, orderNum: 0 }];
+    const emittedConfigs: ColumnManagerConfig[] = [];
+    service.loadColumnConfig('table.user-get-race', defaults).subscribe((config) => {
+      emittedConfigs.push(config);
+    });
+    const firstUserRequest = expectColumnSettingsRequest('table.user-get-race');
+
+    userKeyResolver.resolveUserKey.and.returnValue('other.user');
+    firstUserRequest.flush({
+      table_id: 'table.user-get-race',
+      columns: [{ column_name: 'status', column_label: 'Status', hidden: true, order_num: 0 }]
+    });
+
+    expect(emittedConfigs).toEqual([]);
+
+    let currentUserResult: ColumnManagerConfig | undefined;
+    service.loadColumnConfig('table.user-get-race', defaults).subscribe((config) => {
+      currentUserResult = config;
+    });
+    expectColumnSettingsRequest('table.user-get-race', 'GET', 'other.user').flush({
+      table_id: 'table.user-get-race',
+      columns: [{ column_name: 'status', column_label: 'Status', hidden: false, order_num: 0 }]
+    });
+    expect(currentUserResult?.columns).toEqual(defaults);
+  });
+
+  it('does not let an older GET overwrite a newer successful save', () => {
+    const defaults = [{ name: 'status', label: 'Status', hidden: false, orderNum: 0 }];
+    let loaded: ColumnManagerConfig | undefined;
+    service.loadColumnConfig('table.read-write-race', defaults).subscribe((config) => {
+      loaded = config;
+    });
+    const staleGetRequest = expectColumnSettingsRequest('table.read-write-race');
+
+    service.saveColumnConfig(
+      'table.read-write-race',
+      [{ name: 'status', label: 'Status', hidden: true, orderNum: 0 }]
+    ).subscribe();
+    expectColumnSettingsRequest('table.read-write-race', 'PUT').flush({
+      table_id: 'table.read-write-race',
+      columns: [{ column_name: 'status', column_label: 'Status', hidden: true, order_num: 0 }]
+    });
+
+    staleGetRequest.flush({
+      table_id: 'table.read-write-race',
+      columns: [{ column_name: 'status', column_label: 'Status', hidden: false, order_num: 0 }]
+    });
+
+    expect(loaded?.columns).toEqual([
+      { name: 'status', label: 'Status', hidden: true, orderNum: 0 }
+    ]);
+  });
+
+  it('does not let an older bulk response replace a newer successful save', () => {
+    service.prefetchAllColumnConfigs().subscribe();
+    const staleBulkRequest = expectBulkColumnSettingsRequest();
+
+    service.saveColumnConfig(
+      'table.bulk-write-race',
+      [{ name: 'status', label: 'Status', hidden: true, orderNum: 0 }]
+    ).subscribe();
+    expectColumnSettingsRequest('table.bulk-write-race', 'PUT').flush({
+      table_id: 'table.bulk-write-race',
+      columns: [{ column_name: 'status', column_label: 'Status', hidden: true, order_num: 0 }]
+    });
+
+    staleBulkRequest.flush({
+      settings: [
+        { table_id: 'table.bulk-write-race', columns: [{ column_name: 'status', column_label: 'Status', hidden: false, order_num: 0 }] }
+      ]
+    });
+
+    const defaults = [{ name: 'status', label: 'Status', hidden: false, orderNum: 0 }];
+    let loaded: ColumnManagerConfig | undefined;
+    service.loadColumnConfig('table.bulk-write-race', defaults).subscribe((config) => {
+      loaded = config;
+    });
+
+    expect(loaded?.columns).toEqual([
+      { name: 'status', label: 'Status', hidden: true, orderNum: 0 }
+    ]);
+    expectColumnSettingsRequest('table.bulk-write-race').flush({
+      table_id: 'table.bulk-write-race',
+      columns: [{ column_name: 'status', column_label: 'Status', hidden: true, order_num: 0 }]
+    });
+  });
+
+  it('keeps a newer per-table GET while still caching the other tables from an older bulk response', () => {
+    service.prefetchAllColumnConfigs().subscribe();
+    const bulkRequest = expectBulkColumnSettingsRequest();
+
+    const defaults = [{ name: 'status', label: 'Status', hidden: false, orderNum: 0 }];
+    let firstTableResult: ColumnManagerConfig | undefined;
+    service.loadColumnConfig('table.concurrent-get', defaults).subscribe((config) => {
+      firstTableResult = config;
+    });
+    expectColumnSettingsRequest('table.concurrent-get').flush({
+      table_id: 'table.concurrent-get',
+      columns: [{ column_name: 'status', column_label: 'Status', hidden: true, order_num: 0 }]
+    });
+
+    bulkRequest.flush({
+      settings: [
+        { table_id: 'table.concurrent-get', columns: [{ column_name: 'status', column_label: 'Status', hidden: false, order_num: 0 }] },
+        { table_id: 'table.bulk-sibling', columns: [{ column_name: 'status', column_label: 'Status', hidden: true, order_num: 0 }] }
+      ]
+    });
+
+    expect(firstTableResult?.columns).toEqual([
+      { name: 'status', label: 'Status', hidden: true, orderNum: 0 }
+    ]);
+
+    let siblingResult: ColumnManagerConfig | undefined;
+    service.loadColumnConfig('table.bulk-sibling', defaults).subscribe((config) => {
+      siblingResult = config;
+    });
+    expect(siblingResult?.columns).toEqual([
+      { name: 'status', label: 'Status', hidden: true, orderNum: 0 }
+    ]);
+    expectColumnSettingsRequest('table.bulk-sibling').flush({
+      table_id: 'table.bulk-sibling',
+      columns: [{ column_name: 'status', column_label: 'Status', hidden: true, order_num: 0 }]
+    });
+  });
+
+  it('updates the cache after a successful save so a subsequent load emits the saved config immediately from cache', () => {
+    service.saveColumnConfig('table.save-then-load', [{ name: 'status', label: 'Status', hidden: true, orderNum: 0 }]).subscribe();
+    expectColumnSettingsRequest('table.save-then-load', 'PUT').flush({
+      table_id: 'table.save-then-load',
+      columns: [{ column_name: 'status', column_label: 'Status', hidden: true, order_num: 0 }]
+    });
+
+    const defaults = [{ name: 'status', label: 'Status', hidden: false, orderNum: 0 }];
+    let result: ColumnManagerConfig | undefined;
+    service.loadColumnConfig('table.save-then-load', defaults).subscribe((config) => {
+      result = config;
+    });
+
+    expect(result?.columns).toEqual([{ name: 'status', label: 'Status', hidden: true, orderNum: 0 }]);
+
+    expectColumnSettingsRequest('table.save-then-load').flush({
+      table_id: 'table.save-then-load',
+      columns: [{ column_name: 'status', column_label: 'Status', hidden: true, order_num: 0 }]
+    });
+  });
+
+  it('updates the cache after a successful reset so a subsequent load emits from cache immediately', () => {
+    service.resetColumnConfig('table.reset-then-load').subscribe();
+    expectColumnSettingsRequest('table.reset-then-load', 'PUT').flush({
+      table_id: 'table.reset-then-load',
+      columns: []
+    });
+
+    const defaults = [{ name: 'status', label: 'Status', hidden: false, orderNum: 0 }];
+    let result: ColumnManagerConfig | undefined;
+    service.loadColumnConfig('table.reset-then-load', defaults).subscribe((config) => {
+      result = config;
+    });
+
+    expect(result?.columns).toEqual(defaults);
+
+    expectColumnSettingsRequest('table.reset-then-load').flush({
+      table_id: 'table.reset-then-load',
+      columns: []
+    });
+  });
+
+  function expectColumnSettingsRequest(tableId: string, method = 'GET', expectedUser = 'sample.user') {
     const request = httpMock.expectOne(req =>
       req.method === method &&
       req.url === `${environment.apiUrl}mdauto/table-column-settings/` &&
@@ -441,7 +841,18 @@ describe('ColumnManagerApiService', () => {
     );
 
     expect(request.request.method).toBe(method);
-    expect(request.request.headers.get(COLUMN_MANAGER_USER_HEADER)).toBe('sample.user');
+    expect(request.request.headers.get(COLUMN_MANAGER_USER_HEADER)).toBe(expectedUser);
+
+    return request;
+  }
+
+  function expectBulkColumnSettingsRequest(expectedUser = 'sample.user') {
+    const request = httpMock.expectOne(req =>
+      req.method === 'GET' &&
+      req.url === `${environment.apiUrl}mdauto/table-column-settings/all/`
+    );
+
+    expect(request.request.headers.get(COLUMN_MANAGER_USER_HEADER)).toBe(expectedUser);
 
     return request;
   }

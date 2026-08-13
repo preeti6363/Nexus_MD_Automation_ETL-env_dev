@@ -210,23 +210,47 @@ describe('TestmethodSelectComponent', () => {
     expectNoAppOnlyMetadata(component.columnDefs);
   });
 
-  it('should load saved config on grid ready and keep selection column first', () => {
-    const gridApi = createGridApi();
-
-    component.onGridReady({ api: gridApi } as GridReadyEvent);
-
-    expect(gridApi.sizeColumnsToFit).toHaveBeenCalled();
+  it('should load saved config in ngOnInit before grid ready, without a second load on grid ready, and keep selection column first', () => {
+    // Config was already loaded and applied during ngOnInit (fixture.detectChanges() in
+    // the outer beforeEach), i.e. before the grid was ever created.
     expect(columnManagerApiService.loadColumnConfig)
-      .toHaveBeenCalledWith('enovia.test-method', component.columnManagerColumns);
-    expect(gridApi.applyColumnState).toHaveBeenCalledWith(jasmine.objectContaining({
-      state: jasmine.arrayContaining([{ colId: '__selection', hide: false }]),
-      applyOrder: true,
-    }));
+      .toHaveBeenCalledOnceWith('enovia.test-method', component.columnManagerColumns);
     expect(component.columnDefs.length).toBe(19);
     expect(component.columnDefs[0].field).toBe('__selection');
     expect(component.columnDefs[0].cellRenderer).toBe(component.baseColumnDefs[0].cellRenderer);
     expect(component.columnDefs[0].checkboxSelection).toBeTrue();
     expectNoAppOnlyMetadata(component.columnDefs);
+
+    const callsBeforeGridReady = columnManagerApiService.loadColumnConfig.calls.count();
+    const gridApi = createGridApi();
+
+    component.onGridReady({ api: gridApi } as GridReadyEvent);
+
+    expect(gridApi.sizeColumnsToFit).toHaveBeenCalled();
+    expect(columnManagerApiService.loadColumnConfig.calls.count()).toBe(callsBeforeGridReady);
+
+    // The GridApi captured by onGridReady must still be wired for later config applications.
+    component.onColumnManagerConfigSaved({
+      tableId: 'enovia.test-method',
+      columns: component.columnManagerColumns,
+    });
+
+    expect(gridApi.applyColumnState).toHaveBeenCalledWith(jasmine.objectContaining({
+      state: jasmine.arrayContaining([{ colId: '__selection', hide: false }]),
+      applyOrder: true,
+    }));
+  });
+
+  it('should not request Column Manager config when there is no active session token', () => {
+    productService.token = '';
+    columnManagerApiService.loadColumnConfig.calls.reset();
+
+    const localFixture = TestBed.createComponent(TestmethodSelectComponent);
+    localFixture.detectChanges();
+
+    expect(productService.logout).toHaveBeenCalled();
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/']);
+    expect(columnManagerApiService.loadColumnConfig).not.toHaveBeenCalled();
   });
 
   it('should apply configSaved result without losing selection renderer', () => {
@@ -305,36 +329,43 @@ describe('TestmethodSelectComponent', () => {
       columns: hiddenOnLoad,
     }));
 
-    component.onGridReady({ api: createGridApi() } as GridReadyEvent);
-    expect(component.columnDefs.map(column => column.field)).not.toContain('RefKey');
-    expectGridFunctionalContract(component);
+    const localFixture = TestBed.createComponent(TestmethodSelectComponent);
+    const localComponent = localFixture.componentInstance;
+    localFixture.detectChanges();
 
-    component.onColumnManagerConfigSaved({
-      tableId: component.columnManagerTableId,
-      columns: component.columnManagerColumns,
+    // Config is applied in ngOnInit, before the grid is created.
+    expect(localComponent.columnDefs.map(column => column.field)).not.toContain('RefKey');
+    expectGridFunctionalContract(localComponent);
+
+    localComponent.onGridReady({ api: createGridApi() } as GridReadyEvent);
+    expectGridFunctionalContract(localComponent);
+
+    localComponent.onColumnManagerConfigSaved({
+      tableId: localComponent.columnManagerTableId,
+      columns: localComponent.columnManagerColumns,
     });
-    expect(component.columnDefs.map(column => column.field)).toContain('RefKey');
-    expectGridFunctionalContract(component);
+    expect(localComponent.columnDefs.map(column => column.field)).toContain('RefKey');
+    expectGridFunctionalContract(localComponent);
 
-    component.onColumnManagerConfigSaved({
-      tableId: component.columnManagerTableId,
-      columns: component.columnManagerColumns.map(column => ({
+    localComponent.onColumnManagerConfigSaved({
+      tableId: localComponent.columnManagerTableId,
+      columns: localComponent.columnManagerColumns.map(column => ({
         ...column,
         hidden: column.name === 'MASTER_GCAS' || column.name === 'MASTER_VERSION',
       })),
     });
-    expect(component.columnDefs.map(column => column.field)).not.toContain('MASTER_GCAS');
-    expect(component.columnDefs.map(column => column.field)).not.toContain('MASTER_VERSION');
-    expectGridFunctionalContract(component);
+    expect(localComponent.columnDefs.map(column => column.field)).not.toContain('MASTER_GCAS');
+    expect(localComponent.columnDefs.map(column => column.field)).not.toContain('MASTER_VERSION');
+    expectGridFunctionalContract(localComponent);
 
-    component.onColumnManagerConfigSaved({
-      tableId: component.columnManagerTableId,
-      columns: component.columnManagerColumns,
+    localComponent.onColumnManagerConfigSaved({
+      tableId: localComponent.columnManagerTableId,
+      columns: localComponent.columnManagerColumns,
     });
-    expect(component.columnDefs.length).toBe(19);
-    expect(component.columnDefs.map(column => column.field)).toContain('MASTER_GCAS');
-    expect(component.columnDefs.map(column => column.field)).toContain('MASTER_VERSION');
-    expectGridFunctionalContract(component);
+    expect(localComponent.columnDefs.length).toBe(19);
+    expect(localComponent.columnDefs.map(column => column.field)).toContain('MASTER_GCAS');
+    expect(localComponent.columnDefs.map(column => column.field)).toContain('MASTER_VERSION');
+    expectGridFunctionalContract(localComponent);
   });
 
   it('should restore stored selection ids from the technical selection renderer', () => {

@@ -9,6 +9,7 @@ import {LiveAnnouncer} from '@angular/cdk/a11y';
 import {AuditTrailService} from '../services/audit-trail.service';
 import {environment} from '../../environments/environment';
 import {ErrorDialog} from '../material-template-single/material-template-single.component';
+import {ColumnManagerApiService} from '../column-manager';
 
 @Component({
   selector: 'home',
@@ -29,7 +30,7 @@ export class HomeComponent implements OnInit {
 
   @ViewChild(MatSort, { static: true }) sort: MatSort;
 
-  constructor(public productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService,private route: ActivatedRoute, private _liveAnnouncer: LiveAnnouncer) {
+  constructor(public productservice: ProductService, private router: Router, private AuditTrailService: AuditTrailService, @Inject(SESSION_STORAGE) private storage: StorageService,private route: ActivatedRoute, private _liveAnnouncer: LiveAnnouncer, private columnManagerApiService: ColumnManagerApiService) {
     this.username=storage.get('userid');
   }
   ngOnInit(): void {
@@ -43,6 +44,7 @@ export class HomeComponent implements OnInit {
       this.productservice.username='TestUser';
       this.productservice.token = 'TestUser';
       this.AuditTrailService.storeOnLocalStorage('username',this.productservice.username);
+      this.prefetchColumnManagerSettings();
       return;
     }
 
@@ -52,6 +54,7 @@ export class HomeComponent implements OnInit {
       this.productservice.token = this.productservice.username;
       this.AuditTrailService.storeOnLocalStorage('username', this.username);
       this.loading = false;
+      this.prefetchColumnManagerSettings();
       return;
     }
 
@@ -66,6 +69,7 @@ export class HomeComponent implements OnInit {
             this.productservice.username = this.username;
             this.AuditTrailService.storeOnLocalStorage('username',this.username);
             this.productservice.token = this.productservice.username;
+            this.prefetchColumnManagerSettings();
           }, error => {
             console.log(error);
             if (!this.productservice.token) {
@@ -78,11 +82,25 @@ export class HomeComponent implements OnInit {
       if (!this.productservice.token) {
         this.productservice.logout()
         this.router.navigate(['/'])
+        return;
       }
+      this.prefetchColumnManagerSettings();
     }
     /*this.loginForm=this.AuditTrailService.getFromLocalStorage('userid');
     if (this.loginForm){
      this.productservice.username=this.loginForm['user']
     }*/
+  }
+
+  /**
+   * Prefetches every saved Column Manager configuration for the current user in a single
+   * bulk request right after the session/user is established, so per-table hosts can apply
+   * cached column layouts immediately instead of waiting on a per-table round trip. Runs
+   * fire-and-forget: a failure is logged but never blocks navigation or the login flow.
+   */
+  private prefetchColumnManagerSettings(): void {
+    this.columnManagerApiService.prefetchAllColumnConfigs().subscribe({
+      error: (error) => console.error('Column Manager prefetch failed', error)
+    });
   }
 }

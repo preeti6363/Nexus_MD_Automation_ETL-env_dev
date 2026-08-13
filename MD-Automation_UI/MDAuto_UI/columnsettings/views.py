@@ -9,6 +9,7 @@ from rest_framework.views import APIView
 
 from columnsettings.models import TableColumnSettings
 from columnsettings.serializers import (
+    SUPPORTED_TABLE_IDS,
     TableColumnSettingsSerializer,
     is_supported_table_id,
     normalize_table_id,
@@ -18,6 +19,22 @@ from columnsettings.serializers import (
 
 def _detail_response(message: str, response_status: int) -> Response:
     return Response({'detail': message}, status=response_status)
+
+
+def _resolve_table_id(request: Any) -> str:
+    raw_table_id = request.query_params.get('tableid')
+    if raw_table_id is None or not str(raw_table_id).strip():
+        raise ValidationError({'detail': 'Query parameter tableid is required.'})
+
+    return normalize_table_id(str(raw_table_id))
+
+
+def _resolve_user_key(request: Any) -> str:
+    raw_user_key = request.headers.get('X-MDAuto-User')
+    if raw_user_key is None or not str(raw_user_key).strip():
+        raise ValidationError({'detail': 'Header X-MDAuto-User is required.'})
+
+    return normalize_user_key(str(raw_user_key))
 
 
 class TableColumnSettingsView(APIView):
@@ -74,17 +91,39 @@ class TableColumnSettingsView(APIView):
 
     @staticmethod
     def _resolve_table_id(request: Any) -> str:
-        raw_table_id = request.query_params.get('tableid')
-        if raw_table_id is None or not str(raw_table_id).strip():
-            raise ValidationError({'detail': 'Query parameter tableid is required.'})
-
-        return normalize_table_id(str(raw_table_id))
+        return _resolve_table_id(request)
 
     @staticmethod
     def _resolve_user_key(request: Any) -> str:
-        raw_user_key = request.headers.get('X-MDAuto-User')
-        if raw_user_key is None or not str(raw_user_key).strip():
-            raise ValidationError({'detail': 'Header X-MDAuto-User is required.'})
+        return _resolve_user_key(request)
 
-        return normalize_user_key(str(raw_user_key))
 
+class TableColumnSettingsListView(APIView):
+    """Bulk read of every saved column settings snapshot for the current `X-MDAuto-User`.
+
+    Used by the frontend once, right after the user is established (e.g. on Home), so that
+    later per-table `GET`/`PUT` requests can be preceded by an in-memory cache hit instead of
+    always waiting on a round trip. This view is read-only and does not replace the existing
+    per-table `TableColumnSettingsView` GET/PUT contract.
+    """
+
+    permission_classes = (AllowAny,)
+
+    def get(self, request: Any) -> Response:
+        try:
+            user_key = _resolve_user_key(request)
+        except ValidationError as error:
+            return Response(error.detail, status=status.HTTP_400_BAD_REQUEST)
+
+        # Single query: ordering by table_id is applied in the database and the queryset is
+        # only iterated once, when building the serialized settings list below.
+        settings_queryset = TableColumnSettings.objects.filter(
+            user_key=user_key,
+            table_id__in=SUPPORTED_TABLE_IDS,
+        ).order_by('table_id')
+        settings_data = [
+            TableColumnSettingsSerializer(settings).data
+            for settings in settings_queryset
+        ]
+
+        return Response({'settings': settings_data}, status=status.HTTP_200_OK)

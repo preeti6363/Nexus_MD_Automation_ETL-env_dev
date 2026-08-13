@@ -123,7 +123,16 @@ describe('MasterMethodMatchComponent', () => {
     expectNoAppOnlyMetadata(component.columnDefs);
   });
 
-  it('should load saved config on grid ready while preserving row preselection', () => {
+  it('should load saved config in ngOnInit before grid ready, without a second load on grid ready, while preserving row preselection', () => {
+    // Config was already loaded and applied during ngOnInit (fixture.detectChanges() in
+    // the outer beforeEach), i.e. before the grid was ever created.
+    expect(columnManagerApiService.loadColumnConfig)
+      .toHaveBeenCalledOnceWith('enovia.master-method-match', component.columnManagerColumns);
+    expect(component.columnDefs.length).toBe(9);
+    expect(component.columnDefs[0].field).toBe('MASTER_GCAS');
+    expectNoAppOnlyMetadata(component.columnDefs);
+
+    const callsBeforeGridReady = columnManagerApiService.loadColumnConfig.calls.count();
     const approvedNode = createLeafNode('Y');
     const rejectedNode = createLeafNode('N');
     const gridApi = createGridApi([approvedNode, rejectedNode]);
@@ -134,15 +143,31 @@ describe('MasterMethodMatchComponent', () => {
     expect(gridApi.forEachLeafNode).toHaveBeenCalled();
     expect(approvedNode.setSelected).toHaveBeenCalledWith(true);
     expect(rejectedNode.setSelected).toHaveBeenCalledWith(false);
-    expect(columnManagerApiService.loadColumnConfig)
-      .toHaveBeenCalledWith('enovia.master-method-match', component.columnManagerColumns);
+    expect(columnManagerApiService.loadColumnConfig.calls.count()).toBe(callsBeforeGridReady);
+
+    // The GridApi captured by onGridReady must still be wired for later config applications.
+    component.onColumnManagerConfigSaved({
+      tableId: 'enovia.master-method-match',
+      columns: component.columnManagerColumns,
+    });
+
     expect(gridApi.applyColumnState).toHaveBeenCalledWith(jasmine.objectContaining({
       state: jasmine.arrayContaining([{ colId: 'MASTER_GCAS', hide: false }]),
       applyOrder: true,
     }));
-    expect(component.columnDefs.length).toBe(9);
-    expect(component.columnDefs[0].field).toBe('MASTER_GCAS');
-    expectNoAppOnlyMetadata(component.columnDefs);
+  });
+
+  it('should not request Column Manager config when there is no active session token', () => {
+    const productService = TestBed.inject(ProductService);
+    productService.token = '';
+    columnManagerApiService.loadColumnConfig.calls.reset();
+
+    const localFixture = TestBed.createComponent(MasterMethodMatchComponent);
+    localFixture.detectChanges();
+
+    expect(productService.logout).toHaveBeenCalled();
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/']);
+    expect(columnManagerApiService.loadColumnConfig).not.toHaveBeenCalled();
   });
 
   it('should apply configSaved result without losing editable columns or cell renderers', () => {
@@ -301,33 +326,40 @@ describe('MasterMethodMatchComponent', () => {
       columns: hiddenOnLoad,
     }));
 
-    component.onGridReady({ api: createGridApi() } as GridReadyEvent);
-    expect(component.columnDefs.map(column => column.field)).not.toContain('incoming_method_id');
-    expectGridFunctionalContract(component);
+    const localFixture = TestBed.createComponent(MasterMethodMatchComponent);
+    const localComponent = localFixture.componentInstance;
+    localFixture.detectChanges();
 
-    component.onColumnManagerConfigSaved({
-      tableId: component.columnManagerTableId,
-      columns: component.columnManagerColumns,
+    // Config is applied in ngOnInit, before the grid is created.
+    expect(localComponent.columnDefs.map(column => column.field)).not.toContain('incoming_method_id');
+    expectGridFunctionalContract(localComponent);
+
+    localComponent.onGridReady({ api: createGridApi() } as GridReadyEvent);
+    expectGridFunctionalContract(localComponent);
+
+    localComponent.onColumnManagerConfigSaved({
+      tableId: localComponent.columnManagerTableId,
+      columns: localComponent.columnManagerColumns,
     });
-    expect(component.columnDefs.map(column => column.field)).toContain('incoming_method_id');
-    expectGridFunctionalContract(component);
+    expect(localComponent.columnDefs.map(column => column.field)).toContain('incoming_method_id');
+    expectGridFunctionalContract(localComponent);
 
-    component.onColumnManagerConfigSaved({
-      tableId: component.columnManagerTableId,
-      columns: component.columnManagerColumns.map(column => ({
+    localComponent.onColumnManagerConfigSaved({
+      tableId: localComponent.columnManagerTableId,
+      columns: localComponent.columnManagerColumns.map(column => ({
         ...column,
         hidden: column.name === 'enovia_tm_specifics' || column.name === 'nexus_parameter_list_id',
       })),
     });
-    expect(component.columnDefs.map(column => column.field)).not.toContain('enovia_tm_specifics');
-    expect(component.columnDefs.map(column => column.field)).not.toContain('nexus_parameter_list_id');
+    expect(localComponent.columnDefs.map(column => column.field)).not.toContain('enovia_tm_specifics');
+    expect(localComponent.columnDefs.map(column => column.field)).not.toContain('nexus_parameter_list_id');
 
-    component.onColumnManagerConfigSaved({
-      tableId: component.columnManagerTableId,
-      columns: component.columnManagerColumns,
+    localComponent.onColumnManagerConfigSaved({
+      tableId: localComponent.columnManagerTableId,
+      columns: localComponent.columnManagerColumns,
     });
-    expect(component.columnDefs.length).toBe(9);
-    expectGridFunctionalContract(component);
+    expect(localComponent.columnDefs.length).toBe(9);
+    expectGridFunctionalContract(localComponent);
   });
 });
 

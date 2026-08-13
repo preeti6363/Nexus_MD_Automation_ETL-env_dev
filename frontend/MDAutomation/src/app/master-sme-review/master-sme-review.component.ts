@@ -100,6 +100,7 @@ export class MasterSmeReviewComponent implements OnInit {
     if (!this.productservice.token) {
       this.productservice.logout()
       this.router.navigate(['/'])
+      return;
     }
     else if ((this.storage.get(this.productservice.username)) && ('master_review' in this.storage.get(this.productservice.username))  && (this.AuditTrailService.AuditFilter===false)){
       this.res = this.storage.get(this.productservice.username);
@@ -152,6 +153,7 @@ export class MasterSmeReviewComponent implements OnInit {
                 }
               )
           }
+    this.loadColumnManagerConfig();
   }
 
   onGridReady(params: GridReadyEvent) {
@@ -159,7 +161,6 @@ export class MasterSmeReviewComponent implements OnInit {
     // actions that complete upon creation of the grid
     // Autosize columns to the screen size
     params.api.sizeColumnsToFit();
-    this.loadColumnManagerConfig();
   }
 
   onColumnManagerConfigSaved(result: ColumnManagerSaveResult): void {
