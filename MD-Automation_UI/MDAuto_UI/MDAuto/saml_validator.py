@@ -146,7 +146,7 @@ def _strip_signature(element):
 def _find_by_id(root, id_value: str):
     """Locate an element whose ID / Id / id attribute equals *id_value*."""
     for attr in ("ID", "Id", "id"):
-        matches = root.xpath(f'//*[@{attr}="{id_value}"]')
+        matches = root.xpath(f"//*[@{attr}=$id_value]", id_value=id_value)
         if matches:
             return matches[0]
     raise InvalidSignature(f"Cannot resolve reference URI '#{ id_value }'")
