@@ -1,5 +1,6 @@
 import datetime
 import threading
+import logging
 
 from django.conf import settings
 from rest_framework import generics
@@ -20,6 +21,7 @@ from MDAutomation_ETL.Config_FPM import Config_FPM
 from MDAutomation_ETL.fpm import FPM
 from nexus.connectors.nexus_db import get_user_departments
 
+logger = logging.getLogger(__name__)
 
 class CopyMaterialItemListView(APIView):
     serializer_class = CopyMaterialItemSerializer
@@ -261,7 +263,8 @@ class TriggerCopymaterial(APIView):
             target = filename or obj_id
             return Response({'message': f"{target} triggered. All items set as Queued"}, status=200)
         except Exception as e:
-            return Response({'message': str(e)}, status=500)
+            logger.exception("Error while triggering copy material workflow: %s", e)
+            return Response({'message': 'An internal error has occurred.'}, status=500)
 
 
 
