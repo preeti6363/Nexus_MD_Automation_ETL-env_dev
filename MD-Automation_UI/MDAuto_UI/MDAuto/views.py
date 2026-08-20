@@ -195,7 +195,8 @@ def homepage(request):
         return HttpResponse('Service unavailable: unable to validate SAML response', status=503)
 
     saml_xml = f'''{saml_data}'''
-    root = etree.fromstring(saml_xml)
+    parser = etree.XMLParser(resolve_entities=False, no_network=True, load_dtd=False)
+    root = etree.fromstring(saml_xml, parser=parser)
     attributes = {}
     for attribute_element in root.xpath('//saml:Attribute',
                                         namespaces={'saml': 'urn:oasis:names:tc:SAML:2.0:assertion'}):

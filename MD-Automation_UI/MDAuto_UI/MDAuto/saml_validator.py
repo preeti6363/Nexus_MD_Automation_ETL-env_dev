@@ -220,7 +220,8 @@ def validate_saml_response(saml_xml: str, cert_pem: bytes) -> None:
         If *saml_xml* cannot be parsed as XML.
     """
     try:
-        root = etree.fromstring(saml_xml.encode("utf-8"))
+        parser = etree.XMLParser(resolve_entities=False, no_network=True, load_dtd=False)
+        root = etree.fromstring(saml_xml.encode("utf-8"), parser=parser)
     except etree.XMLSyntaxError as exc:
         raise ValueError(f"SAML response is not valid XML: {exc}") from exc
 
