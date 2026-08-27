@@ -3,6 +3,7 @@ from django.db import transaction
 from nexus.connectors.nexus_rest import (
     get_sample_tests,
     post_action,
+    post_action_batch,
     post_addsdi,
     post_editsdi,
     get_samples,
@@ -86,6 +87,7 @@ def create_additional_samples(
     )
 
     all_sample_ids = []
+    all_workitem_payloads = []
 
     for sample_data, payload in zip(samples_data, samples_payload):
         response = post_addsdi(payload)
@@ -104,12 +106,15 @@ def create_additional_samples(
         )
         for sample_id in created_ids:
             for item_key1, item_key2 in workitem_keys:
-                post_action("AddSDIWorkItem", {
+                all_workitem_payloads.append({
                     "sdcid": "Sample",
                     "keyid1": sample_id,
                     "workitemid": item_key1,
                     "workitemversionid": item_key2,
                 })
+
+    if all_workitem_payloads:
+        post_action_batch("AddSDIWorkItem", all_workitem_payloads)
 
     return all_sample_ids
 
@@ -139,16 +144,7 @@ def create_dataset_audit_record(
         )
         for row in audit_rows
     ]
-    for entry in entries:
-        DataSetRunAuditEntry.objects.create(
-            data_set_run=entry.data_set_run,
-            batch_id=entry.batch_id,
-            sample_id=entry.sample_id,
-            worksheet_id=entry.worksheet_id,
-            qc_batch_id=entry.qc_batch_id,
-            qc_method=entry.qc_method,
-            workitem=entry.workitem,
-        )
+    DataSetRunAuditEntry.objects.bulk_create(entries)
 
 
 def get_missing_batch_stages(
@@ -221,7 +217,7 @@ def _create_and_edit_qc_batch(keyid: str, qcmethodid: str, qcmethodversionid: st
         })
 
 
-def create_qc_batches(samples_created: list[str], group_qc_methods: bool, sampling_plan: str, sampling_plan_version: int, security_department: str = '') -> None:
+def create_qc_batches(samples_created: list[str], group_qc_methods: bool, sampling_plan: str, sampling_plan_version: int, security_department: str = '', sample_tests_cache: dict | None = None) -> None:
     """
     For each sample, fetch its tests and create QC batches in LabVantage.
     QC method is resolved via workitems linked to the sampling plan.
@@ -231,7 +227,7 @@ def create_qc_batches(samples_created: list[str], group_qc_methods: bool, sampli
 
     sample_tests = []
     for sample_id in samples_created:
-        data = get_sample_tests(sample_id) or {}
+        data = (sample_tests_cache or {}).get(sample_id) or get_sample_tests(sample_id) or {}
         for sample in data.get("samples", []):
             for test in sample.get("datasets", []):
                 qcmethod = qcmethod_lookup.get(test.get("sourceworkitemid", ""))
@@ -309,6 +305,8 @@ def execute_batch_creation(serializer: BatchCreateSerializer, data_set_run: Data
     )
     samples_created.extend(additional_samples)
 
+    sample_tests_cache = {sid: get_sample_tests(sid) or {} for sid in samples_created}
+
     if serializer.validated_data.get('create_qc_batches', False):
         create_qc_batches(
             samples_created,
@@ -316,9 +314,10 @@ def execute_batch_creation(serializer: BatchCreateSerializer, data_set_run: Data
             sampling_plan,
             sampling_plan_version,
             serializer.validated_data['security_department_site'],
+            sample_tests_cache,
         )
 
-    audit_rows = build_batch_audit_rows(batch_id, samples_created, sampling_plan, sampling_plan_version)
+    audit_rows = build_batch_audit_rows(batch_id, samples_created, sampling_plan, sampling_plan_version, sample_tests_cache)
     create_dataset_audit_record(data_set_run, batch_instance, batch_id, samples_created, audit_rows)
 
     return {
@@ -332,12 +331,13 @@ def build_batch_audit_rows(
     sample_ids: list[str],
     sampling_plan: str,
     sampling_plan_version: int,
+    sample_tests_cache: dict | None = None,
 ) -> list[dict]:
     qcmethod_lookup = get_qcmethods_for_sampling_plan(sampling_plan, sampling_plan_version)
     audit_rows = []
 
     for sample_id in sample_ids:
-        tests_response = get_sample_tests(sample_id) or {}
+        tests_response = (sample_tests_cache or {}).get(sample_id) or get_sample_tests(sample_id) or {}
         sample_rows = _extract_audit_rows_from_sample_tests(batch_id, sample_id, tests_response, qcmethod_lookup)
         if sample_rows:
             audit_rows.extend(sample_rows)

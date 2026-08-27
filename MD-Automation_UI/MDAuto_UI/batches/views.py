@@ -1,5 +1,6 @@
 import csv
 import threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from django.http import JsonResponse, HttpResponse
 from django.db import close_old_connections
 from rest_framework.views import APIView
@@ -20,23 +21,40 @@ from nexus.connectors.nexus_db import get_user_departments
 def _execute_batch_upload_in_background(data_set_run_id: int, batch_payloads: list[dict]) -> None:
     """Run Nexus batch creation outside request/response to keep uploads responsive."""
     close_old_connections()
-    data_set_run = DataSetRun.objects.get(id=data_set_run_id)
 
+    data_set_run = None
     try:
-        created_count = 0
-        for batch_payload in batch_payloads:
-            batch_serializer = BatchCreateSerializer(data=batch_payload)
+        data_set_run = DataSetRun.objects.get(id=data_set_run_id)
+
+        def _run_one(payload: dict) -> None:
+            close_old_connections()
+            batch_serializer = BatchCreateSerializer(data=payload)
             batch_serializer.is_valid(raise_exception=True)
             execute_batch_creation(batch_serializer, data_set_run)
-            created_count += 1
 
-        data_set_run.status = SUCCESS
-        data_set_run.details = f'Created {created_count} batches'
+        created_count = 0
+        errors = []
+        with ThreadPoolExecutor(max_workers=4) as executor:
+            futures = {executor.submit(_run_one, payload): payload for payload in batch_payloads}
+            for future in as_completed(futures):
+                try:
+                    future.result()
+                    created_count += 1
+                except Exception as e:
+                    errors.append(str(e))
+
+        if errors:
+            data_set_run.status = ERROR
+            data_set_run.details = f'Created {created_count} batches; {len(errors)} failed. First error: {errors[0]}'
+        else:
+            data_set_run.status = SUCCESS
+            data_set_run.details = f'Created {created_count} batches'
         data_set_run.save(update_fields=['status', 'details'])
     except Exception as e:
-        data_set_run.status = ERROR
-        data_set_run.details = str(e)
-        data_set_run.save(update_fields=['status', 'details'])
+        if data_set_run is not None:
+            data_set_run.status = ERROR
+            data_set_run.details = str(e)
+            data_set_run.save(update_fields=['status', 'details'])
     finally:
         close_old_connections()
 

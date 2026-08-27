@@ -56,7 +56,7 @@ def _load_rows(uploaded_file) -> list[list[str]]:
         return list(csv.reader(io.StringIO(text)))
 
     if extension == '.xlsx':
-        workbook = load_workbook(uploaded_file, data_only=True)
+        workbook = load_workbook(uploaded_file, data_only=True, read_only=True)
         worksheet = workbook.active
         return [list(row) for row in worksheet.iter_rows(values_only=True)]
 

@@ -57,8 +57,27 @@ def get_batch_sampling_plan_info(batch_id: str) -> requests.Response | None:
 def post_action(action_url: str, payload: dict) -> requests.Response | None:
     mdma_config = MdmaConfig.get_instance(download_cert=False)
     labvantage_service = Services(mdma_config=mdma_config)
+    print(f'Posting action to URL: {labvantage_service.base_url + f"actions/{action_url}"} with payload: {payload}')
+    print(f'Headers: {labvantage_service.headers}')
     response = requests.post(labvantage_service.base_url + f'actions/{action_url}', json=payload, headers=labvantage_service.headers)
     if response.status_code != 200:
         print(f'Error sending action: {response.status_code} - {response.text}\nPayload: {payload}')
         return 
+    return response.json()
+
+
+def post_action_batch(action_id: str, payloads: list[dict]) -> dict | None:
+    """Send multiple actions of the same type in a single actionblock request."""
+    mdma_config = MdmaConfig.get_instance(download_cert=False)
+    labvantage_service = Services(mdma_config=mdma_config)
+    body = {
+        "actionblock": [
+            {"action": {"id": action_id, "name": f"action{i}", "property": p}}
+            for i, p in enumerate(payloads)
+        ]
+    }
+    response = requests.post(labvantage_service.base_url + 'actions', json=body, headers=labvantage_service.headers)
+    if response.status_code != 200:
+        print(f'Error sending action batch ({action_id}): {response.status_code} - {response.text}')
+        return None
     return response.json()

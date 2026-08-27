@@ -118,20 +118,17 @@ def test_create_additional_samples_creates_and_attaches_workitems():
         batch_services, 'post_addsdi', return_value={'output': {'newkeyid1': 'S-1;S-2'}}
     ), patch.object(
         batch_services, 'get_workitem_keys_for_sample', return_value=[('WI-1', 'V-1')]
-    ), patch.object(batch_services, 'post_action') as post_action:
+    ), patch.object(batch_services, 'post_action_batch') as post_action_batch:
         result = batch_services.create_additional_samples(
             serializer, 'B-1', 'desc', {'stg': 'PS'}, 'SP-1', 1
         )
 
     assert result == ['S-1', 'S-2']
-    # One AddSDIWorkItem action per created sample id.
-    assert post_action.call_count == 2
-    post_action.assert_any_call('AddSDIWorkItem', {
-        'sdcid': 'Sample',
-        'keyid1': 'S-1',
-        'workitemid': 'WI-1',
-        'workitemversionid': 'V-1',
-    })
+    # All workitem assignments sent in a single batched request.
+    post_action_batch.assert_called_once_with('AddSDIWorkItem', [
+        {'sdcid': 'Sample', 'keyid1': 'S-1', 'workitemid': 'WI-1', 'workitemversionid': 'V-1'},
+        {'sdcid': 'Sample', 'keyid1': 'S-2', 'workitemid': 'WI-1', 'workitemversionid': 'V-1'},
+    ])
 
 
 def test_create_additional_samples_raises_on_error():

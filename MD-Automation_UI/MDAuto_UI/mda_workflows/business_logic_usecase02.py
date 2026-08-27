@@ -439,9 +439,9 @@ class UseCase02LocalizeMaterial:
 
         # IDENTIFY the spec from the sourcesite (in C versionstatus) for the latest productid (must be in C versionstatus).
         if self.source_site_nexus_version:
-            sublog, spec_df = self.verify_spec_for_site(self.productid, self.sourcesite, specverstat=['C', 'P'], productversion=self.source_site_nexus_version)
+            sublog, spec_df = self.verify_spec_for_site(self.productid, self.sourcesite, spverstat=['C', 'P'], specverstat=['C', 'P'], productversion=self.source_site_nexus_version)
         else:
-            sublog, spec_df = self.verify_spec_for_site(self.productid, self.sourcesite, productrevision=self.productrevision, specverstat=['C', 'P'])
+            sublog, spec_df = self.verify_spec_for_site(self.productid, self.sourcesite, productrevision=self.productrevision, spverstat=['C', 'P'], specverstat=['C', 'P'])
         for index, row in spec_df.iterrows():
             specid = row['specid']
             specversionid = row['specversionid']

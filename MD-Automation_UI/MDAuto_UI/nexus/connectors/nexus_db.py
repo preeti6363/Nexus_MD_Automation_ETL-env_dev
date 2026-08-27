@@ -1,5 +1,33 @@
+import time
+from functools import wraps
+
 from MDAutomation_ETL import helper_functions
 help = helper_functions.helper_functions()
+
+
+def ttl_cache(ttl_seconds: int = 180, maxsize: int = 256):
+    """LRU cache with a per-entry time-to-live (TTL). Thread-safe for reads."""
+    def decorator(func):
+        _cache: dict = {}
+        _timestamps: dict = {}
+
+        @wraps(func)
+        def wrapper(*args):
+            now = time.monotonic()
+            if args in _cache and (now - _timestamps[args]) < ttl_seconds:
+                return _cache[args]
+            result = func(*args)
+            if len(_cache) >= maxsize:
+                oldest = min(_timestamps, key=_timestamps.__getitem__)
+                del _cache[oldest]
+                del _timestamps[oldest]
+            _cache[args] = result
+            _timestamps[args] = now
+            return result
+
+        wrapper.cache_clear = lambda: (_cache.clear(), _timestamps.clear())
+        return wrapper
+    return decorator
 
 
 def get_user_departments(logon_name: str) -> list[str]:
@@ -18,6 +46,7 @@ def get_user_departments(logon_name: str) -> list[str]:
 
 
 
+@ttl_cache()
 def get_product_variants_from_product(product_id: str) -> list[str]:
     query = f"""
     SELECT 
@@ -31,6 +60,7 @@ def get_product_variants_from_product(product_id: str) -> list[str]:
     result = help.sql_query_utility(query)
     return result['S_PRODVARIANTID'].tolist()
 
+@ttl_cache()
 def get_sampling_plan_from_product_variant(product_variant_id: str) -> tuple[str, str] | tuple[None, None]:
     query = f"""
     SELECT 
@@ -86,6 +116,7 @@ def get_process_stages_and_inspection_types(sampling_plan: str, sampling_plan_id
     result = help.sql_query_utility(query)
     return list(result['LABEL'].unique()), list(result['U_INSPECTIONTYPE'].unique())
 
+@ttl_cache()
 def get_product_description(product_id: str) -> None | str:
     query = f"""
     SELECT 
@@ -149,6 +180,7 @@ def get_process_stages(sampling_plan: str, sampling_plan_id: int, labels: list[s
     
     return dict(zip(result['LABEL'], result['S_PROCESSSTAGEID']))
 
+@ttl_cache()
 def get_product_variant_state(product_variant: str) -> str | None:
     query = f"""
     SELECT
@@ -235,6 +267,7 @@ def get_level_samples(sampling_plan: str, sampling_plan_id: int, level_id: str):
         for _, row in result.iterrows()
     ]
 
+@ttl_cache()
 def get_qcmethods_for_sampling_plan(sampling_plan: str, sampling_plan_version: int) -> dict[str, tuple[str, str]]:
     result = help.sql_query_utility(f"""
     SELECT si.ITEMKEYID1 AS WORKITEMID, qw.S_QCMETHODID, qw.S_QCMETHODVERSIONID
