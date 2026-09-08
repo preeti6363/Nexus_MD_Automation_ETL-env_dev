@@ -35,12 +35,12 @@ FORWARD_FILL_HEADERS = {
 }
 
 
-def parse_batch_upload_file(uploaded_file, site: str) -> list[dict]:
+def parse_batch_upload_file(uploaded_file) -> list[dict]:
     rows = _load_rows(uploaded_file)
     header_index, headers = _find_header_row(rows)
     data_rows = rows[header_index + 1:]
     normalized_rows = _normalize_rows(headers, data_rows)
-    return _build_batch_payloads(normalized_rows, site)
+    return _build_batch_payloads(normalized_rows)
 
 
 def _load_rows(uploaded_file) -> list[list[str]]:
@@ -103,8 +103,9 @@ def _normalize_rows(headers: list[str], rows: list[list[str]]) -> list[dict]:
     return normalized_rows
 
 
-def _build_batch_payloads(rows: list[dict], site: str) -> list[dict]:
+def _build_batch_payloads(rows: list[dict]) -> list[dict]:
     grouped_batches = OrderedDict()
+    site = 'Non_Prod'
 
     for row in rows:
         product = row.get('Product  EXAMPLES', '')

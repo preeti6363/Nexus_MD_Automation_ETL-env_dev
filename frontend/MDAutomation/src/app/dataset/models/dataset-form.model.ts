@@ -12,7 +12,6 @@ export interface BatchFormModel {
   productType: FormControl<string>;
   productVariant: FormControl<string>;
   inspectionType: FormControl<string>;
-  site: FormControl<string>;
   receiveSamples: FormControl<boolean>;
   createQcBatches: FormControl<boolean>;
   groupQcMethods: FormControl<boolean>;

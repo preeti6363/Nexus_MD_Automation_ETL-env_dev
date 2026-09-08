@@ -430,7 +430,6 @@ def test_execute_batch_creation_without_inspection_type_creates_qc():
         'receive_samples': False,
         'create_qc_batches': True,
         'group_qc_methods': True,
-        'security_department_site': 'DEPT',
     }
     serializer, _ = _make_serializer('', validated_data)
 
@@ -456,4 +455,4 @@ def test_execute_batch_creation_without_inspection_type_creates_qc():
     assert result == {'batch_id': 'B-1', 'samples': ['S-2']}
     process_existing.assert_not_called()
     extend_samples.assert_called_once()
-    create_qc.assert_called_once_with(['S-2'], True, 'SP-1', 1, 'DEPT')
+    create_qc.assert_called_once_with(['S-2'], True, 'SP-1', 1, 'Non_Prod')

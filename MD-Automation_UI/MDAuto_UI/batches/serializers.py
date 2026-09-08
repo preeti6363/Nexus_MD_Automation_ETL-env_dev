@@ -47,7 +47,6 @@ class BatchCreateSerializer(serializers.ModelSerializer):
             'product',
             'product_type',
             'product_variant',
-            'security_department_site',
             'samples',
             'inspection_type',
             'receive_samples',
@@ -61,6 +60,7 @@ class BatchCreateSerializer(serializers.ModelSerializer):
     def create(self):
         validated_data = self.validated_data.copy()
         validated_data.pop('samples', None)
+        validated_data['security_department_site'] = 'Non_Prod'
         batch = Batch.objects.create(**validated_data)
         return batch
     
@@ -76,9 +76,9 @@ class BatchCreateSerializer(serializers.ModelSerializer):
             "sdcid": "Batch",
             "batchdesc": description,
             "copies": 1,
-            "securitydepartment": self.validated_data['security_department_site'],
+            "securitydepartment": "Non_Prod",
             "u_referencesystem": "SAP",
-            "productsiteaddressid": self.validated_data['security_department_site'],
+            "productsiteaddressid": "Non_Prod",
             "prodvariantid": self.validated_data['product_variant'],
             "productid": self.validated_data['product'],
             "u_batchform": self.validated_data['product_type'],
@@ -108,7 +108,6 @@ class BatchCreateSerializer(serializers.ModelSerializer):
 
 
 class BatchUploadSerializer(serializers.Serializer):
-    site = serializers.CharField(max_length=50)
     user_id = serializers.CharField(max_length=100)
     file = serializers.FileField()
     title = serializers.CharField(max_length=255, required=False, allow_blank=True)

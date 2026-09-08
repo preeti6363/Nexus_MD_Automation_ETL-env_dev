@@ -313,7 +313,7 @@ def execute_batch_creation(serializer: BatchCreateSerializer, data_set_run: Data
             serializer.validated_data.get('group_qc_methods', False),
             sampling_plan,
             sampling_plan_version,
-            serializer.validated_data['security_department_site'],
+            'Non_Prod',
             sample_tests_cache,
         )
 

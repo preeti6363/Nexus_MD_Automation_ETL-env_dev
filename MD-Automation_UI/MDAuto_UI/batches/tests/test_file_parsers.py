@@ -172,14 +172,14 @@ def _sample_row(**overrides):
 
 def test_parse_csv_single_batch_with_sample():
     upload = _csv_upload(_sample_row())
-    payloads = file_parsers.parse_batch_upload_file(upload, 'LAB')
+    payloads = file_parsers.parse_batch_upload_file(upload)
 
     assert len(payloads) == 1
     batch = payloads[0]
     assert batch['product'] == '10045269'
     assert batch['product_variant'] == 'PV-1'
     assert batch['product_type'] == 'RawMaterial'
-    assert batch['security_department_site'] == 'LAB'
+    assert batch['security_department_site'] == 'Non_Prod'
     assert batch['inspection_type'] == '012'
     assert batch['receive_samples'] is True
     assert batch['create_qc_batches'] is True
@@ -213,7 +213,7 @@ def test_parse_forward_fills_and_groups_multiple_samples():
         }
     )
     upload = _csv_upload(first, second)
-    payloads = file_parsers.parse_batch_upload_file(upload, 'LAB')
+    payloads = file_parsers.parse_batch_upload_file(upload)
 
     assert len(payloads) == 1
     samples = payloads[0]['samples']
@@ -227,7 +227,7 @@ def test_parse_groups_into_separate_batches_when_key_differs():
     first = _sample_row(**{'Product Variant': 'PV-1'})
     second = _sample_row(**{'Product Variant': 'PV-2'})
     upload = _csv_upload(first, second)
-    payloads = file_parsers.parse_batch_upload_file(upload, 'LAB')
+    payloads = file_parsers.parse_batch_upload_file(upload)
 
     assert len(payloads) == 2
     assert {p['product_variant'] for p in payloads} == {'PV-1', 'PV-2'}
@@ -237,7 +237,7 @@ def test_parse_row_without_product_variant_is_skipped():
     valid = _sample_row()
     blank_variant = _sample_row(**{'Product Variant': ''})
     upload = _csv_upload(valid, blank_variant)
-    payloads = file_parsers.parse_batch_upload_file(upload, 'LAB')
+    payloads = file_parsers.parse_batch_upload_file(upload)
 
     # forward-fill copies the previous variant, so the second row joins the batch.
     assert len(payloads) == 1
@@ -247,7 +247,7 @@ def test_parse_row_without_product_variant_is_skipped():
 def test_parse_empty_data_rows_raise():
     upload = _csv_upload()  # header only
     with pytest.raises(serializers.ValidationError):
-        file_parsers.parse_batch_upload_file(upload, 'LAB')
+        file_parsers.parse_batch_upload_file(upload)
 
 
 def test_parse_row_without_sample_details_yields_batch_without_samples():
@@ -261,7 +261,7 @@ def test_parse_row_without_sample_details_yields_batch_without_samples():
         }
     )
     upload = _csv_upload(row)
-    payloads = file_parsers.parse_batch_upload_file(upload, 'LAB')
+    payloads = file_parsers.parse_batch_upload_file(upload)
     assert payloads[0]['samples'] == []
 
 
@@ -269,26 +269,26 @@ def test_parse_quantity_zero_with_details_raises():
     row = _sample_row(**{'Additional Sample QTY': '0'})
     upload = _csv_upload(row)
     with pytest.raises(serializers.ValidationError):
-        file_parsers.parse_batch_upload_file(upload, 'LAB')
+        file_parsers.parse_batch_upload_file(upload)
 
 
 def test_parse_missing_material_type_raises():
     row = _sample_row(**{'Material Type': ''})
     upload = _csv_upload(row)
     with pytest.raises(serializers.ValidationError):
-        file_parsers.parse_batch_upload_file(upload, 'LAB')
+        file_parsers.parse_batch_upload_file(upload)
 
 
 def test_parse_missing_source_label_raises():
     row = _sample_row(**{'Source Label': ''})
     upload = _csv_upload(row)
     with pytest.raises(serializers.ValidationError):
-        file_parsers.parse_batch_upload_file(upload, 'LAB')
+        file_parsers.parse_batch_upload_file(upload)
 
 
 def test_parse_xlsx_file():
     upload = _xlsx_upload(_sample_row())
-    payloads = file_parsers.parse_batch_upload_file(upload, 'SITE-X')
+    payloads = file_parsers.parse_batch_upload_file(upload)
     assert len(payloads) == 1
-    assert payloads[0]['security_department_site'] == 'SITE-X'
+    assert payloads[0]['security_department_site'] == 'Non_Prod'
     assert payloads[0]['samples'][0]['quantity'] == 2

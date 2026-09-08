@@ -31,7 +31,6 @@ export class BatchFormComponent {
   batchForm!: FormGroup<BatchFormModel>;
 
   @Input() productTypes: SelectItem[] = [];
-  @Input() sites: SelectItem[] = [];
   @Input() fetchingData = false;
 
   constructor(public optionsFacade: DatasetOptionsFacade) {}

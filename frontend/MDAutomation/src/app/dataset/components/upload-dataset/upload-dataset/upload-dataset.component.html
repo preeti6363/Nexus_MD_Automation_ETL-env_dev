@@ -1,6 +1,5 @@
 <form [formGroup]="uploadForm" class="upload-form">
   <div class="upload-layout">
-    <div class="upload-main">
     <app-md-text-field
       class="upload-field"
       [control]="uploadForm.controls.title"
@@ -12,33 +11,17 @@
     >
     </app-md-text-field>
 
-    <app-md-dropdown
-      class="upload-field"
-      [control]="uploadForm.controls.site"
-      controlName="site"
-      [filterType]="'search'"
-      [loading]="loadingSites"
-      label="Site"
-      [options]="sites"
-      tooltipText="Choose the Site"
-      [validationErrors]="[{ errorCode: 'required', errorMessage: 'Site is required' }]"
+    <app-file-drop-area
+      [acceptedFormats]="acceptedFormats"
+      [maxFileSizeBytes]="maxFileSizeBytes"
+      [disabled]="savingUpload"
+      [selectedFileName]="selectedFileName"
+      [externalErrorMessage]="fileValidationError"
+      [ariaLabel]="'Dataset file upload area'"
+      (fileSelected)="onFileSelected($event)"
+      (validationError)="onFileValidationError($event)"
     >
-    </app-md-dropdown>
-    </div>
-
-    <div class="upload-side">
-      <app-file-drop-area
-        [acceptedFormats]="acceptedFormats"
-        [maxFileSizeBytes]="maxFileSizeBytes"
-        [disabled]="savingUpload"
-        [selectedFileName]="selectedFileName"
-        [externalErrorMessage]="fileValidationError"
-        [ariaLabel]="'Dataset file upload area'"
-        (fileSelected)="onFileSelected($event)"
-        (validationError)="onFileValidationError($event)"
-      >
-      </app-file-drop-area>
-    </div>
+    </app-file-drop-area>
   </div>
 
   <div class="upload-actions">

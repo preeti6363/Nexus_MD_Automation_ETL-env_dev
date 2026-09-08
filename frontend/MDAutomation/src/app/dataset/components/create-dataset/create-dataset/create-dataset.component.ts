@@ -35,7 +35,6 @@ import { buildDatasetForm } from '../../../utils/create-dataset-form.utils';
 export class CreateDatasetComponent implements OnInit, OnDestroy {
   datasetForm!: FormGroup<DatasetFormModel>;
   productTypes: SelectItem[] = [];
-  sites: SelectItem[] = [];
   fetchingData = false;
   batchFormClass = 'col-12 batch-half';
   samplesFormClass = 'col-12 samples-half';
@@ -67,10 +66,6 @@ export class CreateDatasetComponent implements OnInit, OnDestroy {
     this.workflowFacade.productTypes$
       .pipe(takeUntil(this.destroy$))
       .subscribe((items) => (this.productTypes = items));
-
-    this.workflowFacade.sites$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((items) => (this.sites = items));
 
     this.workflowFacade.fetchingInitialData$
       .pipe(takeUntil(this.destroy$))

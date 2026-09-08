@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AbstractControl, FormArray, FormGroup } from '@angular/forms';
-import { SelectItem } from 'primeng/api';
 import { BehaviorSubject } from 'rxjs';
 import { finalize } from 'rxjs/operators';
 
@@ -12,46 +11,26 @@ import { UploadDatasetResponseDto } from '../models/dataset.dto';
 import { UploadDatasetFormModel } from '../models/dataset-upload-form.model';
 import { UploadDatasetModel } from '../models/dataset-upload.model';
 import { toUploadDatasetFormData } from '../models/dataset-upload.mapper';
-import { DatasetSitesFacade } from './dataset-sites.facade';
 
 @Injectable()
 export class UploadDatasetWorkflowFacade {
   private readonly genericUploadErrorMessage = 'Dataset upload failed. Please try again.';
 
   private readonly loadingSubject = new BehaviorSubject<boolean>(false);
-  private readonly sitesLoadingSubject = new BehaviorSubject<boolean>(false);
   private readonly submitSuccessSubject = new BehaviorSubject<boolean>(false);
   private readonly submitSuccessDataSubject = new BehaviorSubject<UploadDatasetResponseDto | null>(null);
   private readonly unmappedErrorMessageSubject = new BehaviorSubject<string | null>(null);
-  private readonly sitesSubject = new BehaviorSubject<SelectItem[]>([]);
 
   readonly loading$ = this.loadingSubject.asObservable();
-  readonly sitesLoading$ = this.sitesLoadingSubject.asObservable();
   readonly submitSuccess$ = this.submitSuccessSubject.asObservable();
   readonly submitSuccessData$ = this.submitSuccessDataSubject.asObservable();
   readonly unmappedErrorMessage$ = this.unmappedErrorMessageSubject.asObservable();
-  readonly sites$ = this.sitesSubject.asObservable();
 
   constructor(
     private readonly datasetApiService: DatasetApiService,
-    private readonly datasetSitesFacade: DatasetSitesFacade,
     private readonly toastService: ToastService,
     private readonly backendValidationErrorService: BackendValidationErrorService
   ) {}
-
-  loadSites(): void {
-    this.sitesLoadingSubject.next(true);
-    this.datasetSitesFacade.fetchSitesOptionsWithCache()
-      .pipe(finalize(() => this.sitesLoadingSubject.next(false)))
-      .subscribe({
-        next: (response) => {
-          this.sitesSubject.next(this.toSelectItems(response.result));
-        },
-        error: () => {
-          this.toastService.showError('Failed to load Site options');
-        }
-      });
-  }
 
   submitUpload(model: UploadDatasetModel, uploadForm: FormGroup<UploadDatasetFormModel>): void {
     this.clearBackendErrors(uploadForm);
@@ -63,7 +42,7 @@ export class UploadDatasetWorkflowFacade {
     try {
       payload = toUploadDatasetFormData(model);
     } catch {
-      const validationMessage = 'Please provide Title, Site and a valid file';
+      const validationMessage = 'Please provide Title and a valid file';
       this.toastService.showError(validationMessage);
       return;
     }
@@ -89,10 +68,6 @@ export class UploadDatasetWorkflowFacade {
     this.submitSuccessSubject.next(false);
     this.submitSuccessDataSubject.next(null);
     this.unmappedErrorMessageSubject.next(null);
-  }
-
-  private toSelectItems(items: string[]): SelectItem[] {
-    return items.map((value: string) => ({ label: value, value }));
   }
 
   private handleUploadError(uploadForm: FormGroup<UploadDatasetFormModel>, errorResponse: unknown): void {
@@ -181,7 +156,6 @@ export class UploadDatasetWorkflowFacade {
     return {
       flatFieldToFormPath: {
         title: 'title',
-        site: 'site',
         file: 'file'
       }
     };

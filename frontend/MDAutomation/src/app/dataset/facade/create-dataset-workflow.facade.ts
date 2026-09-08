@@ -12,7 +12,6 @@ import { MultipleOptionsResponse, ProductVariantsResponse } from '../models/data
 import { DatasetFormModel } from '../models/dataset-form.model';
 import { toCreateDatasetDto } from '../models/dataset.mapper';
 import { resetDependentSamplesControls } from '../utils/create-dataset-form.utils';
-import { DatasetSitesFacade } from './dataset-sites.facade';
 import { DatasetOptionsFacade } from './dataset-options.facade';
 import { ProductService } from '../../services/product.service';
 
@@ -21,20 +20,17 @@ export class CreateDatasetWorkflowFacade {
   private readonly errMsgFetchOptions = 'Error fetching options for Dataset form';
 
   private readonly productTypesSubject = new BehaviorSubject<SelectItem[]>([]);
-  private readonly sitesSubject = new BehaviorSubject<SelectItem[]>([]);
   private readonly sampleTemplatesSubject = new BehaviorSubject<SelectItem[]>([]);
   private readonly fetchingInitialDataSubject = new BehaviorSubject<boolean>(false);
   private readonly savingSubject = new BehaviorSubject<boolean>(false);
 
   productTypes$ = this.productTypesSubject.asObservable();
-  sites$ = this.sitesSubject.asObservable();
   sampleTemplates$ = this.sampleTemplatesSubject.asObservable();
   fetchingInitialData$ = this.fetchingInitialDataSubject.asObservable();
   saving$ = this.savingSubject.asObservable();
 
   constructor(
     private readonly datasetApiService: DatasetApiService,
-    private readonly datasetSitesFacade: DatasetSitesFacade,
     private readonly toastService: ToastService,
     private readonly errorService: BackendValidationErrorService,
     private readonly optionsFacade: DatasetOptionsFacade,
@@ -70,14 +66,12 @@ export class CreateDatasetWorkflowFacade {
   private loadInitialOptions(): void {
     this.fetchingInitialDataSubject.next(true);
     forkJoin({
-      sites: this.datasetSitesFacade.fetchSitesOptionsWithCache(),
       productTypes: this.datasetApiService.fetchProductTypes(),
       templates: this.datasetApiService.fetchSampleTemplates()
     }).pipe(
       finalize(() => this.fetchingInitialDataSubject.next(false))
     ).subscribe({
-      next: ({ sites, productTypes, templates }) => {
-        this.sitesSubject.next(this.toSelectItems(sites.result));
+      next: ({ productTypes, templates }) => {
         this.productTypesSubject.next(this.toSelectItems(productTypes.batch_types));
         this.sampleTemplatesSubject.next(this.toSelectItems(templates.sample_templates));
       },
@@ -204,7 +198,6 @@ export class CreateDatasetWorkflowFacade {
   private datasetApplyErrorsConfig(): ApplyErrorsConfig {
     return {
       flatFieldToFormPath: {
-        security_department_site: 'batch.site',
         title: 'batch.title',
         product: 'batch.product',
         product_type: 'batch.productType',

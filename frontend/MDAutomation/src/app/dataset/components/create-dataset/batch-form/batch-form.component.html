@@ -63,17 +63,6 @@
                      tooltipText="Choose the appropriate Inspection Type">
     </app-md-dropdown>
 
-    <app-md-dropdown class="col-12 lg:col-6"
-                     [control]="batchForm.controls.site"
-                     controlName="site"
-                     [filterType]="'search'"
-                     [loading]="fetchingData"
-                     label="Site"
-                     [options]="sites"
-                     tooltipText="Choose the Site"
-                     [validationErrors]="[{ errorCode: 'required', errorMessage: 'Site is required' }]">
-    </app-md-dropdown>
-
   </div>
 
   <div class="flex gap-3 align-items-start">

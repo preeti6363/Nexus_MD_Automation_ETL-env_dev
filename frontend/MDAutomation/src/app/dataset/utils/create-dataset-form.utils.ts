@@ -24,7 +24,6 @@ export function buildDatasetForm(fb: FormBuilder): FormGroup<DatasetFormModel> {
       productType: fb.nonNullable.control(null, Validators.required),
       productVariant: fb.nonNullable.control(null, Validators.required),
       inspectionType: fb.nonNullable.control(null),
-      site: fb.nonNullable.control(null, Validators.required),
       receiveSamples: fb.nonNullable.control(false),
       createQcBatches: fb.nonNullable.control(false),
       groupQcMethods: fb.nonNullable.control({ value: false, disabled: true })

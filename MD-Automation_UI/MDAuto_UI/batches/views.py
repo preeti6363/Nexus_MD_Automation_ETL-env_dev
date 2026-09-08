@@ -15,7 +15,6 @@ from .models import DataSetRun, PROGRESS, ERROR, SUCCESS
 from .batch_services import (
     execute_batch_creation,
 )
-from nexus.connectors.nexus_db import get_user_departments
 
 
 def _execute_batch_upload_in_background(data_set_run_id: int, batch_payloads: list[dict]) -> None:
@@ -72,14 +71,6 @@ class BatchCreateView(APIView):
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        department = serializer.validated_data['security_department_site']
-        user_departments = get_user_departments(user_id)
-        if not user_departments or department not in user_departments:
-            return JsonResponse(
-                {'error': f"User does not have access to department '{department}'"},
-                status=403
-            )
-
         data_set_run = DataSetRun.objects.create(title=request.data.get('title', ''), status=PROGRESS, details="Started")
         try:
             result = execute_batch_creation(serializer, data_set_run)
@@ -104,16 +95,9 @@ class BatchFileUploadView(APIView):
         serializer.is_valid(raise_exception=True)
 
         user_id = serializer.validated_data['user_id']
-        site = serializer.validated_data['site']
-        user_departments = get_user_departments(user_id)
-        if not user_departments or site not in user_departments:
-            return JsonResponse(
-                {'error': f"User does not have access to site '{site}'"},
-                status=403
-            )
 
         upload_file = serializer.validated_data['file']
-        batch_payloads = parse_batch_upload_file(upload_file, serializer.validated_data['site'])
+        batch_payloads = parse_batch_upload_file(upload_file)
 
         # Validate all parsed batch payloads up-front; heavy execution runs in a thread.
         for batch_payload in batch_payloads:

@@ -13,7 +13,7 @@ export function toCreateDatasetDto(value: DatasetRawModel, userId: string): Crea
     product: productId,
     product_type: value.batch.productType,
     product_variant: value.batch.productVariant,
-    security_department_site: value.batch.site,
+    security_department_site: 'Non_Prod',
     inspection_type: value.batch.inspectionType,
     receive_samples: value.batch.receiveSamples,
     create_qc_batches: value.batch.createQcBatches,

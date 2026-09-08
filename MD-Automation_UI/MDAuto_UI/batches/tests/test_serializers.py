@@ -18,7 +18,6 @@ def _valid_batch_data(**overrides):
         'product': 'P-1',
         'product_type': 'RawMaterial',
         'product_variant': 'PV-1',
-        'security_department_site': 'DEPT',
         'inspection_type': '012',
         'receive_samples': False,
         'group_qc_methods': False,
@@ -93,7 +92,7 @@ def test_get_payload_builds_batch_payload():
     payload = serializer.get_payload(description='Product Desc')
     assert payload['sdcid'] == 'Batch'
     assert payload['batchdesc'] == 'Product Desc'
-    assert payload['securitydepartment'] == 'DEPT'
+    assert payload['securitydepartment'] == 'Non_Prod'
     assert payload['prodvariantid'] == 'PV-1'
     assert payload['productid'] == 'P-1'
     assert payload['u_batchform'] == 'RawMaterial'

@@ -5,10 +5,6 @@ export function toUploadDatasetFormData(model: UploadDatasetModel): FormData {
     throw new Error('Title is required');
   }
 
-  if (!model.site?.trim()) {
-    throw new Error('Site is required');
-  }
-
   if (!(model.file instanceof File)) {
     throw new Error('File is required');
   }
@@ -19,7 +15,7 @@ export function toUploadDatasetFormData(model: UploadDatasetModel): FormData {
 
   const formData = new FormData();
   formData.append('title', model.title.trim());
-  formData.append('site', model.site.trim());
+  formData.append('site', 'Non_Prod');
   formData.append('file', model.file);
   formData.append('user_id', model.userId.trim());
 

@@ -5,12 +5,10 @@ import { Router } from '@angular/router';
 import { Button } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
-import { SelectItem } from 'primeng/api';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 import { MdTextFieldComponent } from '../../../../shared/form/md-text-field/md-text-field.component';
-import { MdDropdownComponent } from '../../../../shared/form/md-dropdown/md-dropdown.component';
 import { FileDropAreaComponent } from '../../../../shared/file-drop-area';
 import { UploadErrorDialogComponent } from '../../../../shared/upload-error-dialog';
 import { UploadDatasetWorkflowFacade } from '../../../facade/upload-dataset-workflow.facade';
@@ -22,15 +20,13 @@ import { ProductService } from '../../../../services/product.service';
 @Component({
   selector: 'app-upload-dataset',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MdTextFieldComponent, MdDropdownComponent, FileDropAreaComponent, UploadErrorDialogComponent, Button, DialogModule, ProgressSpinnerModule],
+  imports: [CommonModule, ReactiveFormsModule, MdTextFieldComponent, FileDropAreaComponent, UploadErrorDialogComponent, Button, DialogModule, ProgressSpinnerModule],
   providers: [UploadDatasetWorkflowFacade],
   templateUrl: './upload-dataset.component.html',
   styleUrls: ['./upload-dataset.component.scss']
 })
 export class UploadDatasetComponent implements OnInit, OnDestroy {
   uploadForm!: FormGroup<UploadDatasetFormModel>;
-  sites: SelectItem[] = [];
-  loadingSites = false;
   savingUpload = false;
   fileValidationError: string | null = null;
   successModalVisible = false;
@@ -67,7 +63,6 @@ export class UploadDatasetComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.uploadForm = buildUploadDatasetForm(this.fb);
     this.bindWorkflowState();
-    this.workflowFacade.loadSites();
   }
 
   ngOnDestroy(): void {
@@ -104,14 +99,13 @@ export class UploadDatasetComponent implements OnInit, OnDestroy {
     }
 
     const value = this.uploadForm.getRawValue();
-    if (!value.file || !value.site) {
+    if (!value.file) {
       this.uploadForm.markAllAsTouched();
       return;
     }
 
     this.workflowFacade.submitUpload({
       title: value.title,
-      site: value.site,
       file: value.file,
       userId: this.productService.username
     }, this.uploadForm);
@@ -145,22 +139,10 @@ export class UploadDatasetComponent implements OnInit, OnDestroy {
   }
 
   private bindWorkflowState(): void {
-    this.workflowFacade.sites$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((sites) => {
-        this.sites = sites;
-      });
-
     this.workflowFacade.loading$
       .pipe(takeUntil(this.destroy$))
       .subscribe((isLoading) => {
         this.savingUpload = isLoading;
-      });
-
-    this.workflowFacade.sitesLoading$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((isLoading) => {
-        this.loadingSites = isLoading;
       });
 
     this.workflowFacade.unmappedErrorMessage$
