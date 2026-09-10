@@ -29,7 +29,13 @@ from .models import (ADataload, MDAutoPost, TrnUnits, ACounter)
 from .utils import store_data, store_data_append
 from django_pandas.io import read_frame
 from datetime import datetime
-from nexus.connectors.nexus_db import get_batch_types, get_user_departments
+from nexus.connectors.nexus_db import (
+    get_batch_types, 
+    get_user_departments,
+    get_latest_sampling_plan_record,
+    get_latest_spec_records,
+    get_sampling_plan_linked_specs,
+)
 from MDAuto.saml_validator import get_ping_certificate, validate_saml_response, InvalidSignature
 
 key = MD_Load_Key.MD_Load_Key.get_instance()
@@ -88,6 +94,98 @@ def counter_pull(changeRequestID):
         return max_seq_value
     except Exception as e:
         print('Exception', str(e))
+
+
+def is_controlled_release(type_of_work):
+    return str(type_of_work or '').strip().lower().startswith('gxp')
+
+
+def get_expected_spec_ids(new_arr):
+    if new_arr.empty:
+        return []
+
+    expected_spec_ids = []
+    spec_lists = new_arr.apply(
+        lambda row: help.spec_id_mods(
+            row['S_APPLICATION'],
+            row['S_TEST_GROUP'],
+            row['S_GCAS'],
+            row['FP_SITECODE'],
+        ),
+        axis=1,
+    )
+
+    for spec_list in spec_lists:
+        if isinstance(spec_list, list):
+            expected_spec_ids.extend(spec_id for spec_id in spec_list if spec_id)
+        elif spec_list:
+            expected_spec_ids.append(spec_list)
+
+    return list(dict.fromkeys(expected_spec_ids))
+
+
+def evaluate_skip_selection_flow(result, new_arr):
+    sampling_plan_id = str(result.get('SamplingPlanId') or '').strip()
+    if not sampling_plan_id:
+        return {
+            'skip_selection_flow': False,
+            'skip_selection_reason': 'sampling_plan_id_not_provided',
+        }
+
+    expected_spec_ids = get_expected_spec_ids(new_arr)
+    if not expected_spec_ids:
+        return {
+            'skip_selection_flow': False,
+            'skip_selection_reason': 'no_expected_specifications',
+        }
+
+    sampling_plan_record = get_latest_sampling_plan_record(sampling_plan_id)
+    if sampling_plan_record is None:
+        return {
+            'skip_selection_flow': False,
+            'skip_selection_reason': 'sampling_plan_missing_or_invalid_status',
+            'sampling_plan_id': sampling_plan_id,
+            'expected_spec_ids': expected_spec_ids,
+        }
+
+    linked_specs = get_sampling_plan_linked_specs(
+        sampling_plan_id,
+        sampling_plan_record['SAMPLINGPLANVERSIONID'],
+    )
+    spec_records = get_latest_spec_records(expected_spec_ids)
+
+    missing_spec_ids = [spec_id for spec_id in expected_spec_ids if spec_id not in spec_records]
+    unlinked_spec_ids = [spec_id for spec_id in expected_spec_ids if spec_id not in linked_specs]
+    release_mode = 'controlled' if is_controlled_release(result.get('typeOfWorks')) else 'non-controlled'
+
+    if release_mode == 'controlled':
+        skip_selection_flow = not missing_spec_ids and not unlinked_spec_ids
+        skip_selection_reason = 'controlled_requirements_met' if skip_selection_flow else 'controlled_requirements_not_met'
+    else:
+        linked_expected_spec_ids = [spec_id for spec_id in expected_spec_ids if spec_id in linked_specs]
+        skip_selection_flow = not missing_spec_ids and bool(linked_expected_spec_ids)
+        skip_selection_reason = 'non_controlled_requirements_met' if skip_selection_flow else 'non_controlled_requirements_not_met'
+
+    return {
+        'skip_selection_flow': skip_selection_flow,
+        'skip_selection_reason': skip_selection_reason,
+        'release_mode': release_mode,
+        'sampling_plan_id': sampling_plan_id,
+        'sampling_plan_status': sampling_plan_record['SP_VERSIONSTATUS'],
+        'sampling_plan_version_id': sampling_plan_record['SAMPLINGPLANVERSIONID'],
+        'expected_spec_ids': expected_spec_ids,
+        'linked_spec_ids': list(linked_specs.keys()),
+        'missing_spec_ids': missing_spec_ids,
+        'unlinked_spec_ids': unlinked_spec_ids,
+        'spec_statuses': {
+            spec_id: spec_records[spec_id]['spec_status']
+            for spec_id in spec_records
+        },
+        'linked_spec_versions': {
+            spec_id: sorted(version_id for version_id in version_ids if version_id)
+            for spec_id, version_ids in linked_specs.items()
+        },
+    }
 
 
 class UserViewSet(viewsets.ModelViewSet):
@@ -303,6 +401,7 @@ def productapi(request):
                                     content_type="application/json")
             response.status_code = 204
             return response
+        skip_selection_details = evaluate_skip_selection_flow(result, new_arr)
         # PERFORM PRODUCT STAGING
         ps = Prod_Load_Staging.Prod_Load_Staging(help, site_info, key)
         prod_frame = ps.prod_stage(result, new_arr, site_info.prod_version, help, site_info, key)
@@ -452,7 +551,13 @@ def productapi(request):
         product_load_json = product_load.reset_index(drop=True).to_json(orient='records')
         data = json.loads(json_records)
         product_load = json.loads(product_load_json)
-        context = {'products': data, 'product_load': product_load, 'product_api_call': result}
+        context = {
+            'products': data,
+            'product_load': product_load,
+            'product_api_call': result,
+            'skip_selection_flow': skip_selection_details['skip_selection_flow'],
+            'skip_selection_details': skip_selection_details,
+        }
         return JsonResponse(context)
     except Exception as e:
         print(traceback.format_exc())

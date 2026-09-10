@@ -1,5 +1,6 @@
 import time
 from functools import wraps
+import pandas as pd
 
 from MDAutomation_ETL import helper_functions
 help = helper_functions.helper_functions()
@@ -310,3 +311,104 @@ def get_worksheet_ids_for_qc_batches(qc_batch_ids: list[str]) -> dict[str, str]:
             worksheet_ids.setdefault(row_qc_batch_id, worksheet_id)
 
     return worksheet_ids
+
+
+def get_latest_sampling_plan_record(sampling_plan_id: str) -> dict | None:
+    """
+    Fetch the latest sampling plan record with acceptable version status (P or C).
+    Returns dict with SAMPLINGPLANID, SAMPLINGPLANVERSIONID, SP_VERSIONSTATUS or None if not found.
+    """
+    if not sampling_plan_id:
+        return None
+
+    safe_sampling_plan_id = sampling_plan_id.replace("'", "''")
+    sql = f"""
+        SELECT SAMPLINGPLANID, SAMPLINGPLANVERSIONID, SP_VERSIONSTATUS
+        FROM (
+            SELECT
+                ROW_NUMBER() OVER (
+                    PARTITION BY S_SAMPLINGPLANID
+                    ORDER BY TO_NUMBER(S_SAMPLINGPLANVERSIONID) DESC
+                ) AS ROW_NUM,
+                S_SAMPLINGPLANID AS SAMPLINGPLANID,
+                S_SAMPLINGPLANVERSIONID AS SAMPLINGPLANVERSIONID,
+                VERSIONSTATUS AS SP_VERSIONSTATUS
+            FROM S_SAMPLINGPLAN
+            WHERE S_SAMPLINGPLANID = '{safe_sampling_plan_id}'
+              AND VERSIONSTATUS IN ('P', 'C')
+        )
+        WHERE ROW_NUM = 1
+    """
+    sampling_plan_frame = help.sql_query_utility(sql)
+    if sampling_plan_frame.empty:
+        return None
+    return sampling_plan_frame.iloc[0].to_dict()
+
+
+def get_latest_spec_records(spec_ids: list[str]) -> dict[str, dict]:
+    """
+    Fetch the latest spec records for given spec IDs with acceptable version status (P or C).
+    Returns dict mapping SPECID -> {spec_version_id, spec_status}.
+    """
+    if not spec_ids:
+        return {}
+
+    spec_id_sql = help.generate_unique_sql_string(pd.Series(spec_ids), sep=',', are_strings=True)
+    sql = f"""
+        SELECT SPECID, SPECVERSIONID, SPEC_VERSIONSTATUS
+        FROM (
+            SELECT
+                ROW_NUMBER() OVER (
+                    PARTITION BY SPECID
+                    ORDER BY TO_NUMBER(SPECVERSIONID) DESC
+                ) AS ROW_NUM,
+                SPECID,
+                SPECVERSIONID,
+                VERSIONSTATUS AS SPEC_VERSIONSTATUS
+            FROM SPEC
+            WHERE SPECID IN ({spec_id_sql})
+              AND VERSIONSTATUS IN ('P', 'C')
+        )
+        WHERE ROW_NUM = 1
+    """
+    spec_frame = help.sql_query_utility(sql)
+    if spec_frame.empty:
+        return {}
+
+    records = {}
+    for _, row in spec_frame.iterrows():
+        records[row['SPECID']] = {
+            'spec_version_id': row['SPECVERSIONID'],
+            'spec_status': row['SPEC_VERSIONSTATUS'],
+        }
+    return records
+
+
+def get_sampling_plan_linked_specs(sampling_plan_id: str, sampling_plan_version_id: str) -> dict[str, set]:
+    """
+    Fetch specs linked to a sampling plan via S_SPITEM (with ITEMSDCID='SpecSDC').
+    Returns dict mapping SPECID -> set of linked version IDs.
+    """
+    if not sampling_plan_id or not sampling_plan_version_id:
+        return {}
+
+    safe_sampling_plan_id = str(sampling_plan_id).replace("'", "''")
+    safe_sampling_plan_version_id = str(sampling_plan_version_id).replace("'", "''")
+    sql = f"""
+        SELECT ITEMKEYID1 AS SPECID, ITEMKEYID2 AS SPECVERSIONID
+        FROM S_SPITEM
+        WHERE S_SAMPLINGPLANID = '{safe_sampling_plan_id}'
+          AND S_SAMPLINGPLANVERSIONID = '{safe_sampling_plan_version_id}'
+          AND ITEMSDCID = 'SpecSDC'
+    """
+    linked_spec_frame = help.sql_query_utility(sql)
+    if linked_spec_frame.empty:
+        return {}
+
+    linked_specs = {}
+    for _, row in linked_spec_frame.iterrows():
+        spec_id = row['SPECID']
+        if not spec_id:
+            continue
+        linked_specs.setdefault(spec_id, set()).add(str(row['SPECVERSIONID']).strip())
+    return linked_specs
