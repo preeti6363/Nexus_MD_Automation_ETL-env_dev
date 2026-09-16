@@ -4,6 +4,8 @@ import { AgGridAngular } from 'ag-grid-angular';
 import { Router } from '@angular/router';
 import { AuditTrailService } from '../services/audit-trail.service';
 import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
+import { of } from 'rxjs';
+import { catchError, map, switchMap, tap } from 'rxjs/operators';
 import {ColDef, GridApi, GridReadyEvent} from 'ag-grid-community';
 import {
   ColumnManagerColumn,
@@ -35,6 +37,8 @@ import {
 export class MasterFrameComponent implements OnInit {
   panelOpenState: boolean = false;
   allExpandState = false;
+  skipPanelOpenState = true;
+  loading = false;
   @ViewChild('agGrid')
   agGrid!: AgGridAngular;
   res: any = [];
@@ -85,6 +89,196 @@ export class MasterFrameComponent implements OnInit {
   readonly columnManagerColumns: readonly ColumnManagerColumn[] =
     buildColumnManagerDefaults(this.baseColumnDefs);
 
+  get skipSelectionDetails(): any {
+    return this.res?.skip_selection_details ?? null;
+  }
+
+  get canSkipToTransformation(): boolean {
+    return !!this.res?.skip_selection_flow;
+  }
+
+  private persistMasterFrameResponse(response: any): void {
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username, response);
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master_frame', response.master_frame);
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_frame', response.tm_frame);
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-new_arr_masterframe', response.new_arr_masterframe);
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_new_arr', response.tm_new_arr);
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-prod_frame_masterframe', response.prod_frame_masterframe);
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-finished_product', response.finished_product);
+  }
+
+  private persistTestMethodResponse(response: any): void {
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username, response);
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-test-method', response.testMethods);
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_frame_testmethod', response.tm_frame_testmethod);
+  }
+
+  private persistMasterMatchResponse(response: any): void {
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username, response);
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master_match', response.master_match);
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_match_keys', response.tm_match_keys);
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_frame_mastermatching', response.tm_frame_mastermatching);
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-new_arr_mastermatching', response.new_arr_mastermatching);
+  }
+
+  private persistMethodMatchResponse(response: any): void {
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username, response);
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master_store', response.master_store);
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-match_store', response.match_store);
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master_match_ui', response.master_match_ui);
+  }
+
+  private persistMasterReviewResponse(response: any): void {
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username, response);
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master_review', response.master_review);
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_frame_masterReview', response.tm_frame_masterReview);
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-matches', response.matches);
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_match_keys_ui', response.tm_match_keys_ui);
+  }
+
+  private persistSmeReviewResponse(response: any): void {
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username, response);
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-sme-review', response.review_frame);
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master_tmrev', response.master_tmrev);
+  }
+
+  private persistModelAssignResponse(response: any): void {
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username, response);
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-model-assign', response.model_frame);
+    this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_frame_for_model_match', response.tm_frame_for_model_match);
+  }
+
+  private runSkipSelectionFlow(masterFrameResponse: any): void {
+    const productLoad = this.body.product_load;
+    const productApiCall = this.body.product_api_call;
+
+    this.loading = true;
+    this.productservice.setMasterFrame(masterFrameResponse.master_frame ?? []);
+
+    this.productservice.postTestMethod({
+      testMethods: [],
+      master_frame: masterFrameResponse.master_frame ?? [],
+      new_arr_masterframe: masterFrameResponse.new_arr_masterframe ?? [],
+      product_load: productLoad,
+      tm_frame: masterFrameResponse.tm_frame ?? [],
+      tm_new_arr: masterFrameResponse.tm_new_arr ?? [],
+      prod_frame_masterframe: masterFrameResponse.prod_frame_masterframe ?? [],
+    }).pipe(
+      map((testMethodResponse: any) => ({ masterFrameResponse, testMethodResponse })),
+      tap(({ testMethodResponse }) => {
+        this.persistTestMethodResponse(testMethodResponse);
+        this.productservice.setTMFrame(testMethodResponse.testMethods ?? []);
+      }),
+      switchMap(({ masterFrameResponse, testMethodResponse }) => this.productservice.postMasterMatch({
+        test_methods: testMethodResponse.testMethods ?? [],
+        new_arr_masterframe: masterFrameResponse.new_arr_masterframe ?? [],
+        tm_frame_testmethod: testMethodResponse.tm_frame_testmethod ?? [],
+        product_load: productLoad,
+        product_api_call: productApiCall,
+      }).pipe(map((masterMatchResponse: any) => ({ masterMatchResponse })))),
+      tap(({ masterMatchResponse }) => {
+        this.persistMasterMatchResponse(masterMatchResponse);
+        this.productservice.setMasterMatch(masterMatchResponse.master_match ?? []);
+      }),
+      switchMap(({ masterMatchResponse }) => this.productservice.postMethodMatch({
+        match_store: masterMatchResponse.master_match ?? [],
+        tm_frame: masterMatchResponse.tm_frame_mastermatching ?? [],
+        master_match: masterMatchResponse.master_match ?? [],
+        new_arr_mastermatching: masterMatchResponse.new_arr_mastermatching ?? [],
+        tm_match_keys: masterMatchResponse.tm_match_keys ?? [],
+      }).pipe(map((methodMatchResponse: any) => ({ masterMatchResponse, methodMatchResponse })))),
+      tap(({ methodMatchResponse }) => {
+        this.persistMethodMatchResponse(methodMatchResponse);
+        this.productservice.setMMFrame(methodMatchResponse.match_store ?? []);
+      }),
+      switchMap(({ masterMatchResponse, methodMatchResponse }) => this.productservice.postMasterReview({
+        match_store: methodMatchResponse.match_store ?? [],
+        tm_frame_mastermatching: masterMatchResponse.tm_frame_mastermatching ?? [],
+        tm_match_keys: masterMatchResponse.tm_match_keys ?? [],
+        new_arr_mastermatching: masterMatchResponse.new_arr_mastermatching ?? [],
+      }).pipe(map((masterReviewResponse: any) => ({ masterMatchResponse, masterReviewResponse })))),
+      tap(({ masterReviewResponse }) => {
+        this.persistMasterReviewResponse(masterReviewResponse);
+        this.productservice.setMasterReview(masterReviewResponse.master_review ?? []);
+      }),
+      switchMap(({ masterMatchResponse, masterReviewResponse }) => this.productservice.postSMEReview({
+        master_review: masterReviewResponse.master_review ?? [],
+        tm_frame_masterReview: masterReviewResponse.tm_frame_masterReview ?? [],
+      }).pipe(map((smeReviewResponse: any) => ({ masterMatchResponse, masterReviewResponse, smeReviewResponse })))),
+      tap(({ smeReviewResponse }) => {
+        this.persistSmeReviewResponse(smeReviewResponse);
+        this.productservice.setReviewFrame(smeReviewResponse.review_frame ?? []);
+      }),
+      switchMap(({ masterMatchResponse, masterReviewResponse, smeReviewResponse }) => this.productservice.postMatchAssign({
+        review_frame: smeReviewResponse.review_frame ?? [],
+        new_arr_mastermatching: masterMatchResponse.new_arr_mastermatching ?? [],
+        master_tmrev: smeReviewResponse.master_tmrev ?? [],
+        tm_frame_masterReview: masterReviewResponse.tm_frame_masterReview ?? [],
+      })),
+      tap((modelAssignResponse: any) => {
+        this.persistModelAssignResponse(modelAssignResponse);
+        this.productservice.setMAFrame(modelAssignResponse.model_frame ?? []);
+      }),
+      catchError((error) => {
+        console.log(error);
+        this.loading = false;
+        this.router.navigate(['home/enovia/prod-select/prod']);
+        return of(null);
+      })
+    ).subscribe((modelAssignResponse: any) => {
+      if (!modelAssignResponse) {
+        return;
+      }
+
+      this.loading = false;
+      this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review/sme-review/model-assign/data-load']);
+    });
+  }
+
+  skipToBeginTransformation(): void {
+    if (!this.canSkipToTransformation || this.loading) {
+      return;
+    }
+
+    this.runSkipSelectionFlow(this.res);
+  }
+
+  isMissingSpec(specId: string): boolean {
+    return (this.skipSelectionDetails?.missing_spec_ids ?? []).includes(specId);
+  }
+
+  isUnlinkedSpec(specId: string): boolean {
+    return (this.skipSelectionDetails?.unlinked_spec_ids ?? []).includes(specId);
+  }
+
+  isExistingSpec(specId: string): boolean {
+    return (this.skipSelectionDetails?.existing_spec_ids ?? []).includes(specId);
+  }
+
+  getSpecStatusClass(specId: string): string {
+    if (this.isMissingSpec(specId)) {
+      return 'skip-selection-panel__spec--missing';
+    }
+
+    if (this.isUnlinkedSpec(specId)) {
+      return 'skip-selection-panel__spec--unlinked';
+    }
+
+    return 'skip-selection-panel__spec--existing';
+  }
+
+  getSpecStatusLabel(specId: string): string {
+    if (this.isMissingSpec(specId)) {
+      return 'Do not exist';
+    }
+
+    if (this.isUnlinkedSpec(specId)) {
+      return this.skipSelectionDetails?.release_mode === 'controlled' ? 'Exists, not linked' : 'Not linked';
+    }
+
+    return 'Ready';
+  }
+
   ngOnInit(): void {
     // Check authentication
     if (!this.productservice.token) {
@@ -108,17 +302,17 @@ export class MasterFrameComponent implements OnInit {
       //this.body.new_arr=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-new_arr');
       this.body.product_load=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-product_load');
       this.body.product_api_call=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-product_api_call');
+      this.loading = true;
       this.productservice.postMasterFrame(this.body)
       .subscribe(
         data => {
           this.res = data;
-          this.AuditTrailService.storeOnLocalStorage(this.productservice.username,this.res);
-          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master_frame', this.res.master_frame);
-          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_frame', this.res.tm_frame);
-          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-new_arr_masterframe', this.res.new_arr_masterframe);
-          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-tm_new_arr', this.res.tm_new_arr);
-          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-prod_frame_masterframe', this.res.prod_frame_masterframe);
-          this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-finished_product', this.res.finished_product);
+          this.persistMasterFrameResponse(this.res);
+          this.loading = false;
+        },
+        error => {
+          console.log(error);
+          this.loading = false;
         },
       )
     }
