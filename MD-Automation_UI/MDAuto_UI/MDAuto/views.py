@@ -124,6 +124,26 @@ def get_expected_spec_ids(new_arr):
     return list(dict.fromkeys(expected_spec_ids))
 
 
+def get_selected_finished_product_gcas(products):
+    return [
+        product['U_REFERENCEKEY']
+        for product in products
+        if isinstance(product, dict)
+        and product.get('PRODUCTCLASSIFICATION') == 'Finished Product Part'
+        and product.get('U_REFERENCEKEY')
+    ]
+
+
+def get_selected_spec_driving_gcas(products):
+    return [
+        product['U_REFERENCEKEY']
+        for product in products
+        if isinstance(product, dict)
+        and product.get('PRODUCTCLASSIFICATION') != 'Finished Product Part'
+        and product.get('U_REFERENCEKEY')
+    ]
+
+
 def evaluate_skip_selection_flow(result, new_arr):
     sampling_plan_id = str(result.get('SamplingPlanId') or '').strip()
     if not sampling_plan_id:
@@ -156,15 +176,16 @@ def evaluate_skip_selection_flow(result, new_arr):
 
     missing_spec_ids = [spec_id for spec_id in expected_spec_ids if spec_id not in spec_records]
     unlinked_spec_ids = [spec_id for spec_id in expected_spec_ids if spec_id not in linked_specs]
+    existing_spec_ids = [spec_id for spec_id in expected_spec_ids if spec_id in spec_records]
+    linked_existing_spec_ids = [spec_id for spec_id in expected_spec_ids if spec_id in spec_records and spec_id in linked_specs]
     release_mode = 'controlled' if is_controlled_release(result.get('typeOfWorks')) else 'non-controlled'
 
     if release_mode == 'controlled':
-        skip_selection_flow = not missing_spec_ids and not unlinked_spec_ids
-        skip_selection_reason = 'controlled_requirements_met' if skip_selection_flow else 'controlled_requirements_not_met'
+        skip_selection_flow = bool(existing_spec_ids)
+        skip_selection_reason = 'controlled_requirements_met' if skip_selection_flow else 'controlled_specifications_missing'
     else:
-        linked_expected_spec_ids = [spec_id for spec_id in expected_spec_ids if spec_id in linked_specs]
-        skip_selection_flow = not missing_spec_ids and bool(linked_expected_spec_ids)
-        skip_selection_reason = 'non_controlled_requirements_met' if skip_selection_flow else 'non_controlled_requirements_not_met'
+        skip_selection_flow = bool(linked_existing_spec_ids)
+        skip_selection_reason = 'non_controlled_requirements_met' if skip_selection_flow else 'non_controlled_linked_specifications_missing'
 
     return {
         'skip_selection_flow': skip_selection_flow,
@@ -174,7 +195,9 @@ def evaluate_skip_selection_flow(result, new_arr):
         'sampling_plan_status': sampling_plan_record['SP_VERSIONSTATUS'],
         'sampling_plan_version_id': sampling_plan_record['SAMPLINGPLANVERSIONID'],
         'expected_spec_ids': expected_spec_ids,
+        'existing_spec_ids': existing_spec_ids,
         'linked_spec_ids': list(linked_specs.keys()),
+        'linked_existing_spec_ids': linked_existing_spec_ids,
         'missing_spec_ids': missing_spec_ids,
         'unlinked_spec_ids': unlinked_spec_ids,
         'spec_statuses': {
@@ -401,7 +424,6 @@ def productapi(request):
                                     content_type="application/json")
             response.status_code = 204
             return response
-        skip_selection_details = evaluate_skip_selection_flow(result, new_arr)
         # PERFORM PRODUCT STAGING
         ps = Prod_Load_Staging.Prod_Load_Staging(help, site_info, key)
         prod_frame = ps.prod_stage(result, new_arr, site_info.prod_version, help, site_info, key)
@@ -555,8 +577,6 @@ def productapi(request):
             'products': data,
             'product_load': product_load,
             'product_api_call': result,
-            'skip_selection_flow': skip_selection_details['skip_selection_flow'],
-            'skip_selection_details': skip_selection_details,
         }
         return JsonResponse(context)
     except Exception as e:
@@ -581,6 +601,8 @@ def masterframeapi(request):
         print('*** BEGIN Master Frame Transformation ***')
         result = json.loads(request.body)
         new_arr = help.read_pickle_dataframe(f"""{result["product_load"][0]['username']}.new_arr""")
+        selected_finished_product_gcas = get_selected_finished_product_gcas(result["product"])
+        selected_spec_driving_gcas = get_selected_spec_driving_gcas(result["product"])
         finished_product_list = help.get_finished_product(result["product"])
         product_api_call_list = [result["product_api_call"]]
         product_list = [x['U_REFERENCEKEY'] for x in result["product"] if type(x) == dict]
@@ -592,8 +614,17 @@ def masterframeapi(request):
         units_dict = units_pull()
         prod_frame = pd.DataFrame(result["product"]).reset_index(drop=True)
         DI = prod_frame['dataload_id'].iloc[0]
-        new_arr = new_arr[new_arr['S_GCAS'].isin(product_list)]
-        new_arr = new_arr[new_arr["BAP_SAP_TYPE"] != 'FERT']
+        selected_new_arr = new_arr[new_arr['S_GCAS'].isin(product_list)]
+        spec_driving_skip_source = selected_new_arr[
+            (selected_new_arr['S_GCAS'].isin(selected_spec_driving_gcas))
+            & (selected_new_arr['BAP_SAP_TYPE'] != 'FERT')
+        ]
+        if spec_driving_skip_source.empty:
+            skip_selection_source = selected_new_arr[selected_new_arr['S_GCAS'].isin(selected_finished_product_gcas)]
+        else:
+            skip_selection_source = spec_driving_skip_source
+        skip_selection_details = evaluate_skip_selection_flow(result["product_api_call"], skip_selection_source)
+        new_arr = selected_new_arr[selected_new_arr["BAP_SAP_TYPE"] != 'FERT']
         samples = spt.checkSamplingPlanId(product_api_call_list, new_arr, finished_product_list, )
         prod_frame = prod_frame[prod_frame['U_REFERENCEKEY'].isin(fp_product_list)]
         tm_frame = tmt.tm_transform(new_arr, help, site_info, key, units_dict)
@@ -641,7 +672,9 @@ def masterframeapi(request):
         data4 = json.loads(prod_frame)
         context = {'master_frame': data
             , 'tm_frame': data1, 'new_arr_masterframe': data2, 'tm_new_arr': data3, 'prod_frame_masterframe': data4,
-                   'finished_product': finished_product_list}
+                   'finished_product': finished_product_list,
+                   'skip_selection_flow': skip_selection_details['skip_selection_flow'],
+                   'skip_selection_details': skip_selection_details}
         return JsonResponse(context)
     except Exception as e:
         print(traceback.format_exc())
