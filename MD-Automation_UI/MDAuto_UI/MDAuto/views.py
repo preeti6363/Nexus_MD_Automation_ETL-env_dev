@@ -144,6 +144,18 @@ def get_selected_spec_driving_gcas(products):
     ]
 
 
+def resolve_sampling_plan_id(result, selected_finished_product_gcas):
+    sampling_plan_id = str(result.get('SamplingPlanId') or '').strip()
+    if sampling_plan_id:
+        return sampling_plan_id
+
+    site_code = str(result.get('SiteCode') or '').strip()
+    if selected_finished_product_gcas and site_code:
+        return f"{selected_finished_product_gcas[0]}_Common_{site_code}"
+
+    return ''
+
+
 def evaluate_skip_selection_flow(result, new_arr):
     sampling_plan_id = str(result.get('SamplingPlanId') or '').strip()
     if not sampling_plan_id:
@@ -181,10 +193,10 @@ def evaluate_skip_selection_flow(result, new_arr):
     release_mode = 'controlled' if is_controlled_release(result.get('typeOfWorks')) else 'non-controlled'
 
     if release_mode == 'controlled':
-        skip_selection_flow = bool(existing_spec_ids)
+        skip_selection_flow = not missing_spec_ids
         skip_selection_reason = 'controlled_requirements_met' if skip_selection_flow else 'controlled_specifications_missing'
     else:
-        skip_selection_flow = bool(linked_existing_spec_ids)
+        skip_selection_flow = not missing_spec_ids and not unlinked_spec_ids
         skip_selection_reason = 'non_controlled_requirements_met' if skip_selection_flow else 'non_controlled_linked_specifications_missing'
 
     return {
@@ -623,7 +635,12 @@ def masterframeapi(request):
             skip_selection_source = selected_new_arr[selected_new_arr['S_GCAS'].isin(selected_finished_product_gcas)]
         else:
             skip_selection_source = spec_driving_skip_source
-        skip_selection_details = evaluate_skip_selection_flow(result["product_api_call"], skip_selection_source)
+        skip_selection_result = dict(result["product_api_call"])
+        skip_selection_result['SamplingPlanId'] = resolve_sampling_plan_id(
+            result["product_api_call"],
+            selected_finished_product_gcas,
+        )
+        skip_selection_details = evaluate_skip_selection_flow(skip_selection_result, skip_selection_source)
         new_arr = selected_new_arr[selected_new_arr["BAP_SAP_TYPE"] != 'FERT']
         samples = spt.checkSamplingPlanId(product_api_call_list, new_arr, finished_product_list, )
         prod_frame = prod_frame[prod_frame['U_REFERENCEKEY'].isin(fp_product_list)]

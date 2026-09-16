@@ -37,6 +37,7 @@ import {
 export class MasterFrameComponent implements OnInit {
   panelOpenState: boolean = false;
   allExpandState = false;
+  skipPanelOpenState = true;
   loading = false;
   @ViewChild('agGrid')
   agGrid!: AgGridAngular;
@@ -87,6 +88,14 @@ export class MasterFrameComponent implements OnInit {
 
   readonly columnManagerColumns: readonly ColumnManagerColumn[] =
     buildColumnManagerDefaults(this.baseColumnDefs);
+
+  get skipSelectionDetails(): any {
+    return this.res?.skip_selection_details ?? null;
+  }
+
+  get canSkipToTransformation(): boolean {
+    return !!this.res?.skip_selection_flow;
+  }
 
   private persistMasterFrameResponse(response: any): void {
     this.AuditTrailService.storeOnLocalStorage(this.productservice.username, response);
@@ -226,6 +235,50 @@ export class MasterFrameComponent implements OnInit {
     });
   }
 
+  skipToBeginTransformation(): void {
+    if (!this.canSkipToTransformation || this.loading) {
+      return;
+    }
+
+    this.runSkipSelectionFlow(this.res);
+  }
+
+  isMissingSpec(specId: string): boolean {
+    return (this.skipSelectionDetails?.missing_spec_ids ?? []).includes(specId);
+  }
+
+  isUnlinkedSpec(specId: string): boolean {
+    return (this.skipSelectionDetails?.unlinked_spec_ids ?? []).includes(specId);
+  }
+
+  isExistingSpec(specId: string): boolean {
+    return (this.skipSelectionDetails?.existing_spec_ids ?? []).includes(specId);
+  }
+
+  getSpecStatusClass(specId: string): string {
+    if (this.isMissingSpec(specId)) {
+      return 'skip-selection-panel__spec--missing';
+    }
+
+    if (this.isUnlinkedSpec(specId)) {
+      return 'skip-selection-panel__spec--unlinked';
+    }
+
+    return 'skip-selection-panel__spec--existing';
+  }
+
+  getSpecStatusLabel(specId: string): string {
+    if (this.isMissingSpec(specId)) {
+      return 'Do not exist';
+    }
+
+    if (this.isUnlinkedSpec(specId)) {
+      return this.skipSelectionDetails?.release_mode === 'controlled' ? 'Exists, not linked' : 'Not linked';
+    }
+
+    return 'Ready';
+  }
+
   ngOnInit(): void {
     // Check authentication
     if (!this.productservice.token) {
@@ -255,10 +308,6 @@ export class MasterFrameComponent implements OnInit {
         data => {
           this.res = data;
           this.persistMasterFrameResponse(this.res);
-          if (this.res['skip_selection_flow']) {
-            this.runSkipSelectionFlow(this.res);
-            return;
-          }
           this.loading = false;
         },
         error => {

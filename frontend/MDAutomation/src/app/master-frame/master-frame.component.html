@@ -28,6 +28,88 @@
     </mat-expansion-panel>
   </div>
 
+  <section *ngIf="skipSelectionDetails as skipDetails" class="skip-selection-panel-wrapper">
+    <mat-expansion-panel
+      class="skip-selection-panel"
+      [ngClass]="canSkipToTransformation ? 'skip-selection-panel--ready' : 'skip-selection-panel--review'"
+      [expanded]="skipPanelOpenState"
+      (opened)="skipPanelOpenState = true"
+      (closed)="skipPanelOpenState = false"
+    >
+      <mat-expansion-panel-header>
+        <mat-panel-title>
+          <div class="skip-selection-panel__title-row">
+            <h2>Sampling Plan Check</h2>
+            <span class="skip-selection-panel__title-state" [ngClass]="canSkipToTransformation ? 'skip-selection-panel__title-state--ready' : 'skip-selection-panel__title-state--review'">
+              {{ canSkipToTransformation ? 'Ready to skip' : 'Review needed' }}
+            </span>
+          </div>
+        </mat-panel-title>
+      </mat-expansion-panel-header>
+
+      <div class="skip-selection-panel__header">
+        <p>
+          Sampling plan <strong>{{ skipDetails.sampling_plan_id }}</strong>
+          is in status <strong>{{ skipDetails.sampling_plan_status }}</strong>.
+        </p>
+        <p *ngIf="canSkipToTransformation">
+          All required specification checks passed for {{ skipDetails.release_mode }} release. You can skip to transformation or continue with the normal selection flow.
+        </p>
+        <p *ngIf="skipDetails.missing_spec_ids?.length" class="skip-selection-panel__note">
+          Specifications marked as <span class="skip-selection-panel__inline-status skip-selection-panel__inline-status--missing">Do not exist</span> are not present in Nexus even though the Test Group is indicated in the standard.
+        </p>
+        <p *ngIf="skipDetails.unlinked_spec_ids?.length && skipDetails.release_mode === 'controlled'" class="skip-selection-panel__note">
+          Specifications marked as <span class="skip-selection-panel__inline-status skip-selection-panel__inline-status--unlinked">Exists, not linked</span> are existing in Nexus, but may be skipped when Controlled Release is indicated by the user entry in the 'Sampling Plan Id' field.
+        </p>
+      </div>
+
+      <div class="skip-selection-panel__grid">
+        <div class="skip-selection-panel__card">
+          <h3>Expected Specifications</h3>
+          <ul>
+            <li
+              *ngFor="let specId of skipDetails.expected_spec_ids"
+              class="skip-selection-panel__spec"
+              [ngClass]="getSpecStatusClass(specId)"
+            >
+              <span>{{ specId }}</span>
+              <strong>{{ getSpecStatusLabel(specId) }}</strong>
+            </li>
+          </ul>
+        </div>
+
+        <div class="skip-selection-panel__card" *ngIf="skipDetails.missing_spec_ids?.length">
+          <h3>Specifications That Do Not Exist</h3>
+          <ul>
+            <li *ngFor="let specId of skipDetails.missing_spec_ids" class="skip-selection-panel__spec skip-selection-panel__spec--missing-only">
+              {{ specId }}
+            </li>
+          </ul>
+        </div>
+
+        <div class="skip-selection-panel__card" *ngIf="skipDetails.unlinked_spec_ids?.length">
+          <h3>Unlinked Specifications</h3>
+          <ul>
+            <li *ngFor="let specId of skipDetails.unlinked_spec_ids" class="skip-selection-panel__spec skip-selection-panel__spec--unlinked-only">
+              {{ specId }}
+            </li>
+          </ul>
+        </div>
+      </div>
+
+        <div class="skip-selection-panel__actions">
+          <span class="skip-selection-panel__hint">Use Next to continue with manual review.</span>
+          <button
+            class="enovia-nav-button enovia-nav-button-next skip-selection-panel__button"
+            [disabled]="!canSkipToTransformation || loading"
+            (click)="skipToBeginTransformation()"
+          >
+            Skip to Transformation
+          </button>
+        </div>
+    </mat-expansion-panel>
+  </section>
+
   <div class="enovia-table-page__toolbar buttons-align column-manager-toolbar">
     <div class="column-manager-toolbar__primary">
       <app-column-manager-trigger
