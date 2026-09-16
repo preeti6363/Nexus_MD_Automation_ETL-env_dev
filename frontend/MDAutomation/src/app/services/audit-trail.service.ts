@@ -5,7 +5,7 @@ import { environment } from 'src/environments/environment';
 import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
 import { catchError } from 'rxjs/operators';
 import { Observable, throwError } from 'rxjs';
-import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
+import { LOCAL_STORAGE, StorageService } from 'ngx-webstorage-service';
 import { ProductService } from './product.service';
 
 @Injectable({
@@ -20,7 +20,7 @@ export class AuditTrailService {
   // key that is used to access the data in local storageconst
   // STORAGE_KEY = this.productservice;
 
-  constructor(private httpClient: HttpClient, @Inject(SESSION_STORAGE) private storage: StorageService, private productservice: ProductService) {
+  constructor(private httpClient: HttpClient, @Inject(LOCAL_STORAGE) private storage: StorageService, private productservice: ProductService) {
     this.httpOptions = {
       headers: new HttpHeaders({'Content-Type': 'application/json'})
     };
