@@ -17,7 +17,7 @@ from .batch_services import (
 )
 
 
-def _execute_batch_upload_in_background(data_set_run_id: int, batch_payloads: list[dict]) -> None:
+def _execute_batch_upload_in_background(data_set_run_id: int, batch_payloads: list[dict], user_id: str) -> None:
     """Run Nexus batch creation outside request/response to keep uploads responsive."""
     close_old_connections()
 
@@ -29,7 +29,7 @@ def _execute_batch_upload_in_background(data_set_run_id: int, batch_payloads: li
             close_old_connections()
             batch_serializer = BatchCreateSerializer(data=payload)
             batch_serializer.is_valid(raise_exception=True)
-            execute_batch_creation(batch_serializer, data_set_run)
+            execute_batch_creation(batch_serializer, data_set_run, createdby=user_id)
 
         created_count = 0
         errors = []
@@ -71,9 +71,9 @@ class BatchCreateView(APIView):
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        data_set_run = DataSetRun.objects.create(title=request.data.get('title', ''), status=PROGRESS, details="Started")
+        data_set_run = DataSetRun.objects.create(title=request.data.get('title', ''), status=PROGRESS, details="Started", created_by=user_id)
         try:
-            result = execute_batch_creation(serializer, data_set_run)
+            result = execute_batch_creation(serializer, data_set_run, createdby=user_id)
         except Exception as e:
             data_set_run.details = str(e)
             data_set_run.status=ERROR
@@ -109,11 +109,12 @@ class BatchFileUploadView(APIView):
             title=title,
             status=PROGRESS,
             details=f'Queued {len(batch_payloads)} batches for processing',
+            created_by=user_id,
         )
 
         worker = threading.Thread(
             target=_execute_batch_upload_in_background,
-            args=(data_set_run.id, batch_payloads),
+            args=(data_set_run.id, batch_payloads, user_id),
             daemon=True,
         )
         worker.start()
@@ -149,6 +150,9 @@ class DatasetViewSet(viewsets.ModelViewSet):
         date_from = self.request.query_params.get('date_from')
         if date_from is not None:
             queryset = queryset.filter(created_at__date__gte=date_from)
+        created_by = self.request.query_params.get('created_by')
+        if created_by is not None:
+            queryset = queryset.filter(created_by__icontains=created_by)
         return queryset
 
     @action(detail=True)

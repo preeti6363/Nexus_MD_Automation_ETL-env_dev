@@ -25,10 +25,13 @@ class CopyfpcItemListView(APIView):
         queryset = CopyFpcItem.objects.all()
         obj_id = request.query_params.get('id')
         filename = request.query_params.get('filename')
+        created_by = request.query_params.get('created_by')
         if obj_id is not None:
             queryset = queryset.filter(id=obj_id)
         if filename is not None:
             queryset = queryset.filter(filename=filename)
+        if created_by is not None:
+            queryset = queryset.filter(created_by__icontains=created_by)
         serializer = self.serializer_class(queryset, many=True)
         return Response(serializer.data, status=200)
 

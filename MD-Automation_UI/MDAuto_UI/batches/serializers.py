@@ -71,7 +71,7 @@ class BatchCreateSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("Product variant does not belong to the product.")
         return value
 
-    def get_payload(self, description: str = ''):
+    def get_payload(self, description: str = '', createdby: str = ''):
         return {
             "sdcid": "Batch",
             "batchdesc": description,
@@ -84,9 +84,10 @@ class BatchCreateSerializer(serializers.ModelSerializer):
             "u_batchform": self.validated_data['product_type'],
             "templateid": self.validated_data.get('product_type', 'Raw Material'),
             "u_insptype": self.validated_data.get('inspection_type', ''),
+            "createdby": createdby,
         }
 
-    def get_samples_payload(self, batch_id: str, sampling_plan: str, sampling_plan_version: int, description: str = '', batch_stages: dict | None = {}):
+    def get_samples_payload(self, batch_id: str, sampling_plan: str, sampling_plan_version: int, description: str = '', batch_stages: dict | None = {}, createdby: str = ''):
         if batch_stages == None:
             batch_stages = {}
         return [{
@@ -103,7 +104,8 @@ class BatchCreateSerializer(serializers.ModelSerializer):
             "sourcespid": sampling_plan,
             "sourcespversionid": sampling_plan_version,
             "productid": self.validated_data.get('product'),
-            "batchstageid": next((stage_id for stage_id, label in batch_stages.items() if label == validated_data.get('process_stage', '')), None)
+            "batchstageid": next((stage_id for stage_id, label in batch_stages.items() if label == validated_data.get('process_stage', '')), None),
+            "createdby": createdby,
         } for validated_data in self.validated_data.get('samples', [])]
 
 
@@ -123,7 +125,7 @@ class DataSetRunSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = DataSetRun
-        fields = ['id', 'title', 'created_at', 'status', 'objects_created', 'details']
+        fields = ['id', 'title', 'created_at', 'created_by', 'status', 'objects_created', 'details']
 
     def get_objects_created(self, obj):
         grouped = {}
