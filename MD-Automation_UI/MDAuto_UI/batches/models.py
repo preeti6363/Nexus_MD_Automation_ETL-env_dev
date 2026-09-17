@@ -17,6 +17,7 @@ STATUS_CHOICES = [
 class DataSetRun(models.Model):
     title = models.CharField(max_length=255)
     created_at = models.DateTimeField(auto_now_add=True)
+    created_by = models.CharField(max_length=255, null=True, blank=True)
     status = models.CharField(max_length=50, choices=STATUS_CHOICES)
     details = models.TextField(max_length=10000, null=True, blank=True)
 

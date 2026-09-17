@@ -24,9 +24,9 @@ from .serializers import BatchCreateSerializer, SamplesSerializer, RECEIVED
 from .models import Batch, DataSetRun, DataSetRunAuditEntry
 
 
-def create_batch_in_nexus(serializer: BatchCreateSerializer, product_description: str) -> str:
+def create_batch_in_nexus(serializer: BatchCreateSerializer, product_description: str, createdby: str = '') -> str:
     """Create a batch in Nexus and return the batch ID."""
-    payload = serializer.get_payload(description=product_description)
+    payload = serializer.get_payload(description=product_description, createdby=createdby)
     response = post_addsdi(payload)
     if response.get("code") == 500:
         raise ValueError(response.get("message", "Unexpected Error"))
@@ -72,6 +72,7 @@ def create_additional_samples(
     batch_stages: dict[str, str],
     sampling_plan: str,
     sampling_plan_version: int,
+    createdby: str = '',
 ) -> list[str]:
     """Create additional samples as specified in the serializer and attach workitems."""
     samples_data = serializer.validated_data.get('samples', [])
@@ -83,7 +84,8 @@ def create_additional_samples(
         sampling_plan=sampling_plan,
         sampling_plan_version=sampling_plan_version,
         description=product_description,
-        batch_stages=batch_stages
+        batch_stages=batch_stages,
+        createdby=createdby,
     )
 
     all_sample_ids = []
@@ -266,10 +268,10 @@ def create_qc_batches(samples_created: list[str], group_qc_methods: bool, sampli
             )
 
 
-def execute_batch_creation(serializer: BatchCreateSerializer, data_set_run: DataSetRun) -> dict:
+def execute_batch_creation(serializer: BatchCreateSerializer, data_set_run: DataSetRun, createdby: str = '') -> dict:
     batch_instance = serializer.create()
     product_description = get_product_description(serializer.validated_data['product'])
-    batch_id = create_batch_in_nexus(serializer, product_description)
+    batch_id = create_batch_in_nexus(serializer, product_description, createdby=createdby)
     sampling_plan, sampling_plan_version = get_sampling_plan_from_product_variant(
         serializer.validated_data['product_variant']
     )
@@ -302,6 +304,7 @@ def execute_batch_creation(serializer: BatchCreateSerializer, data_set_run: Data
         batch_stages,
         sampling_plan,
         sampling_plan_version,
+        createdby,
     )
     samples_created.extend(additional_samples)
 

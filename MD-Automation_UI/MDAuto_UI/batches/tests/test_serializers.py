@@ -89,7 +89,7 @@ def test_unique_sample_process_stages_without_samples_key():
 
 def test_get_payload_builds_batch_payload():
     serializer = _validated_serializer(_valid_batch_data())
-    payload = serializer.get_payload(description='Product Desc')
+    payload = serializer.get_payload(description='Product Desc', createdby='john.doe')
     assert payload['sdcid'] == 'Batch'
     assert payload['batchdesc'] == 'Product Desc'
     assert payload['securitydepartment'] == 'Non_Prod'
@@ -97,6 +97,7 @@ def test_get_payload_builds_batch_payload():
     assert payload['productid'] == 'P-1'
     assert payload['u_batchform'] == 'RawMaterial'
     assert payload['u_insptype'] == '012'
+    assert payload['createdby'] == 'john.doe'
 
 
 def test_get_samples_payload_maps_fields_and_stage():
@@ -107,6 +108,7 @@ def test_get_samples_payload_maps_fields_and_stage():
         sampling_plan_version=1,
         description='desc',
         batch_stages={'stage-1': 'Unplanned'},
+        createdby='john.doe',
     )
     assert len(payloads) == 1
     sample = payloads[0]
@@ -117,6 +119,7 @@ def test_get_samples_payload_maps_fields_and_stage():
     assert sample['samplestatus'] == RECEIVED  # receive_samples True
     assert sample['sourcesplevelid'] == 'Full'
     assert sample['batchstageid'] == 'stage-1'
+    assert sample['createdby'] == 'john.doe'
 
 
 def test_get_samples_payload_status_initial_when_not_receiving():

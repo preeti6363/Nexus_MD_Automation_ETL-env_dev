@@ -17,7 +17,7 @@ def test_create_batch_in_nexus_returns_new_key():
         result = batch_services.create_batch_in_nexus(serializer, 'desc')
 
     assert result == 'B-1'
-    serializer.get_payload.assert_called_once_with(description='desc')
+    serializer.get_payload.assert_called_once_with(description='desc', createdby='')
     post_addsdi.assert_called_once_with({'payload': True})
 
 
@@ -415,11 +415,21 @@ def test_execute_batch_creation_with_inspection_type():
     ), patch.object(
         batch_services, 'build_batch_audit_rows', return_value=[]
     ), patch.object(batch_services, 'create_dataset_audit_record') as create_audit:
-        result = batch_services.execute_batch_creation(serializer, data_set_run=object())
+        result = batch_services.execute_batch_creation(serializer, data_set_run=object(), createdby='john.doe')
 
     assert result == {'batch_id': 'B-1', 'samples': ['S-1', 'S-2']}
     process_existing.assert_called_once()
     extend_samples.assert_not_called()
+    batch_services.create_batch_in_nexus.assert_called_once_with(serializer, 'desc', createdby='john.doe')
+    batch_services.create_additional_samples.assert_called_once_with(
+        serializer,
+        'B-1',
+        'desc',
+        {'stg': 'PS'},
+        'SP-1',
+        1,
+        'john.doe',
+    )
     create_audit.assert_called_once()
 
 
@@ -450,9 +460,19 @@ def test_execute_batch_creation_without_inspection_type_creates_qc():
     ) as create_qc, patch.object(
         batch_services, 'build_batch_audit_rows', return_value=[]
     ), patch.object(batch_services, 'create_dataset_audit_record'):
-        result = batch_services.execute_batch_creation(serializer, data_set_run=object())
+        result = batch_services.execute_batch_creation(serializer, data_set_run=object(), createdby='john.doe')
 
     assert result == {'batch_id': 'B-1', 'samples': ['S-2']}
     process_existing.assert_not_called()
     extend_samples.assert_called_once()
-    create_qc.assert_called_once_with(['S-2'], True, 'SP-1', 1, 'Non_Prod')
+    batch_services.create_batch_in_nexus.assert_called_once_with(serializer, 'desc', createdby='john.doe')
+    batch_services.create_additional_samples.assert_called_once_with(
+        serializer,
+        'B-1',
+        'desc',
+        {},
+        'SP-1',
+        1,
+        'john.doe',
+    )
+    create_qc.assert_called_once_with(['S-2'], True, 'SP-1', 1, 'Non_Prod', {'S-2': {}})
