@@ -93,7 +93,7 @@ export class DataLoadComponent implements OnInit {
   }
 
   returnWelcome() {
-    this.router.navigate(['/home']);
+    this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review/sme-review/model-assign']);
   }
 
 }

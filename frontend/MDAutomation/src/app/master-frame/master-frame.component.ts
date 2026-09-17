@@ -375,6 +375,6 @@ export class MasterFrameComponent implements OnInit {
     this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method']);
   }
   returnWelcome() {
-    this.router.navigate(['home/enovia/prod-select']);
+    this.router.navigate(['home/enovia/prod-select/prod']);
   }
 }
