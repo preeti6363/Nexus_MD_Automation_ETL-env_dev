@@ -149,8 +149,8 @@ export class MasterFrameComponent implements OnInit {
   }
 
   private runSkipSelectionFlow(masterFrameResponse: any): void {
-    const productLoad = this.body.product_load;
-    const productApiCall = this.body.product_api_call;
+    const productLoad = this.body.product_load ?? this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-product_load');
+    const productApiCall = this.body.product_api_call ?? this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-product_api_call');
 
     this.loading = true;
     this.productservice.setMasterFrame(masterFrameResponse.master_frame ?? []);
@@ -249,10 +249,6 @@ export class MasterFrameComponent implements OnInit {
 
   isUnlinkedSpec(specId: string): boolean {
     return (this.skipSelectionDetails?.unlinked_spec_ids ?? []).includes(specId);
-  }
-
-  isExistingSpec(specId: string): boolean {
-    return (this.skipSelectionDetails?.existing_spec_ids ?? []).includes(specId);
   }
 
   getSpecStatusClass(specId: string): string {
