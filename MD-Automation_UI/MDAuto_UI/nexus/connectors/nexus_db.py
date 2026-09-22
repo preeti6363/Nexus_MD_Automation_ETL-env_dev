@@ -34,44 +34,56 @@ def ttl_cache(ttl_seconds: int = 180, maxsize: int = 256):
 def get_user_departments(logon_name: str) -> list[str]:
     """Return the list of department IDs the user is assigned to in Nexus."""
     result = help.sql_query_utility(
-        f"""
+        """
         SELECT d.DEPARTMENTID
         FROM DEPARTMENTSYSUSER d
         INNER JOIN SYSUSER s ON d.SYSUSERID = s.SYSUSERID
-        WHERE s.LOGONNAME = '{logon_name}'
-        """
+        WHERE s.LOGONNAME = :logon_name
+        """,
+        params={'logon_name': logon_name},
     )
     if result.empty:
         return []
     return result['DEPARTMENTID'].tolist()
 
 
+def get_sysuserid_from_logonname(logon_name: str) -> str:
+    """Return the Nexus SYSUSERID for a given LOGONNAME"""
+    result = help.sql_query_utility(
+        "SELECT s.SYSUSERID FROM SYSUSER s WHERE s.LOGONNAME = :logon_name",
+        params={'logon_name': logon_name},
+    )
+    if result.empty:
+        return ''
+    return result['SYSUSERID'].iloc[0]
+
+
 
 @ttl_cache()
 def get_product_variants_from_product(product_id: str) -> list[str]:
-    query = f"""
+    query = """
     SELECT 
         S_PRODVARIANTID 
     FROM 
         S_PRODVARIANT
     WHERE 
-        PRODUCTID = '{product_id}'
+        PRODUCTID = :product_id
     """
 
-    result = help.sql_query_utility(query)
+    result = help.sql_query_utility(query, params={'product_id': product_id})
     return result['S_PRODVARIANTID'].tolist()
 
 @ttl_cache()
 def get_sampling_plan_from_product_variant(product_variant_id: str) -> tuple[str, str] | tuple[None, None]:
-    query = f"""
+    query = """
     SELECT 
         SAMPLINGPLANID, SAMPLINGPLANVERSIONID 
     FROM 
         S_PRODVARIANT
     WHERE 
-        S_PRODVARIANTID = '{product_variant_id}'
+        S_PRODVARIANTID = :product_variant_id
     """
-    result = help.sql_query_utility(query)
+    result = help.sql_query_utility(query, params={'product_variant_id': product_variant_id})
 
     if result.empty:
         return (None, None)
@@ -79,16 +91,16 @@ def get_sampling_plan_from_product_variant(product_variant_id: str) -> tuple[str
     sampling_plan_version_id = result.iloc[0]['SAMPLINGPLANVERSIONID']
     
     if sampling_plan_version_id == '' or sampling_plan_version_id is None:
-        query = f"""
+        query = """
         SELECT
             S_SAMPLINGPLANVERSIONID
         FROM
             S_SAMPLINGPLAN ss
         WHERE
-            S_SAMPLINGPLANID = '{sampling_plan_id}' 
+            S_SAMPLINGPLANID = :sampling_plan_id
             AND VERSIONSTATUS  = 'C'
         """
-        version_result = help.sql_query_utility(query)
+        version_result = help.sql_query_utility(query, params={'sampling_plan_id': sampling_plan_id})
         if not version_result.empty:
             sampling_plan_version_id = version_result.iloc[0]['S_SAMPLINGPLANVERSIONID']
     return (sampling_plan_id, sampling_plan_version_id)
@@ -321,8 +333,7 @@ def get_latest_sampling_plan_record(sampling_plan_id: str) -> dict | None:
     if not sampling_plan_id:
         return None
 
-    safe_sampling_plan_id = sampling_plan_id.replace("'", "''")
-    sql = f"""
+    sql = """
         SELECT SAMPLINGPLANID, SAMPLINGPLANVERSIONID, SP_VERSIONSTATUS
         FROM (
             SELECT
@@ -334,12 +345,12 @@ def get_latest_sampling_plan_record(sampling_plan_id: str) -> dict | None:
                 S_SAMPLINGPLANVERSIONID AS SAMPLINGPLANVERSIONID,
                 VERSIONSTATUS AS SP_VERSIONSTATUS
             FROM S_SAMPLINGPLAN
-            WHERE S_SAMPLINGPLANID = '{safe_sampling_plan_id}'
+            WHERE S_SAMPLINGPLANID = :sampling_plan_id
               AND VERSIONSTATUS IN ('P', 'C')
         )
         WHERE ROW_NUM = 1
     """
-    sampling_plan_frame = help.sql_query_utility(sql)
+    sampling_plan_frame = help.sql_query_utility(sql, params={'sampling_plan_id': sampling_plan_id})
     if sampling_plan_frame.empty:
         return None
     return sampling_plan_frame.iloc[0].to_dict()
@@ -392,16 +403,20 @@ def get_sampling_plan_linked_specs(sampling_plan_id: str, sampling_plan_version_
     if not sampling_plan_id or not sampling_plan_version_id:
         return {}
 
-    safe_sampling_plan_id = str(sampling_plan_id).replace("'", "''")
-    safe_sampling_plan_version_id = str(sampling_plan_version_id).replace("'", "''")
-    sql = f"""
+    sql = """
         SELECT ITEMKEYID1 AS SPECID, ITEMKEYID2 AS SPECVERSIONID
         FROM S_SPITEM
-        WHERE S_SAMPLINGPLANID = '{safe_sampling_plan_id}'
-          AND S_SAMPLINGPLANVERSIONID = '{safe_sampling_plan_version_id}'
+        WHERE S_SAMPLINGPLANID = :sampling_plan_id
+          AND S_SAMPLINGPLANVERSIONID = :sampling_plan_version_id
           AND ITEMSDCID = 'SpecSDC'
     """
-    linked_spec_frame = help.sql_query_utility(sql)
+    linked_spec_frame = help.sql_query_utility(
+        sql,
+        params={
+            'sampling_plan_id': sampling_plan_id,
+            'sampling_plan_version_id': sampling_plan_version_id,
+        },
+    )
     if linked_spec_frame.empty:
         return {}
 

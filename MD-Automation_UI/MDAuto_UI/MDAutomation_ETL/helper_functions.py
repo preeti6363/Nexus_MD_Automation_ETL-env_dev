@@ -2376,12 +2376,14 @@ class helper_functions: # TODO: Split it into classes
                     id.append(data)
         return pd.DataFrame(id).reset_index(drop=True)
 
-    def sql_query_utility(self, sql):
+    def sql_query_utility(self, sql, params=None):
         oracle_db = sa.create_engine(
             'oracle+oracledb://' + self.key.ref_cred.user + ':' + self.key.ref_cred.password + '@' + self.key.ref_cred.makedsn1 + ':' + self.key.ref_cred.makedsn2 + '/' + self.key.ref_cred.makedsn3)
         conn = oracle_db.connect()
         print('ORACLE:\n', sql)
-        df = pd.read_sql(sql, con=conn)
+        # Always use sa.text() and bound parameters to avoid string-interpolated SQL execution.
+        safe_params = params or {}
+        df = pd.read_sql(sa.text(sql), con=conn, params=safe_params)
         df.columns = df.columns.str.upper()
         conn.close()
         return df.fillna('')
