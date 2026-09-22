@@ -403,16 +403,20 @@ def get_sampling_plan_linked_specs(sampling_plan_id: str, sampling_plan_version_
     if not sampling_plan_id or not sampling_plan_version_id:
         return {}
 
-    safe_sampling_plan_id = str(sampling_plan_id).replace("'", "''")
-    safe_sampling_plan_version_id = str(sampling_plan_version_id).replace("'", "''")
-    sql = f"""
+    sql = """
         SELECT ITEMKEYID1 AS SPECID, ITEMKEYID2 AS SPECVERSIONID
         FROM S_SPITEM
-        WHERE S_SAMPLINGPLANID = '{safe_sampling_plan_id}'
-          AND S_SAMPLINGPLANVERSIONID = '{safe_sampling_plan_version_id}'
+        WHERE S_SAMPLINGPLANID = :sampling_plan_id
+          AND S_SAMPLINGPLANVERSIONID = :sampling_plan_version_id
           AND ITEMSDCID = 'SpecSDC'
     """
-    linked_spec_frame = help.sql_query_utility(sql)
+    linked_spec_frame = help.sql_query_utility(
+        sql,
+        params={
+            'sampling_plan_id': sampling_plan_id,
+            'sampling_plan_version_id': sampling_plan_version_id,
+        },
+    )
     if linked_spec_frame.empty:
         return {}
 
