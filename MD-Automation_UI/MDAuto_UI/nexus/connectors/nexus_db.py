@@ -46,6 +46,17 @@ def get_user_departments(logon_name: str) -> list[str]:
     return result['DEPARTMENTID'].tolist()
 
 
+def get_sysuserid_from_logonname(logon_name: str) -> str:
+    """Return the Nexus SYSUSERID for a given LOGONNAME"""
+    result = help.sql_query_utility(
+        "SELECT s.SYSUSERID FROM SYSUSER s WHERE s.LOGONNAME = :logon_name",
+        params={'logon_name': logon_name},
+    )
+    if result.empty:
+        return ''
+    return result['SYSUSERID'].iloc[0]
+
+
 
 @ttl_cache()
 def get_product_variants_from_product(product_id: str) -> list[str]:

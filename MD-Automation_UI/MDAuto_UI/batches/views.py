@@ -15,9 +15,10 @@ from .models import DataSetRun, PROGRESS, ERROR, SUCCESS
 from .batch_services import (
     execute_batch_creation,
 )
+from nexus.connectors.nexus_db import get_sysuserid_from_logonname
 
 
-def _execute_batch_upload_in_background(data_set_run_id: int, batch_payloads: list[dict], user_id: str) -> None:
+def _execute_batch_upload_in_background(data_set_run_id: int, batch_payloads: list[dict], createdby: str) -> None:
     """Run Nexus batch creation outside request/response to keep uploads responsive."""
     close_old_connections()
 
@@ -29,7 +30,7 @@ def _execute_batch_upload_in_background(data_set_run_id: int, batch_payloads: li
             close_old_connections()
             batch_serializer = BatchCreateSerializer(data=payload)
             batch_serializer.is_valid(raise_exception=True)
-            execute_batch_creation(batch_serializer, data_set_run, createdby=user_id)
+            execute_batch_creation(batch_serializer, data_set_run, createdby=createdby)
 
         created_count = 0
         errors = []
@@ -71,9 +72,10 @@ class BatchCreateView(APIView):
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid(raise_exception=True)
 
+        sysuserid = get_sysuserid_from_logonname(user_id) or user_id
         data_set_run = DataSetRun.objects.create(title=request.data.get('title', ''), status=PROGRESS, details="Started", created_by=user_id)
         try:
-            result = execute_batch_creation(serializer, data_set_run, createdby=user_id)
+            result = execute_batch_creation(serializer, data_set_run, createdby=sysuserid)
         except Exception as e:
             data_set_run.details = str(e)
             data_set_run.status=ERROR
@@ -112,9 +114,10 @@ class BatchFileUploadView(APIView):
             created_by=user_id,
         )
 
+        sysuserid = get_sysuserid_from_logonname(user_id) or user_id
         worker = threading.Thread(
             target=_execute_batch_upload_in_background,
-            args=(data_set_run.id, batch_payloads, user_id),
+            args=(data_set_run.id, batch_payloads, sysuserid),
             daemon=True,
         )
         worker.start()

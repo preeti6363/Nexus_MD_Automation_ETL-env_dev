@@ -1,6 +1,9 @@
 import pytest
 import sys
 import os
+from unittest.mock import patch
+import pandas as pd
+from MDAutomation_ETL import helper_functions as helper_functions_module
 from MDAutomation_ETL.helper_functions import helper_functions
 
 
@@ -38,3 +41,33 @@ class TestSpecIdMods:
         """Test spec_id_mods function with comprehensive parameter combinations."""
         result = self.helper.spec_id_mods(application, test_group, product_gcas, sitecode)
         assert result == expected
+
+
+class TestSqlQueryUtility:
+
+    def setup_method(self):
+        self.helper = helper_functions()
+
+    def test_sql_query_utility_without_params_runs_raw_sql(self):
+        with patch.object(helper_functions_module, 'sa') as sa_mock, patch.object(
+            helper_functions_module.pd, 'read_sql', return_value=pd.DataFrame({'col': [1]})
+        ) as read_sql:
+            conn = sa_mock.create_engine.return_value.connect.return_value
+            result = self.helper.sql_query_utility('SELECT 1 FROM DUAL')
+
+        sa_mock.text.assert_not_called()
+        read_sql.assert_called_once_with('SELECT 1 FROM DUAL', con=conn, params=None)
+        assert list(result.columns) == ['COL']
+
+    def test_sql_query_utility_with_params_binds_named_parameters(self):
+        with patch.object(helper_functions_module, 'sa') as sa_mock, patch.object(
+            helper_functions_module.pd, 'read_sql', return_value=pd.DataFrame({'col': [1]})
+        ) as read_sql:
+            conn = sa_mock.create_engine.return_value.connect.return_value
+            bound_sql = sa_mock.text.return_value
+            self.helper.sql_query_utility(
+                'SELECT :logon_name FROM DUAL', params={'logon_name': 'TestUser'}
+            )
+
+        sa_mock.text.assert_called_once_with('SELECT :logon_name FROM DUAL')
+        read_sql.assert_called_once_with(bound_sql, con=conn, params={'logon_name': 'TestUser'})
