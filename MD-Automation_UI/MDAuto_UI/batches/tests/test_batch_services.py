@@ -372,15 +372,45 @@ def test_create_dataset_audit_record_updates_batch_and_creates_entries():
     assert batch.samples == 'S-1,S-2'
     assert batch.data_set_run is data_set_run
     batch.save.assert_called_once()
-    objects.create.assert_called_once_with(
-        data_set_run=data_set_run,
-        batch_id='B-1',
-        sample_id='S-1',
-        worksheet_id='WS-1',
-        qc_batch_id='QCB-1',
-        qc_method='QM-1',
-        workitem='WI-1',
-    )
+    objects.bulk_create.assert_called_once()
+    (entries,), _ = objects.bulk_create.call_args
+    assert len(entries) == 1
+    entry = entries[0]
+    assert entry.data_set_run is data_set_run
+    assert entry.batch_id == 'B-1'
+    assert entry.sample_id == 'S-1'
+    assert entry.worksheet_id == 'WS-1'
+    assert entry.qc_batch_id == 'QCB-1'
+    assert entry.qc_method == 'QM-1'
+    assert entry.workitem == 'WI-1'
+
+
+def test_build_createby_payloads_includes_batch_and_samples():
+    payloads = batch_services.build_createby_payloads('B-1', ['S-1', 'S-2'], 'john.doe')
+
+    assert payloads == [
+        {'sdcid': 'Batch', 'keyid1': 'B-1', 'createby': 'john.doe'},
+        {'sdcid': 'Sample', 'keyid1': 'S-1', 'createby': 'john.doe'},
+        {'sdcid': 'Sample', 'keyid1': 'S-2', 'createby': 'john.doe'},
+    ]
+
+
+def test_stamp_createby_sends_single_actionblock_request():
+    with patch.object(batch_services, 'post_action_batch') as post_action_batch:
+        batch_services.stamp_createby('B-1', ['S-1', 'S-2'], 'john.doe')
+
+    post_action_batch.assert_called_once_with('EditSDI', [
+        {'sdcid': 'Batch', 'keyid1': 'B-1', 'createby': 'john.doe'},
+        {'sdcid': 'Sample', 'keyid1': 'S-1', 'createby': 'john.doe'},
+        {'sdcid': 'Sample', 'keyid1': 'S-2', 'createby': 'john.doe'},
+    ])
+
+
+def test_stamp_createby_noop_without_createdby():
+    with patch.object(batch_services, 'post_action_batch') as post_action_batch:
+        batch_services.stamp_createby('B-1', ['S-1'], '')
+
+    post_action_batch.assert_not_called()
 
 
 def _make_serializer(inspection_type, validated_data):
@@ -402,7 +432,7 @@ def test_execute_batch_creation_with_inspection_type():
 
     with patch.object(batch_services, 'get_product_description', return_value='desc'), patch.object(
         batch_services, 'create_batch_in_nexus', return_value='B-1'
-    ), patch.object(
+    ) as create_batch_in_nexus, patch.object(
         batch_services, 'get_sampling_plan_from_product_variant', return_value=('SP-1', 1)
     ), patch.object(
         batch_services, 'process_existing_samples', return_value=['S-1']
@@ -412,25 +442,28 @@ def test_execute_batch_creation_with_inspection_type():
         batch_services, 'get_missing_batch_stages', return_value={'stg': 'PS'}
     ), patch.object(
         batch_services, 'create_additional_samples', return_value=['S-2']
-    ), patch.object(
+    ) as create_additional_samples, patch.object(
         batch_services, 'build_batch_audit_rows', return_value=[]
-    ), patch.object(batch_services, 'create_dataset_audit_record') as create_audit:
+    ), patch.object(batch_services, 'create_dataset_audit_record') as create_audit, patch.object(
+        batch_services, 'stamp_createby'
+    ) as stamp_createby:
         result = batch_services.execute_batch_creation(serializer, data_set_run=object(), createdby='john.doe')
 
-    assert result == {'batch_id': 'B-1', 'samples': ['S-1', 'S-2']}
-    process_existing.assert_called_once()
-    extend_samples.assert_not_called()
-    batch_services.create_batch_in_nexus.assert_called_once_with(serializer, 'desc', createdby='john.doe')
-    batch_services.create_additional_samples.assert_called_once_with(
-        serializer,
-        'B-1',
-        'desc',
-        {'stg': 'PS'},
-        'SP-1',
-        1,
-        'john.doe',
-    )
-    create_audit.assert_called_once()
+        assert result == {'batch_id': 'B-1', 'samples': ['S-1', 'S-2']}
+        process_existing.assert_called_once()
+        extend_samples.assert_not_called()
+        create_batch_in_nexus.assert_called_once_with(serializer, 'desc', createdby='john.doe')
+        create_additional_samples.assert_called_once_with(
+            serializer,
+            'B-1',
+            'desc',
+            {'stg': 'PS'},
+            'SP-1',
+            1,
+            'john.doe',
+        )
+        stamp_createby.assert_called_once_with('B-1', ['S-1', 'S-2'], 'john.doe')
+        create_audit.assert_called_once()
 
 
 def test_execute_batch_creation_without_inspection_type_creates_qc():
@@ -445,7 +478,7 @@ def test_execute_batch_creation_without_inspection_type_creates_qc():
 
     with patch.object(batch_services, 'get_product_description', return_value='desc'), patch.object(
         batch_services, 'create_batch_in_nexus', return_value='B-1'
-    ), patch.object(
+    ) as create_batch_in_nexus, patch.object(
         batch_services, 'get_sampling_plan_from_product_variant', return_value=('SP-1', 1)
     ), patch.object(
         batch_services, 'process_existing_samples'
@@ -455,24 +488,27 @@ def test_execute_batch_creation_without_inspection_type_creates_qc():
         batch_services, 'get_missing_batch_stages', return_value={}
     ), patch.object(
         batch_services, 'create_additional_samples', return_value=['S-2']
-    ), patch.object(
+    ) as create_additional_samples, patch.object(
         batch_services, 'create_qc_batches'
     ) as create_qc, patch.object(
         batch_services, 'build_batch_audit_rows', return_value=[]
-    ), patch.object(batch_services, 'create_dataset_audit_record'):
+    ), patch.object(batch_services, 'create_dataset_audit_record'), patch.object(
+        batch_services, 'stamp_createby'
+    ) as stamp_createby:
         result = batch_services.execute_batch_creation(serializer, data_set_run=object(), createdby='john.doe')
 
-    assert result == {'batch_id': 'B-1', 'samples': ['S-2']}
-    process_existing.assert_not_called()
-    extend_samples.assert_called_once()
-    batch_services.create_batch_in_nexus.assert_called_once_with(serializer, 'desc', createdby='john.doe')
-    batch_services.create_additional_samples.assert_called_once_with(
-        serializer,
-        'B-1',
-        'desc',
-        {},
-        'SP-1',
-        1,
-        'john.doe',
-    )
-    create_qc.assert_called_once_with(['S-2'], True, 'SP-1', 1, 'Non_Prod', {'S-2': {}})
+        assert result == {'batch_id': 'B-1', 'samples': ['S-2']}
+        process_existing.assert_not_called()
+        extend_samples.assert_called_once()
+        create_batch_in_nexus.assert_called_once_with(serializer, 'desc', createdby='john.doe')
+        create_additional_samples.assert_called_once_with(
+            serializer,
+            'B-1',
+            'desc',
+            {},
+            'SP-1',
+            1,
+            'john.doe',
+        )
+        stamp_createby.assert_called_once_with('B-1', ['S-2'], 'john.doe')
+        create_qc.assert_called_once_with(['S-2'], True, 'SP-1', 1, 'Non_Prod', {'S-2': {}})

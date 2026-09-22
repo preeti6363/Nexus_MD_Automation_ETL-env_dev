@@ -121,6 +121,23 @@ def create_additional_samples(
     return all_sample_ids
 
 
+def build_createby_payloads(batch_id: str, sample_ids: list[str], createdby: str) -> list[dict]:
+    """Build EditSDI payloads to stamp createby on a batch and its samples."""
+    payloads = [{"sdcid": "Batch", "keyid1": batch_id, "createby": createdby}]
+    payloads.extend(
+        {"sdcid": "Sample", "keyid1": sample_id, "createby": createdby}
+        for sample_id in sample_ids
+    )
+    return payloads
+
+
+def stamp_createby(batch_id: str, sample_ids: list[str], createdby: str) -> None:
+    """Set createby on the batch and its samples in a single actionblock request."""
+    if not createdby:
+        return
+    post_action_batch("EditSDI", build_createby_payloads(batch_id, sample_ids, createdby))
+
+
 def create_dataset_audit_record(
     data_set_run: DataSetRun,
     batch: Batch,
@@ -307,6 +324,8 @@ def execute_batch_creation(serializer: BatchCreateSerializer, data_set_run: Data
         createdby,
     )
     samples_created.extend(additional_samples)
+
+    stamp_createby(batch_id, samples_created, createdby)
 
     sample_tests_cache = {sid: get_sample_tests(sid) or {} for sid in samples_created}
 
