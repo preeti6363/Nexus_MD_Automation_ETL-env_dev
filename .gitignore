@@ -35,3 +35,8 @@ mda_workflows/services/test_scripts/temp/
 /frontend/MDAutomation/masterdata_old.key
 /MD-Automation_UI/MDAuto_UI/.env
 MD_ETL/instantclient_*
+.venv/
+_bmad
+_bmad-output
+.agents
+.github/agents
