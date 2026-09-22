@@ -34,12 +34,13 @@ def ttl_cache(ttl_seconds: int = 180, maxsize: int = 256):
 def get_user_departments(logon_name: str) -> list[str]:
     """Return the list of department IDs the user is assigned to in Nexus."""
     result = help.sql_query_utility(
-        f"""
+        """
         SELECT d.DEPARTMENTID
         FROM DEPARTMENTSYSUSER d
         INNER JOIN SYSUSER s ON d.SYSUSERID = s.SYSUSERID
-        WHERE s.LOGONNAME = '{logon_name}'
-        """
+        WHERE s.LOGONNAME = :logon_name
+        """,
+        params={'logon_name': logon_name},
     )
     if result.empty:
         return []
@@ -60,29 +61,29 @@ def get_sysuserid_from_logonname(logon_name: str) -> str:
 
 @ttl_cache()
 def get_product_variants_from_product(product_id: str) -> list[str]:
-    query = f"""
+    query = """
     SELECT 
         S_PRODVARIANTID 
     FROM 
         S_PRODVARIANT
     WHERE 
-        PRODUCTID = '{product_id}'
+        PRODUCTID = :product_id
     """
 
-    result = help.sql_query_utility(query)
+    result = help.sql_query_utility(query, params={'product_id': product_id})
     return result['S_PRODVARIANTID'].tolist()
 
 @ttl_cache()
 def get_sampling_plan_from_product_variant(product_variant_id: str) -> tuple[str, str] | tuple[None, None]:
-    query = f"""
+    query = """
     SELECT 
         SAMPLINGPLANID, SAMPLINGPLANVERSIONID 
     FROM 
         S_PRODVARIANT
     WHERE 
-        S_PRODVARIANTID = '{product_variant_id}'
+        S_PRODVARIANTID = :product_variant_id
     """
-    result = help.sql_query_utility(query)
+    result = help.sql_query_utility(query, params={'product_variant_id': product_variant_id})
 
     if result.empty:
         return (None, None)
@@ -90,16 +91,16 @@ def get_sampling_plan_from_product_variant(product_variant_id: str) -> tuple[str
     sampling_plan_version_id = result.iloc[0]['SAMPLINGPLANVERSIONID']
     
     if sampling_plan_version_id == '' or sampling_plan_version_id is None:
-        query = f"""
+        query = """
         SELECT
             S_SAMPLINGPLANVERSIONID
         FROM
             S_SAMPLINGPLAN ss
         WHERE
-            S_SAMPLINGPLANID = '{sampling_plan_id}' 
+            S_SAMPLINGPLANID = :sampling_plan_id
             AND VERSIONSTATUS  = 'C'
         """
-        version_result = help.sql_query_utility(query)
+        version_result = help.sql_query_utility(query, params={'sampling_plan_id': sampling_plan_id})
         if not version_result.empty:
             sampling_plan_version_id = version_result.iloc[0]['S_SAMPLINGPLANVERSIONID']
     return (sampling_plan_id, sampling_plan_version_id)
