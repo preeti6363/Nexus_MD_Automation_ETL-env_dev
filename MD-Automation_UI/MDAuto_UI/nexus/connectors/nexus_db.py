@@ -333,8 +333,7 @@ def get_latest_sampling_plan_record(sampling_plan_id: str) -> dict | None:
     if not sampling_plan_id:
         return None
 
-    safe_sampling_plan_id = sampling_plan_id.replace("'", "''")
-    sql = f"""
+    sql = """
         SELECT SAMPLINGPLANID, SAMPLINGPLANVERSIONID, SP_VERSIONSTATUS
         FROM (
             SELECT
@@ -346,12 +345,12 @@ def get_latest_sampling_plan_record(sampling_plan_id: str) -> dict | None:
                 S_SAMPLINGPLANVERSIONID AS SAMPLINGPLANVERSIONID,
                 VERSIONSTATUS AS SP_VERSIONSTATUS
             FROM S_SAMPLINGPLAN
-            WHERE S_SAMPLINGPLANID = '{safe_sampling_plan_id}'
+            WHERE S_SAMPLINGPLANID = :sampling_plan_id
               AND VERSIONSTATUS IN ('P', 'C')
         )
         WHERE ROW_NUM = 1
     """
-    sampling_plan_frame = help.sql_query_utility(sql)
+    sampling_plan_frame = help.sql_query_utility(sql, params={'sampling_plan_id': sampling_plan_id})
     if sampling_plan_frame.empty:
         return None
     return sampling_plan_frame.iloc[0].to_dict()

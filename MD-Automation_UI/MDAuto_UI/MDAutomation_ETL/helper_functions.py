@@ -2381,8 +2381,9 @@ class helper_functions: # TODO: Split it into classes
             'oracle+oracledb://' + self.key.ref_cred.user + ':' + self.key.ref_cred.password + '@' + self.key.ref_cred.makedsn1 + ':' + self.key.ref_cred.makedsn2 + '/' + self.key.ref_cred.makedsn3)
         conn = oracle_db.connect()
         print('ORACLE:\n', sql)
-        # sa.text() enables bound named parameters (:name) to avoid string-interpolated SQL.
-        df = pd.read_sql(sa.text(sql) if params else sql, con=conn, params=params)
+        # Always use sa.text() and bound parameters to avoid string-interpolated SQL execution.
+        safe_params = params or {}
+        df = pd.read_sql(sa.text(sql), con=conn, params=safe_params)
         df.columns = df.columns.str.upper()
         conn.close()
         return df.fillna('')
