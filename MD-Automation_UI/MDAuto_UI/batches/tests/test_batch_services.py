@@ -383,6 +383,34 @@ def test_create_dataset_audit_record_updates_batch_and_creates_entries():
     )
 
 
+def test_build_createby_payloads_includes_batch_and_samples():
+    payloads = batch_services.build_createby_payloads('B-1', ['S-1', 'S-2'], 'john.doe')
+
+    assert payloads == [
+        {'sdcid': 'Batch', 'keyid1': 'B-1', 'createby': 'john.doe'},
+        {'sdcid': 'Sample', 'keyid1': 'S-1', 'createby': 'john.doe'},
+        {'sdcid': 'Sample', 'keyid1': 'S-2', 'createby': 'john.doe'},
+    ]
+
+
+def test_stamp_createby_sends_single_actionblock_request():
+    with patch.object(batch_services, 'post_action_batch') as post_action_batch:
+        batch_services.stamp_createby('B-1', ['S-1', 'S-2'], 'john.doe')
+
+    post_action_batch.assert_called_once_with('EditSDI', [
+        {'sdcid': 'Batch', 'keyid1': 'B-1', 'createby': 'john.doe'},
+        {'sdcid': 'Sample', 'keyid1': 'S-1', 'createby': 'john.doe'},
+        {'sdcid': 'Sample', 'keyid1': 'S-2', 'createby': 'john.doe'},
+    ])
+
+
+def test_stamp_createby_noop_without_createdby():
+    with patch.object(batch_services, 'post_action_batch') as post_action_batch:
+        batch_services.stamp_createby('B-1', ['S-1'], '')
+
+    post_action_batch.assert_not_called()
+
+
 def _make_serializer(inspection_type, validated_data):
     serializer = MagicMock()
     serializer.validated_data = validated_data
@@ -414,7 +442,9 @@ def test_execute_batch_creation_with_inspection_type():
         batch_services, 'create_additional_samples', return_value=['S-2']
     ), patch.object(
         batch_services, 'build_batch_audit_rows', return_value=[]
-    ), patch.object(batch_services, 'create_dataset_audit_record') as create_audit:
+    ), patch.object(batch_services, 'create_dataset_audit_record') as create_audit, patch.object(
+        batch_services, 'stamp_createby'
+    ) as stamp_createby:
         result = batch_services.execute_batch_creation(serializer, data_set_run=object(), createdby='john.doe')
 
     assert result == {'batch_id': 'B-1', 'samples': ['S-1', 'S-2']}
@@ -430,6 +460,7 @@ def test_execute_batch_creation_with_inspection_type():
         1,
         'john.doe',
     )
+    stamp_createby.assert_called_once_with('B-1', ['S-1', 'S-2'], 'john.doe')
     create_audit.assert_called_once()
 
 
@@ -459,7 +490,9 @@ def test_execute_batch_creation_without_inspection_type_creates_qc():
         batch_services, 'create_qc_batches'
     ) as create_qc, patch.object(
         batch_services, 'build_batch_audit_rows', return_value=[]
-    ), patch.object(batch_services, 'create_dataset_audit_record'):
+    ), patch.object(batch_services, 'create_dataset_audit_record'), patch.object(
+        batch_services, 'stamp_createby'
+    ) as stamp_createby:
         result = batch_services.execute_batch_creation(serializer, data_set_run=object(), createdby='john.doe')
 
     assert result == {'batch_id': 'B-1', 'samples': ['S-2']}
@@ -475,4 +508,5 @@ def test_execute_batch_creation_without_inspection_type_creates_qc():
         1,
         'john.doe',
     )
+    stamp_createby.assert_called_once_with('B-1', ['S-2'], 'john.doe')
     create_qc.assert_called_once_with(['S-2'], True, 'SP-1', 1, 'Non_Prod', {'S-2': {}})
