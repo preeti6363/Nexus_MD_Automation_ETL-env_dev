@@ -61,6 +61,9 @@
         <p *ngIf="skipDetails.unlinked_spec_ids?.length && skipDetails.release_mode === 'controlled'" class="skip-selection-panel__note">
           Specifications marked as <span class="skip-selection-panel__inline-status skip-selection-panel__inline-status--unlinked">Exists, not linked</span> are existing in Nexus, but may be skipped when Controlled Release is indicated by the user entry in the 'Sampling Plan Id' field.
         </p>
+        <p *ngIf="skipSelectionError" class="skip-selection-panel__error" role="alert">
+          {{ skipSelectionError }}
+        </p>
       </div>
 
       <div class="skip-selection-panel__grid">
@@ -98,13 +101,19 @@
       </div>
 
         <div class="skip-selection-panel__actions">
-          <span class="skip-selection-panel__hint">Use Next to continue with manual review.</span>
+          <div class="skip-selection-panel__status-area">
+            <span class="skip-selection-panel__hint">Use Next to continue with manual review.</span>
+            <span *ngIf="loading" class="skip-selection-panel__loading" role="status" aria-live="polite">
+              <span class="skip-selection-panel__spinner" aria-hidden="true"></span>
+              Preparing transformation...
+            </span>
+          </div>
           <button
             class="enovia-nav-button enovia-nav-button-next skip-selection-panel__button"
-            [disabled]="!canSkipToTransformation || loading"
+            [disabled]="!skipSelectionDetails || loading"
             (click)="skipToBeginTransformation()"
           >
-            Skip to Transformation
+            {{ loading ? 'Preparing...' : 'Skip to Transformation' }}
           </button>
         </div>
     </mat-expansion-panel>

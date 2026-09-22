@@ -7,6 +7,7 @@ import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 import { of } from 'rxjs';
 import { catchError, map, switchMap, tap } from 'rxjs/operators';
 import {ColDef, GridApi, GridReadyEvent} from 'ag-grid-community';
+import { MatchingErrorIndexes, masterMatchError } from '../model/body';
 import {
   ColumnManagerColumn,
   ColumnManagerSaveResult,
@@ -39,6 +40,7 @@ export class MasterFrameComponent implements OnInit {
   allExpandState = false;
   skipPanelOpenState = true;
   loading = false;
+  skipSelectionError = '';
   @ViewChild('agGrid')
   agGrid!: AgGridAngular;
   res: any = [];
@@ -153,6 +155,7 @@ export class MasterFrameComponent implements OnInit {
     const productApiCall = this.body.product_api_call ?? this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-product_api_call');
 
     this.loading = true;
+    this.skipSelectionError = '';
     this.productservice.setMasterFrame(masterFrameResponse.master_frame ?? []);
 
     this.productservice.postTestMethod({
@@ -220,9 +223,22 @@ export class MasterFrameComponent implements OnInit {
         this.productservice.setMAFrame(modelAssignResponse.model_frame ?? []);
       }),
       catchError((error) => {
-        console.log(error);
+        console.error('Skip to Transformation failed', error);
         this.loading = false;
-        this.router.navigate(['home/enovia/prod-select/prod']);
+        if (error?.error?.MatchingErrorIndexes) {
+          const response = new masterMatchError();
+          error.error.MatchingErrorIndexes.forEach(value => {
+            const errorRow = new MatchingErrorIndexes();
+            errorRow.existing_method_id = value.existing_method_id;
+            errorRow.existing_reportable_parameter = value.existing_reportable_parameter;
+            response.MatchingErrorIndexes.push(errorRow);
+          });
+          this.productservice.setMasterMatchError(response);
+          this.skipSelectionError = 'Skip to Transformation cannot continue because some Nexus Method ID and Reportable Parameter matches are unresolved. Opening Method Match for review.';
+          this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match/method-match']);
+        } else {
+          this.skipSelectionError = error?.error?.error ?? error?.error?.message ?? error?.message ?? 'The transformation setup could not be completed.';
+        }
         return of(null);
       })
     ).subscribe((modelAssignResponse: any) => {
@@ -236,7 +252,7 @@ export class MasterFrameComponent implements OnInit {
   }
 
   skipToBeginTransformation(): void {
-    if (!this.canSkipToTransformation || this.loading) {
+    if (!this.skipSelectionDetails || this.loading) {
       return;
     }
 
