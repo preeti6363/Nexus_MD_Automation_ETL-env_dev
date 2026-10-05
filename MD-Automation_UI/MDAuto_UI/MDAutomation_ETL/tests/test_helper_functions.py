@@ -48,15 +48,16 @@ class TestSqlQueryUtility:
     def setup_method(self):
         self.helper = helper_functions()
 
-    def test_sql_query_utility_without_params_runs_raw_sql(self):
+    def test_sql_query_utility_without_params_wraps_sql_and_uses_empty_params(self):
         with patch.object(helper_functions_module, 'sa') as sa_mock, patch.object(
             helper_functions_module.pd, 'read_sql', return_value=pd.DataFrame({'col': [1]})
         ) as read_sql:
             conn = sa_mock.create_engine.return_value.connect.return_value
+            bound_sql = sa_mock.text.return_value
             result = self.helper.sql_query_utility('SELECT 1 FROM DUAL')
 
-        sa_mock.text.assert_not_called()
-        read_sql.assert_called_once_with('SELECT 1 FROM DUAL', con=conn, params=None)
+        sa_mock.text.assert_called_once_with('SELECT 1 FROM DUAL')
+        read_sql.assert_called_once_with(bound_sql, con=conn, params={})
         assert list(result.columns) == ['COL']
 
     def test_sql_query_utility_with_params_binds_named_parameters(self):

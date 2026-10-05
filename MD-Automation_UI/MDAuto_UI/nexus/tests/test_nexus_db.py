@@ -24,3 +24,46 @@ def test_get_sysuserid_from_logonname_returns_empty_when_not_found():
         result = nexus_db.get_sysuserid_from_logonname('unknown.user')
 
     assert result == ''
+
+
+def test_get_product_variants_binds_numeric_product_id_as_text():
+    with patch.object(
+        nexus_db.help, 'sql_query_utility',
+        return_value=pd.DataFrame({'S_PRODVARIANTID': ['VARIANT1']}),
+    ) as sql_query_utility:
+        result = nexus_db.get_product_variants_from_product(10062521)
+
+    assert result == ['VARIANT1']
+    assert sql_query_utility.call_args.kwargs['params'] == {'product_id': '10062521'}
+
+
+def test_get_sampling_plan_from_variant_binds_numeric_ids_as_text():
+    with patch.object(
+        nexus_db.help, 'sql_query_utility',
+        side_effect=[
+            pd.DataFrame({'SAMPLINGPLANID': [123], 'SAMPLINGPLANVERSIONID': ['']}),
+            pd.DataFrame({'S_SAMPLINGPLANVERSIONID': [2]}),
+        ],
+    ) as sql_query_utility:
+        nexus_db.get_sampling_plan_from_product_variant(456)
+
+    assert sql_query_utility.call_args_list[0].kwargs['params'] == {
+        'product_variant_id': '456',
+    }
+    assert sql_query_utility.call_args_list[1].kwargs['params'] == {
+        'sampling_plan_id': '123',
+    }
+
+
+def test_get_sampling_plan_linked_specs_binds_numeric_ids_as_text():
+    with patch.object(
+        nexus_db.help, 'sql_query_utility',
+        return_value=pd.DataFrame({'SPECID': ['SPEC1'], 'SPECVERSIONID': ['1']}),
+    ) as sql_query_utility:
+        result = nexus_db.get_sampling_plan_linked_specs(123, 1)
+
+    assert result == {'SPEC1': {'1'}}
+    assert sql_query_utility.call_args.kwargs['params'] == {
+        'sampling_plan_id': '123',
+        'sampling_plan_version_id': '1',
+    }

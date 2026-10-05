@@ -6,6 +6,10 @@ from MDAutomation_ETL import helper_functions
 help = helper_functions.helper_functions()
 
 
+def _text_id_param(value: object) -> str | None:
+    return str(value) if value is not None else None
+
+
 def ttl_cache(ttl_seconds: int = 180, maxsize: int = 256):
     """LRU cache with a per-entry time-to-live (TTL). Thread-safe for reads."""
     def decorator(func):
@@ -70,7 +74,7 @@ def get_product_variants_from_product(product_id: str) -> list[str]:
         PRODUCTID = :product_id
     """
 
-    result = help.sql_query_utility(query, params={'product_id': product_id})
+    result = help.sql_query_utility(query, params={'product_id': _text_id_param(product_id)})
     return result['S_PRODVARIANTID'].tolist()
 
 @ttl_cache()
@@ -83,7 +87,10 @@ def get_sampling_plan_from_product_variant(product_variant_id: str) -> tuple[str
     WHERE 
         S_PRODVARIANTID = :product_variant_id
     """
-    result = help.sql_query_utility(query, params={'product_variant_id': product_variant_id})
+    result = help.sql_query_utility(
+        query,
+        params={'product_variant_id': _text_id_param(product_variant_id)},
+    )
 
     if result.empty:
         return (None, None)
@@ -100,7 +107,10 @@ def get_sampling_plan_from_product_variant(product_variant_id: str) -> tuple[str
             S_SAMPLINGPLANID = :sampling_plan_id
             AND VERSIONSTATUS  = 'C'
         """
-        version_result = help.sql_query_utility(query, params={'sampling_plan_id': sampling_plan_id})
+        version_result = help.sql_query_utility(
+            query,
+            params={'sampling_plan_id': _text_id_param(sampling_plan_id)},
+        )
         if not version_result.empty:
             sampling_plan_version_id = version_result.iloc[0]['S_SAMPLINGPLANVERSIONID']
     return (sampling_plan_id, sampling_plan_version_id)
@@ -350,7 +360,10 @@ def get_latest_sampling_plan_record(sampling_plan_id: str) -> dict | None:
         )
         WHERE ROW_NUM = 1
     """
-    sampling_plan_frame = help.sql_query_utility(sql, params={'sampling_plan_id': sampling_plan_id})
+    sampling_plan_frame = help.sql_query_utility(
+        sql,
+        params={'sampling_plan_id': _text_id_param(sampling_plan_id)},
+    )
     if sampling_plan_frame.empty:
         return None
     return sampling_plan_frame.iloc[0].to_dict()
@@ -413,8 +426,8 @@ def get_sampling_plan_linked_specs(sampling_plan_id: str, sampling_plan_version_
     linked_spec_frame = help.sql_query_utility(
         sql,
         params={
-            'sampling_plan_id': sampling_plan_id,
-            'sampling_plan_version_id': sampling_plan_version_id,
+            'sampling_plan_id': _text_id_param(sampling_plan_id),
+            'sampling_plan_version_id': _text_id_param(sampling_plan_version_id),
         },
     )
     if linked_spec_frame.empty:
