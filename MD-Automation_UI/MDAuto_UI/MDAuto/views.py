@@ -36,6 +36,7 @@ from nexus.connectors.nexus_db import (
     get_latest_spec_records,
     get_sampling_plan_linked_specs,
 )
+from nexus.permissions import format_site_access_denial
 from MDAuto.saml_validator import get_ping_certificate, validate_saml_response, InvalidSignature
 
 key = MD_Load_Key.MD_Load_Key.get_instance()
@@ -418,7 +419,7 @@ def productapi(request):
         user_departments = get_user_departments(username)
         if not user_departments or DepartmentID not in user_departments:
             return JsonResponse(
-                {'permissionError': f"User does not have access to department '{DepartmentID}'"},
+                {'permissionError': format_site_access_denial([DepartmentID])},
                 status=403
             )
         # PULL SOURCE DATA FROM FPM through API call

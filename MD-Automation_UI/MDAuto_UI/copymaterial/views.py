@@ -20,6 +20,7 @@ from mda_workflows.services.enovia import Enovia
 from MDAutomation_ETL.Config_FPM import Config_FPM
 from MDAutomation_ETL.fpm import FPM
 from nexus.connectors.nexus_db import get_user_departments
+from nexus.permissions import format_site_access_denial
 
 logger = logging.getLogger(__name__)
 
@@ -50,9 +51,9 @@ class CopyMaterialItemListView(APIView):
         target_site = serializer.validated_data.get('target_site', '')
         permission_errors = {}
         if not user_departments or source_site not in user_departments:
-            permission_errors['source_site'] = f"User does not have access to site '{source_site}'"
+            permission_errors['source_site'] = format_site_access_denial([source_site])
         if not user_departments or target_site not in user_departments:
-            permission_errors['target_site'] = f"User does not have access to site '{target_site}'"
+            permission_errors['target_site'] = format_site_access_denial([target_site])
         if permission_errors:
             return Response(permission_errors, status=403)
         serializer.save()
@@ -109,9 +110,9 @@ class FileUploadView(generics.CreateAPIView):
             )
             denied = [s for s in required_sites if s not in user_departments]
             if not user_departments or denied:
-                denied_str = ', '.join(sorted(denied)) if denied else 'none'
+                denied_sites = denied or required_sites
                 return Response(
-                    {"error": f"User does not have access to site(s): {denied_str}"},
+                    {"error": format_site_access_denial(denied_sites)},
                     status=403
                 )
 
@@ -169,7 +170,7 @@ def process_items(queryset, labvantage, enovia):
         denied = [s for s in [item.source_site, item.target_site] if s not in user_departments]
         if not user_departments or denied:
             item.status = 'Failed'
-            item.details = f"Permission denied: user does not have access to site(s): {', '.join(denied)}"
+            item.details = format_site_access_denial(denied or [item.source_site, item.target_site])
             item.save()
             continue
 

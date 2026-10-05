@@ -15,6 +15,7 @@ from mda_workflows.services.config import MdmaConfig
 from mda_workflows.services.labvantage import Services
 from mda_workflows.business_logic_usecase01 import UseCase01NewFppReplacesOldFpp
 from nexus.connectors.nexus_db import get_user_departments
+from nexus.permissions import format_site_access_denial
 
 
 class CopyfpcItemListView(APIView):
@@ -43,7 +44,7 @@ class CopyfpcItemListView(APIView):
         user_departments = get_user_departments(created_by or '')
         if not user_departments or department not in user_departments:
             return Response(
-                {"department": f"User does not have access to department '{department}'"},
+                {"department": format_site_access_denial([department])},
                 status=403
             )
         serializer.save()
@@ -85,7 +86,7 @@ class FileUploadView(generics.CreateAPIView):
         user_departments = get_user_departments(user_id)
         if not user_departments or department not in user_departments:
             return Response(
-                {"error": f"User does not have access to department '{department}'"},
+                {"error": format_site_access_denial([department])},
                 status=403
             )
 
@@ -155,7 +156,7 @@ def process_items(queryset, labvantage):
         user_departments = get_user_departments(item.created_by or '')
         if not user_departments or item.department not in user_departments:
             item.status = 'Failed'
-            item.details = f"Permission denied: user does not have access to department '{item.department}'"
+            item.details = format_site_access_denial([item.department])
             item.save()
             continue
 
