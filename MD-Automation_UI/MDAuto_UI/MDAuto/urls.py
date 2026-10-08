@@ -1,7 +1,8 @@
 from django.urls import path, include
 from .views import (productapi, transformapi, homepage, testmethodapi, matchingapi, modelassignapi,
                     reviewapi, loginapi, retaintemplate, sampletemplates, batchtypes,
-                    dataloadapi, getsamlresponseapi, masterframeapi, mastermatchingapi, masterReviewapi, savedataapi)
+                    dataloadapi, getsamlresponseapi, masterframeapi, mastermatchingapi, masterReviewapi, savedataapi,
+                    samplingplanshortcutcheckapi, samplingplanshortcutloadapi)
 from rest_framework import routers
 from . import views
 from columnsettings.views import TableColumnSettingsListView, TableColumnSettingsView
@@ -24,6 +25,8 @@ urlpatterns = [
 
     path('productapi/', productapi, name="productapi"),
     path('masterframeapi/', masterframeapi, name='masterframeapi'),
+    path('samplingplanshortcutcheckapi/', samplingplanshortcutcheckapi, name='samplingplanshortcutcheckapi'),
+    path('samplingplanshortcutloadapi/', samplingplanshortcutloadapi, name='samplingplanshortcutloadapi'),
     path('masterReviewapi/', masterReviewapi, name='masterReviewapi'),
     path('mastermatchingapi/', mastermatchingapi, name='mastermatchingapi'),
     path('transformapi/', transformapi, name="transformapi"),

@@ -20,6 +20,9 @@ describe('MasterFrameComponent', () => {
   let component: MasterFrameComponent;
   let fixture: ComponentFixture<MasterFrameComponent>;
   let columnManagerApiService: jasmine.SpyObj<ColumnManagerApiService>;
+  let productServiceMock: any;
+  let auditTrailServiceMock: any;
+  let routerMock: any;
 
   beforeEach(async () => {
     columnManagerApiService = jasmine.createSpyObj<ColumnManagerApiService>('ColumnManagerApiService', ['loadColumnConfig']);
@@ -27,6 +30,23 @@ describe('MasterFrameComponent', () => {
       tableId,
       columns,
     }));
+    productServiceMock = {
+      token: 'token',
+      username: 'user',
+      getProductSelect: () => [],
+      postMasterFrame: () => of({ master_frame: [] }),
+      postSamplingPlanShortcutCheck: jasmine.createSpy('postSamplingPlanShortcutCheck').and.returnValue(of({ eligible: true })),
+      logout: jasmine.createSpy('logout'),
+      setMasterFrame: jasmine.createSpy('setMasterFrame'),
+    };
+    auditTrailServiceMock = {
+      AuditFilter: false,
+      AuditValues: { master_frame: [] },
+      getFromLocalStorage: jasmine.createSpy('getFromLocalStorage').and.returnValue(null),
+      storeOnLocalStorage: jasmine.createSpy('storeOnLocalStorage'),
+      clearStorageKey: jasmine.createSpy('clearStorageKey'),
+    };
+    routerMock = { navigate: jasmine.createSpy('navigate') };
 
     await TestBed.configureTestingModule({
       imports: [CommonModule],
@@ -34,29 +54,15 @@ describe('MasterFrameComponent', () => {
       providers: [
         {
           provide: ProductService,
-          useValue: {
-            token: 'token',
-            username: 'user',
-            getProductSelect: () => [],
-            postMasterFrame: () => of({ master_frame: [] }),
-            logout: jasmine.createSpy('logout'),
-            setMasterFrame: jasmine.createSpy('setMasterFrame'),
-          },
+          useValue: productServiceMock,
         },
         {
           provide: AuditTrailService,
-          useValue: {
-            AuditFilter: false,
-            AuditValues: { master_frame: [] },
-            getFromLocalStorage: jasmine.createSpy('getFromLocalStorage'),
-            storeOnLocalStorage: jasmine.createSpy('storeOnLocalStorage'),
-          },
+          useValue: auditTrailServiceMock,
         },
         {
           provide: Router,
-          useValue: {
-            navigate: jasmine.createSpy('navigate'),
-          },
+          useValue: routerMock,
         },
         {
           provide: SESSION_STORAGE,
@@ -82,6 +88,65 @@ describe('MasterFrameComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should disable the shortcut when the backend found no green specs', () => {
+    component.res = {
+      skip_selection_flow: false,
+      skip_selection_details: { expected_spec_ids: ['SPEC1'], green_spec_ids: [] },
+    };
+    fixture.detectChanges();
+
+    const button = fixture.nativeElement.querySelector('.skip-selection-panel__button') as HTMLButtonElement;
+    expect(button.disabled).toBeTrue();
+  });
+
+  it('should revalidate and route an eligible shortcut directly to data-load', () => {
+    component.res = {
+      skip_selection_flow: true,
+      skip_selection_details: { sampling_plan_id: 'PLAN1', green_spec_ids: ['SPEC1'] },
+    };
+
+    component.skipToBeginTransformation();
+
+    expect(productServiceMock.postSamplingPlanShortcutCheck).toHaveBeenCalledWith({
+      username: 'user',
+      sampling_plan_id: 'PLAN1',
+    });
+    expect(auditTrailServiceMock.storeOnLocalStorage).toHaveBeenCalledWith(
+      'user-sampling-plan-shortcut',
+      JSON.stringify({ sampling_plan_id: 'PLAN1' }),
+    );
+    expect(routerMock.navigate).toHaveBeenCalledWith([
+      'home/enovia/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review/sme-review/model-assign/data-load',
+    ]);
+  });
+
+  it('should leave the shortcut screen available when click-time revalidation fails', () => {
+    productServiceMock.postSamplingPlanShortcutCheck.and.returnValue(of({
+      eligible: false,
+      details: { sampling_plan_id: 'PLAN1', green_spec_ids: [] },
+    }));
+    component.res = {
+      skip_selection_flow: true,
+      skip_selection_details: { sampling_plan_id: 'PLAN1', green_spec_ids: ['SPEC1'] },
+    };
+
+    component.skipToBeginTransformation();
+
+    expect(component.canSkipToTransformation).toBeFalse();
+    expect(component.skipSelectionError).toContain('no longer eligible');
+    expect(routerMock.navigate).not.toHaveBeenCalled();
+  });
+
+  it('should preserve the normal Next route', () => {
+    component.agGrid = { api: { getSelectedNodes: () => [] } } as any;
+
+    component.getSelectedRows();
+
+    expect(productServiceMock.setMasterFrame).toHaveBeenCalledWith([]);
+    expect(auditTrailServiceMock.clearStorageKey).toHaveBeenCalledWith('user-sampling-plan-shortcut');
+    expect(routerMock.navigate).toHaveBeenCalledWith(['home/enovia/prod-select/prod/master-frame/test-method']);
   });
 
   it('should render the shared Enovia table page structure', () => {

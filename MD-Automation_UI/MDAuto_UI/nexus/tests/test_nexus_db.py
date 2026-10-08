@@ -67,3 +67,34 @@ def test_get_sampling_plan_linked_specs_binds_numeric_ids_as_text():
         'sampling_plan_id': '123',
         'sampling_plan_version_id': '1',
     }
+
+
+def test_get_pinned_spec_records_queries_exact_versions_without_status_filter():
+    with patch.object(
+        nexus_db.help, 'sql_query_utility',
+        return_value=pd.DataFrame({
+            'SPECID': ['SPEC1'],
+            'SPECVERSIONID': ['2'],
+            'SPEC_VERSIONSTATUS': ['R'],
+        }),
+    ) as sql_query_utility:
+        result = nexus_db.get_pinned_spec_records({
+            'SPEC1': {'2', 'C'},
+            'SPEC2': {'C'},
+        })
+
+    assert result == {('SPEC1', '2'): {'spec_version_id': '2', 'spec_status': 'R'}}
+    query, kwargs = sql_query_utility.call_args
+    assert 'VERSIONSTATUS IN' not in query
+    assert kwargs['params'] == {
+        'spec_id_0': 'SPEC1',
+        'spec_version_id_0': '2',
+    }
+
+
+def test_get_pinned_spec_records_skips_dynamic_or_non_numeric_links():
+    with patch.object(nexus_db.help, 'sql_query_utility') as sql_query_utility:
+        result = nexus_db.get_pinned_spec_records({'SPEC1': {'C', 'latest'}})
+
+    assert result == {}
+    sql_query_utility.assert_not_called()
