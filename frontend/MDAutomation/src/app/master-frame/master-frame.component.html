@@ -58,8 +58,8 @@
         <p *ngIf="skipDetails.missing_spec_ids?.length" class="skip-selection-panel__note">
           Specifications marked as <span class="skip-selection-panel__inline-status skip-selection-panel__inline-status--missing">Unavailable</span> do not resolve to an eligible linked version in Nexus.
         </p>
-        <p *ngIf="skipDetails.unlinked_spec_ids?.length && skipDetails.release_mode === 'controlled'" class="skip-selection-panel__note">
-          Specifications marked as <span class="skip-selection-panel__inline-status skip-selection-panel__inline-status--unlinked">Exists, not linked</span> are existing in Nexus, but may be skipped when Controlled Release is indicated by the user entry in the 'Sampling Plan Id' field.
+        <p *ngIf="skipDetails.unlinked_spec_ids?.length" class="skip-selection-panel__note">
+          Specifications marked as <span class="skip-selection-panel__inline-status skip-selection-panel__inline-status--unlinked">Not linked</span> are not linked from this Sampling Plan version.
         </p>
         <p *ngIf="skipSelectionError" class="skip-selection-panel__error" role="alert">
           {{ skipSelectionError }}
