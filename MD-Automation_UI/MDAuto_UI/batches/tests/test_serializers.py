@@ -122,6 +122,28 @@ def test_get_samples_payload_maps_fields_and_stage():
     assert sample['createdby'] == 'john.doe'
 
 
+@pytest.mark.parametrize(('material_type', 'sample_type'), [
+    ('Finished Product', 'Finished'),
+    ('Intermediate', 'Intermediate'),
+    ('Raw Material', 'Raw Material'),
+    ('Pack Material', 'Raw Material'),
+    ('Custom Material', 'Custom Material'),
+    ('Finished', 'Finished'),
+])
+def test_get_samples_payload_maps_sample_type(material_type, sample_type):
+    data = _valid_batch_data()
+    data['samples'][0]['type'] = material_type
+    serializer = _validated_serializer(data)
+
+    payloads = serializer.get_samples_payload(
+        batch_id='B-1', sampling_plan='SP-1', sampling_plan_version=1
+    )
+
+    assert payloads[0]['sampletypeid'] == sample_type
+    assert payloads[0]['templateid'] == 'ReceptReq'
+    assert serializer.validated_data['samples'][0]['type'] == material_type
+
+
 def test_get_samples_payload_status_initial_when_not_receiving():
     data = _valid_batch_data()
     data['samples'][0]['receive_samples'] = False
