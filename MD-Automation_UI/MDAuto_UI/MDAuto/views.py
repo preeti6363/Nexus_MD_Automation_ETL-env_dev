@@ -34,6 +34,7 @@ from nexus.connectors.nexus_db import (
     get_user_departments,
     get_latest_sampling_plan_record,
     get_latest_spec_records,
+    get_pinned_spec_records,
     get_sampling_plan_linked_specs,
 )
 from nexus.permissions import format_site_access_denial
@@ -186,13 +187,41 @@ def evaluate_skip_selection_flow(result, new_arr):
         sampling_plan_record['SAMPLINGPLANVERSIONID'],
     )
     spec_records = get_latest_spec_records(expected_spec_ids)
+    pinned_records = get_pinned_spec_records(linked_specs)
+    green_spec_ids = []
+    green_spec_versions = {}
+    spec_statuses = {}
+    for spec_id in expected_spec_ids:
+        linked_versions = linked_specs.get(spec_id, set())
+        pinned_versions = [
+            version_id for version_id in linked_versions
+            if str(version_id).strip().isdigit()
+            and (spec_id, str(version_id).strip()) in pinned_records
+        ]
+        if pinned_versions:
+            green_spec_ids.append(spec_id)
+            green_spec_versions[spec_id] = sorted(pinned_versions)
+            spec_statuses[spec_id] = pinned_records[(spec_id, sorted(pinned_versions)[0])]['spec_status']
+        elif 'C' in linked_versions and spec_id in spec_records:
+            green_spec_ids.append(spec_id)
+            green_spec_versions[spec_id] = [str(spec_records[spec_id]['spec_version_id'])]
+            spec_statuses[spec_id] = spec_records[spec_id]['spec_status']
 
-    missing_spec_ids = [spec_id for spec_id in expected_spec_ids if spec_id not in spec_records]
-    unlinked_spec_ids = [spec_id for spec_id in expected_spec_ids if spec_id not in linked_specs]
-    existing_spec_ids = [spec_id for spec_id in expected_spec_ids if spec_id in spec_records]
-    linked_existing_spec_ids = [spec_id for spec_id in expected_spec_ids if spec_id in spec_records and spec_id in linked_specs]
+    missing_spec_ids = [
+        spec_id for spec_id in expected_spec_ids
+        if spec_id not in spec_records and not any((spec_id, str(version_id).strip()) in pinned_records
+                                                   for version_id in linked_specs.get(spec_id, set())
+                                                   if str(version_id).strip().isdigit())
+    ]
+    unlinked_spec_ids = [spec_id for spec_id in expected_spec_ids if not linked_specs.get(spec_id)]
+    existing_spec_ids = [
+        spec_id for spec_id in expected_spec_ids
+        if spec_id in spec_records or any((spec_id, str(version_id).strip()) in pinned_records
+                                          for version_id in linked_specs.get(spec_id, set())
+                                          if str(version_id).strip().isdigit())
+    ]
     release_mode = 'controlled' if is_controlled_release(result.get('typeOfWorks')) else 'non-controlled'
-    has_linked_existing_spec = bool(linked_existing_spec_ids)
+    has_linked_existing_spec = bool(green_spec_ids)
 
     if release_mode == 'controlled':
         skip_selection_flow = not missing_spec_ids and has_linked_existing_spec
@@ -219,20 +248,138 @@ def evaluate_skip_selection_flow(result, new_arr):
         'sampling_plan_status': sampling_plan_record['SP_VERSIONSTATUS'],
         'sampling_plan_version_id': sampling_plan_record['SAMPLINGPLANVERSIONID'],
         'expected_spec_ids': expected_spec_ids,
+        'green_spec_ids': green_spec_ids,
         'existing_spec_ids': existing_spec_ids,
         'linked_spec_ids': list(linked_specs.keys()),
-        'linked_existing_spec_ids': linked_existing_spec_ids,
+        'linked_existing_spec_ids': green_spec_ids,
         'missing_spec_ids': missing_spec_ids,
         'unlinked_spec_ids': unlinked_spec_ids,
-        'spec_statuses': {
-            spec_id: spec_records[spec_id]['spec_status']
-            for spec_id in spec_records
-        },
+        'unresolved_spec_ids': [spec_id for spec_id in expected_spec_ids if spec_id not in green_spec_ids],
+        'spec_statuses': spec_statuses,
+        'green_spec_versions': green_spec_versions,
         'linked_spec_versions': {
             spec_id: sorted(version_id for version_id in version_ids if version_id)
             for spec_id, version_ids in linked_specs.items()
         },
     }
+
+
+def get_skip_selection_source(new_arr, products):
+    selected_finished_product_gcas = get_selected_finished_product_gcas(products)
+    selected_spec_driving_gcas = get_selected_spec_driving_gcas(products)
+    product_gcas = [product.get('U_REFERENCEKEY') for product in products if isinstance(product, dict)]
+    selected_new_arr = new_arr[new_arr['S_GCAS'].isin(product_gcas)]
+    spec_driving_source = selected_new_arr[
+        (selected_new_arr['S_GCAS'].isin(selected_spec_driving_gcas))
+        & (selected_new_arr['BAP_SAP_TYPE'] != 'FERT')
+    ]
+    if spec_driving_source.empty:
+        return selected_new_arr[selected_new_arr['S_GCAS'].isin(selected_finished_product_gcas)]
+    return spec_driving_source
+
+
+@csrf_exempt
+def samplingplanshortcutcheckapi(request):
+    try:
+        result = json.loads(request.body)
+        username = str(result.get('username') or '').strip()
+        if not username:
+            return JsonResponse({'error': 'username_not_provided'}, status=400)
+
+        selected_plan = help.read_pickle_dataframe(f'{username}.shortcut_product_api_call')
+        if str(selected_plan.get('SamplingPlanId') or '').strip() != str(result.get('sampling_plan_id') or '').strip():
+            return JsonResponse({'eligible': False, 'error': 'sampling_plan_selection_changed'}, status=409)
+        source = help.read_pickle_dataframe(f'{username}.skip_selection_source')
+        details = evaluate_skip_selection_flow(
+            {'SamplingPlanId': result.get('sampling_plan_id')},
+            source,
+        )
+        return JsonResponse({
+            'eligible': details['skip_selection_flow'],
+            'details': details,
+        })
+    except Exception as e:
+        logger.exception('Sampling plan shortcut eligibility revalidation failed')
+        return JsonResponse({'error': str(e)}, status=400)
+
+
+@csrf_exempt
+def samplingplanshortcutloadapi(request):
+    try:
+        result = json.loads(request.body)
+        username = str(result.get('username') or '').strip()
+        sampling_plan_id = str(result.get('sampling_plan_id') or '').strip()
+        if not username or not sampling_plan_id:
+            return JsonResponse({'error': 'shortcut_selection_not_provided'}, status=400)
+
+        source = help.read_pickle_dataframe(f'{username}.skip_selection_source')
+        details = evaluate_skip_selection_flow({'SamplingPlanId': sampling_plan_id}, source)
+        if not details['skip_selection_flow']:
+            return JsonResponse({
+                'eligible': False,
+                'details': details,
+            }, status=409)
+
+        product_api_call = help.read_pickle_dataframe(f'{username}.shortcut_product_api_call')
+        if str(product_api_call.get('SamplingPlanId') or '').strip() != sampling_plan_id:
+            return JsonResponse({'error': 'sampling_plan_selection_changed'}, status=409)
+        product_load = help.read_pickle_dataframe(f'{username}.shortcut_product_load')[0]
+        new_arr = help.read_pickle_dataframe(f'{username}.shortcut_new_arr')
+        prod_frame = help.read_pickle_dataframe(f'{username}.shortcut_prod_frame')
+        finished_product_list = help.read_pickle_dataframe(f'{username}.shortcut_finished_product')
+        component_equivalents = help.read_pickle_dataframe(f'{username}.df_componentEquivalents')
+        product_api_call['SamplingPlanId'] = sampling_plan_id
+        product_api_call_list = [product_api_call]
+        sampling_plan_frame = pd.DataFrame([{'SamplingPlanID': sampling_plan_id}])
+
+        pv_frame, update_pv_frame, prod_frame, product_version = ps.pv_stage(
+            new_arr,
+            component_equivalents,
+            site_info.prod_version,
+            prod_frame,
+            product_api_call_list,
+            finished_product_list,
+            sampling_plan_frame,
+            help,
+            site_info,
+            key,
+            details['sampling_plan_version_id'],
+        )
+        for variant_frame in (pv_frame, update_pv_frame):
+            if not variant_frame.empty:
+                variant_frame['SAMPLINGPLANID'] = sampling_plan_id
+                variant_frame['SAMPLINGPLANVERSIONID'] = details['sampling_plan_version_id']
+                variant_frame['SPECID'] = ''
+
+        loaded = bool(result.get('load_approval'))
+        category_id = product_load['categoryid']
+        if loaded:
+            if not prod_frame.empty:
+                api_ld.product_load(prod_frame, product_version, help, key, logger)
+            if product_load['cat_check'] == 'Not Exist':
+                api_ld.category_load(category_id, help, key, logger)
+            if not pv_frame.empty or not update_pv_frame.empty:
+                product_variant_loaded = api_ld.prodvariant_load(
+                    pv_frame,
+                    update_pv_frame,
+                    category_id,
+                    help,
+                    key,
+                    logger,
+                    include_spec_links=False,
+                )
+                if not product_variant_loaded:
+                    raise RuntimeError('Product variant API load failed')
+
+        return JsonResponse({
+            'loaded': loaded,
+            'sampling_plan_id': sampling_plan_id,
+            'sampling_plan_version_id': details['sampling_plan_version_id'],
+            'product_version': product_version.to_json(orient='records'),
+        })
+    except Exception as e:
+        logger.exception('Sampling plan shortcut load failed')
+        return JsonResponse({'error': str(e)}, status=400)
 
 
 class UserViewSet(viewsets.ModelViewSet):
@@ -639,6 +786,7 @@ def masterframeapi(request):
         prod_frame = pd.DataFrame(result["product"]).reset_index(drop=True)
         DI = prod_frame['dataload_id'].iloc[0]
         selected_new_arr = new_arr[new_arr['S_GCAS'].isin(product_list)]
+        skip_selection_source = get_skip_selection_source(new_arr, result['product'])
         spec_driving_skip_source = selected_new_arr[
             (selected_new_arr['S_GCAS'].isin(selected_spec_driving_gcas))
             & (selected_new_arr['BAP_SAP_TYPE'] != 'FERT')
@@ -653,7 +801,14 @@ def masterframeapi(request):
             selected_finished_product_gcas,
         )
         skip_selection_details = evaluate_skip_selection_flow(skip_selection_result, skip_selection_source)
+        username = result['product_load'][0]['username']
+        help.write_pickle_dataframe(skip_selection_source, f'{username}.skip_selection_source')
         new_arr = selected_new_arr[selected_new_arr["BAP_SAP_TYPE"] != 'FERT']
+        help.write_pickle_dataframe(skip_selection_result, f'{username}.shortcut_product_api_call')
+        help.write_pickle_dataframe(result['product_load'], f'{username}.shortcut_product_load')
+        help.write_pickle_dataframe(new_arr, f'{username}.shortcut_new_arr')
+        help.write_pickle_dataframe(prod_frame, f'{username}.shortcut_prod_frame')
+        help.write_pickle_dataframe(finished_product_list, f'{username}.shortcut_finished_product')
         samples = spt.checkSamplingPlanId(product_api_call_list, new_arr, finished_product_list, )
         prod_frame = prod_frame[prod_frame['U_REFERENCEKEY'].isin(fp_product_list)]
         tm_frame = tmt.tm_transform(new_arr, help, site_info, key, units_dict)

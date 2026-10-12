@@ -653,7 +653,8 @@ class API_Load:
             print('SamplingPlan error: ', str(e))
             logger.error("SamplingPlan main error: ", exc_info=True)
 
-    def prodvariant_load(self, pv_frame, update_pv_frame, categoryid, help, key, logger, changeRequestID=None):
+    def prodvariant_load(self, pv_frame, update_pv_frame, categoryid, help, key, logger, changeRequestID=None,
+                         include_spec_links=True):
         # ---------------------------------------------------------------------------
         # DESCRIPTION: creates Product Variant data using API calls
         # INPUTS:
@@ -687,6 +688,7 @@ class API_Load:
 
         global prodvariantid_list_cl
         prodvariantid_list = []
+        load_errors = []
         # handler = logging.FileHandler(key.log_path + 'ProdVariant_main.log')
         # logger.addHandler(handler)
         handler = AzureLoggingHandler(
@@ -737,8 +739,9 @@ class API_Load:
                     update_pv_frame['S_PRODVARIANTID'] = update_pv_frame['S_PRODVARIANTID'].replace(created_pvs)
                     print(update_pv_frame)
                 except:
+                    load_errors.append(sys.exc_info()[1])
                     e = sys.exc_info()[0]
-                    print('Product Variant AddSDI API error', prodvariant_addSDI_post)
+                    print('Product Variant AddSDI API error')
                     logger.error("Error Found", exc_info=True)
                 prodvariant_addSDI_post.close()
 
@@ -767,8 +770,9 @@ class API_Load:
                                                              headers={'Authorization': key.Token_id},
                                                              verify=self.verify)
                 except:
+                    load_errors.append(sys.exc_info()[1])
                     e = sys.exc_info()[0]
-                    print('Product Variant EditSDI API error', prodvariant_editSDI_post)
+                    print('Product Variant EditSDI API error')
                     logger.error("Error Found", exc_info=True)
                 prodvariant_editSDI_post.close()
 
@@ -807,8 +811,9 @@ class API_Load:
                     pv_cat_res = prodvariant_addCategoryItem_post.json()
 
                 except:
+                    load_errors.append(sys.exc_info()[1])
                     e = sys.exc_info()[0]
-                    print('Product Variant AddCategoryItem API error', prodvariant_addCategoryItem_post)
+                    print('Product Variant AddCategoryItem API error')
                     logger.error("Error Found", exc_info=True)
                 prodvariant_addCategoryItem_post.close()
             # Add additional spec
@@ -819,29 +824,35 @@ class API_Load:
                 blob_name='PV_AdditionalSpec.log'
             )
             logger.addHandler(handler)
-            for i in update_prodvariant_list:
-                del i[2]
-            prodvariant_addspec_list = prodvariant_list + update_prodvariant_list
+            if include_spec_links:
+                for i in update_prodvariant_list:
+                    del i[2]
+                prodvariant_addspec_list = prodvariant_list + update_prodvariant_list
 
-            nested_dict_addsdispec = help.prodvariant_addSDISpec_api_call(prodvariantid_list, prodvariant_addspec_list,
-                                                                          key_productvariant_addsdispec)
-            print('ProdVariant AddSDI Spec of length: ', len(nested_dict_addsdispec))
-            for i in range(len(nested_dict_addsdispec)):
-                try:
-                    prodvariant_addSDISpec_post = requests.post(
-                        key.ref_cred.url + '/' + 'actions' + '/' + 'AddSDISpec',
-                        json=nested_dict_addsdispec[i],
-                        headers={'Authorization': key.Token_id},
-                        verify=self.verify)
-                except:
-                    e = sys.exc_info()[0]
-                    print('Product Variant AddSDI Spec API error', prodvariant_addSDISpec_post)
-                    logger.error("Error Found", exc_info=True)
-                prodvariant_addSDISpec_post.close()
+                nested_dict_addsdispec = help.prodvariant_addSDISpec_api_call(prodvariantid_list, prodvariant_addspec_list,
+                                                                              key_productvariant_addsdispec)
+                print('ProdVariant AddSDI Spec of length: ', len(nested_dict_addsdispec))
+                for i in range(len(nested_dict_addsdispec)):
+                    try:
+                        prodvariant_addSDISpec_post = requests.post(
+                            key.ref_cred.url + '/' + 'actions' + '/' + 'AddSDISpec',
+                            json=nested_dict_addsdispec[i],
+                            headers={'Authorization': key.Token_id},
+                            verify=self.verify)
+                    except:
+                        load_errors.append(sys.exc_info()[1])
+                        e = sys.exc_info()[0]
+                        print('Product Variant AddSDI Spec API error')
+                        logger.error("Error Found", exc_info=True)
+                    prodvariant_addSDISpec_post.close()
         except:
             e = sys.exc_info()
+            load_errors.append(e[1])
             print('ProdVariant error: ', str(e))
             logger.error("ProdVariant main error: ", exc_info=True)
+        if load_errors and not include_spec_links:
+            raise RuntimeError('Product variant API load failed') from load_errors[0]
+        return not load_errors
 
     # Param List API
     def paramlist_load(self, paramlist_table, param_table, paramlistitem_table, param_limits_table, help, key, logger):

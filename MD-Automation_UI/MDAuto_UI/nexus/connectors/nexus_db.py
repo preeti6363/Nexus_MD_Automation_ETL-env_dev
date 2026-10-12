@@ -408,6 +408,44 @@ def get_latest_spec_records(spec_ids: list[str]) -> dict[str, dict]:
     return records
 
 
+def get_pinned_spec_records(linked_specs: dict[str, set[str]]) -> dict[tuple[str, str], dict]:
+    """Fetch exact pinned spec versions without filtering by version status."""
+    pinned_links = [
+        (str(spec_id), str(version_id).strip())
+        for spec_id, version_ids in linked_specs.items()
+        for version_id in sorted(version_ids)
+        if str(version_id).strip().isdigit()
+    ]
+    if not pinned_links:
+        return {}
+
+    conditions = []
+    params = {}
+    for index, (spec_id, version_id) in enumerate(pinned_links):
+        spec_param = f'spec_id_{index}'
+        version_param = f'spec_version_id_{index}'
+        conditions.append(f'(SPECID = :{spec_param} AND SPECVERSIONID = :{version_param})')
+        params[spec_param] = _text_id_param(spec_id)
+        params[version_param] = _text_id_param(version_id)
+
+    sql = f"""
+        SELECT SPECID, SPECVERSIONID, SPEC_VERSIONSTATUS
+        FROM SPEC
+        WHERE {' OR '.join(conditions)}
+    """
+    spec_frame = help.sql_query_utility(sql, params=params)
+    if spec_frame.empty:
+        return {}
+
+    return {
+        (str(row['SPECID']).strip(), str(row['SPECVERSIONID']).strip()): {
+            'spec_version_id': str(row['SPECVERSIONID']).strip(),
+            'spec_status': row['SPEC_VERSIONSTATUS'],
+        }
+        for _, row in spec_frame.iterrows()
+    }
+
+
 def get_sampling_plan_linked_specs(sampling_plan_id: str, sampling_plan_version_id: str) -> dict[str, set]:
     """
     Fetch specs linked to a sampling plan via S_SPITEM (with ITEMSDCID='SpecSDC').

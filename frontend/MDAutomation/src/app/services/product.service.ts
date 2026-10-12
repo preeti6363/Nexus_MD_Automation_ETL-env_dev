@@ -77,6 +77,14 @@ export class ProductService {
       +', "prod_frame_masterframe": '+JSON.stringify(body.prod_frame_masterframe)+'}');
     //return this.httpClient.post(url, body);
   }
+  public postSamplingPlanShortcutCheck(body: { username: string; sampling_plan_id: string }) {
+    const url = environment.apiUrl + 'mdauto/samplingplanshortcutcheckapi/';
+    return this.httpClient.post(url, body);
+  }
+  public postSamplingPlanShortcutLoad(body: { username: string; sampling_plan_id: string; load_approval: boolean }) {
+    const url = environment.apiUrl + 'mdauto/samplingplanshortcutloadapi/';
+    return this.httpClient.post(url, body);
+  }
   public triggerFPCRun(filename:string){
     const url = environment.apiUrl + 'api/copyfpc/trigger/?filename='+filename;
     return this.httpClient.post(url,'');

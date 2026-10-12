@@ -4,9 +4,9 @@ import { AgGridAngular } from 'ag-grid-angular';
 import { Router } from '@angular/router';
 import { AuditTrailService } from '../services/audit-trail.service';
 import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
+import {ColDef, GridApi, GridReadyEvent} from 'ag-grid-community';
 import { of } from 'rxjs';
 import { catchError, map, switchMap, tap } from 'rxjs/operators';
-import {ColDef, GridApi, GridReadyEvent} from 'ag-grid-community';
 import { MatchingErrorIndexes, masterMatchError } from '../model/body';
 import {
   ColumnManagerColumn,
@@ -153,11 +153,9 @@ export class MasterFrameComponent implements OnInit {
   private runSkipSelectionFlow(masterFrameResponse: any): void {
     const productLoad = this.body.product_load ?? this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-product_load');
     const productApiCall = this.body.product_api_call ?? this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-product_api_call');
-
     this.loading = true;
     this.skipSelectionError = '';
     this.productservice.setMasterFrame(masterFrameResponse.master_frame ?? []);
-
     this.productservice.postTestMethod({
       testMethods: [],
       master_frame: masterFrameResponse.master_frame ?? [],
@@ -256,7 +254,37 @@ export class MasterFrameComponent implements OnInit {
       return;
     }
 
-    this.runSkipSelectionFlow(this.res);
+    const samplingPlanId = this.skipSelectionDetails.sampling_plan_id;
+    this.loading = true;
+    this.skipSelectionError = '';
+    this.productservice.postSamplingPlanShortcutCheck({
+      username: this.productservice.username,
+      sampling_plan_id: samplingPlanId,
+    }).subscribe({
+      next: (response: any) => {
+        this.loading = false;
+        if (!response?.eligible) {
+          this.res = {
+            ...this.res,
+            skip_selection_flow: false,
+            skip_selection_details: response?.details ?? this.skipSelectionDetails,
+          };
+          this.AuditTrailService.storeOnLocalStorage(this.productservice.username, this.res);
+          this.skipSelectionError = 'The selected Sampling Plan is no longer eligible. Continue with the normal selection flow.';
+          return;
+        }
+
+        this.AuditTrailService.storeOnLocalStorage(
+          `${this.productservice.username}-sampling-plan-shortcut`,
+          JSON.stringify({ sampling_plan_id: samplingPlanId }),
+        );
+        this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review/sme-review/model-assign/data-load']);
+      },
+      error: (error: any) => {
+        this.loading = false;
+        this.skipSelectionError = error?.error?.error ?? error?.error?.message ?? error?.message ?? 'Sampling Plan eligibility could not be revalidated.';
+      },
+    });
   }
 
   isMissingSpec(specId: string): boolean {
@@ -268,6 +296,10 @@ export class MasterFrameComponent implements OnInit {
   }
 
   getSpecStatusClass(specId: string): string {
+    if ((this.skipSelectionDetails?.green_spec_ids ?? []).includes(specId)) {
+      return 'skip-selection-panel__spec--existing';
+    }
+
     if (this.isMissingSpec(specId)) {
       return 'skip-selection-panel__spec--missing';
     }
@@ -276,19 +308,23 @@ export class MasterFrameComponent implements OnInit {
       return 'skip-selection-panel__spec--unlinked';
     }
 
-    return 'skip-selection-panel__spec--existing';
+    return 'skip-selection-panel__spec--unlinked';
   }
 
   getSpecStatusLabel(specId: string): string {
+    if ((this.skipSelectionDetails?.green_spec_ids ?? []).includes(specId)) {
+      return 'Green';
+    }
+
     if (this.isMissingSpec(specId)) {
       return 'Do not exist';
     }
 
     if (this.isUnlinkedSpec(specId)) {
-      return this.skipSelectionDetails?.release_mode === 'controlled' ? 'Exists, not linked' : 'Not linked';
+      return 'Not linked';
     }
 
-    return 'Ready';
+    return 'Not eligible';
   }
 
   ngOnInit(): void {
@@ -379,6 +415,7 @@ export class MasterFrameComponent implements OnInit {
     // set selected product data, saving it in the service
     this.SelectedTM = selectedNodes.map(node => node.data );
     this.productservice.setMasterFrame(this.SelectedTM);
+    this.AuditTrailService.clearStorageKey(this.productservice.username+'-sampling-plan-shortcut');
 
     const selectedRowIds = selectedNodes.map(node => node.id);
     this.AuditTrailService.storeOnLocalStorage(this.productservice.username+'-master_frame_selection', JSON.stringify(selectedRowIds));
