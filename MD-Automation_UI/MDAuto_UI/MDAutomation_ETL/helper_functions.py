@@ -995,6 +995,8 @@ class helper_functions: # TODO: Split it into classes
         # TO AZURE STORAGE
         # same of this method is misleading. df is actually a string!
         temp_dir = tempfile.gettempdir()  # sys temp
+        if not isinstance(name_string, str) or os.path.basename(name_string) != name_string or '\\' in name_string:
+            raise ValueError('Invalid pickle file name')
         temp_file_path = os.path.join(temp_dir, f"{name_string}.pickle")
         with open(temp_file_path, 'wb') as temp_file:
             pickle.dump(df, temp_file)
@@ -1002,7 +1004,9 @@ class helper_functions: # TODO: Split it into classes
     def read_pickle_dataframe(self, name_string):
         # TO AZURE STORAGE
         temp_dir = tempfile.gettempdir()  # sys temp
-        with open(temp_dir + '\\' + name_string + '.pickle', 'rb') as f:
+        if not isinstance(name_string, str) or os.path.basename(name_string) != name_string or '\\' in name_string:
+            raise ValueError('Invalid pickle file name')
+        with open(os.path.join(temp_dir, f'{name_string}.pickle'), 'rb') as f:
             out_df = pickle.load(f)
         if type(out_df) == 'DataFrame':
             out_df = out_df.fillna('')

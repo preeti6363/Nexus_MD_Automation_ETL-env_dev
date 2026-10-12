@@ -72,3 +72,17 @@ class TestSqlQueryUtility:
 
         sa_mock.text.assert_called_once_with('SELECT :logon_name FROM DUAL')
         read_sql.assert_called_once_with(bound_sql, con=conn, params={'logon_name': 'TestUser'})
+
+
+class TestPickleFileNames:
+
+    def setup_method(self):
+        self.helper = helper_functions()
+
+    @pytest.mark.parametrize('name_string', ['../outside', r'..\outside', '/tmp/outside', 'folder/file'])
+    def test_pickle_file_methods_reject_path_components(self, name_string):
+        with pytest.raises(ValueError, match='Invalid pickle file name'):
+            self.helper.write_pickle_dataframe({}, name_string)
+
+        with pytest.raises(ValueError, match='Invalid pickle file name'):
+            self.helper.read_pickle_dataframe(name_string)

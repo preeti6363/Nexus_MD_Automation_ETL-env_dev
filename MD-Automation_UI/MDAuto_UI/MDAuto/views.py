@@ -298,9 +298,9 @@ def samplingplanshortcutcheckapi(request):
             'eligible': details['skip_selection_flow'],
             'details': details,
         })
-    except Exception as e:
+    except Exception:
         logger.exception('Sampling plan shortcut eligibility revalidation failed')
-        return JsonResponse({'error': str(e)}, status=400)
+        return JsonResponse({'error': 'sampling_plan_shortcut_check_failed'}, status=400)
 
 
 @csrf_exempt
@@ -377,9 +377,9 @@ def samplingplanshortcutloadapi(request):
             'sampling_plan_version_id': details['sampling_plan_version_id'],
             'product_version': product_version.to_json(orient='records'),
         })
-    except Exception as e:
+    except Exception:
         logger.exception('Sampling plan shortcut load failed')
-        return JsonResponse({'error': str(e)}, status=400)
+        return JsonResponse({'error': 'sampling_plan_shortcut_load_failed'}, status=400)
 
 
 class UserViewSet(viewsets.ModelViewSet):
