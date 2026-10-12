@@ -84,6 +84,42 @@ describe('MasterFrameComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should disable skip to transformation when the backend says skipping is unavailable', () => {
+    component.res = {
+      skip_selection_details: {},
+      skip_selection_flow: false,
+    };
+    fixture.detectChanges();
+
+    const button = fixture.nativeElement.querySelector('.skip-selection-panel__button') as HTMLButtonElement;
+
+    expect(button.disabled).toBeTrue();
+  });
+
+  it('should enable skip to transformation when eligible and not loading', () => {
+    component.res = {
+      skip_selection_details: {},
+      skip_selection_flow: true,
+    };
+    fixture.detectChanges();
+
+    const button = fixture.nativeElement.querySelector('.skip-selection-panel__button') as HTMLButtonElement;
+
+    expect(button.disabled).toBeFalse();
+  });
+
+  it('should not start the skip flow when the backend says skipping is unavailable', () => {
+    component.res = {
+      skip_selection_details: {},
+      skip_selection_flow: false,
+    };
+    const runSkipSelectionFlow = spyOn<any>(component, 'runSkipSelectionFlow');
+
+    component.skipToBeginTransformation();
+
+    expect(runSkipSelectionFlow).not.toHaveBeenCalled();
+  });
+
   it('should render the shared Enovia table page structure', () => {
     const element = fixture.nativeElement as HTMLElement;
     const page = element.querySelector('.enovia-table-page');

@@ -192,13 +192,24 @@ def evaluate_skip_selection_flow(result, new_arr):
     existing_spec_ids = [spec_id for spec_id in expected_spec_ids if spec_id in spec_records]
     linked_existing_spec_ids = [spec_id for spec_id in expected_spec_ids if spec_id in spec_records and spec_id in linked_specs]
     release_mode = 'controlled' if is_controlled_release(result.get('typeOfWorks')) else 'non-controlled'
+    has_linked_existing_spec = bool(linked_existing_spec_ids)
 
     if release_mode == 'controlled':
-        skip_selection_flow = not missing_spec_ids
-        skip_selection_reason = 'controlled_requirements_met' if skip_selection_flow else 'controlled_specifications_missing'
+        skip_selection_flow = not missing_spec_ids and has_linked_existing_spec
+        if skip_selection_flow:
+            skip_selection_reason = 'controlled_requirements_met'
+        elif not has_linked_existing_spec:
+            skip_selection_reason = 'no_linked_existing_specifications'
+        else:
+            skip_selection_reason = 'controlled_specifications_missing'
     else:
-        skip_selection_flow = not missing_spec_ids and not unlinked_spec_ids
-        skip_selection_reason = 'non_controlled_requirements_met' if skip_selection_flow else 'non_controlled_linked_specifications_missing'
+        skip_selection_flow = not missing_spec_ids and not unlinked_spec_ids and has_linked_existing_spec
+        if skip_selection_flow:
+            skip_selection_reason = 'non_controlled_requirements_met'
+        elif not has_linked_existing_spec:
+            skip_selection_reason = 'no_linked_existing_specifications'
+        else:
+            skip_selection_reason = 'non_controlled_linked_specifications_missing'
 
     return {
         'skip_selection_flow': skip_selection_flow,
