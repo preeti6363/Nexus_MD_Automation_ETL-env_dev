@@ -18,6 +18,16 @@ key = MD_Load_Key.get_instance()  # add to security and path
 st = SamplingPlan_Transformation(help, site_info, key)
 
 
+def plan_version_mismatch_updates(pv_dupmerge):
+    updates = pv_dupmerge[
+        (pv_dupmerge['E_PRODUCTVERSIONID'] == pv_dupmerge['PRODUCTVERSIONID'])
+        & (pv_dupmerge['E_SAMPLINGPLANVERSIONID'] != pv_dupmerge['SAMPLINGPLANVERSIONID'])
+    ].copy()
+    if not updates.empty:
+        updates['S_PRODVARIANTID'] = updates['E_PRODVARIANTID']
+    return updates
+
+
 
 class Prod_Load_Staging:
     def __init__(self, help, site_info, key):
@@ -74,7 +84,7 @@ class Prod_Load_Staging:
 
     def pv_stage(self, new_arr, df_componentEquivalents, prod_version, prod_frame, product_api_call_list,
                  finished_product_list, sampling_plan_frame, help,
-                 site_info, key):
+                 site_info, key, sampling_plan_version_id=None):
 
         # product variant
         pv_frame = pd.DataFrame(
@@ -229,7 +239,7 @@ class Prod_Load_Staging:
         pv_frame = pv_frame.drop(columns=['GROUP_ID'])
         # Load hardcoded values
         pv_frame['CURRENTSTATEID'] = 'Unqualified'
-        pv_frame['SAMPLINGPLANVERSIONID'] = ''
+        pv_frame['SAMPLINGPLANVERSIONID'] = sampling_plan_version_id or ''
 
         # Trim spaces from dataframe
         pv_frame = help.cleanup_dataframe(pv_frame)
@@ -262,22 +272,24 @@ class Prod_Load_Staging:
         sitecode = self.help.generate_unique_sql_string(sitecode, sep=',', are_strings=True)
         sampling_plan_series = self.help.generate_unique_sql_string(pv_frame['SAMPLINGPLANID'], sep=',',
                                                                     are_strings=True)
-        sql_prodVarId = '''SELECT    E_PRODVARIANTID,  productid,     E_SUPPLIERADDRESSID,  productionsiteaddressid,  E_PRODUCTVERSIONID,                                E_SAMPLINGPLANID
+        sql_prodVarId = '''SELECT    E_PRODVARIANTID,  productid,     E_SUPPLIERADDRESSID,  productionsiteaddressid,  E_PRODUCTVERSIONID, E_SAMPLINGPLANID, E_SAMPLINGPLANVERSIONID
                                 FROM (SELECT ROW_NUMBER() OVER (PARTITION BY productid ORDER BY productid,s_prodvariantid DESC) AS R, 
                    s_prodvariantid as E_PRODVARIANTID,
                                 productid,
                                 supplieraddressid AS E_SUPPLIERADDRESSID,
                                 productionsiteaddressid,
                                 productversionid as E_PRODUCTVERSIONID,
-                                samplingplanid as E_SAMPLINGPLANID
+                                samplingplanid as E_SAMPLINGPLANID,
+                                samplingplanversionid as E_SAMPLINGPLANVERSIONID
                FROM s_prodvariant T where productid in ({0})
                and productionsiteaddressid in ({1})  and (
                samplingplanid in  ({2}) or samplingplanid = 'No Samples')
              and activeflag = 'Y'  group by s_prodvariantid,productid ,supplieraddressid ,productionsiteaddressid
-             ,productversionid ,samplingplanid  order by E_PRODUCTVERSIONID desc    ) '''.format(
+             ,productversionid ,samplingplanid, samplingplanversionid  order by E_PRODUCTVERSIONID desc    ) '''.format(
             product_id_sql_string, sitecode, sampling_plan_series)
         prodvar_exist = self.help.sql_query_utility(sql_prodVarId)
         prodvar_exist = prodvar_exist.fillna('')
+        plan_version_updates = pd.DataFrame()
         if prodvar_exist.empty:
             pv_frame = pv_frame.copy().fillna('')
             update_pv_frame = pv_frame[pv_frame['SAMPLINGPLANID'] == 'No Samples']
@@ -293,8 +305,12 @@ class Prod_Load_Staging:
                                          right_on=['KEY', 'PRODUCTIONSITEADDRESSID', 'E_SAMPLINGPLANID', 'PRODUCTID'],
                                          how='left').fillna('')
             pv_dupmerge = pv_dupmerge.fillna('')
+            plan_version_updates = plan_version_mismatch_updates(pv_dupmerge)
             pv_dupmerge = pv_dupmerge[pv_dupmerge['E_PRODUCTVERSIONID'] != pv_dupmerge['PRODUCTVERSIONID']]
-            pv_dupmerge = pv_dupmerge.drop(['E_PRODVARIANTID', 'E_SAMPLINGPLANID'], axis=1)
+            pv_dupmerge = pv_dupmerge.drop(
+                ['E_PRODVARIANTID', 'E_SAMPLINGPLANID', 'E_SAMPLINGPLANVERSIONID'],
+                axis=1,
+            )
             # Find where product variants need to be updated
             pv_nosamp = prodvar_nosamp.merge(pv_frame,
                                 left_on=['PRODUCTID', 'PRODUCTIONSITEADDRESSID'],
@@ -305,6 +321,7 @@ class Prod_Load_Staging:
             update_pv_frame = combined_df[
                 (combined_df['E_PRODVARIANTID'] != '') & (combined_df['E_SAMPLINGPLANID'] == 'No Samples')]
             update_pv_frame['S_PRODVARIANTID'] = update_pv_frame['E_PRODVARIANTID']
+            update_pv_frame = pd.concat([update_pv_frame, plan_version_updates], ignore_index=True)
             update_pv_frame = update_pv_frame.reset_index(drop=True)
             pv_frame = combined_df[(combined_df['E_PRODVARIANTID'] == '')]
             pv_frame = pv_frame.reset_index(drop=True)

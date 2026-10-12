@@ -304,7 +304,7 @@ export class ProductSelectComponent implements OnInit {
             console.log(this.errorMsg);
           } else {
             this.errorMsg = `Error: ${error.message}`;
-            this.errorDefault = 'Finished Product not found for this site';
+            this.errorDefault = error.error?.permissionError || 'Finished Product not found for this site';
             this.loading = false;
             this.ProductDetails.enable();
             // this.ProductDetails.reset();

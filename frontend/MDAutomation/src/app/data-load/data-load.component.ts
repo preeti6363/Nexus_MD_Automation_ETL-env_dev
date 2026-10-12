@@ -47,6 +47,31 @@ export class DataLoadComponent implements OnInit {
       this.body.prod_frame_masterframe=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-prod_frame_masterframe');
       this.body.matches=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-matches');
       this.body.finished_product=this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-finished_product');
+      const shortcut = this.AuditTrailService.getFromLocalStorage(this.productservice.username+'-sampling-plan-shortcut');
+      if (shortcut) {
+        const shortcutDetails = JSON.parse(shortcut);
+        this.productservice.postSamplingPlanShortcutLoad({
+          username: this.productservice.username,
+          sampling_plan_id: shortcutDetails.sampling_plan_id,
+          load_approval: this.loadApproval,
+        }).subscribe((data: any) => {
+          this.res = data;
+          this.loading = false;
+          if (this.loadApproval && data.loaded) {
+            this.MsgToDisplay = 'Load Successful';
+            this.loadSuccessfull = true;
+            this.AuditTrailService.clearStorageKey(this.productservice.username+'-sampling-plan-shortcut');
+          } else {
+            this.MsgToDisplay = 'Transformation Successful';
+            this.isLoaded = true;
+          }
+        }, error => {
+          this.loading = false;
+          this.errorMsg = `Error: ${error?.error?.error ?? error?.message ?? 'Sampling Plan shortcut failed'}`;
+          this.MsgToDisplay = 'Load Failed';
+        });
+        return;
+      }
       // submit api request to finish transformation and begin load
       this.productservice.postTMSelected(this.body).subscribe((data) => {
         this.res = data;
@@ -93,6 +118,7 @@ export class DataLoadComponent implements OnInit {
   }
 
   returnWelcome() {
+    this.AuditTrailService.clearStorageKey(this.productservice.username+'-sampling-plan-shortcut');
     this.router.navigate(['home/enovia/prod-select/prod/master-frame/test-method/master-method-match/method-match/master-sme-review/sme-review/model-assign']);
   }
 
