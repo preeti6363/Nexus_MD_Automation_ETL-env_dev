@@ -9,6 +9,13 @@ SAMPLES_STATUS = [
     (RECEIVED, 'Received'),
 ]
 
+BATCH_TEMPLATE_MAPPING = {
+    'Finished Product': 'Finished',
+    'Intermediate': 'Intermediate',
+    'Raw Material': 'Raw Material',
+    'Pack Material': 'Raw Material',
+}
+
 class SamplesListSerializer(serializers.ListSerializer):
     pass
 
@@ -57,6 +64,11 @@ class BatchCreateSerializer(serializers.ModelSerializer):
     def unique_sample_process_stages(self):
         return {sample['process_stage'] for sample in self.validated_data.get('samples', [])}
     
+    def validate(self, attrs):
+        template = attrs.get('template') or attrs['product_type']
+        attrs['template'] = BATCH_TEMPLATE_MAPPING.get(template, template)
+        return attrs
+
     def create(self):
         validated_data = self.validated_data.copy()
         validated_data.pop('samples', None)
@@ -82,7 +94,7 @@ class BatchCreateSerializer(serializers.ModelSerializer):
             "prodvariantid": self.validated_data['product_variant'],
             "productid": self.validated_data['product'],
             "u_batchform": self.validated_data['product_type'],
-            "templateid": self.validated_data.get('product_type', 'Raw Material'),
+            "templateid": self.validated_data['template'],
             "u_insptype": self.validated_data.get('inspection_type', ''),
             "createdby": createdby,
         }

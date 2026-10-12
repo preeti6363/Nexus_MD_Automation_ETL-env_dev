@@ -100,6 +100,48 @@ def test_get_payload_builds_batch_payload():
     assert payload['createdby'] == 'john.doe'
 
 
+@pytest.mark.django_db
+@pytest.mark.parametrize(('product_type', 'expected_template'), [
+    ('Finished Product', 'Finished'),
+    ('Intermediate', 'Intermediate'),
+    ('Raw Material', 'Raw Material'),
+    ('Pack Material', 'Raw Material'),
+    ('Finished', 'Finished'),
+    ('RawMaterial', 'RawMaterial'),
+])
+def test_batch_template_mapping_before_persistence_and_nexus_payload(product_type, expected_template):
+    serializer = _validated_serializer(_valid_batch_data(product_type=product_type))
+
+    batch = serializer.create()
+    batch.refresh_from_db()
+    payload = serializer.get_payload()
+
+    assert batch.template == expected_template
+    assert batch.product_type == product_type
+    assert payload['templateid'] == expected_template
+    assert payload['u_batchform'] == product_type
+    sample_payload = serializer.get_samples_payload(
+        batch_id='B-1', sampling_plan='SP-1', sampling_plan_version=1
+    )[0]
+    assert sample_payload['templateid'] == 'ReceptReq'
+    assert sample_payload['sampletypeid'] == 'RawMaterial'
+
+
+@pytest.mark.parametrize(('template', 'expected_template'), [
+    ('Finished Product', 'Finished'),
+    ('Intermediate', 'Intermediate'),
+    ('Raw Material', 'Raw Material'),
+    ('Pack Material', 'Raw Material'),
+    ('Custom Template', 'Custom Template'),
+    ('', 'RawMaterial'),
+    (None, 'RawMaterial'),
+])
+def test_batch_template_mapping_with_explicit_template(template, expected_template):
+    serializer = _validated_serializer(_valid_batch_data(template=template))
+    assert serializer.validated_data['template'] == expected_template
+    assert serializer.get_payload()['templateid'] == expected_template
+
+
 def test_get_samples_payload_maps_fields_and_stage():
     serializer = _validated_serializer(_valid_batch_data())
     payloads = serializer.get_samples_payload(
