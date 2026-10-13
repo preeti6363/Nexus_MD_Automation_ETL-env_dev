@@ -1012,7 +1012,11 @@ class helper_functions: # TODO: Split it into classes
         # same of this method is misleading. df is actually a string!
         temp_dir = tempfile.gettempdir()  # sys temp
         safe_name = self._validate_pickle_name(name_string)
-        temp_file_path = os.path.join(temp_dir, f"{safe_name}.pickle")
+        base_dir_real = os.path.realpath(temp_dir)
+        candidate_path = os.path.join(temp_dir, f"{safe_name}.pickle")
+        temp_file_path = os.path.realpath(candidate_path)
+        if os.path.commonpath([base_dir_real, temp_file_path]) != base_dir_real:
+            raise ValueError('Invalid pickle file path')
         with open(temp_file_path, 'wb') as temp_file:
             pickle.dump(df, temp_file)
 
@@ -1020,7 +1024,12 @@ class helper_functions: # TODO: Split it into classes
         # TO AZURE STORAGE
         temp_dir = tempfile.gettempdir()  # sys temp
         safe_name = self._validate_pickle_name(name_string)
-        with open(os.path.join(temp_dir, f'{safe_name}.pickle'), 'rb') as f:
+        base_dir_real = os.path.realpath(temp_dir)
+        candidate_path = os.path.join(temp_dir, f'{safe_name}.pickle')
+        temp_file_path = os.path.realpath(candidate_path)
+        if os.path.commonpath([base_dir_real, temp_file_path]) != base_dir_real:
+            raise ValueError('Invalid pickle file path')
+        with open(temp_file_path, 'rb') as f:
             out_df = pickle.load(f)
         if type(out_df) == 'DataFrame':
             out_df = out_df.fillna('')
