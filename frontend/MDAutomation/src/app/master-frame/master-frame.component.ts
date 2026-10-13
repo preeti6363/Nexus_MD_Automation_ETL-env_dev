@@ -250,7 +250,7 @@ export class MasterFrameComponent implements OnInit {
   }
 
   skipToBeginTransformation(): void {
-    if (!this.canSkipToTransformation || this.loading) {
+    if (!this.skipSelectionDetails || !this.canSkipToTransformation || this.loading) {
       return;
     }
 

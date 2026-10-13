@@ -101,6 +101,29 @@ describe('MasterFrameComponent', () => {
     expect(button.disabled).toBeTrue();
   });
 
+  it('should enable skip to transformation when eligible and not loading', () => {
+    component.res = {
+      skip_selection_details: {},
+      skip_selection_flow: true,
+    };
+    fixture.detectChanges();
+
+    const button = fixture.nativeElement.querySelector('.skip-selection-panel__button') as HTMLButtonElement;
+
+    expect(button.disabled).toBeFalse();
+  });
+
+  it('should not revalidate when the backend says skipping is unavailable', () => {
+    component.res = {
+      skip_selection_details: {},
+      skip_selection_flow: false,
+    };
+
+    component.skipToBeginTransformation();
+
+    expect(productServiceMock.postSamplingPlanShortcutCheck).not.toHaveBeenCalled();
+  });
+
   it('should revalidate and route an eligible shortcut directly to data-load', () => {
     component.res = {
       skip_selection_flow: true,

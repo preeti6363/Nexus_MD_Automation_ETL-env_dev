@@ -110,7 +110,7 @@
           </div>
           <button
             class="enovia-nav-button enovia-nav-button-next skip-selection-panel__button"
-            [disabled]="!canSkipToTransformation || loading"
+            [disabled]="!skipSelectionDetails || !canSkipToTransformation || loading"
             (click)="skipToBeginTransformation()"
           >
             {{ loading ? 'Preparing...' : 'Skip to Transformation' }}

@@ -991,18 +991,45 @@ class helper_functions: # TODO: Split it into classes
                 transform_rule = 'round([this],' + str(len(display_format.strip()) - 1) + ')'
         return transform_rule
 
+    def _validate_pickle_name(self, name_string):
+        if not isinstance(name_string, str):
+            raise ValueError('Invalid pickle file name')
+        safe_name = name_string.strip()
+        if not safe_name or safe_name in {'.', '..'}:
+            raise ValueError('Invalid pickle file name')
+        if len(safe_name) > 255:
+            raise ValueError('Invalid pickle file name')
+        if '/' in safe_name or '\\' in safe_name:
+            raise ValueError('Invalid pickle file name')
+        if os.path.basename(safe_name) != safe_name:
+            raise ValueError('Invalid pickle file name')
+        if not re.fullmatch(r'[A-Za-z0-9._-]+', safe_name):
+            raise ValueError('Invalid pickle file name')
+        return safe_name
+
     def write_pickle_dataframe(self, df, name_string):
         # TO AZURE STORAGE
         # same of this method is misleading. df is actually a string!
         temp_dir = tempfile.gettempdir()  # sys temp
-        temp_file_path = os.path.join(temp_dir, f"{name_string}.pickle")
+        safe_name = self._validate_pickle_name(name_string)
+        base_dir_real = os.path.realpath(temp_dir)
+        candidate_path = os.path.join(temp_dir, f"{safe_name}.pickle")
+        temp_file_path = os.path.realpath(candidate_path)
+        if os.path.commonpath([base_dir_real, temp_file_path]) != base_dir_real:
+            raise ValueError('Invalid pickle file path')
         with open(temp_file_path, 'wb') as temp_file:
             pickle.dump(df, temp_file)
 
     def read_pickle_dataframe(self, name_string):
         # TO AZURE STORAGE
         temp_dir = tempfile.gettempdir()  # sys temp
-        with open(temp_dir + '\\' + name_string + '.pickle', 'rb') as f:
+        safe_name = self._validate_pickle_name(name_string)
+        base_dir_real = os.path.realpath(temp_dir)
+        candidate_path = os.path.join(temp_dir, f'{safe_name}.pickle')
+        temp_file_path = os.path.realpath(candidate_path)
+        if os.path.commonpath([base_dir_real, temp_file_path]) != base_dir_real:
+            raise ValueError('Invalid pickle file path')
+        with open(temp_file_path, 'rb') as f:
             out_df = pickle.load(f)
         if type(out_df) == 'DataFrame':
             out_df = out_df.fillna('')

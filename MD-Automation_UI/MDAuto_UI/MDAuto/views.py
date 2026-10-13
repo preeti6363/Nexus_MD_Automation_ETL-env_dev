@@ -10,6 +10,7 @@ import urllib.parse
 from lxml import etree
 from urllib.parse import unquote
 from MDAuto_UI.settings.config import Config
+import re
 
 pd.options.mode.chained_assignment = None
 from django.http import JsonResponse
@@ -221,8 +222,24 @@ def evaluate_skip_selection_flow(result, new_arr):
                                           if str(version_id).strip().isdigit())
     ]
     release_mode = 'controlled' if is_controlled_release(result.get('typeOfWorks')) else 'non-controlled'
-    skip_selection_flow = bool(green_spec_ids)
-    skip_selection_reason = 'green_specifications_available' if skip_selection_flow else 'no_green_specifications'
+    has_linked_existing_spec = bool(green_spec_ids)
+
+    if release_mode == 'controlled':
+        skip_selection_flow = not missing_spec_ids and has_linked_existing_spec
+        if skip_selection_flow:
+            skip_selection_reason = 'controlled_requirements_met'
+        elif not has_linked_existing_spec:
+            skip_selection_reason = 'no_linked_existing_specifications'
+        else:
+            skip_selection_reason = 'controlled_specifications_missing'
+    else:
+        skip_selection_flow = not missing_spec_ids and not unlinked_spec_ids and has_linked_existing_spec
+        if skip_selection_flow:
+            skip_selection_reason = 'non_controlled_requirements_met'
+        elif not has_linked_existing_spec:
+            skip_selection_reason = 'no_linked_existing_specifications'
+        else:
+            skip_selection_reason = 'non_controlled_linked_specifications_missing'
 
     return {
         'skip_selection_flow': skip_selection_flow,
@@ -262,11 +279,22 @@ def get_skip_selection_source(new_arr, products):
     return spec_driving_source
 
 
+def _sanitize_pickle_key_component(value):
+    safe_value = str(value or '').strip()
+    if not safe_value:
+        raise ValueError('invalid_key_component')
+    if len(safe_value) > 255:
+        raise ValueError('invalid_key_component')
+    if not re.fullmatch(r'[A-Za-z0-9._-]+', safe_value):
+        raise ValueError('invalid_key_component')
+    return safe_value
+
+
 @csrf_exempt
 def samplingplanshortcutcheckapi(request):
     try:
         result = json.loads(request.body)
-        username = str(result.get('username') or '').strip()
+        username = _sanitize_pickle_key_component(result.get('username'))
         if not username:
             return JsonResponse({'error': 'username_not_provided'}, status=400)
 
@@ -282,16 +310,16 @@ def samplingplanshortcutcheckapi(request):
             'eligible': details['skip_selection_flow'],
             'details': details,
         })
-    except Exception as e:
+    except Exception:
         logger.exception('Sampling plan shortcut eligibility revalidation failed')
-        return JsonResponse({'error': str(e)}, status=400)
+        return JsonResponse({'error': 'sampling_plan_shortcut_check_failed'}, status=400)
 
 
 @csrf_exempt
 def samplingplanshortcutloadapi(request):
     try:
         result = json.loads(request.body)
-        username = str(result.get('username') or '').strip()
+        username = _sanitize_pickle_key_component(result.get('username'))
         sampling_plan_id = str(result.get('sampling_plan_id') or '').strip()
         if not username or not sampling_plan_id:
             return JsonResponse({'error': 'shortcut_selection_not_provided'}, status=400)
@@ -361,9 +389,9 @@ def samplingplanshortcutloadapi(request):
             'sampling_plan_version_id': details['sampling_plan_version_id'],
             'product_version': product_version.to_json(orient='records'),
         })
-    except Exception as e:
+    except Exception:
         logger.exception('Sampling plan shortcut load failed')
-        return JsonResponse({'error': str(e)}, status=400)
+        return JsonResponse({'error': 'sampling_plan_shortcut_load_failed'}, status=400)
 
 
 class UserViewSet(viewsets.ModelViewSet):
@@ -492,7 +520,9 @@ def homepage(request):
 @csrf_exempt
 def getsamlresponseapi(request):
     result = json.loads(request.body)
-    saml_response = help.read_pickle_dataframe(f"""{result['shortname']}_{result['userid']}.saml_token""")
+    shortname = _sanitize_pickle_key_component(result.get('shortname'))
+    userid = _sanitize_pickle_key_component(result.get('userid'))
+    saml_response = help.read_pickle_dataframe(f"""{shortname}_{userid}.saml_token""")
     context = {'saml_response': saml_response}
     return JsonResponse(context)
 
@@ -755,7 +785,8 @@ def masterframeapi(request):
     try:
         print('*** BEGIN Master Frame Transformation ***')
         result = json.loads(request.body)
-        new_arr = help.read_pickle_dataframe(f"""{result["product_load"][0]['username']}.new_arr""")
+        username = _sanitize_pickle_key_component(result["product_load"][0].get('username'))
+        new_arr = help.read_pickle_dataframe(f"""{username}.new_arr""")
         selected_finished_product_gcas = get_selected_finished_product_gcas(result["product"])
         selected_spec_driving_gcas = get_selected_spec_driving_gcas(result["product"])
         finished_product_list = help.get_finished_product(result["product"])

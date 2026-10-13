@@ -70,7 +70,7 @@ def test_missing_numeric_pinned_version_is_not_green():
     assert result['green_spec_ids'] == []
 
 
-def test_mixed_green_and_non_green_expected_specs_allow_partial_set():
+def test_mixed_green_and_non_green_expected_specs_do_not_allow_shortcut():
     with patch.object(views, 'get_expected_spec_ids', return_value=['SPEC1', 'SPEC2', 'SPEC3']), \
             patch.object(views, 'get_latest_sampling_plan_record', return_value={
                 'SAMPLINGPLANVERSIONID': '2', 'SP_VERSIONSTATUS': 'C',
@@ -84,7 +84,7 @@ def test_mixed_green_and_non_green_expected_specs_allow_partial_set():
             patch.object(views, 'get_pinned_spec_records', return_value={}):
         result = views.evaluate_skip_selection_flow({'SamplingPlanId': 'PLAN1'}, pd.DataFrame([{}]))
 
-    assert result['skip_selection_flow'] is True
+    assert result['skip_selection_flow'] is False
     assert result['green_spec_ids'] == ['SPEC1']
     assert result['unresolved_spec_ids'] == ['SPEC2', 'SPEC3']
 
