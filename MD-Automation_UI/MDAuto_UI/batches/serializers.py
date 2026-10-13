@@ -2,6 +2,11 @@ from rest_framework import serializers
 from nexus.connectors.nexus_db import get_product_variants_from_product 
 from .models import Batch, DataSetRun
 
+SAMPLE_TYPE_MAPPING = {
+    'Finished Product': 'Finished',
+    'Pack Material': 'Raw Material',
+}
+
 INITIAL = 'Initial'
 RECEIVED = 'Received'
 SAMPLES_STATUS = [
@@ -111,7 +116,7 @@ class BatchCreateSerializer(serializers.ModelSerializer):
             "sampledesc": description,
             "templateid": validated_data['template'],
             "samplestatus": RECEIVED if validated_data['receive_samples'] else INITIAL,
-            "sampletypeid": validated_data['type'],
+            "sampletypeid": SAMPLE_TYPE_MAPPING.get(validated_data['type'], validated_data['type']),
             "sourcesplevelid": validated_data.get('level', ''),
             "sourcespid": sampling_plan,
             "sourcespversionid": sampling_plan_version,
