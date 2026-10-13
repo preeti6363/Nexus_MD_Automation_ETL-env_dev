@@ -341,6 +341,12 @@ class UseCase01NewFppReplacesOldFpp:
 
         # Get the OLD FPP PRODUCT VARIANTS 
         old_product_variant_df = self.LV.get_product_variants(productid=old_s_productid, productversionid=old_s_productversionid)
+        if old_product_variant_df.empty:
+            log = self.log
+            log.success = False
+            log.message = f'No product variant for Product {old_s_productid}.{old_s_productversionid}'
+            log.method_name = 'run_business_logic_for_controlled_release'
+            return log
 
         # Get the NEW FPP PRODUCT VARIANTS 
         new_product_variant_df = self.LV.get_product_variants(productid=new_s_productid, productversionid=new_s_productversionid)
