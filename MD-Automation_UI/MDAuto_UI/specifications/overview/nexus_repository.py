@@ -91,6 +91,53 @@ SEARCH_SPECIFICATIONS_SQL = """
     ORDER BY row_number NULLS LAST
 """
 
+SEARCH_SECURITY_DEPARTMENTS_SQL = """
+    WITH filtered_departments AS (
+        SELECT
+            departmentid,
+            departmentdesc
+        FROM department
+        WHERE activeflag = 'Y'
+            AND (
+                :search IS NULL
+                OR UPPER(departmentid) LIKE '%' || UPPER(:search) || '%' ESCAPE '\\'
+                OR UPPER(departmentdesc) LIKE '%' || UPPER(:search) || '%' ESCAPE '\\'
+            )
+    ),
+    numbered_departments AS (
+        SELECT
+            departmentid,
+            departmentdesc,
+            COUNT(*) OVER () AS total,
+            ROW_NUMBER() OVER (ORDER BY departmentid ASC) AS row_number
+        FROM filtered_departments
+    ),
+    paged_departments AS (
+        SELECT
+            departmentid,
+            departmentdesc,
+            total,
+            row_number
+        FROM numbered_departments
+        WHERE row_number BETWEEN :first_row AND :last_row
+    )
+    SELECT
+        departmentid,
+        departmentdesc,
+        total,
+        row_number
+    FROM paged_departments
+    UNION ALL
+    SELECT
+        NULL AS departmentid,
+        NULL AS departmentdesc,
+        filtered_total.total,
+        NULL AS row_number
+    FROM (SELECT COUNT(*) AS total FROM filtered_departments) filtered_total
+    WHERE NOT EXISTS (SELECT 1 FROM paged_departments)
+    ORDER BY row_number NULLS LAST
+"""
+
 GET_SPECIFICATION_DETAILS_SQL = """
     SELECT
         spec.specid,
@@ -100,7 +147,7 @@ GET_SPECIFICATION_DETAILS_SQL = """
         spec.oosgeneratingflag,
         spec.u_specpurpose,
         spec.specusetype,
-        spec_use.refdisplayvalue AS spec_usage_label,
+        COALESCE(spec_use.refdisplayvalue, spec_use.refvalueid) AS spec_usage_label,
         spec.ruletypeflag,
         spec.defaultcondition,
         spec.versioneffectivedt,
@@ -113,6 +160,7 @@ GET_SPECIFICATION_DETAILS_SQL = """
         spec.modby,
         COALESCE(mod_by.sysuserdesc, mod_by.logonname, spec.modby) AS mod_by_label,
         spec.securitydepartment,
+        security_department.departmentdesc AS security_department_description,
         spec.u_referencesystem,
         spec.u_referencekey,
         spec.u_manufacturingstatus,
@@ -146,6 +194,8 @@ GET_SPECIFICATION_DETAILS_SQL = """
         ON created_by.sysuserid = spec.createby
     LEFT JOIN sysuser mod_by
         ON mod_by.sysuserid = spec.modby
+    LEFT JOIN department security_department
+        ON security_department.departmentid = spec.securitydepartment
     WHERE spec.specid = :spec_id
         AND spec.specversionid = :spec_version
         AND (spec.templateflag IS NULL OR spec.templateflag <> 'Y')
@@ -171,6 +221,23 @@ GET_REFERENCE_SYSTEM_OPTIONS_SQL = """
     ORDER BY usersequence ASC NULLS LAST, refvalueid ASC
 """
 
+GET_DEFAULT_CONDITION_OPTIONS_SQL = """
+    SELECT
+        refvalueid,
+        refdisplayvalue
+    FROM refvalue
+    WHERE reftypeid = 'Spec Condition'
+        AND (activeflag IS NULL OR activeflag <> 'N')
+    ORDER BY usersequence ASC NULLS LAST, refvalueid ASC
+"""
+
+IS_ACTIVE_SECURITY_DEPARTMENT_SQL = """
+    SELECT 1
+    FROM department
+    WHERE departmentid = :security_department
+        AND activeflag = 'Y'
+"""
+
 
 class NexusSpecificationsRepositoryError(Exception):
     """Raised when the Nexus Oracle database cannot be queried."""
@@ -181,6 +248,14 @@ class NexusSpecificationsPage:
     """A page of specification records and the total matching record count."""
 
     specifications: list[dict[str, str | None]]
+    total: int
+
+
+@dataclass(frozen=True)
+class NexusSecurityDepartmentsPage:
+    """A page of active Nexus security departments and the matching count."""
+
+    departments: list[dict[str, str | None]]
     total: int
 
 
@@ -239,6 +314,45 @@ class NexusSpecificationsRepository:
         total = int(rows[0]['total']) if rows else 0
         return NexusSpecificationsPage(specifications=specifications, total=total)
 
+    def search_security_departments(
+        self,
+        search: str,
+        offset: int,
+        limit: int,
+    ) -> NexusSecurityDepartmentsPage:
+        try:
+            with self._engine.connect() as connection:
+                rows: Sequence[dict[str, object]] = connection.execute(
+                    text(SEARCH_SECURITY_DEPARTMENTS_SQL),
+                    {
+                        'search': self._escape_like(search) or None,
+                        'first_row': offset + 1,
+                        'last_row': offset + limit,
+                    },
+                ).mappings().all()
+        except SQLAlchemyError as error:
+            logger.error(
+                'Nexus security department search failed: error_type=%s',
+                type(error).__name__,
+                exc_info=True,
+            )
+            raise NexusSpecificationsRepositoryError(
+                'Nexus security department search failed.'
+            ) from error
+
+        departments = [
+            {
+                'departmentid': str(row['departmentid']),
+                'departmentdesc': self._as_optional_string(
+                    row['departmentdesc']
+                ),
+            }
+            for row in rows
+            if row['departmentid'] is not None
+        ]
+        total = int(rows[0]['total']) if rows else 0
+        return NexusSecurityDepartmentsPage(departments=departments, total=total)
+
     def get_spec_usage_options(self) -> list[dict[str, str | None]]:
         """Return selectable active Nexus Spec Use reference values."""
         return self._get_active_reference_value_options(
@@ -252,6 +366,30 @@ class NexusSpecificationsRepository:
             GET_REFERENCE_SYSTEM_OPTIONS_SQL,
             'ExternalReferenceSys',
         )
+
+    def get_default_condition_options(self) -> list[dict[str, str | None]]:
+        """Return selectable active Nexus Default Condition values."""
+        return self._get_active_reference_value_options(
+            GET_DEFAULT_CONDITION_OPTIONS_SQL,
+            'Spec Condition',
+        )
+
+    def is_active_security_department(self, security_department: str) -> bool:
+        try:
+            with self._engine.connect() as connection:
+                row = connection.execute(
+                    text(IS_ACTIVE_SECURITY_DEPARTMENT_SQL),
+                    {'security_department': security_department},
+                ).first()
+        except SQLAlchemyError as error:
+            logger.error(
+                'Nexus active security department query failed: error_type=%s',
+                type(error).__name__,
+            )
+            raise NexusSpecificationsRepositoryError(
+                'Nexus active security department query failed.'
+            ) from error
+        return row is not None
 
     def _get_active_reference_value_options(
         self,
@@ -274,13 +412,17 @@ class NexusSpecificationsRepository:
                 'Nexus specification edit options query failed.'
             ) from error
 
-        return [
-            {
-                'value': self._as_optional_string(row['refvalueid']),
-                'label': self._as_optional_string(row['refdisplayvalue']),
-            }
-            for row in rows
-        ]
+        options = []
+        for row in rows:
+            value = self._as_optional_string(row['refvalueid'])
+            display_value = self._as_optional_string(row['refdisplayvalue'])
+            options.append(
+                {
+                    'value': value,
+                    'label': display_value if display_value is not None else value,
+                }
+            )
+        return options
 
     def get_details(
         self,
@@ -330,6 +472,7 @@ def create_nexus_specifications_repository() -> NexusSpecificationsRepository:
             server=mdma_config.labvantage_database_server,
             port=mdma_config.labvantage_database_port,
             sid=mdma_config.labvantage_database_sid,
+            redact_errors=True,
         )
     except (
         AttributeError,

@@ -102,6 +102,84 @@ def test_search_maps_oracle_errors_to_repository_error():
         repository.search('', '', '', page=1, page_size=50)
 
 
+def test_search_security_departments_uses_parameterized_oracle_query():
+    engine = MagicMock()
+    connection = engine.connect.return_value.__enter__.return_value
+    connection.execute.return_value.mappings.return_value.all.return_value = [
+        {
+            'departmentid': '0007',
+            'departmentdesc': 'DIMENSIONAL MDSE INC-WHRTN-PGM',
+            'total': 137,
+        },
+        {
+            'departmentid': '0011',
+            'departmentdesc': None,
+            'total': 137,
+        },
+    ]
+    repository = NexusSpecificationsRepository(engine)
+
+    result = repository.search_security_departments(
+        search='plant_%\\',
+        offset=40,
+        limit=40,
+    )
+
+    assert result.departments == [
+        {
+            'departmentid': '0007',
+            'departmentdesc': 'DIMENSIONAL MDSE INC-WHRTN-PGM',
+        },
+        {
+            'departmentid': '0011',
+            'departmentdesc': None,
+        },
+    ]
+    assert result.total == 137
+    statement, parameters = connection.execute.call_args.args
+    assert 'FROM department' in str(statement)
+    assert "activeflag = 'Y'" in str(statement)
+    assert 'UPPER(departmentid)' in str(statement)
+    assert 'UPPER(departmentdesc)' in str(statement)
+    assert 'OR UPPER(departmentdesc)' in str(statement)
+    assert 'ORDER BY departmentid ASC' in str(statement)
+    assert parameters == {
+        'search': r'plant\_\%\\',
+        'first_row': 41,
+        'last_row': 80,
+    }
+
+
+def test_search_security_departments_preserves_total_beyond_last_offset():
+    engine = MagicMock()
+    connection = engine.connect.return_value.__enter__.return_value
+    connection.execute.return_value.mappings.return_value.all.return_value = [
+        {
+            'departmentid': None,
+            'departmentdesc': None,
+            'total': 137,
+            'row_number': None,
+        }
+    ]
+    repository = NexusSpecificationsRepository(engine)
+
+    result = repository.search_security_departments('', offset=160, limit=40)
+
+    assert result.departments == []
+    assert result.total == 137
+    _, parameters = connection.execute.call_args.args
+    assert parameters['search'] is None
+
+
+def test_search_security_departments_maps_oracle_errors_to_repository_error():
+    engine = Mock()
+    engine.connect.side_effect = SQLAlchemyError('Oracle is unavailable.')
+    repository = NexusSpecificationsRepository(engine)
+
+    with pytest.raises(NexusSpecificationsRepositoryError):
+        repository.search_security_departments('', offset=0, limit=40)
+
+
 def test_get_spec_usage_options_queries_active_values_in_display_order():
     engine = MagicMock()
     connection = engine.connect.return_value.__enter__.return_value
@@ -115,7 +193,7 @@ def test_get_spec_usage_options_queries_active_values_in_display_order():
 
     assert result == [
         {'value': 'Product', 'label': 'SAP Materials'},
-        {'value': 'Sample', 'label': None},
+        {'value': 'Sample', 'label': 'Sample'},
     ]
     statement = connection.execute.call_args.args[0]
     assert 'FROM refvalue' in str(statement)
@@ -180,6 +258,39 @@ def test_get_reference_system_options_maps_oracle_errors_to_repository_error():
         repository.get_reference_system_options()
 
 
+def test_get_default_condition_options_queries_active_values_in_display_order():
+    engine = MagicMock()
+    connection = engine.connect.return_value.__enter__.return_value
+    connection.execute.return_value.mappings.return_value.all.return_value = [
+        {'refvalueid': 'Ambient', 'refdisplayvalue': 'Ambient'},
+        {'refvalueid': 'Refrigerated', 'refdisplayvalue': None},
+    ]
+    repository = NexusSpecificationsRepository(engine)
+
+    result = repository.get_default_condition_options()
+
+    assert result == [
+        {'value': 'Ambient', 'label': 'Ambient'},
+        {'value': 'Refrigerated', 'label': 'Refrigerated'},
+    ]
+    statement = connection.execute.call_args.args[0]
+    assert 'FROM refvalue' in str(statement)
+    assert "reftypeid = 'Spec Condition'" in str(statement)
+    assert "activeflag <> 'N'" in str(statement)
+    assert 'activeflag IS NULL' in str(statement)
+    assert 'ORDER BY usersequence ASC NULLS LAST, refvalueid ASC' in str(statement)
+    assert connection.execute.call_args.args == (statement,)
+
+
+def test_get_default_condition_options_maps_oracle_errors_to_repository_error():
+    engine = Mock()
+    engine.connect.side_effect = SQLAlchemyError('Oracle is unavailable.')
+    repository = NexusSpecificationsRepository(engine)
+
+    with pytest.raises(NexusSpecificationsRepositoryError):
+        repository.get_default_condition_options()
+
+
 def test_get_details_uses_parameterized_query_and_returns_one_specification():
     engine = MagicMock()
     connection = engine.connect.return_value.__enter__.return_value
@@ -203,6 +314,7 @@ def test_get_details_uses_parameterized_query_and_returns_one_specification():
         'modby': 'CL3273',
         'mod_by_label': 'Lopezalequin.j Jameslly',
         'securitydepartment': 'B680',
+        'security_department_description': 'Prague Lab',
         'u_referencesystem': 'Enovia',
         'u_referencekey': '01075072.010',
         'u_manufacturingstatus': None,
@@ -219,8 +331,14 @@ def test_get_details_uses_parameterized_query_and_returns_one_specification():
     assert result == row
     statement, parameters = connection.execute.call_args.args
     assert 'LEFT JOIN refvalue spec_use' in str(statement)
+    assert (
+        'COALESCE(spec_use.refdisplayvalue, spec_use.refvalueid)'
+        in str(statement)
+    )
     assert 'LEFT JOIN sysuser created_by' in str(statement)
+    assert 'LEFT JOIN department security_department' in str(statement)
     assert 'FROM u_specmarket' in str(statement)
+    assert "(spec.templateflag IS NULL OR spec.templateflag <> 'Y')" in str(statement)
     assert parameters == {
         'spec_id': '01075072_Common_All_B680',
         'spec_version': '1',
@@ -243,3 +361,41 @@ def test_get_details_maps_oracle_errors_to_repository_error():
 
     with pytest.raises(NexusSpecificationsRepositoryError):
         repository.get_details('01075072_Common_All_B680', '1')
+
+
+@pytest.mark.parametrize('row', [None, (1,)])
+def test_active_security_department_uses_exact_parameterized_lookup(row):
+    engine = MagicMock()
+    connection = engine.connect.return_value.__enter__.return_value
+    connection.execute.return_value.first.return_value = row
+    repository = NexusSpecificationsRepository(engine)
+    department = " literal;department' OR 1=1-- "
+
+    assert repository.is_active_security_department(department) is (row is not None)
+
+    statement, parameters = connection.execute.call_args.args
+    assert 'SELECT 1' in str(statement)
+    assert 'FROM department' in str(statement)
+    assert 'departmentid = :security_department' in str(statement)
+    assert "activeflag = 'Y'" in str(statement)
+    assert 'LIKE' not in str(statement)
+    assert department not in str(statement)
+    assert parameters == {'security_department': department}
+    connection.execute.assert_called_once()
+
+
+@pytest.mark.parametrize('failure_location', ['connect', 'execute'])
+def test_active_security_department_maps_database_errors_safely(failure_location, caplog):
+    engine = MagicMock()
+    error = SQLAlchemyError('private Oracle SQL and parameters')
+    if failure_location == 'connect':
+        engine.connect.side_effect = error
+    else:
+        connection = engine.connect.return_value.__enter__.return_value
+        connection.execute.side_effect = error
+
+    with pytest.raises(NexusSpecificationsRepositoryError) as exception:
+        NexusSpecificationsRepository(engine).is_active_security_department('B680')
+
+    assert str(exception.value) == 'Nexus active security department query failed.'
+    assert 'private' not in caplog.text

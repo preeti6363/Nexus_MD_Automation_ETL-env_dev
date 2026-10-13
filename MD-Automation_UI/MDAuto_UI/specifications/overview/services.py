@@ -1,14 +1,29 @@
 """Services owned by the Specifications overview section."""
 
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import Any
-from zoneinfo import ZoneInfo
 
+from rest_framework.exceptions import ValidationError
+
+from .nexus_dates import (
+    NEXUS_SOURCE_TIME_ZONE as NEXUS_SOURCE_TIME_ZONE,
+    NonexistentNexusSpecificationDateError as NonexistentNexusSpecificationDateError,
+    normalize_nexus_datetime,
+)
+from .nexus_gateway import (
+    EDIT_FIELD_PROPERTIES,
+    NexusSpecificationEditGateway,
+    NexusSpecificationVersionGateway,
+)
+from .nexus_logging import safe_edit_logging
 from .nexus_repository import NexusSpecificationsRepository
 from .serializers import (
     SpecificationDetailsResponseSerializer,
     SpecificationEditOptionsResponseSerializer,
+    SpecificationEditResponseSerializer,
     SpecificationSearchResponseSerializer,
+    SpecificationVersionResponseSerializer,
+    SecurityDepartmentSearchResponseSerializer,
 )
 
 
@@ -25,7 +40,6 @@ RULE_TYPE_LABELS = {
     'C': 'Custom',
     'E': 'Expression (unsupported)',
 }
-NEXUS_SOURCE_TIME_ZONE = ZoneInfo('America/New_York')
 DETAILS_DATE_FIELDS = (
     'versioneffectivedt',
     'versionapproveddt',
@@ -35,8 +49,92 @@ DETAILS_DATE_FIELDS = (
 )
 
 
-class NonexistentNexusSpecificationDateError(Exception):
-    """A raw Nexus local date falls within the spring-forward gap."""
+class SpecificationNotProvisionalError(Exception):
+    """The source status does not permit overview editing."""
+
+
+class SpecificationEditService:
+    def __init__(
+        self,
+        nexus_repository: NexusSpecificationsRepository,
+        nexus_gateway: NexusSpecificationEditGateway,
+    ) -> None:
+        self._nexus_repository = nexus_repository
+        self._nexus_gateway = nexus_gateway
+
+    @safe_edit_logging()
+    def edit_specification(
+        self,
+        spec_id: str,
+        spec_version: str,
+        edits: dict[str, object],
+        audit_reason: str = '',
+    ) -> dict[str, Any] | None:
+        details = self._nexus_repository.get_details(spec_id, spec_version)
+        if details is None:
+            return None
+        if details.get('versionstatus') != 'P':
+            raise SpecificationNotProvisionalError(
+                'Only Provisional specifications can be edited.'
+            )
+
+        lookup_getters = {
+            'spec_usage': self._nexus_repository.get_spec_usage_options,
+            'reference_system': self._nexus_repository.get_reference_system_options,
+            'default_condition': self._nexus_repository.get_default_condition_options,
+        }
+        errors = {}
+        for field, getter in lookup_getters.items():
+            value = edits.get(field)
+            if value is not None and value != '':
+                if not any(option['value'] == value for option in getter()):
+                    errors[field] = 'Unknown or inactive option.'
+        department = edits.get('security_department')
+        if department is not None and department != '':
+            if not self._nexus_repository.is_active_security_department(department):
+                errors['security_department'] = 'Unknown or inactive department.'
+        if errors:
+            raise ValidationError(errors)
+
+        updated_fields = sorted(set(edits) & EDIT_FIELD_PROPERTIES.keys())
+        if updated_fields:
+            self._nexus_gateway.edit_specification(
+                spec_id=spec_id,
+                spec_version=spec_version,
+                edits=edits,
+                audit_reason=audit_reason,
+            )
+        return SpecificationEditResponseSerializer({
+            'specification': {'spec_id': spec_id, 'spec_version': spec_version},
+            'updated_fields': updated_fields,
+        }).data
+
+
+class SpecificationVersionService:
+    def __init__(
+        self,
+        nexus_repository: NexusSpecificationsRepository,
+        nexus_gateway: NexusSpecificationVersionGateway,
+    ) -> None:
+        self._nexus_repository = nexus_repository
+        self._nexus_gateway = nexus_gateway
+
+    def create_specification_version(
+        self,
+        spec_id: str,
+        spec_version: str,
+        audit_reason: str = '',
+    ) -> dict[str, dict[str, str]] | None:
+        if self._nexus_repository.get_details(spec_id, spec_version) is None:
+            return None
+        version = self._nexus_gateway.create_version(
+            spec_id=spec_id,
+            spec_version=spec_version,
+            audit_reason=audit_reason,
+        )
+        return SpecificationVersionResponseSerializer(
+            {'specification': version}
+        ).data
 
 
 class SpecificationSearchService:
@@ -88,6 +186,9 @@ class SpecificationEditOptionsService:
                 'reference_system': (
                     self._nexus_repository.get_reference_system_options()
                 ),
+                'default_condition': (
+                    self._nexus_repository.get_default_condition_options()
+                ),
             }
         ).data
 
@@ -99,6 +200,33 @@ class SpecificationEditOptionsService:
             {'value': value, 'label': label}
             for value, label in labels.items()
         ]
+
+
+class SecurityDepartmentSearchService:
+    """Coordinate searchable security department pagination through Nexus."""
+
+    def __init__(self, nexus_repository: NexusSpecificationsRepository) -> None:
+        self._nexus_repository = nexus_repository
+
+    def search_security_departments(
+        self,
+        search: str,
+        offset: int,
+        limit: int,
+    ) -> dict[str, Any]:
+        nexus_page = self._nexus_repository.search_security_departments(
+            search=search,
+            offset=offset,
+            limit=limit,
+        )
+        return SecurityDepartmentSearchResponseSerializer(
+            {
+                'items': nexus_page.departments,
+                'total': nexus_page.total,
+                'offset': offset,
+                'limit': limit,
+            }
+        ).data
 
 
 class SpecificationDetailsService:
@@ -157,22 +285,7 @@ class SpecificationDetailsService:
 
     @staticmethod
     def _normalize_nexus_datetime(value: datetime | None) -> datetime | None:
-        if value is None:
-            return None
-        if value.tzinfo is not None and value.utcoffset() is not None:
-            return value.astimezone(timezone.utc)
-
-        local_value = value.replace(tzinfo=NEXUS_SOURCE_TIME_ZONE, fold=0)
-        round_tripped_value = (
-            local_value.astimezone(timezone.utc)
-            .astimezone(NEXUS_SOURCE_TIME_ZONE)
-            .replace(tzinfo=None)
-        )
-        if round_tripped_value != value:
-            raise NonexistentNexusSpecificationDateError(
-                'Nexus specification date is nonexistent in the source zone.'
-            )
-        return local_value.astimezone(timezone.utc)
+        return normalize_nexus_datetime(value)
 
     @staticmethod
     def _value_label(

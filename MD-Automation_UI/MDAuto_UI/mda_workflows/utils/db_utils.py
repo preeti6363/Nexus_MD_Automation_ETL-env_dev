@@ -6,7 +6,10 @@ import pandas as pd
 from sqlalchemy import create_engine, text
 
 
-def get_engine(username, password, server, port, sid, dialect='oracle+oracledb'):
+def get_engine(
+    username, password, server, port, sid, dialect='oracle+oracledb',
+    *, redact_errors: bool = False,
+):
     """
     Connects to a database and creates a SQLAlchemy engine.
     
@@ -17,6 +20,7 @@ def get_engine(username, password, server, port, sid, dialect='oracle+oracledb')
         port (int):              The port number used for the database connection.
         sid (str):               The System Identifier (SID) or service name of the database.
         dialect (str, optional): The SQLAlchemy database dialect. Default is 'oracle+oracledb'.
+        redact_errors (bool):    Log only the exception type on connection failure.
     """
 
     def get_ip(comment):
@@ -46,8 +50,15 @@ def get_engine(username, password, server, port, sid, dialect='oracle+oracledb')
                 print(f"Attempt {attempt + 1}: Connection failed.")
                 time.sleep(2)
             else:
-                print(f"Attempt {attempt + 1}: \n{e}")
-                get_ip('Conection failed')
+                if redact_errors:
+                    logging.error(
+                        'Database connection failed: attempt=%d error_type=%s',
+                        attempt + 1,
+                        type(e).__name__,
+                    )
+                else:
+                    print(f"Attempt {attempt + 1}: \n{e}")
+                    get_ip('Conection failed')
                 raise
 
 def query_str_to_df(sql, engine):

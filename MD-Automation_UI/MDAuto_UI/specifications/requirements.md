@@ -33,7 +33,9 @@ Details sections will support reading, editing, and creating specifications.
 | --- | --- |
 | Specification search | Implemented in the backend |
 | Specification details - section 1 | Implemented in the backend |
-| Specification editing | To be defined |
+| Security Department - searchable dropdown | Implemented in the backend |
+| Creating a single new specification version | `AddSDIVersion` endpoint; no field edits or batch |
+| Specification overview editing | Authenticated PATCH for Provisional specifications |
 | Specification creation | To be defined |
 | Sections 1-10 | To be defined |
 
@@ -239,6 +241,7 @@ LEFT JOIN refvalue spec_use
 Use `spec_use.refdisplayvalue` for the API display field. Do not filter this
 join by `REFVALUE.ACTIVEFLAG`: existing specification details must retain a
 label even after the corresponding reference value is deactivated.
+When `REFDISPLAYVALUE` is `NULL`, use `REFVALUEID` as the display label.
 
 The dictionary is available in Nexus UI at:
 **System Admin Menu -> Reference Type List -> SpecUse**. The type definition
@@ -341,7 +344,7 @@ one request:
 GET /api/specifications/edit-options/
 ```
 
-The response always includes four top-level fields:
+The response always includes five top-level fields:
 
 ```json
 {
@@ -358,6 +361,9 @@ The response always includes four top-level fields:
   ],
   "reference_system": [
     {"value": "Enovia", "label": "Enovia"}
+  ],
+  "default_condition": [
+    {"value": "Ambient", "label": "Ambient"}
   ]
 }
 ```
@@ -371,16 +377,25 @@ known code from those static lists.
 `spec_usage` is a dynamic `REFVALUE` list: only `REFTYPEID = 'SpecUse'`
 records, excluding only `ACTIVEFLAG = 'N'`. A record with `ACTIVEFLAG = NULL`
 remains selectable. `value` is `REFVALUEID`, `label` is `REFDISPLAYVALUE`
-(including JSON `null`), and ordering is `USERSEQUENCE ASC NULLS LAST`, then
-`REFVALUEID ASC`. No active values returns `spec_usage: []` without removing
-the static lists.
+(falling back to `REFVALUEID` when `REFDISPLAYVALUE` is `NULL`), and ordering
+is `USERSEQUENCE ASC NULLS LAST`, then `REFVALUEID ASC`. No active values
+returns `spec_usage: []` without removing the static lists.
 
 `reference_system` is a dynamic `REFVALUE` list: only
 `REFTYPEID = 'ExternalReferenceSys'` records, excluding only
-`ACTIVEFLAG = 'N'`. `value` is `REFVALUEID`, `label` is
-`REFDISPLAYVALUE`, and ordering is `USERSEQUENCE ASC NULLS LAST`, then
-`REFVALUEID ASC`. The blank option rendered by the Nexus form is not a
-dictionary record and is not returned by the API.
+`ACTIVEFLAG = 'N'`. `value` is `REFVALUEID`; `label` is
+`REFDISPLAYVALUE`, falling back to `REFVALUEID` when `REFDISPLAYVALUE` is
+`NULL`. Ordering is `USERSEQUENCE ASC NULLS LAST`, then `REFVALUEID ASC`.
+The blank option rendered by the Nexus form is not a dictionary record and is
+not returned by the API.
+
+`default_condition` is a dynamic `REFVALUE` list: only
+`REFTYPEID = 'Spec Condition'` records, excluding only `ACTIVEFLAG = 'N'`.
+`value` is `REFVALUEID`; `label` is `REFDISPLAYVALUE`, falling back to
+`REFVALUEID` when `REFDISPLAYVALUE` is `NULL`. Ordering is
+`USERSEQUENCE ASC NULLS LAST`, then `REFVALUEID ASC`. Existing details
+continues to return the direct `SPEC.DEFAULTCONDITION` value as
+`default_condition`.
 
 On Nexus failure, the endpoint returns HTTP 502 with the safe message:
 
@@ -395,21 +410,113 @@ mappings are intentionally deferred. Do not add them to this endpoint or
 create frontend hardcodes until their Nexus source and selectable-value
 semantics are confirmed.
 
-`security_department` is a dropdown. The existing endpoint
-`GET /api/nexus/department_list/` returns active site/department IDs in its
-`result` field using:
+#### Security Department - searchable dropdown
 
-```sql
-SELECT DEPARTMENTID
-FROM LV_SENSORY_PROD.DEPARTMENT
-WHERE ACTIVEFLAG = 'Y'
-  AND DEVGROUPFLAG = 'Y'
+`security_department` is a dropdown, but it does not belong in
+`GET /api/specifications/edit-options/`: the number of departments requires
+server-side filtering and lazy pagination. A separate endpoint has the
+following contract:
+
+```http
+GET /api/specifications/security-departments/
 ```
 
-That legacy endpoint returns identifiers only, such as `B680`. It has not yet
-been added to `GET /api/specifications/edit-options/` and is not part of the
-structure refactor. Before adding it to the `{value, label}` contract, confirm
-the business-label source if it should differ from `DEPARTMENTID`.
+| Parameter | Required | Type | Default | Behaviour |
+| --- | --- | --- | --- | --- |
+| `search` | No | string | `""` | Case-insensitive fragment matched against `DEPARTMENTID` **or** `DEPARTMENTDESC`. `%`, `_`, and `\` are literal rather than SQL wildcards. |
+| `offset` | No | integer >= 0 | `0` | Index of the first result; maps to PrimeNG `onLazyLoad.first`. |
+| `limit` | No | integer 1-100 | `40` | Maximum record count; maps to the PrimeNG page size. |
+
+An empty `search` returns the first 40 results. The frontend resets `offset`
+to `0` after changing the search phrase. The backend always orders by
+`DEPARTMENTID ASC`.
+
+The lookup reads active site/department records using:
+
+```sql
+SELECT DEPARTMENTID, DEPARTMENTDESC
+FROM LV_SENSORY_PROD.DEPARTMENT
+WHERE ACTIVEFLAG = 'Y'
+  AND (
+    :search IS NULL
+    OR UPPER(DEPARTMENTID) LIKE '%' || UPPER(:search) || '%' ESCAPE '\'
+    OR UPPER(DEPARTMENTDESC) LIKE '%' || UPPER(:search) || '%' ESCAPE '\'
+  )
+ORDER BY DEPARTMENTID ASC
+```
+
+Filtering only by `ACTIVEFLAG = 'Y'` was confirmed in Nexus UI:
+**Spec Security Department Lookup**. `DEVGROUPFLAG` must not filter dropdown
+options. The existing legacy endpoint `GET /api/nexus/department_list/`
+currently adds `DEVGROUPFLAG = 'Y'`, so it is not the source of truth for the
+new dropdown.
+`DEPARTMENTID` is the stable code stored in `SPEC.SECURITYDEPARTMENT`, while
+`DEPARTMENTDESC` is the business display description. Codes must remain
+strings to preserve leading zeroes, for example `0007`.
+
+The endpoint returns both fields explicitly; it does not use the generic
+`{value, label}` contract:
+
+```json
+{
+  "items": [
+    {
+      "department_id": "0007",
+      "department_description": "DIMENSIONAL MDSE INC-WHRTN-PGM"
+    }
+  ],
+  "total": 137,
+  "offset": 0,
+  "limit": 40
+}
+```
+
+`department_id` is the form value sent in a future write operation; the
+frontend can display both fields in its dropdown template. `total` is the
+filtered result count before pagination and allows PrimeNG to load additional
+pages while scrolling. `department_description` may be JSON `null` when
+`DEPARTMENT.DEPARTMENTDESC` is `NULL`.
+
+An invalid `offset` or `limit` returns HTTP 400. An Oracle connection or query
+failure returns safe HTTP 502:
+
+```json
+{"detail": "Unable to retrieve security departments from Nexus."}
+```
+
+The existing legacy endpoint returns identifiers only, such as `B680`.
+
+#### Validation during overview writes
+
+The dropdown list is not sufficient write validation because a department can
+be deactivated between retrieving options and submitting the form. The
+overview PATCH endpoint revalidates a nonempty submitted `security_department`
+on the backend:
+
+```sql
+SELECT 1
+FROM department
+WHERE departmentid = :security_department
+  AND activeflag = 'Y'
+```
+
+No matching record means that the department does not exist or is no longer
+active. The backend must reject the write as an HTTP 400 validation error for
+the `security_department` field; it must not store an inactive value or rely
+on the previously retrieved option list. The frontend must handle this error
+and tell the user that the selected Security Department is no longer active
+and that they must select another active department.
+
+The details endpoint keeps the current `security_department` code and returns
+`security_department_description`, loaded with a left join:
+
+```sql
+LEFT JOIN department security_department
+    ON security_department.departmentid = spec.securitydepartment
+```
+
+The details join intentionally does not filter `ACTIVEFLAG`, so a historical
+specification retains its description after department deactivation.
 
 `reference_system` has a confirmed Nexus dictionary and is returned by
 `edit-options`:
@@ -420,12 +527,13 @@ WHERE REFVALUE.REFTYPEID = 'ExternalReferenceSys'
 ```
 
 The API value comes from `REFVALUEID` and the visible label from
-`REFDISPLAYVALUE`; `REFVALUEDESC` is not the UI label. For example, `New
-Chapter` has description `New Chapter packed finshed products`, but the UI
-displays `New Chapter` from `REFDISPLAYVALUE`. The nonblank options rendered
-by the Nexus form correspond 1:1 to the 26 `ExternalReferenceSys` records,
-ordered by `USERSEQUENCE ASC NULLS LAST`, then `REFVALUEID ASC`. As with
-`spec_usage`, option retrieval excludes only `ACTIVEFLAG = 'N'`.
+`REFDISPLAYVALUE`, falling back to `REFVALUEID` when `REFDISPLAYVALUE` is
+`NULL`; `REFVALUEDESC` is not the UI label. For example, `New Chapter` has
+description `New Chapter packed finshed products`, but the UI displays `New
+Chapter` from `REFDISPLAYVALUE`. The nonblank options rendered by the Nexus
+form correspond 1:1 to the 26 `ExternalReferenceSys` records, ordered by
+`USERSEQUENCE ASC NULLS LAST`, then `REFVALUEID ASC`. As with `spec_usage`,
+option retrieval excludes only `ACTIVEFLAG = 'N'`.
 
 The initial `<option value=""></option>` rendered by the Nexus form is not an
 `ExternalReferenceSys` record. It is a technical value-clearing option, not a
@@ -439,6 +547,212 @@ and contract at that time.
 `manufacturing_status` and `enovia_part_path_key` are currently empty and
 read-only in Nexus UI. They are not edit-option fields. Their configuration is
 deferred to the Nexus-side **Gen2** adaptation.
+
+### Editing specification overview
+
+```http
+PATCH /api/specifications/{spec_id}/{spec_version}/
+Content-Type: application/json
+```
+
+Edits one existing, non-template specification. API login is not required;
+the existing GET under the same URL keeps its access rules and response.
+The backend reads the current source from Oracle and allows the operation
+only when `VERSIONSTATUS = 'P'` (Provisional). Missing sources and templates
+return 404; every other or unknown status returns 409.
+
+The body is a partial object with the following optional fields:
+
+| API field | Nexus action property | Accepted value |
+| --- | --- | --- |
+| `spec_description` | `specdesc` | string or null; maximum 255 characters |
+| `oos_generating` | `oosgeneratingflag` | JSON boolean only; mapped to `Y` or `N` |
+| `spec_usage` | `specusetype` | string or null; maximum 80 characters; selectable `SpecUse` code |
+| `rule_type` | `ruletypeflag` | nonempty string code `S`, `B`, `C`, or `E` |
+| `default_condition` | `defaultcondition` | string or null; maximum 80 characters; selectable `Spec Condition` code |
+| `security_department` | `securitydepartment` | string or null; maximum 40 characters; active department ID |
+| `reference_system` | `u_referencesystem` | string or null; maximum 80 characters; selectable `ExternalReferenceSys` code |
+| `reference_key` | `u_referencekey` | string or null; maximum 80 characters |
+| `ats_number` | `u_atsnumber` | string or null; maximum 40 characters |
+| `effective_date` | `versioneffectivedt` | ISO date or timestamp with explicit timezone; null/blank clears |
+| `ats_expiration_date` | `u_atsexpirationdate` | ISO date or timestamp with explicit timezone; null/blank clears |
+| `audit_reason` | `auditreason` | string; optional audit information, not an edited overview field |
+
+Omitted fields stay unchanged. `null` or `""` explicitly clears a nullable
+field by sending its Nexus property as `""`; the property is not omitted.
+Strings are not coerced from numbers or booleans. Text whitespace and
+literal semicolons in a single specification description are preserved.
+Dropdown values are codes, not `{value, label}` objects. Nonempty submitted
+dictionary codes are revalidated against the current edit-options queries,
+which exclude only `ACTIVEFLAG = 'N'`. Nonempty departments must currently
+have `ACTIVEFLAG = 'Y'`; IDs remain strings to preserve leading zeroes.
+Clearing a nullable lookup does not require a matching dictionary record.
+
+Editable dates accept `YYYY-MM-DD` or
+`YYYY-MM-DDTHH:mm:ss[.ffffff]Z` / `YYYY-MM-DDTHH:mm:ss[.ffffff]+/-HH:mm`.
+A date without a time means midnight on that calendar day in
+`America/New_York`; a timestamp with a timezone preserves its represented
+instant and is converted to that zone. Nexus receives local
+`YYYY-MM-DD HH:mm:ss`, not the raw ISO timestamp.
+
+Only whole-second timestamps are representable: an optional fractional
+part must contain only zeroes and at most six digits. Timezone-less
+datetimes, invalid dates, and instants that cannot round-trip through the
+existing Nexus date readback policy return field-specific 400 errors before
+integration. The second occurrence of an overlapping New York autumn hour
+is rejected because Oracle `DATE` cannot retain its offset and GET uses
+the first occurrence (`fold=0`). Date whitespace is not trimmed.
+
+The audit date fields `approval_date`, `create_date`, and `mod_date` are
+**ignored**, regardless of value, without parsing or forwarding them.
+Other unknown or read-only fields are validation errors.
+`audit_reason` is trimmed and sent only when nonblank; it cannot be null.
+
+For example:
+
+```json
+{
+  "spec_description": "Updated description; literal text",
+  "reference_key": null,
+  "effective_date": "2026-10-15",
+  "audit_reason": "Correct provisional overview"
+}
+```
+
+After preflight and lookup validation, the backend sends at most one
+`POST {nexus_rest_base_url}/actions/EditSDI` through `NexusRestClient`,
+using `sdcid: SpecSDC`, the source `keyid1` and `keyid2`, and only the
+submitted editable properties. It does not send `applylock`,
+`operationcheck`, or a `processas` header. It does not change version status,
+perform checkout/check-in, or write directly to Oracle. Nexus records audit
+metadata using the technical integration account, not the frontend user.
+
+Success requires HTTP 2xx and an action envelope with integer `code: 200`,
+`status: "OK"`, an object `output` (including `{}`), and no nonempty
+`error`/`errors`. Raw Nexus JSON is never returned.
+
+HTTP **200** returns a backend-owned receipt:
+
+```json
+{
+  "specification": {
+    "spec_id": "01075072_Common_All_B680",
+    "spec_version": "1"
+  },
+  "updated_fields": ["effective_date", "reference_key", "spec_description"]
+}
+```
+
+`updated_fields` is a sorted list of accepted submitted overview fields,
+not a computed diff or a readback of final values. The frontend can refresh
+details with the existing GET. No query is made after the action.
+A body of `{}`, only ignored dates, or only `audit_reason` is a no-op:
+existence and Provisional status are still checked, but no REST client/token
+is requested and no action runs; the receipt has `updated_fields: []`.
+
+| Condition | HTTP status | Response |
+| --- | --- | --- |
+| Invalid keys, body, field types/lengths, or lookup values | 400 | Field-specific DRF validation error |
+| Source missing or a template | 404 | `{"detail": "Specification not found."}` |
+| Source status is not Provisional | 409 | `{"detail": "Only Provisional specifications can be edited."}` |
+| Oracle/configuration/REST failure or unconfirmed action result | 502 | `{"detail": "Unable to edit the specification in Nexus."}` |
+
+The status preflight and REST write are **not atomic**: another actor may
+change the status between them. No distributed transaction or lock is
+promised. POST is never retried automatically. A timeout, lost response,
+or invalid response may occur after an upstream write; a 502 does not
+prove that nothing changed. Read the current details before deciding
+whether to submit the operation again.
+
+### Creating a single new specification version
+
+```http
+POST /api/specifications/{spec_id}/{spec_version}/versions/
+Content-Type: application/json
+```
+
+Creates one new version of the same `SPECID`, based on the source version
+in the URL. This is not creation of a new specification ID, field editing,
+a batch, or a processing pool. API login is not required, consistent with
+the other Specifications endpoints. Source lookup uses the technical Oracle account;
+the action uses the existing technical Nexus REST token without a `processas`
+header. The temporary hardcoded user and its TODO have been removed.
+The API user's identity is not automatically mapped to the Nexus user.
+
+`processas` alone does not guarantee operation-level access checks. The supplied
+Operation Security Check documentation requires appropriate SDC configuration,
+`operationcheck` or mandatory RestPolicy properties, and action support.
+`AddSDIVersion` is not in its supported-action list; the endpoint does not
+claim operation-level authorization in the API user's context or add
+unverified action properties.
+
+The request body is `{}` or contains an optional string:
+
+```json
+{"audit_reason": "Prepare specification changes"}
+```
+
+Surrounding whitespace is trimmed from `audit_reason`; omitted or blank values
+are not sent to Nexus. `null`, nonstring values, and unknown body fields are
+validation errors. URL identifiers must be single strings up to 40 characters;
+LabVantage's list separator `;`, the path separator `/`, and control characters
+are rejected. Returned identifiers with surrounding whitespace are rejected
+so the identity remains unambiguous and addressable by the existing details
+endpoint. The new version number is not accepted as input.
+
+After verifying that the non-template source exists, the backend sends one
+`POST {nexus_rest_base_url}/actions/AddSDIVersion`:
+
+```json
+{
+  "sdcid": "SpecSDC",
+  "keyid1": "01075072_Common_All_B680",
+  "keyid2": "1",
+  "auditreason": "Prepare specification changes"
+}
+```
+
+`auditreason` is included only for a nonblank `audit_reason`. The backend does
+not send `keyid3`, `templateflag`, `eventnotify`, `adduserroles`,
+`addtemplateroles`, `applyworkitems`, or `forcenew`. It does not perform
+checkout/check-in, change statuses, or write directly to Oracle.
+There is **no local Provisional (P) block**: Nexus permits creating a new
+version from a provisional source. Other versioning and integration-account
+permission rules are enforced by Nexus.
+
+HTTP **201** returns the explicit backend-owned response:
+
+```json
+{
+  "specification": {
+    "spec_id": "01075072_Common_All_B680",
+    "spec_version": "2"
+  }
+}
+```
+
+Values come from the action response's `output.newkeyid1` and
+`output.newkeyid2`. Nexus assigns the version; the backend never adds `1`
+locally and preserves the returned string. It requires the same specification
+ID and a version different from the source. Missing, malformed, or multiple
+returned identifiers are not converted into a successful response. Raw action
+output is not exposed, and no further details query is made after the write.
+The frontend can retrieve details using the returned identity.
+
+| Condition | HTTP status | Response |
+| --- | --- | --- |
+| Invalid identifiers or body | 400 | DRF validation error |
+| Source absent or a template | 404 | `{"detail": "Specification not found."}` |
+| Oracle/configuration/REST failure, rejected action, or invalid result | 502 | `{"detail": "Unable to create a new specification version in Nexus."}` |
+
+The Nexus POST is **never retried automatically**. This endpoint is not
+idempotent: another request may create another version. A timeout, lost
+response, or malformed result can occur after a successful upstream write.
+Therefore **502 does not guarantee that no version was created**; users
+should inspect Nexus versions before retrying. No rollback is promised.
+Detail and relation copying is delegated to `AddSDIVersion`; complete
+copy-down and change-control behaviour require installation-specific
+integration verification.
 
 ## Section 1 - Specification
 
@@ -478,6 +792,7 @@ response and are not part of the current endpoint or query.
     "mod_date": "2023-04-20T15:05:14Z",
     "mod_by": {"value": "CL3273", "label": "Lopezalequin.j Jameslly"},
     "security_department": "B680",
+    "security_department_description": "Prague Lab",
     "reference_system": "Enovia",
     "reference_key": "01075072.010",
     "manufacturing_status": null,
@@ -509,7 +824,8 @@ remain `null`; the backend does not replace them with empty strings.
 | `create_by` | `{value, label}` | `value` from `SPEC.CREATEBY`; `label` prefers `SYSUSER.SYSUSERDESC`, then `SYSUSER.LOGONNAME`, then the stored user ID. |
 | `mod_date` | ISO 8601 datetime \| null | `SPEC.MODDT` |
 | `mod_by` | `{value, label}` | As `create_by`, using `SPEC.MODBY`. |
-| `security_department` | string \| null | `SPEC.SECURITYDEPARTMENT` |
+| `security_department` | string \| null | `SPEC.SECURITYDEPARTMENT`; stable department code. |
+| `security_department_description` | string \| null | `DEPARTMENT.DEPARTMENTDESC` where `DEPARTMENT.DEPARTMENTID = SPEC.SECURITYDEPARTMENT`. Details uses a left join without an `ACTIVEFLAG` filter so a historical specification retains its description after department deactivation. |
 | `reference_system` | string \| null | `SPEC.U_REFERENCESYSTEM`; dictionary value and label are `REFVALUE.REFVALUEID` and `REFVALUE.REFDISPLAYVALUE` for `REFTYPEID = 'ExternalReferenceSys'`. |
 | `reference_key` | string \| null | `SPEC.U_REFERENCEKEY` |
 | `manufacturing_status` | string \| null | `SPEC.U_MANUFACTURINGSTATUS`; currently empty and read-only in Nexus UI. Options and editing are deferred to Nexus Gen2. |

@@ -16,6 +16,7 @@ specifications/
   requirements.md
 
   overview/
+    nexus_gateway.py
     nexus_repository.py
     serializers.py
     services.py
@@ -29,7 +30,8 @@ specifications/
   section-specific routes.
 - Each section owns its repository, serializers, services, views, URL module,
   and tests. The existing `overview` section owns specification search,
-  overview details, and overview edit options.
+  overview details, overview edit options, overview editing, and creation
+  of a single new specification version.
 - A future section such as `limit_types` or `parameter_limits` must be added
   as a sibling directory, not by adding code to `overview`.
 
@@ -62,6 +64,7 @@ before parameterised paths that could otherwise match them.
 | Module | Responsibility |
 | --- | --- |
 | `nexus_repository.py` | Section-owned Oracle/Nexus queries, parameter binding, result mapping, and safe translation of infrastructure failures to the section repository error. |
+| `nexus_gateway.py` | Section-owned REST actions, typed integration results, and safe validation of upstream responses; reuses the generic Nexus REST transport. |
 | `serializers.py` | Explicit request and response contracts consumed by the frontend. Do not return raw integration data or untyped `Any` payloads. |
 | `services.py` | Section domain mapping and orchestration. It must not expose Oracle rows directly. |
 | `views.py` | HTTP validation, status codes, and safe public error responses. |
@@ -89,6 +92,29 @@ serializer; SQL and business mappings remain owned by their section.
 - Where an editable Nexus field has a dictionary, return stable
   `{value, label}` objects. The frontend displays `label` and submits `value`.
 - Do not create frontend hardcodes as the source of truth for Nexus mappings.
+- `PATCH /api/specifications/{spec_id}/{spec_version}/` edits the eleven
+  documented overview fields via `EditSDI` with `sdcid: SpecSDC`.
+  A current Provisional (`P`) source is required; API login is not required.
+  Validate submitted lookup values again before the write. `effective_date`
+  and `ats_expiration_date` accept calendar dates or timezone-aware timestamps,
+  formatted as local New York time for Nexus. Reject dates that cannot
+  round-trip without loss. Only approval/create/modification dates are
+  ignored; omitted fields remain unchanged and explicit null/blank values
+  clear nullable fields. Return an identity and `updated_fields` receipt,
+  not raw action output or a fabricated details object.
+- Overview edits do not send `applylock`, `operationcheck`, or `processas`,
+  change status, or perform checkout/check-in. Never retry the action
+  automatically. The status check and REST write are not atomic, and a 502
+  can leave the write outcome uncertain.
+- `POST /api/specifications/{spec_id}/{spec_version}/versions/` creates one
+  version using `AddSDIVersion` with `sdcid: SpecSDC`. It does not require
+  API login and returns only the new `spec_id` and `spec_version`.
+  Provisional sources are allowed; the endpoint does not edit fields,
+  perform checkout/check-in, or implement batches or processing pools.
+- Never retry this write automatically or calculate the new version locally.
+  A timeout or malformed response can leave the write outcome uncertain;
+  a 502 is not proof that no version was created. Complete relation
+  copy-down still needs installation-specific integration verification.
 
 ## Concurrent-work rules
 
