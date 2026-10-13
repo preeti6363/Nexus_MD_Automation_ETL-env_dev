@@ -1,0 +1,82 @@
+:host {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.specification-search-results-table-wrapper {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+}
+
+:host ::ng-deep p-table {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+:host ::ng-deep .p-datatable {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}
+
+/* PrimeNG's scrollable wrapper already scrolls horizontally when the
+   min-width on [tableStyle] exceeds the available viewport, giving a
+   responsive horizontally-scrollable table on narrow layouts. */
+:host ::ng-deep .p-datatable-flex-scrollable > .p-datatable-wrapper {
+  overflow: auto;
+  border-radius: 15px 15px 0 0;
+}
+
+:host ::ng-deep .p-datatable-thead > tr > th:first-child {
+  border-top-left-radius: 15px;
+  border-left: 1px solid #e5e7eb;
+}
+
+:host ::ng-deep .p-datatable-thead > tr > th:last-child {
+  border-top-right-radius: 15px;
+  border-right: 1px solid #e5e7eb;
+}
+
+:host ::ng-deep .p-datatable-thead > tr > th {
+  border-top: 1px solid #e5e7eb;
+}
+
+:host ::ng-deep .p-datatable .p-datatable-tbody > tr > td.specification-search-empty-state {
+  padding-block: 2rem;
+  text-align: center;
+}
+
+:host ::ng-deep .edit-btn .p-button-icon {
+  font-size: 1.1rem;
+}
+
+:host ::ng-deep .p-badge.specification-status--active {
+  background-color: var(--green-700);
+  color: var(--surface-0);
+}
+
+:host ::ng-deep .edit-btn:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--primary-color);
+  outline: none;
+  border-radius: 999px;
+}
+
+.specification-selection-cell {
+  text-align: center;
+}
+
+.specification-select-btn--selected {
+  color: var(--green-700);
+  cursor: default;
+}
+
+.specification-select-btn:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 0.125rem;
+}

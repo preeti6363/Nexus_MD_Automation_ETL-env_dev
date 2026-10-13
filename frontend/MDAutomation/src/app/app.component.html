@@ -132,6 +132,44 @@
             </a>
             <br>
             <!-- End of  Create Data Sets block -->
+           <a
+             mat-list-item
+             [routerLink]="['/home/specification']"
+             [routerLinkActiveOptions]="{exact: true}"
+             routerLinkActive="active-list-item"
+             aria-label="Specifications"
+             matTooltipClass="mdc-tooltip__surface"
+             matTooltip="Open Specifications."
+             matTooltipPosition="right"
+           >
+             <span class="material-symbols-outlined">description</span>
+             <span mat-line class="sidenav_center_align" *ngIf="isExpanded">Specifications</span>
+           </a>
+           <br />
+           <a
+             class="material-symbols-outlined-sec"
+             mat-list-item
+             [routerLink]="['/home/specification/search']"
+             [routerLinkActiveOptions]="{exact: true}"
+             routerLinkActive="active-list-item"
+             aria-label="Search specifications"
+             matTooltipClass="mdc-tooltip__surface"
+             matTooltip="Search Specifications."
+             matTooltipPosition="right"
+           >
+             <span
+               style="color:#012169"
+               [ngStyle]="{'margin-left': (!isExpanded)? '5px' : '20px'}"
+               class="material-symbols-outlined padding_top"
+             >search</span>
+             <span
+               mat-line
+               class="sidenav_center_align"
+               [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '0px'}"
+               *ngIf="isExpanded"
+             >Search</span>
+           </a>
+           <br />
           </div>
           <div class='bottomStick'>
           <a mat-list-item [routerLink]="['/home/help-desk']" routerLinkActive="active-list-item">

@@ -1,4 +1,4 @@
-<div class="flex flex-column gap-2">
+<div class="flex flex-column gap-1">
 
   <label
     class="field-label"
@@ -26,6 +26,8 @@
     [formControl]="control"
     [attr.inputmode]="digitsOnly ? 'numeric' : null"
     [attr.maxlength]="digitsOnly && maxLength ? maxLength : null"
+    [attr.aria-describedby]="hasVisibleErrors ? errorMessageId : null"
+    [attr.aria-invalid]="hasVisibleErrors ? 'true' : null"
     (input)="onInput($event)"/>
   </ng-template>
 
@@ -39,7 +41,8 @@
     </p-inputMask>
   </ng-container>
 
-  <div *ngIf="showErrors">
+  <div *ngIf="showErrors || showBackendErrors" [id]="errorMessageId" aria-live="polite">
+    <div *ngIf="showErrors">
     <ng-container *ngFor="let err of validationErrors">
       <small
         *ngIf="control?.hasError(err.errorCode)"
@@ -47,12 +50,12 @@
         {{ err.errorMessage }}
       </small>
     </ng-container>
-  </div>
-
-  <div *ngIf="showBackendErrors">
-    <small class="error-text">
-      {{ control?.errors?.['backend'] }}
-    </small>
+    </div>
+    <div *ngIf="showBackendErrors">
+      <small class="error-text">
+        {{ control?.errors?.['backend'] }}
+      </small>
+    </div>
   </div>
 
   <ng-template #defaultTooltip>

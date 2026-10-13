@@ -83,3 +83,7 @@ tooltip{
     line-height: 1.4;
   }
 }
+
+.p-checkbox-label {
+  font-weight: 600;
+}

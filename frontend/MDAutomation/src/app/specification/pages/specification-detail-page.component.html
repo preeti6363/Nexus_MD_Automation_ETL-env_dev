@@ -1,0 +1,706 @@
+<app-specification-container [title]="'Specifications - Details'">
+  <main
+    class="specification-detail-page"
+    [class.specification-detail-page--compact]="isCompact()"
+    aria-label="Specification details">
+
+    @if (vm$ | async; as vm) {
+      @if (vm.loading) {
+        <p class="specification-detail-page__status" role="status" aria-live="polite">
+          Loading specification details...
+        </p>
+      } @else if (!vm.detail) {
+        <p class="specification-detail-page__status" role="status" aria-live="polite">
+          No specification details are available.
+        </p>
+      } @else {
+        <section class="specification-detail-page__header" aria-label="Specification summary">
+          <div class="specification-detail-page__identity">
+            <svg
+              class="specification-detail-page__identity-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true">
+              <path d="M9.5 6h5M10.5 6v3.3c0 .55-.18 1.08-.52 1.51l-3.67 4.65C5.19 16.88 6.2 19 8.02 19h7.96c1.82 0 2.83-2.12 1.71-3.54l-3.67-4.65a2.4 2.4 0 0 1-.52-1.51V6" />
+            </svg>
+            <div class="specification-detail-page__identity-details">
+              <div class="specification-detail-page__identity-primary">
+                <h3>{{ displayText(vm.detail.specificationId) }}</h3>
+                <div class="specification-detail-page__tags" aria-label="Specification version and status">
+                  <p-tag
+                    data-testid="version-tag"
+                    [value]="'Version ' + displayText(vm.detail.specificationVersion)"
+                    severity="secondary">
+                  </p-tag>
+                  <p-tag
+                    data-testid="status-tag"
+                    [value]="displayLookup(vm.detail.specVersionStatus)"
+                    [severity]="(vm.detail.specVersionStatus?.value | specificationStatus).severity ?? 'secondary'">
+                  </p-tag>
+                </div>
+              </div>
+              <p>{{ displayText(vm.detail.specDescription) }}</p>
+            </div>
+          </div>
+
+          <div class="specification-detail-page__actions">
+            <button
+              pButton
+              type="button"
+              data-testid="toggle-density"
+              [label]="isCompact() ? 'Standard' : 'Compact'"
+              [icon]="isCompact() ? 'pi pi-expand' : 'pi pi-compress'"
+              severity="secondary"
+              [outlined]="true"
+              [pTooltip]="isCompact() ? 'Switch to standard density.' : 'Switch to compact density.'"
+              tooltipPosition="top"
+              aria-label="View density"
+              [attr.aria-pressed]="isCompact()"
+              (click)="toggleDensity()">
+            </button>
+            @if (isEditing()) {
+              <p-button
+                data-testid="save-details"
+                label="Save"
+                icon="pi pi-check"
+                [loading]="vm.saveState.saving"
+                [disabled]="!canSave"
+                ariaLabel="Save specification changes"
+                (onClick)="saveEditing()">
+              </p-button>
+              <p-button
+                data-testid="cancel-editing"
+                label="Cancel"
+                icon="pi pi-times"
+                severity="secondary"
+                [disabled]="vm.saveState.saving"
+                [pTooltip]="'Discard local edits and return to view mode.'"
+                tooltipPosition="top"
+                ariaLabel="Cancel local edits"
+                (onClick)="cancelEditing()">
+              </p-button>
+            } @else {
+              <p-button
+                #versionOpener
+                data-testid="create-new-version"
+                label="Create New Version"
+                icon="pi pi-copy"
+                [outlined]="true"
+                ariaLabel="Create a new specification version"
+                (onClick)="openVersionDialog()">
+              </p-button>
+              @if (isProvisional) {
+                <p-button
+                  data-testid="edit-details"
+                  label="Edit"
+                  icon="pi pi-pencil"
+                  [pTooltip]="'Edit this Provisional specification.'"
+                  tooltipPosition="top"
+                  ariaLabel="Edit specification details"
+                  (onClick)="startEditing()">
+                </p-button>
+              }
+            }
+          </div>
+        </section>
+
+        <p-tabView class="specification-detail-page__tabs">
+          <p-tabPanel header="Overview">
+            <section class="specification-detail-page__overview" aria-label="Specification overview">
+              @if (isEditing()) {
+                <p class="specification-detail-page__notice" role="status">
+                  Effective Date, ATS Expiration Date and Restricted are local only and are not saved.
+                  Saving other changes reloads these values.
+                </p>
+                @if (vm.saveState.errorMessage) {
+                  <p class="specification-detail-page__error" role="alert">{{ vm.saveState.errorMessage }}</p>
+                }
+              }
+              <form
+                class="specification-detail-page__form"
+                [formGroup]="form"
+                [attr.inert]="vm.saveState.saving ? '' : null"
+                [attr.aria-busy]="vm.saveState.saving"
+                aria-label="Specification edit form"
+                (ngSubmit)="saveEditing()">
+                <section class="detail-card detail-card--general" aria-labelledby="general-information-heading">
+                  <h3 id="general-information-heading"><i class="pi pi-file" aria-hidden="true"></i>General Information</h3>
+                  <dl class="detail-card__fields">
+                    <div class="detail-field" id="specification-id">
+                      <dt>Specification ID</dt>
+                      <dd>{{ displayText(vm.detail.specificationId) }}</dd>
+                    </div>
+                    <div class="detail-field detail-field--wide">
+                      <dt>
+                        @if (isEditing()) {
+                          <label for="spec-description">Description</label>
+                        } @else {
+                          Description
+                        }
+                      </dt>
+                      <dd>
+                        @if (isEditing()) {
+                          <textarea
+                            pInputTextarea
+                            id="spec-description"
+                            formControlName="specDescription"
+                            rows="3"
+                            [attr.aria-invalid]="!!fieldError('spec_description')"
+                            aria-describedby="spec-description-error">
+                          </textarea>
+                          @if (fieldError('spec_description'); as error) {
+                            <small id="spec-description-error" class="specification-detail-page__error" role="alert">{{ error }}</small>
+                          }
+                        } @else {
+                          {{ displayText(vm.detail.specDescription) }}
+                        }
+                      </dd>
+                    </div>
+                    <div class="detail-field">
+                      <dt>
+                        @if (isEditing()) {
+                          <label for="spec-usage">Spec Usage</label>
+                        } @else {
+                          Spec Usage
+                        }
+                      </dt>
+                      <dd>
+                        @if (isEditing()) {
+                          <p-dropdown
+                            inputId="spec-usage"
+                            formControlName="specUsage"
+                            [class.specification-detail-page__dropdown-selected]="!!form.controls.specUsage.value"
+                            [options]="vm.editOptions?.specUsage ?? []"
+                            optionLabel="label"
+                            optionValue="value"
+                            [showClear]="true"
+                            appInputDescription="spec-usage-error"
+                            [appInputInvalid]="!!fieldError('spec_usage')"
+                            [loading]="vm.editOptionsLoading"
+                            [placeholder]="form.controls.specUsage.value
+                              ? vm.detail.specUsage?.label ?? form.controls.specUsage.value
+                              : 'Select Spec Usage'"
+                            panelStyleClass="specification-detail-page__dropdown-panel"
+                            appendTo="body"
+                            (onShow)="onLookupDropdownShow($event)">
+                          </p-dropdown>
+                          @if (fieldError('spec_usage'); as error) {
+                            <small id="spec-usage-error" class="specification-detail-page__error" role="alert">{{ error }}</small>
+                          }
+                        } @else {
+                          {{ displayLookup(vm.detail.specUsage) }}
+                        }
+                      </dd>
+                    </div>
+                    <div class="detail-field">
+                      <dt>
+                        @if (isEditing()) {
+                          <label for="rule-type">Rule Type <span class="detail-field__required" aria-hidden="true">*</span></label>
+                        } @else {
+                          Rule Type
+                        }
+                      </dt>
+                      <dd>
+                        @if (isEditing()) {
+                          <p-dropdown
+                            inputId="rule-type"
+                            formControlName="ruleType"
+                            [class.specification-detail-page__dropdown-selected]="!!form.controls.ruleType.value"
+                            [options]="vm.editOptions?.ruleType ?? []"
+                            optionLabel="label"
+                            optionValue="value"
+                            [required]="true"
+                            appInputDescription="rule-type-error"
+                            [appInputInvalid]="!!fieldError('rule_type')"
+                            [loading]="vm.editOptionsLoading"
+                            [placeholder]="form.controls.ruleType.value
+                              ? vm.detail.ruleType?.label ?? form.controls.ruleType.value
+                              : 'Select Rule Type'"
+                            panelStyleClass="specification-detail-page__dropdown-panel"
+                            appendTo="body"
+                            (onShow)="onLookupDropdownShow($event)">
+                          </p-dropdown>
+                          @if (fieldError('rule_type'); as error) {
+                            <small id="rule-type-error" class="specification-detail-page__error" role="alert">{{ error }}</small>
+                          }
+                        } @else {
+                          {{ displayLookup(vm.detail.ruleType) }}
+                        }
+                      </dd>
+                    </div>
+                    <div class="detail-field">
+                      <dt>
+                        @if (isEditing()) {
+                          <label for="default-condition">Default Condition</label>
+                        } @else {
+                          Default Condition
+                        }
+                      </dt>
+                      <dd>
+                        @if (isEditing()) {
+                          <p-dropdown
+                            inputId="default-condition"
+                            formControlName="defaultCondition"
+                            [class.specification-detail-page__dropdown-selected]="!!form.controls.defaultCondition.value"
+                            [options]="vm.editOptions?.defaultCondition ?? []"
+                            optionLabel="label"
+                            optionValue="value"
+                            [showClear]="true"
+                            appInputDescription="default-condition-error"
+                            [appInputInvalid]="!!fieldError('default_condition')"
+                            [loading]="vm.editOptionsLoading"
+                            [placeholder]="form.controls.defaultCondition.value || 'Select Default Condition'"
+                            panelStyleClass="specification-detail-page__dropdown-panel"
+                            appendTo="body"
+                            (onShow)="onLookupDropdownShow($event)">
+                          </p-dropdown>
+                          @if (fieldError('default_condition'); as error) {
+                            <small id="default-condition-error" class="specification-detail-page__error" role="alert">{{ error }}</small>
+                          }
+                        } @else {
+                          {{ displayText(vm.detail.defaultCondition) }}
+                        }
+                      </dd>
+                    </div>
+                    <div class="detail-field detail-field--wide">
+                      <dt>
+                        @if (isEditing()) {
+                          <label for="spec-purpose">Specification Purpose</label>
+                        } @else {
+                          Specification Purpose
+                        }
+                      </dt>
+                      <dd>
+                        @if (isEditing()) {
+                          <p-dropdown
+                            inputId="spec-purpose"
+                            [options]="[]"
+                            [disabled]="true"
+                            [placeholder]="vm.detail.specPurpose || 'Available in Gen2'">
+                          </p-dropdown>
+                        } @else {
+                          {{ displayText(vm.detail.specPurpose) }}
+                        }
+                      </dd>
+                    </div>
+                  </dl>
+                </section>
+
+                <section class="detail-card detail-card--status-dates" aria-labelledby="status-dates-heading">
+                  <h3 id="status-dates-heading"><i class="pi pi-calendar" aria-hidden="true"></i>Status &amp; Dates</h3>
+                  <dl class="detail-card__fields">
+                    <div class="detail-field" id="specification-version">
+                      <dt>Version</dt>
+                      <dd>{{ displayText(vm.detail.specificationVersion) }}</dd>
+                    </div>
+                    <div class="detail-field">
+                      <dt>Version Status</dt>
+                      <dd>{{ displayLookup(vm.detail.specVersionStatus) }}</dd>
+                    </div>
+                    <div class="detail-field">
+                      <dt>
+                        @if (isEditing()) {
+                          <label for="oos-generating">OOS Generating</label>
+                        } @else {
+                          OOS Generating
+                        }
+                      </dt>
+                      <dd>
+                        @if (isEditing()) {
+                          <p-inputSwitch inputId="oos-generating" formControlName="oosGenerating"
+                            appInputDescription="oos-generating-error" [appInputInvalid]="!!fieldError('oos_generating')"></p-inputSwitch>
+                          @if (fieldError('oos_generating'); as error) {
+                            <small id="oos-generating-error" class="specification-detail-page__error" role="alert">{{ error }}</small>
+                          }
+                        } @else {
+                          {{ displayBoolean(vm.detail.oosGenerating) }}
+                        }
+                      </dd>
+                    </div>
+                    <div class="detail-field">
+                      <dt>
+                        @if (isEditing()) {
+                          <label for="effective-date">Effective Date</label>
+                        } @else {
+                          Effective Date
+                        }
+                      </dt>
+                      <dd>
+                        @if (isEditing()) {
+                          <p-calendar
+                            inputId="effective-date"
+                            formControlName="effectiveDate"
+                            dateFormat="yy-mm-dd"
+                            [showIcon]="true"
+                            appInputDescription="effective-date-local-hint"
+                            appendTo="body">
+                          </p-calendar>
+                          <small id="effective-date-local-hint" class="specification-detail-page__local-hint">Local only — not saved</small>
+                        } @else {
+                          {{ vm.detail.effectiveDate | specificationDetailDate }}
+                        }
+                      </dd>
+                    </div>
+                  </dl>
+                </section>
+
+                <section class="detail-card detail-card--restrictions" aria-labelledby="restrictions-heading">
+                  <h3 id="restrictions-heading"><i class="pi pi-lock" aria-hidden="true"></i>Restrictions</h3>
+                  <dl class="detail-card__fields">
+                    <div class="detail-field">
+                      <dt>
+                        @if (isEditing()) {
+                          <label for="restricted">Restricted</label>
+                        } @else {
+                          Restricted
+                        }
+                      </dt>
+                      <dd>
+                        @if (isEditing()) {
+                          <p-inputSwitch inputId="restricted" formControlName="restricted" appInputDescription="restricted-local-hint"></p-inputSwitch>
+                          <small id="restricted-local-hint" class="specification-detail-page__local-hint">Local only — not saved</small>
+                        } @else {
+                          {{ displayBoolean(vm.detail.restricted) }}
+                        }
+                      </dd>
+                    </div>
+                    <div class="detail-field">
+                      <dt>
+                        @if (isEditing()) {
+                          <label for="ats-number">ATS Number</label>
+                        } @else {
+                          ATS Number
+                        }
+                      </dt>
+                      <dd>
+                        @if (isEditing()) {
+                          <input pInputText id="ats-number" formControlName="atsNumber"
+                            [attr.aria-invalid]="!!fieldError('ats_number')" aria-describedby="ats-number-error" />
+                          @if (fieldError('ats_number'); as error) {
+                            <small id="ats-number-error" class="specification-detail-page__error" role="alert">{{ error }}</small>
+                          }
+                        } @else {
+                          {{ displayText(vm.detail.atsNumber) }}
+                        }
+                      </dd>
+                    </div>
+                    <div class="detail-field">
+                      <dt>
+                        @if (isEditing()) {
+                          <label for="ats-expiration-date">ATS Expiration Date</label>
+                        } @else {
+                          ATS Expiration Date
+                        }
+                      </dt>
+                      <dd>
+                        @if (isEditing()) {
+                          <p-calendar
+                            inputId="ats-expiration-date"
+                            formControlName="atsExpirationDate"
+                            dateFormat="yy-mm-dd"
+                            [showIcon]="true"
+                            appInputDescription="ats-expiration-date-local-hint"
+                            appendTo="body">
+                          </p-calendar>
+                          <small id="ats-expiration-date-local-hint" class="specification-detail-page__local-hint">Local only — not saved</small>
+                        } @else {
+                          {{ vm.detail.atsExpirationDate | specificationDetailDate }}
+                        }
+                      </dd>
+                    </div>
+                  </dl>
+                </section>
+
+                <section class="detail-card detail-card--system-reference" aria-labelledby="system-reference-heading">
+                  <h3 id="system-reference-heading"><i class="pi pi-link" aria-hidden="true"></i>System &amp; Reference</h3>
+                  <dl class="detail-card__fields">
+                    <div class="detail-field">
+                      <dt>
+                        @if (isEditing()) {
+                          <label for="security-department">Security Department</label>
+                        } @else {
+                          Security Department
+                        }
+                      </dt>
+                      <dd>
+                        @if (isEditing()) {
+                          <p-dropdown
+                            #departmentDropdown
+                            inputId="security-department"
+                            formControlName="securityDepartment"
+                            [class.specification-detail-page__dropdown-selected]="!!form.controls.securityDepartment.value"
+                            [options]="vm.departmentOptions"
+                            optionLabel="label"
+                            optionValue="value"
+                            optionDisabled="disabled"
+                            [virtualScroll]="true"
+                            scrollHeight="200px"
+                            [virtualScrollItemSize]="departmentVirtualScrollItemSize"
+                            [virtualScrollOptions]="departmentVirtualScrollOptions"
+                            [filter]="true"
+                            [showClear]="true"
+                            appInputDescription="security-department-error"
+                            [appInputInvalid]="!!fieldError('security_department')"
+                            [loading]="vm.departmentLoading"
+                            [placeholder]="form.controls.securityDepartment.value || 'Select Security Department'"
+                            [panelStyleClass]="(departmentSearchPending() || vm.departmentSearchLoading) && vm.departmentOptions.length
+                              ? 'specification-detail-page__dropdown-panel specification-detail-page__department-panel specification-detail-page__department-panel--searching'
+                              : 'specification-detail-page__dropdown-panel specification-detail-page__department-panel'"
+                            [panelStyle]="departmentPanelStyle"
+                            appendTo="body"
+                            (onShow)="onDepartmentDropdownShow($event)"
+                            (onHide)="disconnectDepartmentPanelResizeObserver()">
+                            <ng-template pTemplate="item" let-option>
+                              <span class="specification-detail-page__department-option">
+                                <span
+                                  class="specification-detail-page__department-id"
+                                  appOverflowTooltip
+                                  [pTooltip]="option.value"
+                                  tooltipEvent="focus"
+                                  tooltipPosition="top">
+                                  {{ option.value }}
+                                </span>
+                                <span
+                                  class="specification-detail-page__department-description"
+                                  appOverflowTooltip
+                                  [pTooltip]="option.description || ''"
+                                  tooltipEvent="focus"
+                                  tooltipPosition="top">
+                                  {{ option.description }}
+                                </span>
+                              </span>
+                            </ng-template>
+                            <ng-template pTemplate="filter">
+                              <div class="p-inputgroup w-full" (click)="$event.stopPropagation()">
+                                <span class="p-inputgroup-addon">
+                                  <i class="pi pi-search" aria-hidden="true"></i>
+                                </span>
+                                <input
+                                  #departmentFilter
+                                  pInputText
+                                  pAutoFocus
+                                  [autofocus]="true"
+                                  type="text"
+                                  [value]="currentDepartmentSearch"
+                                  aria-label="Search Security Departments"
+                                  placeholder="Search by ID or description"
+                                  (input)="onDepartmentSearch(departmentFilter.value)" />
+                                <button
+                                  pButton
+                                  type="button"
+                                  icon="pi pi-times"
+                                  severity="secondary"
+                                  class="specification-detail-page__department-clear"
+                                  aria-label="Clear Security Department search"
+                                  (click)="clearDepartmentSearch(departmentFilter)">
+                                </button>
+                              </div>
+                            </ng-template>
+                            <ng-template pTemplate="empty">
+                              <span role="status" aria-live="polite">
+                                @if (departmentSearchPending() || vm.departmentSearchLoading || vm.departmentLoading) {
+                                  <i class="pi pi-spinner pi-spin" aria-hidden="true"></i>
+                                  Loading departments...
+                                } @else {
+                                  No results found
+                                }
+                              </span>
+                            </ng-template>
+                            <ng-template pTemplate="footer">
+                              <div class="specification-detail-page__department-resize-footer">
+                                @if ((departmentSearchPending() || vm.departmentSearchLoading) && vm.departmentOptions.length) {
+                                  <span class="p-hidden-accessible" role="status" aria-live="polite">
+                                    Loading departments...
+                                  </span>
+                                }
+                                <button
+                                  type="button"
+                                  class="specification-detail-page__department-resize-handle"
+                                  aria-label="Resize Security Department list; use left and right arrow keys"
+                                  (pointerdown)="onDepartmentResizeStart($event)"
+                                  (pointermove)="onDepartmentResizeMove($event)"
+                                  (pointerup)="onDepartmentResizeEnd($event)"
+                                  (pointercancel)="onDepartmentResizeEnd($event)"
+                                  (lostpointercapture)="onDepartmentResizeEnd($event)"
+                                  (keydown)="onDepartmentResizeKeydown($event)"
+                                  (click)="$event.stopPropagation()">
+                                  <i class="pi pi-arrows-h" aria-hidden="true"></i>
+                                </button>
+                              </div>
+                            </ng-template>
+                          </p-dropdown>
+                          @if (fieldError('security_department'); as error) {
+                            <small id="security-department-error" class="specification-detail-page__error" role="alert">{{ error }}</small>
+                          }
+                        } @else {
+                          {{ displayText(vm.detail.securityDepartment) }}
+                        }
+                      </dd>
+                    </div>
+                    <div class="detail-field">
+                      <dt>
+                        @if (isEditing()) {
+                          <label for="reference-system">Reference System</label>
+                        } @else {
+                          Reference System
+                        }
+                      </dt>
+                      <dd>
+                        @if (isEditing()) {
+                          <p-dropdown
+                            inputId="reference-system"
+                            formControlName="referenceSystem"
+                            [class.specification-detail-page__dropdown-selected]="!!form.controls.referenceSystem.value"
+                            [options]="vm.editOptions?.referenceSystem ?? []"
+                            optionLabel="label"
+                            optionValue="value"
+                            [showClear]="true"
+                            appInputDescription="reference-system-error"
+                            [appInputInvalid]="!!fieldError('reference_system')"
+                            [loading]="vm.editOptionsLoading"
+                            [placeholder]="form.controls.referenceSystem.value || 'Select Reference System'"
+                            panelStyleClass="specification-detail-page__dropdown-panel"
+                            appendTo="body"
+                            (onShow)="onLookupDropdownShow($event)">
+                          </p-dropdown>
+                          @if (fieldError('reference_system'); as error) {
+                            <small id="reference-system-error" class="specification-detail-page__error" role="alert">{{ error }}</small>
+                          }
+                        } @else {
+                          {{ displayText(vm.detail.referenceSystem) }}
+                        }
+                      </dd>
+                    </div>
+                    <div class="detail-field">
+                      <dt>
+                        @if (isEditing()) {
+                          <label for="reference-key">Reference Key</label>
+                        } @else {
+                          Reference Key
+                        }
+                      </dt>
+                      <dd>
+                        @if (isEditing()) {
+                          <input pInputText id="reference-key" formControlName="referenceKey"
+                            [attr.aria-invalid]="!!fieldError('reference_key')" aria-describedby="reference-key-error" />
+                          @if (fieldError('reference_key'); as error) {
+                            <small id="reference-key-error" class="specification-detail-page__error" role="alert">{{ error }}</small>
+                          }
+                        } @else {
+                          {{ displayText(vm.detail.referenceKey) }}
+                        }
+                      </dd>
+                    </div>
+                    <div class="detail-field">
+                      <dt>Manufacturing Status</dt>
+                      <dd>
+                        {{ displayText(vm.detail.manufacturingStatus) }}
+                      </dd>
+                    </div>
+                    <div class="detail-field detail-field--wide">
+                      <dt>Enovia Part Path Key</dt>
+                      <dd>
+                        {{ displayText(vm.detail.enoviaPartPathKey) }}
+                      </dd>
+                    </div>
+                  </dl>
+                </section>
+
+                <section class="detail-card detail-card--audit" aria-labelledby="audit-heading">
+                  <h3 id="audit-heading"><i class="pi pi-history" aria-hidden="true"></i>Audit</h3>
+                  <dl class="detail-card__fields">
+                    <div class="detail-field">
+                      <dt>Create Date</dt>
+                      <dd>{{ vm.detail.createDate | specificationDetailDate }}</dd>
+                    </div>
+                    <div class="detail-field">
+                      <dt>Create By</dt>
+                      <dd>{{ displayLookup(vm.detail.createBy) }}</dd>
+                    </div>
+                    <div class="detail-field">
+                      <dt>Mod Date</dt>
+                      <dd>{{ vm.detail.modDate | specificationDetailDate }}</dd>
+                    </div>
+                    <div class="detail-field">
+                      <dt>Mod By</dt>
+                      <dd>{{ displayLookup(vm.detail.modBy) }}</dd>
+                    </div>
+                    <div class="detail-field">
+                      <dt>Approval Date</dt>
+                      <dd>{{ vm.detail.approvalDate | specificationDetailDate }}</dd>
+                    </div>
+                  </dl>
+                </section>
+              </form>
+            </section>
+          </p-tabPanel>
+          <p-tabPanel header="Parameters &amp; Limits">
+            <p class="specification-detail-page__future-tab" role="status">Parameters and limits are not available yet.</p>
+          </p-tabPanel>
+          <p-tabPanel header="Rules &amp; Requirements">
+            <p class="specification-detail-page__future-tab" role="status">Rules and requirements are not available yet.</p>
+          </p-tabPanel>
+          <p-tabPanel header="Applicability">
+            <p class="specification-detail-page__future-tab" role="status">Applicability details are not available yet.</p>
+          </p-tabPanel>
+        </p-tabView>
+      }
+      <p-dialog
+        #versionDialog
+        header="Create New Version"
+        data-testid="new-version-dialog"
+        [visible]="vm.versionDialog.phase !== 'closed'"
+        [modal]="true"
+        [draggable]="false"
+        [resizable]="false"
+        [closable]="vm.versionDialog.phase !== 'loading'"
+        [closeOnEscape]="vm.versionDialog.phase !== 'loading'"
+        [focusOnShow]="false"
+        [style]="{ width: '36rem', maxWidth: 'calc(100vw - 2rem)' }"
+        (visibleChange)="closeVersionDialog()"
+        (onShow)="focusVersionDialog()"
+        (onHide)="restoreVersionDialogFocus()">
+        <div class="specification-detail-page__version-message"
+          data-testid="version-operation-status" tabindex="-1"
+          aria-live="polite" [attr.aria-busy]="vm.versionDialog.phase === 'loading'">
+          @switch (vm.versionDialog.phase) {
+            @case ('confirmation') {
+              <p>Create a new version of specification <strong>{{ vm.versionDialog.source?.specificationId }}</strong>
+                from version <strong>{{ vm.versionDialog.source?.specificationVersion }}</strong>?</p>
+            }
+            @case ('loading') {
+              <p role="status"><i class="pi pi-spinner pi-spin" aria-hidden="true"></i> Creating the new version...</p>
+            }
+            @case ('error') {
+              <p class="specification-detail-page__error" role="alert">{{ vm.versionDialog.errorMessage }}</p>
+            }
+            @case ('success') {
+              <p role="status">Specification <strong>{{ vm.versionDialog.created?.specificationId }}</strong>,
+                version <strong>{{ vm.versionDialog.created?.specificationVersion }}</strong> has been created.</p>
+            }
+          }
+        </div>
+        <ng-template pTemplate="footer">
+          @if (vm.versionDialog.phase === 'success') {
+            @if (vm.versionDialog.created; as created) {
+              <p-button label="Go to new specification" data-testid="go-to-new-specification"
+                icon="pi pi-arrow-right" (onClick)="goToCreatedSpecification(created)"></p-button>
+            }
+            <p-button label="Stay here" data-testid="stay-on-specification" severity="secondary"
+              [outlined]="true" (onClick)="closeVersionDialog()"></p-button>
+          } @else if (vm.versionDialog.phase === 'error') {
+            <p-button label="Close" data-testid="close-version-error" severity="secondary" (onClick)="closeVersionDialog()"></p-button>
+          } @else {
+            <p-button label="Cancel" severity="secondary" [outlined]="true"
+              [disabled]="vm.versionDialog.phase === 'loading'" (onClick)="closeVersionDialog()"></p-button>
+            <p-button label="Create New Version" data-testid="confirm-create-version" icon="pi pi-copy"
+              [loading]="vm.versionDialog.phase === 'loading'"
+              [disabled]="vm.versionDialog.phase !== 'confirmation'" (onClick)="confirmCreateVersion()"></p-button>
+          }
+        </ng-template>
+      </p-dialog>
+    }
+  </main>
+</app-specification-container>

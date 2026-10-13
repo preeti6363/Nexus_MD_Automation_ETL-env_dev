@@ -60,4 +60,12 @@ export class MdTextFieldComponent {
   get showBackendErrors(): boolean {
     return !!this.control?.errors?.['backend'];
   }
+
+  get hasVisibleErrors(): boolean {
+    return this.showErrors || this.showBackendErrors;
+  }
+
+  get errorMessageId(): string {
+    return `${this.controlName}-errors`;
+  }
 }

@@ -1,0 +1,86 @@
+:host {
+  display: block;
+}
+
+:host ::ng-deep .specification-selections-panel {
+  display: flex;
+  flex-direction: column;
+  height: min(38rem, calc(100vh - 2rem));
+}
+
+:host ::ng-deep .specification-selections-panel .p-dialog-header,
+:host ::ng-deep .specification-selections-panel .p-dialog-footer {
+  flex-shrink: 0;
+}
+
+:host ::ng-deep .specification-selections-panel .p-dialog-content {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+:host ::ng-deep .specification-selections-panel p-table {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+:host ::ng-deep .specification-selections-panel .p-datatable {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.specification-selections__title {
+  margin: 0;
+  color: var(--text-color);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.specification-selections__empty {
+  padding-block: 2rem;
+  text-align: center;
+}
+
+.specification-selections__footer {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+  flex-wrap: wrap;
+  text-align: start;
+}
+
+.specification-selections__set-title {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.specification-selections__create-tooltip {
+  display: inline-flex;
+  border-radius: var(--border-radius);
+}
+
+.specification-selections__create-tooltip:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 0.25rem;
+}
+
+:host ::ng-deep .specification-selections__create-tooltip--disabled p-button {
+  pointer-events: none;
+}
+
+:host ::ng-deep .p-badge.specification-status--active {
+  background-color: var(--green-700);
+  color: var(--surface-0);
+}
+
+@media (max-height: 24rem) {
+  :host ::ng-deep .specification-selections-panel {
+    overflow-y: auto;
+  }
+
+  :host ::ng-deep .specification-selections-panel .p-dialog-content {
+    flex: 0 0 8rem;
+  }
+}

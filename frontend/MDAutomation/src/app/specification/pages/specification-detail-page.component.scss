@@ -1,0 +1,592 @@
+:host {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.specification-detail-page {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  width: 100%;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--border-radius);
+  overflow: hidden;
+}
+
+.specification-detail-page__status {
+  margin: 0;
+}
+
+.specification-detail-page__notice {
+  padding: 0.75rem;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--border-radius);
+  color: var(--text-color);
+  background: var(--surface-100);
+}
+
+.specification-detail-page__error {
+  display: block;
+  color: var(--red-700);
+}
+
+.specification-detail-page__local-hint {
+  display: block;
+  margin-top: 0.5rem;
+  color: var(--text-color-secondary);
+}
+
+.specification-detail-page__version-message {
+  overflow-wrap: anywhere;
+}
+
+.specification-detail-page__version-message:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 0.25rem;
+}
+
+.specification-detail-page__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+  background: var(--blue-50);
+}
+
+.specification-detail-page__identity {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.specification-detail-page__identity-icon {
+  display: grid;
+  flex: 0 0 auto;
+  width: 4.25rem;
+  height: 4.25rem;
+  place-items: center;
+  border-radius: var(--border-radius);
+  color: var(--blue-700);
+  background: var(--blue-100);
+  stroke: currentColor;
+  stroke-width: 1.25;
+}
+
+.specification-detail-page__identity-details {
+  min-width: 0;
+}
+
+.specification-detail-page__identity-primary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.specification-detail-page__identity h3,
+.specification-detail-page__identity p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.specification-detail-page__identity p {
+  margin-top: 0.25rem;
+  color: var(--text-color-secondary);
+}
+
+.specification-detail-page__actions,
+.specification-detail-page__tags {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.specification-detail-page__actions {
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.specification-detail-page__tags {
+  flex-wrap: wrap;
+}
+
+.specification-detail-page__tabs {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+:host ::ng-deep p-tabView.specification-detail-page__tabs.p-element {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+}
+
+:host ::ng-deep p-tabView.specification-detail-page__tabs.p-element > .p-tabview {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+}
+
+:host ::ng-deep .specification-detail-page__tabs .p-tabview-nav-container {
+  flex: 0 0 auto;
+}
+
+:host ::ng-deep .specification-detail-page__tabs .p-tabview-panels {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+}
+
+:host ::ng-deep .specification-detail-page__tabs .p-tabview-panel {
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+}
+
+.specification-detail-page__overview {
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  padding: 0.25rem;
+  box-sizing: border-box;
+}
+
+.specification-detail-page__form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas:
+    'general status-dates'
+    'general restrictions'
+    'system-reference audit';
+  gap: 1rem;
+  padding: 0.25rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.detail-card {
+  padding: 1rem;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--border-radius);
+  background: var(--surface-card);
+  overflow: hidden;
+}
+
+.detail-card--general {
+  grid-area: general;
+}
+
+.detail-card--status-dates {
+  grid-area: status-dates;
+}
+
+.detail-card--restrictions {
+  grid-area: restrictions;
+}
+
+.detail-card--system-reference {
+  grid-area: system-reference;
+}
+
+.detail-card--audit {
+  grid-area: audit;
+}
+
+.detail-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: -1rem -1rem 1rem;
+  padding: 0.875rem 1rem;
+  color: var(--blue-700);
+  background: var(--surface-100);
+  font-size: 1rem;
+}
+
+.detail-card h3 .pi {
+  color: var(--primary-color);
+  font-size: 1.25rem;
+}
+
+.detail-card__fields {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin: 0;
+}
+
+.detail-card__reference-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 2rem;
+}
+
+.detail-field {
+  display: grid;
+  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.detail-field--wide {
+  grid-column: auto;
+}
+
+.detail-field dt {
+  color: var(--text-color-secondary);
+  font-weight: 600;
+}
+
+.detail-field dt label {
+  display: inline-block;
+  padding-top: 0.5rem;
+}
+
+.detail-field__required {
+  color: var(--red-500);
+}
+
+.detail-field dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.detail-field input,
+.detail-field textarea,
+:host ::ng-deep .detail-field .p-calendar {
+  width: 100%;
+}
+
+:host .detail-field p-dropdown {
+  display: block;
+  width: 100%;
+}
+
+:host ::ng-deep .detail-field .p-dropdown {
+  width: 100%;
+}
+
+:host ::ng-deep .detail-field p-dropdown.specification-detail-page__dropdown-selected .p-dropdown-label.p-placeholder {
+  color: var(--text-color);
+}
+
+::ng-deep .p-dropdown-panel.specification-detail-page__dropdown-panel {
+  --specification-option-row-size: 2.625rem;
+  --specification-panel-gap: 0.25rem;
+  border: 1px solid var(--gray-300);
+  transform: translateY(var(--specification-panel-gap));
+}
+
+::ng-deep .p-dropdown-panel.specification-detail-page__dropdown-panel--above {
+  transform: translateY(calc(0px - var(--specification-panel-gap)));
+}
+
+::ng-deep .p-dropdown-panel.specification-detail-page__department-panel {
+  min-width: min(30rem, calc(100vw - 1rem));
+  max-width: calc(100vw - 1rem);
+}
+
+::ng-deep .p-dropdown-panel.specification-detail-page__department-panel .p-scroller {
+  // PrimeNG autoSize can discard its inline 200px height when remote results change.
+  max-height: 200px;
+}
+
+::ng-deep .p-dropdown-panel.specification-detail-page__department-panel .specification-detail-page__department-option {
+  display: grid;
+  grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
+  gap: 0.75rem;
+  width: 100%;
+  min-width: 0;
+}
+
+::ng-deep .p-dropdown-panel.specification-detail-page__department-panel .specification-detail-page__department-id,
+::ng-deep .p-dropdown-panel.specification-detail-page__department-panel .specification-detail-page__department-description {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+::ng-deep .p-dropdown-panel.specification-detail-page__department-panel .specification-detail-page__department-resize-footer {
+  position: relative;
+  height: 1.5rem;
+  border-top: 1px solid var(--gray-300);
+  background: var(--surface-overlay);
+}
+
+::ng-deep .p-dropdown-panel.specification-detail-page__department-panel .specification-detail-page__department-resize-handle {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 2.5rem;
+  border: 0;
+  border-radius: var(--border-radius);
+  color: var(--text-color-secondary);
+  background: transparent;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+::ng-deep .p-dropdown-panel.specification-detail-page__department-panel .specification-detail-page__department-resize-handle:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: -2px;
+}
+
+::ng-deep .p-dropdown-panel.specification-detail-page__dropdown-panel .p-dropdown-header,
+::ng-deep .p-dropdown-panel.specification-detail-page__department-panel .p-inputgroup-addon {
+  background: var(--surface-overlay);
+}
+
+::ng-deep .p-dropdown-panel.specification-detail-page__department-panel .p-inputgroup .p-button.specification-detail-page__department-clear {
+  min-width: 3rem;
+  color: var(--text-color-secondary);
+  background: var(--surface-100);
+  border: 1px solid var(--gray-300);
+  border-left: 0;
+}
+
+::ng-deep .p-dropdown-panel.specification-detail-page__department-panel .p-inputgroup .p-button.specification-detail-page__department-clear:hover,
+::ng-deep .p-dropdown-panel.specification-detail-page__department-panel .p-inputgroup .p-button.specification-detail-page__department-clear:active {
+  color: var(--text-color);
+  background: var(--surface-200);
+  border-color: var(--gray-300);
+}
+
+::ng-deep .p-dropdown-panel.specification-detail-page__dropdown-panel .p-dropdown-items {
+  padding: 0.375rem;
+}
+
+::ng-deep .p-dropdown-panel.specification-detail-page__dropdown-panel .p-dropdown-items > p-dropdownitem {
+  display: flow-root;
+}
+
+::ng-deep .p-dropdown-panel.specification-detail-page__department-panel .p-dropdown-items > p-dropdownitem {
+  height: var(--department-item-size);
+}
+
+::ng-deep .p-dropdown-panel.specification-detail-page__dropdown-panel .p-dropdown-items .p-dropdown-item {
+  display: flex;
+  align-items: center;
+  height: calc(var(--specification-option-row-size) - 0.25rem);
+  margin: 0.125rem 0;
+  padding: 0 1.25rem;
+  border-radius: var(--border-radius);
+}
+
+::ng-deep .p-dropdown-panel.specification-detail-page__department-panel .p-dropdown-items .p-dropdown-item {
+  height: calc(var(--department-item-size) - 0.25rem);
+}
+
+::ng-deep .p-dropdown-panel.specification-detail-page__department-panel--searching .p-dropdown-items-wrapper {
+  position: relative;
+}
+
+::ng-deep .p-dropdown-panel.specification-detail-page__department-panel--searching .p-dropdown-items-wrapper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--surface-overlay);
+  opacity: 0.7;
+}
+
+::ng-deep .p-dropdown-panel.specification-detail-page__department-panel--searching .p-dropdown-items-wrapper::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 0.75rem);
+  left: calc(50% - 0.75rem);
+  z-index: 2;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 0.2rem solid var(--primary-color);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: specification-department-spin 0.8s linear infinite;
+}
+
+@keyframes specification-department-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.detail-field textarea {
+  resize: vertical;
+}
+
+.specification-detail-page__future-tab {
+  margin: 0;
+  color: var(--text-color-secondary);
+}
+
+.specification-detail-page--compact .specification-detail-page__header {
+  gap: 0.75rem;
+  padding: 0.75rem;
+}
+
+.specification-detail-page--compact .specification-detail-page__identity {
+  gap: 0.75rem;
+}
+
+.specification-detail-page--compact .specification-detail-page__identity-icon {
+  width: 3.5rem;
+  height: 3.5rem;
+}
+
+.specification-detail-page--compact .specification-detail-page__identity-primary {
+  gap: 0.5rem;
+}
+
+.specification-detail-page--compact .specification-detail-page__identity h3 {
+  font-size: 1.125rem;
+}
+
+.specification-detail-page--compact .specification-detail-page__identity p,
+.specification-detail-page--compact .specification-detail-page__future-tab,
+.specification-detail-page--compact .detail-field {
+  font-size: 0.875rem;
+}
+
+.specification-detail-page--compact .specification-detail-page__actions,
+.specification-detail-page--compact .specification-detail-page__tags {
+  gap: 0.375rem;
+}
+
+:host ::ng-deep .specification-detail-page--compact .specification-detail-page__actions .p-button {
+  min-height: 2.5rem;
+  padding: 0.45rem 0.625rem;
+  font-size: 0.875rem;
+}
+
+:host ::ng-deep .specification-detail-page--compact .p-tabview-nav-link {
+  padding: 0.625rem 0.875rem;
+  font-size: 0.875rem;
+}
+
+:host ::ng-deep .specification-detail-page--compact .p-tabview-panels {
+  padding: 0.75rem;
+}
+
+.specification-detail-page--compact .specification-detail-page__overview,
+.specification-detail-page--compact .specification-detail-page__form {
+  padding: 0;
+}
+
+.specification-detail-page--compact .specification-detail-page__form {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  grid-template-areas:
+    'general status-dates restrictions'
+    'system-reference system-reference audit';
+}
+
+.specification-detail-page--compact .detail-card {
+  padding: 0.75rem;
+}
+
+.specification-detail-page--compact .detail-card h3 {
+  gap: 0.5rem;
+  margin: -0.75rem -0.75rem 0.75rem;
+  padding: 0.625rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+.specification-detail-page--compact .detail-card h3 .pi {
+  font-size: 1rem;
+}
+
+.specification-detail-page--compact .detail-card__fields {
+  gap: 0.625rem;
+}
+
+.specification-detail-page--compact .detail-card__reference-columns {
+  gap: 0.75rem 1.5rem;
+}
+
+.specification-detail-page--compact .detail-field {
+  grid-template-columns: minmax(0, 8rem) minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.specification-detail-page--compact .detail-field dt,
+.specification-detail-page--compact .detail-field dd {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.specification-detail-page--compact .detail-field dt label {
+  padding-top: 0.375rem;
+}
+
+:host ::ng-deep .specification-detail-page--compact .detail-field .p-inputtext,
+:host ::ng-deep .specification-detail-page--compact .detail-field .p-inputtextarea {
+  min-height: 2.5rem;
+  padding: 0.375rem 0.625rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+:host ::ng-deep .specification-detail-page--compact .detail-field .p-calendar .p-datepicker-trigger {
+  width: 2.5rem;
+  min-width: 2.5rem;
+  padding: 0.375rem;
+}
+
+@supports (-webkit-touch-callout: none) {
+  :host ::ng-deep .specification-detail-page--compact .detail-field .p-inputtext,
+  :host ::ng-deep .specification-detail-page--compact .detail-field .p-inputtextarea {
+    font-size: 1rem;
+  }
+}
+
+@media screen and (max-width: 48rem) {
+  .specification-detail-page__header,
+  .specification-detail-page__actions {
+    flex-direction: column;
+  }
+
+  .specification-detail-page__actions {
+    align-self: flex-end;
+    align-items: stretch;
+  }
+
+  .specification-detail-page__form {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'general'
+      'status-dates'
+      'restrictions'
+      'system-reference'
+      'audit';
+  }
+
+  .detail-card__reference-columns,
+  .detail-field {
+    grid-template-columns: 1fr;
+    gap: 0.375rem;
+  }
+
+  .specification-detail-page--compact .detail-card__reference-columns,
+  .specification-detail-page--compact .detail-field {
+    grid-template-columns: 1fr;
+    gap: 0.375rem;
+  }
+}

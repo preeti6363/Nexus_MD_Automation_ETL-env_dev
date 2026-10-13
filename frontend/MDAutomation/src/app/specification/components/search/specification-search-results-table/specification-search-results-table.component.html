@@ -1,0 +1,122 @@
+<div class="specification-search-results-table-wrapper">
+  <p-table
+    [value]="tableValue"
+    [rowTrackBy]="trackByRow"
+    [loading]="loading"
+    [showLoader]="false"
+    [scrollable]="true"
+    scrollHeight="flex"
+    styleClass="p-datatable-striped"
+    [tableStyle]="{ width: '100%', 'min-width': '60rem' }">
+
+    <ng-template pTemplate="colgroup">
+      <colgroup>
+        <col style="width: 5rem;" />
+        <col style="width: 11rem;" />
+        <col style="width: 11rem;" />
+        <col style="width: 10rem;" />
+        <col />
+        <col style="width: 12rem;" />
+        <col style="width: 10rem;" />
+        <col style="width: 5rem;" />
+      </colgroup>
+    </ng-template>
+
+    <ng-template pTemplate="header">
+      <tr>
+        <th scope="col"><span class="p-hidden-accessible">Select specification</span></th>
+        <th>Specification</th>
+        <th>Version</th>
+        <th>Status</th>
+        <th>Description</th>
+        <th>Site</th>
+        <th>Reference Key</th>
+        <th scope="col">Actions</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-row>
+      <tr>
+        <td class="specification-selection-cell">
+          @if (!loading) {
+            <button
+              pButton
+              type="button"
+              class="specification-select-btn p-button-text p-button-rounded"
+              [class.specification-select-btn--selected]="isSelected(row)"
+              [icon]="isSelected(row) ? 'pi pi-check' : 'pi pi-plus'"
+              [attr.aria-disabled]="isSelected(row)"
+              [attr.aria-label]="selectionAriaLabel(row)"
+              [pTooltip]="isSelected(row) ? 'Already selected. Remove this specification in Selections.' : 'Add to selections'"
+              tooltipPosition="top"
+              (click)="selectRow(row)">
+            </button>
+          } @else {
+            <p-skeleton width="2rem" height="2rem" borderRadius="999px"></p-skeleton>
+          }
+        </td>
+        <td>
+          <ng-container *ngIf="!loading; else skId">{{ row.specificationId }}</ng-container>
+          <ng-template #skId><p-skeleton width="70%"></p-skeleton></ng-template>
+        </td>
+
+        <td>
+          <ng-container *ngIf="!loading; else skVersion">{{ row.specificationVersion }}</ng-container>
+          <ng-template #skVersion><p-skeleton width="60%"></p-skeleton></ng-template>
+        </td>
+
+        <td>
+          <ng-container *ngIf="!loading; else skStatus">
+            <ng-container *ngIf="row.specVersionStatus | specificationStatus as status">
+              <p-badge
+                *ngIf="status.isPill; else plainStatus"
+                [value]="status.label"
+                [severity]="status.severity"
+                [styleClass]="status.styleClass">
+              </p-badge>
+              <ng-template #plainStatus>{{ status.label }}</ng-template>
+            </ng-container>
+          </ng-container>
+          <ng-template #skStatus><p-skeleton width="60%"></p-skeleton></ng-template>
+        </td>
+
+        <td>
+          <ng-container *ngIf="!loading; else skDescription">{{ row.specDescription ?? '—' }}</ng-container>
+          <ng-template #skDescription><p-skeleton width="85%"></p-skeleton></ng-template>
+        </td>
+
+        <td>
+          <ng-container *ngIf="!loading; else skDepartment">{{ row.securityDepartment ?? '—' }}</ng-container>
+          <ng-template #skDepartment><p-skeleton width="70%"></p-skeleton></ng-template>
+        </td>
+
+        <td>
+          <ng-container *ngIf="!loading; else skReference">{{ row.referenceKey ?? '—' }}</ng-container>
+          <ng-template #skReference><p-skeleton width="60%"></p-skeleton></ng-template>
+        </td>
+
+        <td>
+          <ng-container *ngIf="!loading; else skAction">
+            <button
+              pButton
+              type="button"
+              class="edit-btn p-button-text p-button-rounded"
+              icon="pi pi-pencil"
+              [routerLink]="detailRoute(row)"
+              [attr.aria-label]="detailsAriaLabel(row)">
+            </button>
+          </ng-container>
+          <ng-template #skAction><p-skeleton width="2rem" height="2rem" borderRadius="999px"></p-skeleton></ng-template>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td class="specification-search-empty-state" colspan="8">
+          <span role="status" aria-live="polite">No specifications found.</span>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>

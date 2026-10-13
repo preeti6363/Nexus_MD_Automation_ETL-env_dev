@@ -1,0 +1,52 @@
+<form
+  class="specification-search-form"
+  [formGroup]="form"
+  (ngSubmit)="submit()"
+  [attr.aria-busy]="loading"
+  novalidate>
+  <fieldset
+    class="specification-search-fields"
+    aria-label="Specification search filters"
+    [disabled]="loading">
+    <app-md-text-field
+      [control]="form.controls.spec_id"
+      controlName="specification-id"
+      label="Specification ID"
+      placeholder="Enter specification ID"
+      [disableAsterisk]="true">
+    </app-md-text-field>
+
+    <app-md-text-field
+      [control]="form.controls.spec_version"
+      controlName="specification-version"
+      label="Specification Version"
+      placeholder="Enter specification version"
+      [disableAsterisk]="true">
+    </app-md-text-field>
+
+    <app-md-text-field
+      [control]="form.controls.reference_key"
+      controlName="reference-key"
+      label="Reference Key"
+      placeholder="Enter reference key"
+      [disableAsterisk]="true">
+    </app-md-text-field>
+
+  </fieldset>
+  <div class="specification-search-actions">
+    <p-button
+      type="submit"
+      label="Search"
+      [loading]="loading"
+      [disabled]="loading">
+    </p-button>
+    <p-button
+      type="button"
+      data-testid="open-selections"
+      [label]="'Selections (' + selectionCount + ')'"
+      icon="pi pi-list"
+      [outlined]="true"
+      (onClick)="openSelections.emit()">
+    </p-button>
+  </div>
+</form>

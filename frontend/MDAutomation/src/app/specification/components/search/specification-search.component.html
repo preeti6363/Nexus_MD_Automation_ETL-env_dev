@@ -1,0 +1,44 @@
+<div class="specification-search" *ngIf="vm$ | async as vm">
+  <div class="specification-search-status" role="status" aria-live="polite">
+    {{ vm.loading ? 'Loading specifications...' : '' }}
+  </div>
+
+  <app-specification-search-form
+    [loading]="vm.loading"
+    [selectionCount]="vm.selections.length"
+    (openSelections)="selectionsVisible.set(true)"
+    (search)="onSearch($event)">
+  </app-specification-search-form>
+
+  <ng-container *ngIf="vm.results as results">
+    <div class="specification-search-results">
+      <app-specification-search-results-table
+        [results]="results.specifications"
+        [loading]="vm.loading"
+        [selectedKeys]="vm.selectedKeys"
+        (selectSpecification)="selectSpecification($event)"
+        [rows]="vm.rows">
+      </app-specification-search-results-table>
+    </div>
+
+    <p-paginator
+      class="specification-search-paginator"
+      [first]="vm.first"
+      [rows]="vm.rows"
+      [totalRecords]="results.total"
+      [rowsPerPageOptions]="rowsPerPageOptions"
+      (onPageChange)="onPageChange($event)">
+    </p-paginator>
+  </ng-container>
+
+  <app-specification-selections-dialog
+    [visible]="selectionsVisible()"
+    [specifications]="vm.selections"
+    [title]="vm.title"
+    (visibleChange)="selectionsVisible.set($event)"
+    (closed)="restoreSelectionsFocus()"
+    (removeSpecification)="removeSpecification($event)"
+    (titleChange)="setTitle($event)"
+    (createVersions)="createVersions()">
+  </app-specification-selections-dialog>
+</div>

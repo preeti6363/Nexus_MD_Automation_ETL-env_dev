@@ -73,6 +73,10 @@ tr th { border-top: 1px solid #e5e7eb; }
   padding-right: 0.75rem;
 }
 
+:host ::ng-deep .p-datatable-flex-scrollable>.p-datatable-wrapper {
+  border-radius: 15px 15px 0 0;
+}
+
 /* Show focus ring only for keyboard navigation (expand + download). */
 :host ::ng-deep .expander-btn.p-button:focus:not(:focus-visible),
 :host ::ng-deep .download-btn.p-button:focus:not(:focus-visible) {

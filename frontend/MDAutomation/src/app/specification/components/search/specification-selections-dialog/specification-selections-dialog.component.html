@@ -1,0 +1,104 @@
+<p-dialog
+  #dialog
+  [visible]="visible"
+  (visibleChange)="visibleChange.emit($event)"
+  (onShow)="focusTitle()"
+  (onHide)="closed.emit()"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="false"
+  [focusOnShow]="false"
+  styleClass="specification-selections-panel"
+  [style]="{ width: '52rem', maxWidth: 'calc(100vw - 2rem)' }">
+  <ng-template pTemplate="header">
+    <h2 [id]="dialog.ariaLabelledBy" class="specification-selections__title">Selected specifications</h2>
+  </ng-template>
+
+  <p-table
+    [value]="tableValue"
+    [rowTrackBy]="trackBySpecification"
+    [scrollable]="true"
+    scrollHeight="flex"
+    styleClass="p-datatable-striped"
+    [tableStyle]="{ 'min-width': '30rem' }">
+    <ng-template pTemplate="header">
+      <tr>
+        <th scope="col">ID</th>
+        <th scope="col">Version</th>
+        <th scope="col">Status</th>
+        <th scope="col">Action</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-specification>
+      <tr>
+        <td>{{ specification.specificationId }}</td>
+        <td>{{ specification.specificationVersion }}</td>
+        <td>
+          @if (specification.specVersionStatus | specificationStatus; as status) {
+            @if (status.isPill) {
+              <p-badge [value]="status.label" [severity]="status.severity" [styleClass]="status.styleClass"></p-badge>
+            } @else {
+              {{ status.label }}
+            }
+          }
+        </td>
+        <td>
+          <p-button
+            type="button"
+            data-testid="remove-selection"
+            icon="pi pi-times"
+            severity="danger"
+            [text]="true"
+            [rounded]="true"
+            [ariaLabel]="'Remove specification ' + specification.specificationId + ', version ' + specification.specificationVersion + ' from selections'"
+            pTooltip="Remove from selections"
+            tooltipPosition="top"
+            (onClick)="requestRemove(specification)">
+          </p-button>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr><td colspan="4" class="specification-selections__empty" role="status">No specifications selected.</td></tr>
+    </ng-template>
+  </p-table>
+
+  <ng-template pTemplate="footer">
+    <div class="specification-selections__footer">
+      <app-md-text-field
+        class="specification-selections__set-title"
+        [control]="titleControl"
+        controlName="specification-set-title"
+        label="Set Title"
+        placeholder="Enter a set title"
+        tooltipText="Give your specification set a name so you can work on it later."
+        [validationErrors]="[
+          { errorCode: 'required', errorMessage: 'A set title is required.' },
+          { errorCode: 'pattern', errorMessage: 'Enter a title containing more than spaces.' }
+        ]">
+      </app-md-text-field>
+      <span
+        #createTooltip
+        class="specification-selections__create-tooltip"
+        [class.specification-selections__create-tooltip--disabled]="!canCreate"
+        data-testid="create-versions-tooltip"
+        [pTooltip]="createDisabledTooltip"
+        [tooltipDisabled]="canCreate"
+        tooltipPosition="top"
+        (focus)="showCreateTooltip()"
+        (blur)="hideCreateTooltip()"
+        [attr.tabindex]="canCreate ? null : 0"
+        [attr.aria-label]="canCreate ? null : createDisabledTooltip">
+        <p-button
+          type="button"
+          data-testid="create-selected-versions"
+          [label]="createLabel"
+          icon="pi pi-copy"
+          [disabled]="!canCreate"
+          (onClick)="requestCreate()">
+        </p-button>
+      </span>
+    </div>
+  </ng-template>
+</p-dialog>
