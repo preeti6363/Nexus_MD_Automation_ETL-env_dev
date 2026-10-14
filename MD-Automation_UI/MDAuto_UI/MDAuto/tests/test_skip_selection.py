@@ -55,21 +55,23 @@ def test_controlled_release_can_skip_when_at_least_one_existing_spec_is_linked()
     assert result['linked_existing_spec_ids'] == ['SPEC-1']
 
 
-def test_controlled_release_still_requires_all_expected_specs_to_exist():
+def test_controlled_release_can_skip_even_if_some_expected_specs_are_missing():
     result = evaluate_skip_selection(
         'GxP',
         {'SPEC-1': {'1'}},
         {'SPEC-1': SPEC_RECORDS['SPEC-1']},
     )
 
-    assert result['skip_selection_flow'] is False
+    assert result['skip_selection_flow'] is True
     assert result['missing_spec_ids'] == ['SPEC-2']
+    assert result['linked_existing_spec_ids'] == ['SPEC-1']
 
 
-def test_non_controlled_release_still_requires_all_expected_specs_to_be_linked():
+def test_non_controlled_release_can_skip_when_at_least_one_existing_spec_is_linked():
     result = evaluate_skip_selection('Non-GxP', {'SPEC-1': {'1'}}, SPEC_RECORDS)
 
-    assert result['skip_selection_flow'] is False
+    assert result['skip_selection_flow'] is True
+    assert result['linked_existing_spec_ids'] == ['SPEC-1']
     assert result['unlinked_spec_ids'] == ['SPEC-2']
 
 
@@ -82,3 +84,18 @@ def test_non_controlled_release_can_skip_when_all_expected_specs_exist_and_are_l
 
     assert result['skip_selection_flow'] is True
     assert result['linked_existing_spec_ids'] == EXPECTED_SPEC_IDS
+
+
+def test_specs_linked_on_plan_but_not_in_enovia_are_included_and_green():
+    # LINKED-ONLY is linked on the plan and exists in Nexus, but was never in EXPECTED_SPEC_IDS from Enovia
+    records = dict(SPEC_RECORDS)
+    records['LINKED-ONLY'] = {'spec_version_id': '1', 'spec_status': 'C'}
+    result = evaluate_skip_selection(
+        'GxP',
+        {'LINKED-ONLY': {'1'}},
+        records,
+    )
+
+    assert result['skip_selection_flow'] is True
+    assert 'LINKED-ONLY' in result['expected_spec_ids']
+    assert 'LINKED-ONLY' in result['green_spec_ids']

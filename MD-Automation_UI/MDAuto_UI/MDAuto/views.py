@@ -187,12 +187,13 @@ def evaluate_skip_selection_flow(result, new_arr):
         sampling_plan_id,
         sampling_plan_record['SAMPLINGPLANVERSIONID'],
     )
-    spec_records = get_latest_spec_records(expected_spec_ids)
+    all_candidate_spec_ids = list(dict.fromkeys(list(linked_specs.keys()) + expected_spec_ids))
+    spec_records = get_latest_spec_records(all_candidate_spec_ids)
     pinned_records = get_pinned_spec_records(linked_specs)
     green_spec_ids = []
     green_spec_versions = {}
     spec_statuses = {}
-    for spec_id in expected_spec_ids:
+    for spec_id in all_candidate_spec_ids:
         linked_versions = linked_specs.get(spec_id, set())
         pinned_versions = [
             version_id for version_id in linked_versions
@@ -209,14 +210,14 @@ def evaluate_skip_selection_flow(result, new_arr):
             spec_statuses[spec_id] = spec_records[spec_id]['spec_status']
 
     missing_spec_ids = [
-        spec_id for spec_id in expected_spec_ids
+        spec_id for spec_id in all_candidate_spec_ids
         if spec_id not in spec_records and not any((spec_id, str(version_id).strip()) in pinned_records
                                                    for version_id in linked_specs.get(spec_id, set())
                                                    if str(version_id).strip().isdigit())
     ]
-    unlinked_spec_ids = [spec_id for spec_id in expected_spec_ids if not linked_specs.get(spec_id)]
+    unlinked_spec_ids = [spec_id for spec_id in all_candidate_spec_ids if not linked_specs.get(spec_id)]
     existing_spec_ids = [
-        spec_id for spec_id in expected_spec_ids
+        spec_id for spec_id in all_candidate_spec_ids
         if spec_id in spec_records or any((spec_id, str(version_id).strip()) in pinned_records
                                           for version_id in linked_specs.get(spec_id, set())
                                           if str(version_id).strip().isdigit())
@@ -224,22 +225,11 @@ def evaluate_skip_selection_flow(result, new_arr):
     release_mode = 'controlled' if is_controlled_release(result.get('typeOfWorks')) else 'non-controlled'
     has_linked_existing_spec = bool(green_spec_ids)
 
-    if release_mode == 'controlled':
-        skip_selection_flow = not missing_spec_ids and has_linked_existing_spec
-        if skip_selection_flow:
-            skip_selection_reason = 'controlled_requirements_met'
-        elif not has_linked_existing_spec:
-            skip_selection_reason = 'no_linked_existing_specifications'
-        else:
-            skip_selection_reason = 'controlled_specifications_missing'
+    skip_selection_flow = has_linked_existing_spec
+    if skip_selection_flow:
+        skip_selection_reason = f'{release_mode}_requirements_met'
     else:
-        skip_selection_flow = not missing_spec_ids and not unlinked_spec_ids and has_linked_existing_spec
-        if skip_selection_flow:
-            skip_selection_reason = 'non_controlled_requirements_met'
-        elif not has_linked_existing_spec:
-            skip_selection_reason = 'no_linked_existing_specifications'
-        else:
-            skip_selection_reason = 'non_controlled_linked_specifications_missing'
+        skip_selection_reason = 'no_linked_existing_specifications'
 
     return {
         'skip_selection_flow': skip_selection_flow,
@@ -248,14 +238,14 @@ def evaluate_skip_selection_flow(result, new_arr):
         'sampling_plan_id': sampling_plan_id,
         'sampling_plan_status': sampling_plan_record['SP_VERSIONSTATUS'],
         'sampling_plan_version_id': sampling_plan_record['SAMPLINGPLANVERSIONID'],
-        'expected_spec_ids': expected_spec_ids,
+        'expected_spec_ids': all_candidate_spec_ids,
         'green_spec_ids': green_spec_ids,
         'existing_spec_ids': existing_spec_ids,
         'linked_spec_ids': list(linked_specs.keys()),
         'linked_existing_spec_ids': green_spec_ids,
         'missing_spec_ids': missing_spec_ids,
         'unlinked_spec_ids': unlinked_spec_ids,
-        'unresolved_spec_ids': [spec_id for spec_id in expected_spec_ids if spec_id not in green_spec_ids],
+        'unresolved_spec_ids': [spec_id for spec_id in all_candidate_spec_ids if spec_id not in green_spec_ids],
         'spec_statuses': spec_statuses,
         'green_spec_versions': green_spec_versions,
         'linked_spec_versions': {
