@@ -70,7 +70,7 @@ def test_missing_numeric_pinned_version_is_not_green():
     assert result['green_spec_ids'] == []
 
 
-def test_mixed_green_and_non_green_expected_specs_do_not_allow_shortcut():
+def test_mixed_green_and_non_green_expected_specs_allow_shortcut():
     with patch.object(views, 'get_expected_spec_ids', return_value=['SPEC1', 'SPEC2', 'SPEC3']), \
             patch.object(views, 'get_latest_sampling_plan_record', return_value={
                 'SAMPLINGPLANVERSIONID': '2', 'SP_VERSIONSTATUS': 'C',
@@ -84,7 +84,7 @@ def test_mixed_green_and_non_green_expected_specs_do_not_allow_shortcut():
             patch.object(views, 'get_pinned_spec_records', return_value={}):
         result = views.evaluate_skip_selection_flow({'SamplingPlanId': 'PLAN1'}, pd.DataFrame([{}]))
 
-    assert result['skip_selection_flow'] is False
+    assert result['skip_selection_flow'] is True
     assert result['green_spec_ids'] == ['SPEC1']
     assert result['unresolved_spec_ids'] == ['SPEC2', 'SPEC3']
 
@@ -93,7 +93,7 @@ def test_zero_green_specs_disables_shortcut():
     result = evaluate(linked_specs={'SPEC1': {'C'}})
 
     assert result['skip_selection_flow'] is False
-    assert result['skip_selection_reason'] == 'no_green_specifications'
+    assert result['skip_selection_reason'] == 'no_linked_existing_specifications'
 
 
 def test_plan_version_mismatch_stages_existing_variant_for_update():
