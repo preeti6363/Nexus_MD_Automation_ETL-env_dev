@@ -1,6 +1,7 @@
 from unittest.mock import patch
 
 import pandas as pd
+import pytest
 
 from nexus.connectors import nexus_db
 
@@ -53,6 +54,40 @@ def test_get_sampling_plan_from_variant_binds_numeric_ids_as_text():
     assert sql_query_utility.call_args_list[1].kwargs['params'] == {
         'sampling_plan_id': '123',
     }
+
+
+@pytest.mark.parametrize('missing_version', [None, '', float('nan'), pd.NA])
+@pytest.mark.parametrize('current_version', [None, '', '3'])
+def test_get_sampling_plan_from_variant_resolves_missing_version(missing_version, current_version):
+    nexus_db.get_sampling_plan_from_product_variant.cache_clear()
+    current_versions = (
+        pd.DataFrame() if current_version is None
+        else pd.DataFrame({'S_SAMPLINGPLANVERSIONID': [current_version]})
+    )
+    with patch.object(
+        nexus_db.help, 'sql_query_utility',
+        side_effect=[
+            pd.DataFrame({'SAMPLINGPLANID': ['PLAN1'], 'SAMPLINGPLANVERSIONID': [missing_version]}),
+            current_versions,
+        ],
+    ):
+        result = nexus_db.get_sampling_plan_from_product_variant('missing-version-variant')
+
+    assert result == ('PLAN1', current_version or '1')
+    nexus_db.get_sampling_plan_from_product_variant.cache_clear()
+
+
+def test_get_sampling_plan_from_variant_preserves_explicit_version():
+    nexus_db.get_sampling_plan_from_product_variant.cache_clear()
+    with patch.object(
+        nexus_db.help, 'sql_query_utility',
+        return_value=pd.DataFrame({'SAMPLINGPLANID': ['PLAN1'], 'SAMPLINGPLANVERSIONID': ['2']}),
+    ) as sql_query_utility:
+        result = nexus_db.get_sampling_plan_from_product_variant('explicit-version-variant')
+
+    assert result == ('PLAN1', '2')
+    sql_query_utility.assert_called_once()
+    nexus_db.get_sampling_plan_from_product_variant.cache_clear()
 
 
 def test_get_sampling_plan_linked_specs_binds_numeric_ids_as_text():
