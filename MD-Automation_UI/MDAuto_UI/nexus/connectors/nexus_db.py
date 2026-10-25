@@ -5,7 +5,7 @@ import pandas as pd
 from MDAutomation_ETL import helper_functions
 help = helper_functions.helper_functions()
 
-DEFAULT_SAMPLING_PLAN_VERSION = '1'
+FALLBACK_SAMPLING_PLAN_VERSION = '1'
 
 
 def _text_id_param(value: object) -> str | None:
@@ -116,7 +116,20 @@ def get_sampling_plan_from_product_variant(product_variant_id: str) -> tuple[str
         if not version_result.empty:
             sampling_plan_version_id = version_result.iloc[0]['S_SAMPLINGPLANVERSIONID']
     if pd.isna(sampling_plan_version_id) or sampling_plan_version_id == '':
-        sampling_plan_version_id = DEFAULT_SAMPLING_PLAN_VERSION
+        version_result = help.sql_query_utility(
+            """
+            SELECT S_SAMPLINGPLANVERSIONID
+            FROM S_SAMPLINGPLAN
+            WHERE S_SAMPLINGPLANID = :sampling_plan_id
+              AND S_SAMPLINGPLANVERSIONID = :sampling_plan_version_id
+            """,
+            params={
+                'sampling_plan_id': _text_id_param(sampling_plan_id),
+                'sampling_plan_version_id': FALLBACK_SAMPLING_PLAN_VERSION,
+            },
+        )
+        if not version_result.empty:
+            sampling_plan_version_id = version_result.iloc[0]['S_SAMPLINGPLANVERSIONID']
     return (sampling_plan_id, sampling_plan_version_id)
 
 def get_batch_types() -> list[str]:
