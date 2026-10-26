@@ -433,9 +433,7 @@ def test_execute_batch_creation_with_inspection_type():
     with patch.object(batch_services, 'get_product_description', return_value='desc'), patch.object(
         batch_services, 'create_batch_in_nexus', return_value='B-1'
     ) as create_batch_in_nexus, patch.object(
-        batch_services, 'get_sampling_plan_from_product_variant', return_value=('SP-1', 1)
-    ), patch.object(
-        batch_services, 'get_sampling_plan_security_department', return_value='SITE-A'
+        batch_services, 'get_sampling_plan_from_product_variant', return_value=('SP-1', 1, 'SITE-A')
     ), patch.object(
         batch_services, 'process_existing_samples', return_value=['S-1']
     ) as process_existing, patch.object(
@@ -482,9 +480,7 @@ def test_execute_batch_creation_without_inspection_type_creates_qc():
     with patch.object(batch_services, 'get_product_description', return_value='desc'), patch.object(
         batch_services, 'create_batch_in_nexus', return_value='B-1'
     ) as create_batch_in_nexus, patch.object(
-        batch_services, 'get_sampling_plan_from_product_variant', return_value=('SP-1', 1)
-    ), patch.object(
-        batch_services, 'get_sampling_plan_security_department', return_value='SITE-A'
+        batch_services, 'get_sampling_plan_from_product_variant', return_value=('SP-1', 1, 'SITE-A')
     ), patch.object(
         batch_services, 'process_existing_samples'
     ) as process_existing, patch.object(
@@ -520,17 +516,15 @@ def test_execute_batch_creation_without_inspection_type_creates_qc():
         create_qc.assert_called_once_with(['S-2'], True, 'SP-1', 1, 'Non_Prod', {'S-2': {}})
 
 
-def test_execute_batch_creation_resolves_department_before_creating_batch():
+@pytest.mark.parametrize('plan', [('SP-1', 2, None), (None, None, None)])
+def test_execute_batch_creation_resolves_department_before_creating_batch(plan):
     serializer, _ = _make_serializer('', {'product': 'P-1', 'product_variant': 'PV-1'})
     with patch.object(
-        batch_services, 'get_sampling_plan_from_product_variant', return_value=('SP-1', 2)
-    ), patch.object(
-        batch_services, 'get_sampling_plan_security_department',
-        side_effect=ValueError('Sampling plan department not found'),
-    ) as department_lookup, patch.object(batch_services, 'post_addsdi') as post_addsdi:
-        with pytest.raises(ValueError, match='Sampling plan department not found'):
+        batch_services, 'get_sampling_plan_from_product_variant', return_value=plan
+    ) as plan_lookup, patch.object(batch_services, 'post_addsdi') as post_addsdi:
+        with pytest.raises(ValueError, match='Cannot resolve security department'):
             batch_services.execute_batch_creation(serializer, data_set_run=object())
 
-    department_lookup.assert_called_once_with('SP-1', 2)
+    plan_lookup.assert_called_once_with('PV-1')
     serializer.create.assert_not_called()
     post_addsdi.assert_not_called()

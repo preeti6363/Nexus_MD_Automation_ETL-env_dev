@@ -10,7 +10,6 @@ from nexus.connectors.nexus_rest import (
 )
 from nexus.connectors.nexus_db import (
     get_sampling_plan_from_product_variant,
-    get_sampling_plan_security_department,
     get_product_description,
     get_batch_stages,
     get_process_stages,
@@ -287,10 +286,14 @@ def create_qc_batches(samples_created: list[str], group_qc_methods: bool, sampli
 
 
 def execute_batch_creation(serializer: BatchCreateSerializer, data_set_run: DataSetRun, createdby: str = '') -> dict:
-    sampling_plan, sampling_plan_version = get_sampling_plan_from_product_variant(
+    sampling_plan, sampling_plan_version, security_department = get_sampling_plan_from_product_variant(
         serializer.validated_data['product_variant']
     )
-    security_department = get_sampling_plan_security_department(sampling_plan, sampling_plan_version)
+    if not security_department:
+        raise ValueError(
+            f"Cannot resolve security department for sampling plan "
+            f"{sampling_plan!r}, version {sampling_plan_version!r}."
+        )
     batch_instance = serializer.create(security_department)
     product_description = get_product_description(serializer.validated_data['product'])
     batch_id = create_batch_in_nexus(serializer, product_description, security_department, createdby=createdby)

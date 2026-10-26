@@ -6,34 +6,25 @@ import pytest
 from nexus.connectors import nexus_db
 
 
-def test_get_sampling_plan_security_department_uses_exact_version_and_text_ids():
-    with patch.object(
-        nexus_db.help, 'sql_query_utility',
-        return_value=pd.DataFrame({'SECURITYDEPARTMENT': ['SITE-A']}),
-    ) as query:
-        assert nexus_db.get_sampling_plan_security_department(123, 2) == 'SITE-A'
-
-    assert query.call_args.kwargs['params'] == {
-        'sampling_plan_id': '123', 'sampling_plan_version_id': '2',
-    }
-    assert 'S_SAMPLINGPLANID = :sampling_plan_id' in query.call_args.args[0]
-    assert 'S_SAMPLINGPLANVERSIONID = :sampling_plan_version_id' in query.call_args.args[0]
-
-
 @pytest.mark.parametrize('department', [None, '', '   ', float('nan'), pd.NA])
-def test_get_sampling_plan_security_department_rejects_missing_department(department):
+def test_get_sampling_plan_from_variant_allows_missing_department(department):
+    nexus_db.get_sampling_plan_from_product_variant.cache_clear()
     with patch.object(
         nexus_db.help, 'sql_query_utility',
-        return_value=pd.DataFrame({'SECURITYDEPARTMENT': [department]}),
+        return_value=pd.DataFrame({
+            'SAMPLINGPLANID': ['SP-1'], 'SAMPLINGPLANVERSIONID': ['2'],
+            'SECURITYDEPARTMENT': [department],
+        }),
     ):
-        with pytest.raises(ValueError, match='security department'):
-            nexus_db.get_sampling_plan_security_department('SP-1', 1)
+        assert nexus_db.get_sampling_plan_from_product_variant('PV-1') == ('SP-1', '2', None)
+    nexus_db.get_sampling_plan_from_product_variant.cache_clear()
 
 
-def test_get_sampling_plan_security_department_rejects_missing_plan_version():
+def test_get_sampling_plan_from_variant_returns_three_nones_when_missing():
+    nexus_db.get_sampling_plan_from_product_variant.cache_clear()
     with patch.object(nexus_db.help, 'sql_query_utility', return_value=pd.DataFrame()):
-        with pytest.raises(ValueError, match='security department'):
-            nexus_db.get_sampling_plan_security_department('SP-1', None)
+        assert nexus_db.get_sampling_plan_from_product_variant('missing') == (None, None, None)
+    nexus_db.get_sampling_plan_from_product_variant.cache_clear()
 
 
 def test_get_sysuserid_from_logonname_returns_first_match():
@@ -72,8 +63,8 @@ def test_get_sampling_plan_from_variant_binds_numeric_ids_as_text():
     with patch.object(
         nexus_db.help, 'sql_query_utility',
         side_effect=[
-            pd.DataFrame({'SAMPLINGPLANID': [123], 'SAMPLINGPLANVERSIONID': ['']}),
-            pd.DataFrame({'S_SAMPLINGPLANVERSIONID': [2]}),
+            pd.DataFrame({'SAMPLINGPLANID': [123], 'SAMPLINGPLANVERSIONID': [''], 'SECURITYDEPARTMENT': [None]}),
+            pd.DataFrame({'S_SAMPLINGPLANVERSIONID': [2], 'SECURITYDEPARTMENT': ['SITE-A']}),
         ],
     ) as sql_query_utility:
         nexus_db.get_sampling_plan_from_product_variant(456)
@@ -93,19 +84,22 @@ def test_get_sampling_plan_from_variant_resolves_missing_version(missing_version
     nexus_db.get_sampling_plan_from_product_variant.cache_clear()
     current_versions = (
         pd.DataFrame() if current_version is None
-        else pd.DataFrame({'S_SAMPLINGPLANVERSIONID': [current_version]})
+        else pd.DataFrame({'S_SAMPLINGPLANVERSIONID': [current_version], 'SECURITYDEPARTMENT': ['CURRENT-SITE']})
     )
     with patch.object(
         nexus_db.help, 'sql_query_utility',
         side_effect=[
-            pd.DataFrame({'SAMPLINGPLANID': ['PLAN1'], 'SAMPLINGPLANVERSIONID': [missing_version]}),
+            pd.DataFrame({'SAMPLINGPLANID': ['PLAN1'], 'SAMPLINGPLANVERSIONID': [missing_version], 'SECURITYDEPARTMENT': [None]}),
             current_versions,
-            pd.DataFrame({'S_SAMPLINGPLANVERSIONID': [fallback_version]}),
+            pd.DataFrame({'S_SAMPLINGPLANVERSIONID': [fallback_version], 'SECURITYDEPARTMENT': ['FALLBACK-SITE']}),
         ],
     ) as sql_query_utility:
         result = nexus_db.get_sampling_plan_from_product_variant('missing-version-variant')
 
-    assert result == ('PLAN1', current_version or fallback_version)
+    assert result == (
+        'PLAN1', current_version or fallback_version,
+        'CURRENT-SITE' if current_version else 'FALLBACK-SITE',
+    )
     if current_version:
         assert sql_query_utility.call_count == 2
     else:
@@ -123,14 +117,14 @@ def test_get_sampling_plan_from_variant_does_not_invent_missing_version():
     with patch.object(
         nexus_db.help, 'sql_query_utility',
         side_effect=[
-            pd.DataFrame({'SAMPLINGPLANID': ['PLAN1'], 'SAMPLINGPLANVERSIONID': [None]}),
+            pd.DataFrame({'SAMPLINGPLANID': ['PLAN1'], 'SAMPLINGPLANVERSIONID': [None], 'SECURITYDEPARTMENT': [None]}),
             pd.DataFrame(),
             pd.DataFrame(),
         ],
     ):
         result = nexus_db.get_sampling_plan_from_product_variant('unresolved-version-variant')
 
-    assert result == ('PLAN1', None)
+    assert result == ('PLAN1', None, None)
     nexus_db.get_sampling_plan_from_product_variant.cache_clear()
 
 
@@ -138,12 +132,15 @@ def test_get_sampling_plan_from_variant_preserves_explicit_version():
     nexus_db.get_sampling_plan_from_product_variant.cache_clear()
     with patch.object(
         nexus_db.help, 'sql_query_utility',
-        return_value=pd.DataFrame({'SAMPLINGPLANID': ['PLAN1'], 'SAMPLINGPLANVERSIONID': ['2']}),
+        return_value=pd.DataFrame({'SAMPLINGPLANID': ['PLAN1'], 'SAMPLINGPLANVERSIONID': ['2'], 'SECURITYDEPARTMENT': ['SITE-A']}),
     ) as sql_query_utility:
         result = nexus_db.get_sampling_plan_from_product_variant('explicit-version-variant')
 
-    assert result == ('PLAN1', '2')
+    assert result == ('PLAN1', '2', 'SITE-A')
     sql_query_utility.assert_called_once()
+    query = sql_query_utility.call_args.args[0]
+    assert 'sp.S_SAMPLINGPLANID = pv.SAMPLINGPLANID' in query
+    assert 'sp.S_SAMPLINGPLANVERSIONID = pv.SAMPLINGPLANVERSIONID' in query
     nexus_db.get_sampling_plan_from_product_variant.cache_clear()
 
 

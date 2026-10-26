@@ -80,14 +80,18 @@ def get_product_variants_from_product(product_id: str) -> list[str]:
     return result['S_PRODVARIANTID'].tolist()
 
 @ttl_cache()
-def get_sampling_plan_from_product_variant(product_variant_id: str) -> tuple[str, str] | tuple[None, None]:
+def get_sampling_plan_from_product_variant(product_variant_id: str) -> tuple[str | None, str | int | None, str | None]:
+    """Return the plan ID, resolved version and that version's security department."""
     query = """
     SELECT 
-        SAMPLINGPLANID, SAMPLINGPLANVERSIONID 
+        pv.SAMPLINGPLANID, pv.SAMPLINGPLANVERSIONID, sp.SECURITYDEPARTMENT
     FROM 
-        S_PRODVARIANT
+        S_PRODVARIANT pv
+    LEFT JOIN S_SAMPLINGPLAN sp
+        ON sp.S_SAMPLINGPLANID = pv.SAMPLINGPLANID
+        AND sp.S_SAMPLINGPLANVERSIONID = pv.SAMPLINGPLANVERSIONID
     WHERE 
-        S_PRODVARIANTID = :product_variant_id
+        pv.S_PRODVARIANTID = :product_variant_id
     """
     result = help.sql_query_utility(
         query,
@@ -95,14 +99,15 @@ def get_sampling_plan_from_product_variant(product_variant_id: str) -> tuple[str
     )
 
     if result.empty:
-        return (None, None)
+        return (None, None, None)
     sampling_plan_id = result.iloc[0]['SAMPLINGPLANID']
     sampling_plan_version_id = result.iloc[0]['SAMPLINGPLANVERSIONID']
+    department = result.iloc[0]['SECURITYDEPARTMENT']
     
     if pd.isna(sampling_plan_version_id) or sampling_plan_version_id == '':
         query = """
         SELECT
-            S_SAMPLINGPLANVERSIONID
+            S_SAMPLINGPLANVERSIONID, SECURITYDEPARTMENT
         FROM
             S_SAMPLINGPLAN ss
         WHERE
@@ -115,10 +120,11 @@ def get_sampling_plan_from_product_variant(product_variant_id: str) -> tuple[str
         )
         if not version_result.empty:
             sampling_plan_version_id = version_result.iloc[0]['S_SAMPLINGPLANVERSIONID']
+            department = version_result.iloc[0]['SECURITYDEPARTMENT']
     if pd.isna(sampling_plan_version_id) or sampling_plan_version_id == '':
         version_result = help.sql_query_utility(
             """
-            SELECT S_SAMPLINGPLANVERSIONID
+            SELECT S_SAMPLINGPLANVERSIONID, SECURITYDEPARTMENT
             FROM S_SAMPLINGPLAN
             WHERE S_SAMPLINGPLANID = :sampling_plan_id
               AND S_SAMPLINGPLANVERSIONID = :sampling_plan_version_id
@@ -130,30 +136,12 @@ def get_sampling_plan_from_product_variant(product_variant_id: str) -> tuple[str
         )
         if not version_result.empty:
             sampling_plan_version_id = version_result.iloc[0]['S_SAMPLINGPLANVERSIONID']
-    return (sampling_plan_id, sampling_plan_version_id)
-
-
-def get_sampling_plan_security_department(sampling_plan_id: str | None, sampling_plan_version_id: str | int | None) -> str:
-    """Resolve the department from the exact sampling plan version used by a batch."""
-    result = help.sql_query_utility(
-        """
-        SELECT SECURITYDEPARTMENT
-        FROM S_SAMPLINGPLAN
-        WHERE S_SAMPLINGPLANID = :sampling_plan_id
-          AND S_SAMPLINGPLANVERSIONID = :sampling_plan_version_id
-        """,
-        params={
-            'sampling_plan_id': _text_id_param(sampling_plan_id),
-            'sampling_plan_version_id': _text_id_param(sampling_plan_version_id),
-        },
-    )
-    department = result.iloc[0]['SECURITYDEPARTMENT'] if not result.empty else None
+            department = version_result.iloc[0]['SECURITYDEPARTMENT']
     if pd.isna(department) or not str(department).strip():
-        raise ValueError(
-            f"Cannot resolve security department for sampling plan "
-            f"{sampling_plan_id!r}, version {sampling_plan_version_id!r}."
-        )
-    return str(department)
+        department = None
+    else:
+        department = str(department)
+    return (sampling_plan_id, sampling_plan_version_id, department)
 
 
 def get_batch_types() -> list[str]:

@@ -188,7 +188,7 @@ Settings package: [MD-Automation_UI/MDAuto_UI/MDAuto_UI/settings](MD-Automation_
 `batches`, `copyfpc`, and `copymaterial` upload/trigger endpoints **spawn background threads** to run long LabVantage operations, returning a run/dataset ID immediately. Status is tracked via `DataSetRun` / item status fields (`InProgress`, `Success`, `Error`, `BatchFailed`, `SampleFailed`) and polled by the UI.
 
 ### 4.5 Batch Security Department
-Both direct batch creation and file uploads resolve the product variant's sampling plan and version before creating a batch. The initial Nexus Batch `AddSDI.securitydepartment` and local `Batch.security_department_site` use `SECURITYDEPARTMENT` from that exact `S_SAMPLINGPLAN` version. An unresolved department fails the run before either batch is created; there is no `Non_Prod` fallback. The batch `productsiteaddressid` and QC batch security departments remain `Non_Prod`.
+Both direct batch creation and file uploads use `get_sampling_plan_from_product_variant` to resolve the sampling plan ID, version, and security department together before creating a batch. Explicit, current, and fallback version lookups read `SECURITYDEPARTMENT` from the same `S_SAMPLINGPLAN` version they select, without a separate department query. The initial Nexus Batch `AddSDI.securitydepartment` and local `Batch.security_department_site` use that department. An unresolved department fails batch creation before either batch is created; it does not block product-variant lookup responses. There is no `Non_Prod` fallback for the batch department. The batch `productsiteaddressid` and QC batch security departments remain `Non_Prod`.
 
 ---
 

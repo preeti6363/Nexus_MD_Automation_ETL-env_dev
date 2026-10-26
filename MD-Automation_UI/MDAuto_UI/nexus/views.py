@@ -45,7 +45,7 @@ class ProductView(APIView):
 
 class ProductVariantView(APIView):
     def get(self, request, product_variant_id, name=None):
-        sampling_plan, sampling_plan_version = get_sampling_plan_from_product_variant(product_variant_id)
+        sampling_plan, sampling_plan_version, _ = get_sampling_plan_from_product_variant(product_variant_id)
         if not sampling_plan:
             return Response({'product': "Product doesn't exist."}, status=HTTPStatus.NOT_FOUND)
         sampling_plan_version = sampling_plan_version or 1
