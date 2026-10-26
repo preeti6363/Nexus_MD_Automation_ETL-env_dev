@@ -132,6 +132,30 @@ def get_sampling_plan_from_product_variant(product_variant_id: str) -> tuple[str
             sampling_plan_version_id = version_result.iloc[0]['S_SAMPLINGPLANVERSIONID']
     return (sampling_plan_id, sampling_plan_version_id)
 
+
+def get_sampling_plan_security_department(sampling_plan_id: str | None, sampling_plan_version_id: str | int | None) -> str:
+    """Resolve the department from the exact sampling plan version used by a batch."""
+    result = help.sql_query_utility(
+        """
+        SELECT SECURITYDEPARTMENT
+        FROM S_SAMPLINGPLAN
+        WHERE S_SAMPLINGPLANID = :sampling_plan_id
+          AND S_SAMPLINGPLANVERSIONID = :sampling_plan_version_id
+        """,
+        params={
+            'sampling_plan_id': _text_id_param(sampling_plan_id),
+            'sampling_plan_version_id': _text_id_param(sampling_plan_version_id),
+        },
+    )
+    department = result.iloc[0]['SECURITYDEPARTMENT'] if not result.empty else None
+    if pd.isna(department) or not str(department).strip():
+        raise ValueError(
+            f"Cannot resolve security department for sampling plan "
+            f"{sampling_plan_id!r}, version {sampling_plan_version_id!r}."
+        )
+    return str(department)
+
+
 def get_batch_types() -> list[str]:
     query = f"""
     SELECT UNIQUE 

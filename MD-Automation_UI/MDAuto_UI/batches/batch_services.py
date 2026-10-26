@@ -10,6 +10,7 @@ from nexus.connectors.nexus_rest import (
 )
 from nexus.connectors.nexus_db import (
     get_sampling_plan_from_product_variant,
+    get_sampling_plan_security_department,
     get_product_description,
     get_batch_stages,
     get_process_stages,
@@ -24,9 +25,9 @@ from .serializers import BatchCreateSerializer, SamplesSerializer, RECEIVED
 from .models import Batch, DataSetRun, DataSetRunAuditEntry
 
 
-def create_batch_in_nexus(serializer: BatchCreateSerializer, product_description: str, createdby: str = '') -> str:
+def create_batch_in_nexus(serializer: BatchCreateSerializer, product_description: str, security_department: str, createdby: str = '') -> str:
     """Create a batch in Nexus and return the batch ID."""
-    payload = serializer.get_payload(description=product_description, createdby=createdby)
+    payload = serializer.get_payload(security_department, description=product_description, createdby=createdby)
     response = post_addsdi(payload)
     if response.get("code") == 500:
         raise ValueError(response.get("message", "Unexpected Error"))
@@ -286,12 +287,13 @@ def create_qc_batches(samples_created: list[str], group_qc_methods: bool, sampli
 
 
 def execute_batch_creation(serializer: BatchCreateSerializer, data_set_run: DataSetRun, createdby: str = '') -> dict:
-    batch_instance = serializer.create()
-    product_description = get_product_description(serializer.validated_data['product'])
-    batch_id = create_batch_in_nexus(serializer, product_description, createdby=createdby)
     sampling_plan, sampling_plan_version = get_sampling_plan_from_product_variant(
         serializer.validated_data['product_variant']
     )
+    security_department = get_sampling_plan_security_department(sampling_plan, sampling_plan_version)
+    batch_instance = serializer.create(security_department)
+    product_description = get_product_description(serializer.validated_data['product'])
+    batch_id = create_batch_in_nexus(serializer, product_description, security_department, createdby=createdby)
 
     if batch_instance.inspection_type:
         samples_created = process_existing_samples(

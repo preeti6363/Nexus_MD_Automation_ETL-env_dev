@@ -14,10 +14,10 @@ def test_create_batch_in_nexus_returns_new_key():
         batch_services, 'post_addsdi',
         return_value={'output': {'newkeyid1': 'B-1'}},
     ) as post_addsdi:
-        result = batch_services.create_batch_in_nexus(serializer, 'desc')
+        result = batch_services.create_batch_in_nexus(serializer, 'desc', 'SITE-A')
 
     assert result == 'B-1'
-    serializer.get_payload.assert_called_once_with(description='desc', createdby='')
+    serializer.get_payload.assert_called_once_with('SITE-A', description='desc', createdby='')
     post_addsdi.assert_called_once_with({'payload': True})
 
 
@@ -30,7 +30,7 @@ def test_create_batch_in_nexus_raises_on_error_code():
         return_value={'code': 500, 'message': 'boom'},
     ):
         with pytest.raises(ValueError, match='boom'):
-            batch_services.create_batch_in_nexus(serializer, 'desc')
+            batch_services.create_batch_in_nexus(serializer, 'desc', 'SITE-A')
 
 
 def test_receive_sample_forces_received_status():
@@ -435,6 +435,8 @@ def test_execute_batch_creation_with_inspection_type():
     ) as create_batch_in_nexus, patch.object(
         batch_services, 'get_sampling_plan_from_product_variant', return_value=('SP-1', 1)
     ), patch.object(
+        batch_services, 'get_sampling_plan_security_department', return_value='SITE-A'
+    ), patch.object(
         batch_services, 'process_existing_samples', return_value=['S-1']
     ) as process_existing, patch.object(
         batch_services, 'extend_samples_for_variant_state'
@@ -452,7 +454,8 @@ def test_execute_batch_creation_with_inspection_type():
         assert result == {'batch_id': 'B-1', 'samples': ['S-1', 'S-2']}
         process_existing.assert_called_once()
         extend_samples.assert_not_called()
-        create_batch_in_nexus.assert_called_once_with(serializer, 'desc', createdby='john.doe')
+        serializer.create.assert_called_once_with('SITE-A')
+        create_batch_in_nexus.assert_called_once_with(serializer, 'desc', 'SITE-A', createdby='john.doe')
         create_additional_samples.assert_called_once_with(
             serializer,
             'B-1',
@@ -481,6 +484,8 @@ def test_execute_batch_creation_without_inspection_type_creates_qc():
     ) as create_batch_in_nexus, patch.object(
         batch_services, 'get_sampling_plan_from_product_variant', return_value=('SP-1', 1)
     ), patch.object(
+        batch_services, 'get_sampling_plan_security_department', return_value='SITE-A'
+    ), patch.object(
         batch_services, 'process_existing_samples'
     ) as process_existing, patch.object(
         batch_services, 'extend_samples_for_variant_state'
@@ -500,7 +505,8 @@ def test_execute_batch_creation_without_inspection_type_creates_qc():
         assert result == {'batch_id': 'B-1', 'samples': ['S-2']}
         process_existing.assert_not_called()
         extend_samples.assert_called_once()
-        create_batch_in_nexus.assert_called_once_with(serializer, 'desc', createdby='john.doe')
+        serializer.create.assert_called_once_with('SITE-A')
+        create_batch_in_nexus.assert_called_once_with(serializer, 'desc', 'SITE-A', createdby='john.doe')
         create_additional_samples.assert_called_once_with(
             serializer,
             'B-1',
@@ -512,3 +518,19 @@ def test_execute_batch_creation_without_inspection_type_creates_qc():
         )
         stamp_createby.assert_called_once_with('B-1', ['S-2'], 'john.doe')
         create_qc.assert_called_once_with(['S-2'], True, 'SP-1', 1, 'Non_Prod', {'S-2': {}})
+
+
+def test_execute_batch_creation_resolves_department_before_creating_batch():
+    serializer, _ = _make_serializer('', {'product': 'P-1', 'product_variant': 'PV-1'})
+    with patch.object(
+        batch_services, 'get_sampling_plan_from_product_variant', return_value=('SP-1', 2)
+    ), patch.object(
+        batch_services, 'get_sampling_plan_security_department',
+        side_effect=ValueError('Sampling plan department not found'),
+    ) as department_lookup, patch.object(batch_services, 'post_addsdi') as post_addsdi:
+        with pytest.raises(ValueError, match='Sampling plan department not found'):
+            batch_services.execute_batch_creation(serializer, data_set_run=object())
+
+    department_lookup.assert_called_once_with('SP-1', 2)
+    serializer.create.assert_not_called()
+    post_addsdi.assert_not_called()

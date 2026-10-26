@@ -74,10 +74,10 @@ class BatchCreateSerializer(serializers.ModelSerializer):
         attrs['template'] = BATCH_TEMPLATE_MAPPING.get(template, template)
         return attrs
 
-    def create(self):
+    def create(self, security_department: str):
         validated_data = self.validated_data.copy()
         validated_data.pop('samples', None)
-        validated_data['security_department_site'] = 'Non_Prod'
+        validated_data['security_department_site'] = security_department
         batch = Batch.objects.create(**validated_data)
         return batch
     
@@ -88,12 +88,12 @@ class BatchCreateSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("Product variant does not belong to the product.")
         return value
 
-    def get_payload(self, description: str = '', createdby: str = ''):
+    def get_payload(self, security_department: str, description: str = '', createdby: str = ''):
         return {
             "sdcid": "Batch",
             "batchdesc": description,
             "copies": 1,
-            "securitydepartment": "Non_Prod",
+            "securitydepartment": security_department,
             "u_referencesystem": "SAP",
             "productsiteaddressid": "Non_Prod",
             "prodvariantid": self.validated_data['product_variant'],

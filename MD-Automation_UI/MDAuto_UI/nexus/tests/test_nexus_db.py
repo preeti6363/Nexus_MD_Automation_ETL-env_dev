@@ -6,6 +6,36 @@ import pytest
 from nexus.connectors import nexus_db
 
 
+def test_get_sampling_plan_security_department_uses_exact_version_and_text_ids():
+    with patch.object(
+        nexus_db.help, 'sql_query_utility',
+        return_value=pd.DataFrame({'SECURITYDEPARTMENT': ['SITE-A']}),
+    ) as query:
+        assert nexus_db.get_sampling_plan_security_department(123, 2) == 'SITE-A'
+
+    assert query.call_args.kwargs['params'] == {
+        'sampling_plan_id': '123', 'sampling_plan_version_id': '2',
+    }
+    assert 'S_SAMPLINGPLANID = :sampling_plan_id' in query.call_args.args[0]
+    assert 'S_SAMPLINGPLANVERSIONID = :sampling_plan_version_id' in query.call_args.args[0]
+
+
+@pytest.mark.parametrize('department', [None, '', '   ', float('nan'), pd.NA])
+def test_get_sampling_plan_security_department_rejects_missing_department(department):
+    with patch.object(
+        nexus_db.help, 'sql_query_utility',
+        return_value=pd.DataFrame({'SECURITYDEPARTMENT': [department]}),
+    ):
+        with pytest.raises(ValueError, match='security department'):
+            nexus_db.get_sampling_plan_security_department('SP-1', 1)
+
+
+def test_get_sampling_plan_security_department_rejects_missing_plan_version():
+    with patch.object(nexus_db.help, 'sql_query_utility', return_value=pd.DataFrame()):
+        with pytest.raises(ValueError, match='security department'):
+            nexus_db.get_sampling_plan_security_department('SP-1', None)
+
+
 def test_get_sysuserid_from_logonname_returns_first_match():
     with patch.object(
         nexus_db.help, 'sql_query_utility',

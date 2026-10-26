@@ -89,10 +89,11 @@ def test_unique_sample_process_stages_without_samples_key():
 
 def test_get_payload_builds_batch_payload():
     serializer = _validated_serializer(_valid_batch_data())
-    payload = serializer.get_payload(description='Product Desc', createdby='john.doe')
+    payload = serializer.get_payload('SITE-A', description='Product Desc', createdby='john.doe')
     assert payload['sdcid'] == 'Batch'
     assert payload['batchdesc'] == 'Product Desc'
-    assert payload['securitydepartment'] == 'Non_Prod'
+    assert payload['securitydepartment'] == 'SITE-A'
+    assert payload['productsiteaddressid'] == 'Non_Prod'
     assert payload['prodvariantid'] == 'PV-1'
     assert payload['productid'] == 'P-1'
     assert payload['u_batchform'] == 'RawMaterial'
@@ -112,12 +113,14 @@ def test_get_payload_builds_batch_payload():
 def test_batch_template_mapping_before_persistence_and_nexus_payload(product_type, expected_template):
     serializer = _validated_serializer(_valid_batch_data(product_type=product_type))
 
-    batch = serializer.create()
+    batch = serializer.create('SITE-A')
     batch.refresh_from_db()
-    payload = serializer.get_payload()
+    payload = serializer.get_payload('SITE-A')
 
     assert batch.template == expected_template
     assert batch.product_type == product_type
+    assert batch.security_department_site == 'SITE-A'
+    assert payload['securitydepartment'] == 'SITE-A'
     assert payload['templateid'] == expected_template
     assert payload['u_batchform'] == product_type
     sample_payload = serializer.get_samples_payload(
@@ -139,7 +142,7 @@ def test_batch_template_mapping_before_persistence_and_nexus_payload(product_typ
 def test_batch_template_mapping_with_explicit_template(template, expected_template):
     serializer = _validated_serializer(_valid_batch_data(template=template))
     assert serializer.validated_data['template'] == expected_template
-    assert serializer.get_payload()['templateid'] == expected_template
+    assert serializer.get_payload('SITE-A')['templateid'] == expected_template
 
 
 def test_get_samples_payload_maps_fields_and_stage():
