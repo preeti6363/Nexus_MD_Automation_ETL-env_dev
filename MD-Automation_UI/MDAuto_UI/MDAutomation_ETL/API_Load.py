@@ -687,6 +687,8 @@ class API_Load:
         prodvariant_list = df_tmp_pv.values.tolist()
 
         global prodvariantid_list_cl
+        # cmt_load checks out these IDs; reset so variants from earlier runs aren't linked to this change request
+        prodvariantid_list_cl = []
         prodvariantid_list = []
         load_errors = []
         # handler = logging.FileHandler(key.log_path + 'ProdVariant_main.log')

@@ -345,17 +345,24 @@ def samplingplanshortcutloadapi(request):
             help,
             site_info,
             key,
-            details['sampling_plan_version_id'],
         )
         for variant_frame in (pv_frame, update_pv_frame):
             if not variant_frame.empty:
                 variant_frame['SAMPLINGPLANID'] = sampling_plan_id
-                variant_frame['SAMPLINGPLANVERSIONID'] = details['sampling_plan_version_id']
+                # Blank (NULL in LV) means the variant always follows the Current sampling plan version
+                variant_frame['SAMPLINGPLANVERSIONID'] = ''
                 variant_frame['SPECID'] = ''
 
         loaded = bool(result.get('load_approval'))
         category_id = product_load['categoryid']
+        change_request_id = product_load['changeRequestID']
         if loaded:
+            if pd.DataFrame(product_load['cr_frame']).empty:
+                change_request_id = api_ld.cr_creation(
+                    product_load['LongDescription'], product_load['DepartmentID'], key, logger,
+                )
+                if not change_request_id:
+                    raise RuntimeError('Change request creation failed')
             if not prod_frame.empty:
                 api_ld.product_load(prod_frame, product_version, help, key, logger)
             if product_load['cat_check'] == 'Not Exist':
@@ -372,11 +379,30 @@ def samplingplanshortcutloadapi(request):
                 )
                 if not product_variant_loaded:
                     raise RuntimeError('Product variant API load failed')
+            # Shortcut reuses the existing sampling plan/specs, so only product and product variant are linked to the CR
+            api_ld.cmt_load(
+                pd.DataFrame(columns=['S_SAMPLINGPLANID', 'S_SAMPLINGPLANVERSIONID']),
+                pd.DataFrame(columns=['SPECID', 'SPECVERSIONID']),
+                pd.DataFrame(columns=['WORKITEMID', 'WORKITEMVERSIONID']),
+                pd.DataFrame(columns=['PARAMLISTID', 'PARAMLISTVERSIONID', 'VARIANTID']),
+                prod_frame.reindex(columns=['S_PRODUCTID', 'S_PRODUCTVERSIONID']),
+                pv_frame.reindex(columns=[
+                    'S_PRODVARIANTID', 'PRODUCTID', 'SAMPLINGPLANID', 'SUPPLIERADDRESSID', 'MANUFACTURERADDRESSID',
+                ]),
+                update_pv_frame.reindex(columns=['S_PRODVARIANTID', 'SAMPLINGPLANID']),
+                product_load['site_code_str'],
+                category_id,
+                change_request_id,
+                help,
+                key,
+                logger,
+            )
 
         return JsonResponse({
             'loaded': loaded,
             'sampling_plan_id': sampling_plan_id,
             'sampling_plan_version_id': details['sampling_plan_version_id'],
+            'change_request_id': change_request_id,
             'product_version': product_version.to_json(orient='records'),
         })
     except Exception:

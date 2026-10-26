@@ -85,6 +85,9 @@ class Prod_Load_Staging:
     def pv_stage(self, new_arr, df_componentEquivalents, prod_version, prod_frame, product_api_call_list,
                  finished_product_list, sampling_plan_frame, help,
                  site_info, key, sampling_plan_version_id=None):
+        # Series assignments below align on index; a filtered new_arr (non 0..n index) leaves
+        # U_PROCESSNUM blank in one frame and creates a duplicate product variant.
+        new_arr = new_arr.reset_index(drop=True)
 
         # product variant
         pv_frame = pd.DataFrame(
