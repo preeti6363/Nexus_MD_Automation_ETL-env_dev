@@ -83,9 +83,10 @@ class FPM:
         self.is_okay = True
 
         self.__username = username
+        self._pending_log_records = []
         self.log(initiate=True)
 
-
+        self.session = None
         if ONLINE:
             urllib3.disable_warnings()
 
@@ -108,7 +109,12 @@ class FPM:
                 print('The program is now terminating')
                 quit()
 
-            self.api_key = 'Bearer ' + self.login(username, password)
+            self.session = requests.Session()
+            try:
+                self.api_key = 'Bearer ' + self.login(username, password)
+            except Exception:
+                self.close()
+                raise
             #print(self.api_key)
             self.headers = {'Content-Type': 'application/json', 'Accept': 'application/json',
                             'Authorization': self.api_key}
@@ -117,6 +123,7 @@ class FPM:
             self.url = ''
             self.api_key = ''
             self.headers = ''
+            self.session = requests.Session()
 
         self.parts_headers = ''
         self.root_parent_name = ''
@@ -140,17 +147,17 @@ class FPM:
         print(f"Querying: {url}\n\t{request_type}\n\t{data}\n\t{json}")
         if (request_type.lower() == 'post'):
             if data == None:
-                r = requests.post(url=url, headers=headers, verify=self.verify)
+                r = self.session.post(url=url, headers=headers, verify=self.verify)
             else:
-                r = requests.post(url=url, headers=headers, data=data, verify=self.verify)
+                r = self.session.post(url=url, headers=headers, data=data, verify=self.verify)
         elif (request_type.lower() == 'get'):
 
             if data == None:
-                r = requests.get(url=url, headers=headers, verify=self.verify)
+                r = self.session.get(url=url, headers=headers, verify=self.verify)
             else:
-                r = requests.get(url=url, headers=headers, data=data, verify=self.verify)
+                r = self.session.get(url=url, headers=headers, data=data, verify=self.verify)
         elif (request_type.lower() == 'delete'):
-            r = requests.delete(url=url, headers=headers, verify=self.verify, json=json)
+            r = self.session.delete(url=url, headers=headers, verify=self.verify, json=json)
         self.log(url=url, response=str(r))
         if r.ok:
             message = ''
@@ -166,6 +173,39 @@ class FPM:
         self.response_message_summary.append(response_message_dictionary)
 
         return r
+
+    def flush_logs(self):
+        """Write buffered rows; shared-blob read/modify/write remains non-atomic."""
+        if not self._pending_log_records:
+            return
+
+        filename = 'fpm.log'
+        stream = get_blob(filename, container_name='log')
+        try:
+            base_df = pd.read_csv(stream, dtype=str)
+        finally:
+            stream.close()
+
+        cols = ['TIME_STAMP', 'USERNAME', 'API_CALL', 'NAME', 'REVISION', 'RESPONSE']
+        pending_df = pd.DataFrame(self._pending_log_records, columns=cols)
+        result_df = pd.concat([base_df, pending_df], ignore_index=True)
+        update_blob(filename, result_df, container='log')
+        self._pending_log_records.clear()
+
+    def close(self):
+        session = getattr(self, 'session', None)
+        try:
+            self.flush_logs()
+        except BaseException:
+            if session is not None:
+                try:
+                    session.close()
+                except BaseException:
+                    pass
+            raise
+        else:
+            if session is not None:
+                session.close()
 
     def login(self, username, password):
         if ONLINE:
@@ -196,7 +236,7 @@ class FPM:
         if ONLINE:
             #print('\nQuerying user_information...')
             url = self.url + '/users/userinfo'
-            r = requests.get(url=url, headers=self.headers, verify=False)
+            r = self.session.get(url=url, headers=self.headers, verify=False)
             self.log(url=url, response=str(r))
             return r.json()
 
@@ -784,7 +824,10 @@ class FPM:
 
             dt = 30
             stream = get_blob(filename, container_name='log')
-            df = pd.read_csv(stream, dtype=str)
+            try:
+                df = pd.read_csv(stream, dtype=str)
+            finally:
+                stream.close()
             retention_time = (datetime.datetime.now() - datetime.timedelta(days=dt)).strftime('%Y-%m-%d %H:%M:%S')
             df = df[df['TIME_STAMP'] > retention_time]
             update_blob(filename, df, container='log')
@@ -793,8 +836,4 @@ class FPM:
         else:
             timestamp = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
             data = [timestamp, str(self.__username), str(url), str(name), str(revision), str(response)]
-            df = pd.DataFrame([data], columns=cols)
-            stream = get_blob(filename, container_name='log')
-            base_df = pd.read_csv(stream, dtype=str)
-            result_df = pd.concat([base_df, df])
-            update_blob(filename, result_df, container='log')
+            self._pending_log_records.append(data)
