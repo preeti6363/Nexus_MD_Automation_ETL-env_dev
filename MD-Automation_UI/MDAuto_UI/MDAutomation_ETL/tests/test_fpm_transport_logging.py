@@ -1,4 +1,6 @@
 from io import BytesIO
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import threading
 from unittest.mock import Mock, patch
 
 import pandas as pd
@@ -311,6 +313,8 @@ def test_fpm_reuses_one_session_for_login_and_follow_up_requests():
         fpm.close()
 
     session_factory.assert_called_once_with()
+    policy = session.cookies.set_policy.call_args.args[0]
+    assert policy.allowed_domains() == ()
     assert session.post.call_count == 1
     assert session.get.call_count == 2
     assert session.get.call_args.kwargs["headers"]["Authorization"] == "Bearer test-token"
@@ -328,6 +332,47 @@ def test_session_closes_when_login_raises():
             FPM("TEST", "test-user", "test-password")
 
     session.close.assert_called_once_with()
+
+
+def test_session_reuses_tcp_connection_without_adding_cookie_state():
+    received = []
+
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def do_GET(self):
+            received.append((self.client_address, self.headers.get("Cookie")))
+            body = b'{"ok":true}'
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Set-Cookie", "new-state=unexpected; Path=/")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args):
+            return
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        with patch.object(FPM, "log"), patch.object(FPM, "login", return_value="token"):
+            fpm = FPM("TEST", "test-user", "test-password")
+            try:
+                for _ in range(2):
+                    response = fpm.query_api(
+                        "get", f"http://127.0.0.1:{server.server_port}/api/resource",
+                    )
+                    assert response.json() == {"ok": True}
+            finally:
+                fpm.close()
+        assert len(received) == 2
+        assert received[0][0] == received[1][0]
+        assert [cookie for _, cookie in received] == [None, None]
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
 
 
 def test_bom_recursion_preserves_order_revisions_and_metadata_requests():

@@ -9,6 +9,7 @@ import pandas as pd
 import requests
 from azure.storage.blob import BlobServiceClient, ContainerProperties
 from requests.auth import HTTPBasicAuth
+from http.cookiejar import DefaultCookiePolicy
 import time, datetime
 import urllib3
 
@@ -110,6 +111,8 @@ class FPM:
                 quit()
 
             self.session = requests.Session()
+            # Reuse connections without adding cookie state to previously stateless calls.
+            self.session.cookies.set_policy(DefaultCookiePolicy(allowed_domains=[]))
             try:
                 self.api_key = 'Bearer ' + self.login(username, password)
             except Exception:
@@ -124,6 +127,7 @@ class FPM:
             self.api_key = ''
             self.headers = ''
             self.session = requests.Session()
+            self.session.cookies.set_policy(DefaultCookiePolicy(allowed_domains=[]))
 
         self.parts_headers = ''
         self.root_parent_name = ''
@@ -196,12 +200,12 @@ class FPM:
         session = getattr(self, 'session', None)
         try:
             self.flush_logs()
-        except BaseException:
+        except BaseException as flush_error:
             if session is not None:
                 try:
                     session.close()
-                except BaseException:
-                    pass
+                except BaseException as close_error:
+                    raise flush_error from close_error
             raise
         else:
             if session is not None:
