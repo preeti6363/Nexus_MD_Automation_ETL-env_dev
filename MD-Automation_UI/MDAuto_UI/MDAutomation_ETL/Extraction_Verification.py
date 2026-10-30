@@ -733,7 +733,10 @@ class Extraction_Verification:
         # FPM extraction
         # ddf = Fpm.query(gcas_str, '002', 'Finished Product Part')
         # ddf = Fpm.query(gcas_str, gcasversion_str, fptype_str)
-        ddf = Fpm.query(gcas_str, '', '')
+        try:
+            ddf = Fpm.query(gcas_str, '', '')
+        finally:
+            Fpm.close()
         # Check valid GCAS
         if isinstance(ddf, list):
             if ('error_message' in ddf[1]):

@@ -251,7 +251,10 @@ class TriggerCopymaterial(APIView):
             mdma_config = MdmaConfig.get_instance()
             cf = Config_FPM()
             my_fpm = FPM(cf.env(), cf.un(), cf.pw())
-            fpm_token = my_fpm.login(cf.un(), cf.pw())
+            try:
+                fpm_token = my_fpm.login(cf.un(), cf.pw())
+            finally:
+                my_fpm.close()
             print("fpm_token")
             print(fpm_token)
 
@@ -269,7 +272,6 @@ class TriggerCopymaterial(APIView):
         except Exception as e:
             logger.exception("Error while triggering copy material workflow: %s", e)
             return Response({'message': 'An internal error has occurred.'}, status=500)
-
 
 
 
