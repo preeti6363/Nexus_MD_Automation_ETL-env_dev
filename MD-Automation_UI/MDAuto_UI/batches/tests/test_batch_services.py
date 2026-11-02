@@ -1,5 +1,5 @@
 from types import SimpleNamespace
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock, call, patch
 
 import pytest
 
@@ -483,10 +483,13 @@ def test_execute_batch_creation_with_inspection_type():
         batch_services, 'build_batch_audit_rows', return_value=[]
     ), patch.object(batch_services, 'create_dataset_audit_record') as create_audit, patch.object(
         batch_services, 'stamp_createby'
-    ) as stamp_createby:
+    ) as stamp_createby, patch.object(
+        batch_services, 'get_sample_tests', return_value={'samples': []}
+    ) as get_tests:
         result = batch_services.execute_batch_creation(serializer, data_set_run=object(), createdby='john.doe')
 
         assert result == {'batch_id': 'B-1', 'samples': ['S-1', 'S-2']}
+        assert get_tests.call_args_list == [call('S-1'), call('S-2')]
         process_existing.assert_called_once()
         extend_samples.assert_not_called()
         serializer.create.assert_called_once_with('SITE-A')
@@ -504,15 +507,25 @@ def test_execute_batch_creation_with_inspection_type():
         create_audit.assert_called_once()
 
 
-def test_execute_batch_creation_without_inspection_type_creates_qc():
+@pytest.mark.parametrize('group_qc_methods', [False, True])
+@pytest.mark.parametrize('worksheet_in_response', [False, True])
+def test_execute_batch_creation_without_inspection_type_creates_qc(group_qc_methods, worksheet_in_response):
     validated_data = {
         'product': 'P-1',
         'product_variant': 'PV-1',
         'receive_samples': False,
         'create_qc_batches': True,
-        'group_qc_methods': True,
+        'group_qc_methods': group_qc_methods,
     }
-    serializer, _ = _make_serializer('', validated_data)
+    serializer, batch_instance = _make_serializer('', validated_data)
+    data_set_run = object()
+    before_qc = {
+        'samples': [{'s_sampleid': 'S-2', 'datasets': [{'sourceworkitemid': 'WI-1'}]}]
+    }
+    after_qc_test = {'sourceworkitemid': 'WI-1', 'qcbatchid': 'QCB-1'}
+    if worksheet_in_response:
+        after_qc_test['worksheetid'] = 'WS-1'
+    after_qc = {'samples': [{'s_sampleid': 'S-2', 'datasets': [after_qc_test]}]}
 
     with patch.object(batch_services, 'get_product_description', return_value='desc'), patch.object(
         batch_services, 'create_batch_in_nexus', return_value='B-1'
@@ -529,11 +542,18 @@ def test_execute_batch_creation_without_inspection_type_creates_qc():
     ) as create_additional_samples, patch.object(
         batch_services, 'create_qc_batches'
     ) as create_qc, patch.object(
-        batch_services, 'build_batch_audit_rows', return_value=[]
-    ), patch.object(batch_services, 'create_dataset_audit_record'), patch.object(
+        batch_services, 'get_sample_tests', side_effect=[before_qc, after_qc]
+    ) as get_tests, patch.object(
+        batch_services, 'get_qcmethods_for_sampling_plan', return_value={'WI-1': ('QM-1', '1')}
+    ), patch.object(
+        batch_services, 'get_worksheet_ids_for_qc_batches', return_value={'QCB-1': 'WS-1'}
+    ) as worksheet_lookup, patch.object(
+        batch_services, 'create_dataset_audit_record'
+    ) as create_audit, patch.object(
         batch_services, 'stamp_createby'
     ) as stamp_createby:
-        result = batch_services.execute_batch_creation(serializer, data_set_run=object(), createdby='john.doe')
+        create_qc.side_effect = lambda *args: get_tests.assert_called_once_with('S-2')
+        result = batch_services.execute_batch_creation(serializer, data_set_run=data_set_run, createdby='john.doe')
 
         assert result == {'batch_id': 'B-1', 'samples': ['S-2']}
         process_existing.assert_not_called()
@@ -550,7 +570,25 @@ def test_execute_batch_creation_without_inspection_type_creates_qc():
             'john.doe',
         )
         stamp_createby.assert_called_once_with('B-1', ['S-2'], 'john.doe', {'S-2'})
-        create_qc.assert_called_once_with(['S-2'], True, 'SP-1', 1, 'Non_Prod', {'S-2': {}})
+        create_qc.assert_called_once_with(
+            ['S-2'], group_qc_methods, 'SP-1', 1, 'Non_Prod', {'S-2': before_qc}
+        )
+        assert get_tests.call_count == 2
+        create_audit.assert_called_once_with(
+            data_set_run, batch_instance, 'B-1', ['S-2'],
+            [{
+                'batch_id': 'B-1',
+                'sample_id': 'S-2',
+                'worksheet_id': 'WS-1',
+                'qc_batch_id': 'QCB-1',
+                'qc_method': 'QM-1',
+                'workitem': 'WI-1',
+            }],
+        )
+        if worksheet_in_response:
+            worksheet_lookup.assert_not_called()
+        else:
+            worksheet_lookup.assert_called_once_with(['QCB-1'])
 
 
 @pytest.mark.parametrize('plan', [('SP-1', 2, None), (None, None, None)])

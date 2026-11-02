@@ -377,6 +377,7 @@ def execute_batch_creation(serializer: BatchCreateSerializer, data_set_run: Data
             'Non_Prod',
             sample_tests_cache,
         )
+        sample_tests_cache = {sid: get_sample_tests(sid) or {} for sid in samples_created}
 
     audit_rows = build_batch_audit_rows(batch_id, samples_created, sampling_plan, sampling_plan_version, sample_tests_cache)
     create_dataset_audit_record(data_set_run, batch_instance, batch_id, samples_created, audit_rows)

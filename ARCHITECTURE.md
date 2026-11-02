@@ -190,6 +190,9 @@ Settings package: [MD-Automation_UI/MDAuto_UI/MDAuto_UI/settings](MD-Automation_
 ### 4.5 Batch Security Department
 Both direct batch creation and file uploads use `get_sampling_plan_from_product_variant` to resolve the sampling plan ID, version, and security department together before creating a batch. Explicit, current, and fallback version lookups read `SECURITYDEPARTMENT` from the same `S_SAMPLINGPLAN` version they select, without a separate department query. The initial Nexus Batch `AddSDI.securitydepartment` and local `Batch.security_department_site` use that department. An unresolved department fails batch creation before either batch is created; it does not block product-variant lookup responses. There is no `Non_Prod` fallback for the batch department. The batch `productsiteaddressid` and QC batch security departments remain `Non_Prod`.
 
+### 4.6 Batch Audit Export
+When QC batch creation is enabled, sample datasets are refreshed after QC batches are created, before audit rows are saved. This prevents pre-creation cached data from leaving `QCBatchID` and `WorksheetID` blank. Missing worksheet IDs are resolved through `WORKSHEETSDI` using the QC batch IDs. The CSV download exports persisted audit rows without querying Nexus again; existing runs are not backfilled automatically.
+
 ---
 
 ## 5. Business-Logic Use Cases (`mda_workflows`)
