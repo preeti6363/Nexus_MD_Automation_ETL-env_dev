@@ -389,9 +389,9 @@ def test_build_createby_payloads_includes_batch_and_samples():
     payloads = batch_services.build_createby_payloads('B-1', ['S-1', 'S-2'], 'john.doe')
 
     assert payloads == [
-        {'sdcid': 'Batch', 'keyid1': 'B-1', 'createby': 'john.doe'},
-        {'sdcid': 'Sample', 'keyid1': 'S-1', 'createby': 'john.doe'},
-        {'sdcid': 'Sample', 'keyid1': 'S-2', 'createby': 'john.doe'},
+        {'sdcid': 'Batch', 'keyid1': 'B-1', 'createby': 'john.doe', 'receivedby': 'john.doe'},
+        {'sdcid': 'Sample', 'keyid1': 'S-1', 'createby': 'john.doe', 'receivedby': 'john.doe'},
+        {'sdcid': 'Sample', 'keyid1': 'S-2', 'createby': 'john.doe', 'receivedby': 'john.doe'},
     ]
 
 
@@ -400,9 +400,9 @@ def test_stamp_createby_sends_single_actionblock_request():
         batch_services.stamp_createby('B-1', ['S-1', 'S-2'], 'john.doe')
 
     post_action_batch.assert_called_once_with('EditSDI', [
-        {'sdcid': 'Batch', 'keyid1': 'B-1', 'createby': 'john.doe'},
-        {'sdcid': 'Sample', 'keyid1': 'S-1', 'createby': 'john.doe'},
-        {'sdcid': 'Sample', 'keyid1': 'S-2', 'createby': 'john.doe'},
+        {'sdcid': 'Batch', 'keyid1': 'B-1', 'createby': 'john.doe', 'receivedby': 'john.doe'},
+        {'sdcid': 'Sample', 'keyid1': 'S-1', 'createby': 'john.doe', 'receivedby': 'john.doe'},
+        {'sdcid': 'Sample', 'keyid1': 'S-2', 'createby': 'john.doe', 'receivedby': 'john.doe'},
     ])
 
 

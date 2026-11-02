@@ -122,10 +122,20 @@ def create_additional_samples(
 
 
 def build_createby_payloads(batch_id: str, sample_ids: list[str], createdby: str) -> list[dict]:
-    """Build EditSDI payloads to stamp createby on a batch and its samples."""
-    payloads = [{"sdcid": "Batch", "keyid1": batch_id, "createby": createdby}]
+    """Build EditSDI payloads to stamp createby and receivedby on a batch and its samples."""
+    payloads = [{
+        "sdcid": "Batch",
+        "keyid1": batch_id,
+        "createby": createdby,
+        "receivedby": createdby,
+    }]
     payloads.extend(
-        {"sdcid": "Sample", "keyid1": sample_id, "createby": createdby}
+        {
+            "sdcid": "Sample",
+            "keyid1": sample_id,
+            "createby": createdby,
+            "receivedby": createdby,
+        }
         for sample_id in sample_ids
     )
     return payloads
