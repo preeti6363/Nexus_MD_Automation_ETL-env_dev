@@ -55,16 +55,27 @@ def test_receive_sample_keeps_existing_status_when_not_receiving():
     post_editsdi.assert_called_once()
 
 
-def test_process_existing_samples_returns_ids_and_receives():
+def test_process_existing_samples_returns_ids_and_received_ids():
     samples = {'samples': [{'s_sampleid': 'S-1', 'samplestatus': 'Initial'},
-                           {'s_sampleid': 'S-2', 'samplestatus': 'Initial'}]}
+                           {'s_sampleid': 'S-2', 'samplestatus': 'Received'}]}
+    with patch.object(batch_services, 'get_samples', return_value=samples), patch.object(
+        batch_services, 'receive_sample'
+    ) as receive_sample:
+        result = batch_services.process_existing_samples('B-1', False, 'desc')
+
+    assert result == (['S-1', 'S-2'], ['S-2'])
+    assert receive_sample.call_count == 2
+
+
+def test_process_existing_samples_marks_requested_samples_as_received():
+    samples = {'samples': [{'s_sampleid': 'S-1', 'samplestatus': 'Initial'}]}
     with patch.object(batch_services, 'get_samples', return_value=samples), patch.object(
         batch_services, 'receive_sample'
     ) as receive_sample:
         result = batch_services.process_existing_samples('B-1', True, 'desc')
 
-    assert result == ['S-1', 'S-2']
-    assert receive_sample.call_count == 2
+    assert result == (['S-1'], ['S-1'])
+    receive_sample.assert_called_once_with(samples['samples'][0], 'desc', True)
 
 
 def test_process_existing_samples_handles_none_response():
@@ -73,7 +84,7 @@ def test_process_existing_samples_handles_none_response():
     ) as receive_sample:
         result = batch_services.process_existing_samples('B-1', False, 'desc')
 
-    assert result == []
+    assert result == ([], [])
     receive_sample.assert_not_called()
 
 
@@ -102,7 +113,7 @@ def test_create_additional_samples_no_samples_returns_empty():
     result = batch_services.create_additional_samples(
         serializer, 'B-1', 'desc', {}, 'SP-1', 1
     )
-    assert result == []
+    assert result == ([], [])
 
 
 def test_create_additional_samples_creates_and_attaches_workitems():
@@ -123,12 +134,36 @@ def test_create_additional_samples_creates_and_attaches_workitems():
             serializer, 'B-1', 'desc', {'stg': 'PS'}, 'SP-1', 1
         )
 
-    assert result == ['S-1', 'S-2']
+    assert result == (['S-1', 'S-2'], [])
     # All workitem assignments sent in a single batched request.
     post_action_batch.assert_called_once_with('AddSDIWorkItem', [
         {'sdcid': 'Sample', 'keyid1': 'S-1', 'workitemid': 'WI-1', 'workitemversionid': 'V-1'},
         {'sdcid': 'Sample', 'keyid1': 'S-2', 'workitemid': 'WI-1', 'workitemversionid': 'V-1'},
     ])
+
+
+def test_create_additional_samples_tracks_received_status():
+    serializer = MagicMock()
+    serializer.validated_data = {
+        'samples': [
+            {'process_stage': 'PS', 'receive_samples': True},
+            {'process_stage': 'PS', 'receive_samples': False},
+        ]
+    }
+    serializer.get_samples_payload.return_value = [{'payload': 1}, {'payload': 2}]
+
+    with patch.object(
+        batch_services, 'post_addsdi',
+        side_effect=[
+            {'output': {'newkeyid1': 'S-1;S-2'}},
+            {'output': {'newkeyid1': 'S-3'}},
+        ],
+    ), patch.object(batch_services, 'get_workitem_keys_for_sample', return_value=[]):
+        result = batch_services.create_additional_samples(
+            serializer, 'B-1', 'desc', {}, 'SP-1', 1
+        )
+
+    assert result == (['S-1', 'S-2', 'S-3'], ['S-1', 'S-2'])
 
 
 def test_create_additional_samples_raises_on_error():
@@ -385,30 +420,32 @@ def test_create_dataset_audit_record_updates_batch_and_creates_entries():
     assert entry.workitem == 'WI-1'
 
 
-def test_build_createby_payloads_includes_batch_and_samples():
-    payloads = batch_services.build_createby_payloads('B-1', ['S-1', 'S-2'], 'john.doe')
+def test_build_createby_payloads_only_stamps_receivedby_for_received_samples():
+    payloads = batch_services.build_createby_payloads(
+        'B-1', ['S-1', 'S-2'], 'john.doe', {'S-2'}
+    )
 
     assert payloads == [
-        {'sdcid': 'Batch', 'keyid1': 'B-1', 'createby': 'john.doe'},
+        {'sdcid': 'Batch', 'keyid1': 'B-1', 'createby': 'john.doe', 'receivedby': 'john.doe'},
         {'sdcid': 'Sample', 'keyid1': 'S-1', 'createby': 'john.doe'},
-        {'sdcid': 'Sample', 'keyid1': 'S-2', 'createby': 'john.doe'},
+        {'sdcid': 'Sample', 'keyid1': 'S-2', 'createby': 'john.doe', 'receivedby': 'john.doe'},
     ]
 
 
 def test_stamp_createby_sends_single_actionblock_request():
     with patch.object(batch_services, 'post_action_batch') as post_action_batch:
-        batch_services.stamp_createby('B-1', ['S-1', 'S-2'], 'john.doe')
+        batch_services.stamp_createby('B-1', ['S-1', 'S-2'], 'john.doe', {'S-1'})
 
     post_action_batch.assert_called_once_with('EditSDI', [
-        {'sdcid': 'Batch', 'keyid1': 'B-1', 'createby': 'john.doe'},
-        {'sdcid': 'Sample', 'keyid1': 'S-1', 'createby': 'john.doe'},
+        {'sdcid': 'Batch', 'keyid1': 'B-1', 'createby': 'john.doe', 'receivedby': 'john.doe'},
+        {'sdcid': 'Sample', 'keyid1': 'S-1', 'createby': 'john.doe', 'receivedby': 'john.doe'},
         {'sdcid': 'Sample', 'keyid1': 'S-2', 'createby': 'john.doe'},
     ])
 
 
 def test_stamp_createby_noop_without_createdby():
     with patch.object(batch_services, 'post_action_batch') as post_action_batch:
-        batch_services.stamp_createby('B-1', ['S-1'], '')
+        batch_services.stamp_createby('B-1', ['S-1'], '', set())
 
     post_action_batch.assert_not_called()
 
@@ -435,13 +472,13 @@ def test_execute_batch_creation_with_inspection_type():
     ) as create_batch_in_nexus, patch.object(
         batch_services, 'get_sampling_plan_from_product_variant', return_value=('SP-1', 1, 'SITE-A')
     ), patch.object(
-        batch_services, 'process_existing_samples', return_value=['S-1']
+        batch_services, 'process_existing_samples', return_value=(['S-1'], ['S-1'])
     ) as process_existing, patch.object(
         batch_services, 'extend_samples_for_variant_state'
     ) as extend_samples, patch.object(
         batch_services, 'get_missing_batch_stages', return_value={'stg': 'PS'}
     ), patch.object(
-        batch_services, 'create_additional_samples', return_value=['S-2']
+        batch_services, 'create_additional_samples', return_value=(['S-2'], [])
     ) as create_additional_samples, patch.object(
         batch_services, 'build_batch_audit_rows', return_value=[]
     ), patch.object(batch_services, 'create_dataset_audit_record') as create_audit, patch.object(
@@ -463,7 +500,7 @@ def test_execute_batch_creation_with_inspection_type():
             1,
             'john.doe',
         )
-        stamp_createby.assert_called_once_with('B-1', ['S-1', 'S-2'], 'john.doe')
+        stamp_createby.assert_called_once_with('B-1', ['S-1', 'S-2'], 'john.doe', {'S-1'})
         create_audit.assert_called_once()
 
 
@@ -488,7 +525,7 @@ def test_execute_batch_creation_without_inspection_type_creates_qc():
     ) as extend_samples, patch.object(
         batch_services, 'get_missing_batch_stages', return_value={}
     ), patch.object(
-        batch_services, 'create_additional_samples', return_value=['S-2']
+        batch_services, 'create_additional_samples', return_value=(['S-2'], ['S-2'])
     ) as create_additional_samples, patch.object(
         batch_services, 'create_qc_batches'
     ) as create_qc, patch.object(
@@ -512,7 +549,7 @@ def test_execute_batch_creation_without_inspection_type_creates_qc():
             1,
             'john.doe',
         )
-        stamp_createby.assert_called_once_with('B-1', ['S-2'], 'john.doe')
+        stamp_createby.assert_called_once_with('B-1', ['S-2'], 'john.doe', {'S-2'})
         create_qc.assert_called_once_with(['S-2'], True, 'SP-1', 1, 'Non_Prod', {'S-2': {}})
 
 

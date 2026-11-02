@@ -44,14 +44,19 @@ def receive_sample(sample: dict, product_description: str, receive_samples: bool
     post_editsdi(payload)
 
 
-def process_existing_samples(batch_id: str, receive_samples: bool, product_description: str) -> list[str]:
-    """Process and optionally receive default samples for a batch."""
+def process_existing_samples(batch_id: str, receive_samples: bool, product_description: str) -> tuple[list[str], list[str]]:
+    """Process default samples and return their IDs and IDs that are received."""
     samples_created = []
+    received_sample_ids = []
     samples_data = get_samples(batch_id) or {}
     for sample in samples_data.get('samples', []):
-        samples_created.append(sample['s_sampleid'])
+        sample_id = sample['s_sampleid']
+        samples_created.append(sample_id)
+        status = RECEIVED if receive_samples else sample.get('samplestatus', '')
+        if status == RECEIVED:
+            received_sample_ids.append(sample_id)
         receive_sample(sample, product_description, receive_samples)
-    return samples_created
+    return samples_created, received_sample_ids
 
 
 def create_samples_from_payloads(samples_payload: list[dict]) -> list[str]:
@@ -73,11 +78,11 @@ def create_additional_samples(
     sampling_plan: str,
     sampling_plan_version: int,
     createdby: str = '',
-) -> list[str]:
-    """Create additional samples as specified in the serializer and attach workitems."""
+) -> tuple[list[str], list[str]]:
+    """Create additional samples, attach workitems, and return received sample IDs."""
     samples_data = serializer.validated_data.get('samples', [])
     if not samples_data:
-        return []
+        return [], []
 
     samples_payload = serializer.get_samples_payload(
         batch_id=batch_id,
@@ -89,6 +94,7 @@ def create_additional_samples(
     )
 
     all_sample_ids = []
+    received_sample_ids = []
     all_workitem_payloads = []
 
     for sample_data, payload in zip(samples_data, samples_payload):
@@ -97,6 +103,8 @@ def create_additional_samples(
             raise ValueError(response.get("message", "Unexpected Error"))
         created_ids = response['output']['newkeyid1'].split(';')
         all_sample_ids.extend(created_ids)
+        if sample_data.get('receive_samples', False):
+            received_sample_ids.extend(created_ids)
 
         workitem_keys = get_workitem_keys_for_sample(
             sampling_plan,
@@ -118,24 +126,47 @@ def create_additional_samples(
     if all_workitem_payloads:
         post_action_batch("AddSDIWorkItem", all_workitem_payloads)
 
-    return all_sample_ids
+    return all_sample_ids, received_sample_ids
 
 
-def build_createby_payloads(batch_id: str, sample_ids: list[str], createdby: str) -> list[dict]:
-    """Build EditSDI payloads to stamp createby on a batch and its samples."""
-    payloads = [{"sdcid": "Batch", "keyid1": batch_id, "createby": createdby}]
-    payloads.extend(
-        {"sdcid": "Sample", "keyid1": sample_id, "createby": createdby}
-        for sample_id in sample_ids
-    )
+def build_createby_payloads(
+    batch_id: str,
+    sample_ids: list[str],
+    createdby: str,
+    received_sample_ids: set[str],
+) -> list[dict]:
+    """Stamp createby everywhere and receivedby on received samples and the batch."""
+    payloads = [{
+        "sdcid": "Batch",
+        "keyid1": batch_id,
+        "createby": createdby,
+        "receivedby": createdby,
+    }]
+    for sample_id in sample_ids:
+        sample_payload = {
+            "sdcid": "Sample",
+            "keyid1": sample_id,
+            "createby": createdby,
+        }
+        if sample_id in received_sample_ids:
+            sample_payload["receivedby"] = createdby
+        payloads.append(sample_payload)
     return payloads
 
 
-def stamp_createby(batch_id: str, sample_ids: list[str], createdby: str) -> None:
-    """Set createby on the batch and its samples in a single actionblock request."""
+def stamp_createby(
+    batch_id: str,
+    sample_ids: list[str],
+    createdby: str,
+    received_sample_ids: set[str],
+) -> None:
+    """Stamp createby and conditional receivedby in a single actionblock request."""
     if not createdby:
         return
-    post_action_batch("EditSDI", build_createby_payloads(batch_id, sample_ids, createdby))
+    post_action_batch(
+        "EditSDI",
+        build_createby_payloads(batch_id, sample_ids, createdby, received_sample_ids),
+    )
 
 
 def create_dataset_audit_record(
@@ -299,7 +330,7 @@ def execute_batch_creation(serializer: BatchCreateSerializer, data_set_run: Data
     batch_id = create_batch_in_nexus(serializer, product_description, security_department, createdby=createdby)
 
     if batch_instance.inspection_type:
-        samples_created = process_existing_samples(
+        samples_created, received_sample_ids = process_existing_samples(
             batch_id,
             serializer.validated_data.get('receive_samples', False),
             product_description,
@@ -312,14 +343,16 @@ def execute_batch_creation(serializer: BatchCreateSerializer, data_set_run: Data
             serializer.validated_data['product_variant'],
         )
         samples_created = []
+        received_sample_ids = []
 
+    received_sample_ids = set(received_sample_ids)
     batch_stages = get_missing_batch_stages(
         serializer,
         batch_id,
         sampling_plan,
         sampling_plan_version,
     )
-    additional_samples = create_additional_samples(
+    additional_samples, additional_received_sample_ids = create_additional_samples(
         serializer,
         batch_id,
         product_description,
@@ -329,8 +362,9 @@ def execute_batch_creation(serializer: BatchCreateSerializer, data_set_run: Data
         createdby,
     )
     samples_created.extend(additional_samples)
+    received_sample_ids.update(additional_received_sample_ids)
 
-    stamp_createby(batch_id, samples_created, createdby)
+    stamp_createby(batch_id, samples_created, createdby, set(received_sample_ids))
 
     sample_tests_cache = {sid: get_sample_tests(sid) or {} for sid in samples_created}
 
