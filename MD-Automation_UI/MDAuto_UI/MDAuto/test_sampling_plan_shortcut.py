@@ -204,6 +204,7 @@ def test_shortcut_load_reuses_existing_plan_and_skips_object_creation_stages():
     }).encode())
     plan_details = {
         'skip_selection_flow': True,
+        'sampling_plan_status': 'P',
         'sampling_plan_version_id': '5',
     }
     pv_frame = pd.DataFrame([{
@@ -255,8 +256,8 @@ def test_shortcut_load_reuses_existing_plan_and_skips_object_creation_stages():
     loaded_variant_frame = prodvariant_load_call.call_args.args[0]
     assert loaded_variant_frame.loc[0, 'SAMPLINGPLANID'] == 'PLAN1'
     assert loaded_variant_frame.loc[0, 'SAMPLINGPLANVERSIONID'] == ''
-    assert loaded_variant_frame.loc[0, 'SPECID'] == ''
-    assert prodvariant_load_call.call_args.kwargs['include_spec_links'] is False
+    assert loaded_variant_frame.loc[0, 'SPECID'] == 'SPEC1'
+    assert prodvariant_load_call.call_args.kwargs['include_spec_links'] is True
     assert len(pv_stage.call_args.args) == 10
     spec_load_call.assert_not_called()
     samplingplan_load_call.assert_not_called()
