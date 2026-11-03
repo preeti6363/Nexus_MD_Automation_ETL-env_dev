@@ -1,10 +1,12 @@
-import { Component, OnInit, ViewChild, Inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, Inject } from '@angular/core';
 import { ProductService } from '../services/product.service';
 import { AgGridAngular } from 'ag-grid-angular';
 import { Router } from '@angular/router';
 import { AuditTrailService } from '../services/audit-trail.service';
 import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 import { ColDef, GridApi, GridReadyEvent } from 'ag-grid-community';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import {
   ColumnManagerColumn,
   ColumnManagerSaveResult,
@@ -33,7 +35,7 @@ import {
     './product.component.css',
   ],
 })
-export class ProductComponent implements OnInit {
+export class ProductComponent implements OnInit, OnDestroy {
   @ViewChild('agGrid')
   agGrid!: AgGridAngular;
   res: any = [];
@@ -43,6 +45,7 @@ export class ProductComponent implements OnInit {
   errorMsg = '';
 
   private gridApi: GridApi | null = null;
+  private readonly destroy$ = new Subject<void>();
 
   // ── Enovia Grid shared contract ────────────────────────────────────────────
   readonly defaultColDef: ColDef = createEnoviaDefaultColDef();
@@ -66,6 +69,7 @@ export class ProductComponent implements OnInit {
   ];
 
   columnDefs: ColDef[] = toAgGridColumnDefs(this.baseColumnDefs);
+  initialColumnDefs: ColDef[] = this.columnDefs;
 
   // Column Manager defaults — Part GCAS cannot be hidden, declared next to its ag-Grid definition.
   readonly columnManagerColumns: readonly ColumnManagerColumn[] =
@@ -102,6 +106,12 @@ export class ProductComponent implements OnInit {
     this.loadColumnManagerConfig();
   }
 
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+    this.gridApi = null;
+  }
+
   onGridReady(params: GridReadyEvent) {
     this.gridApi = params.api;
     params.api.sizeColumnsToFit();
@@ -114,12 +124,18 @@ export class ProductComponent implements OnInit {
   private loadColumnManagerConfig(): void {
     this.columnManagerApiService
       .loadColumnConfig(this.columnManagerTableId, this.columnManagerColumns)
+      .pipe(takeUntil(this.destroy$))
       .subscribe(config => this.applyColumnManagerConfig(config.columns));
   }
 
   private applyColumnManagerConfig(columns: readonly ColumnManagerColumn[]): void {
     const result = applyColumnManagerConfigToGrid(columns, this.baseColumnDefs, this.gridApi);
     this.columnDefs = result.columnDefs;
+
+    // Keep Angular's initialization input stable once GridApi owns runtime updates.
+    if (!this.gridApi) {
+      this.initialColumnDefs = result.columnDefs;
+    }
   }
 
   getSelectedRows() {

@@ -1,4 +1,7 @@
+import { createGrid, GridApi } from 'ag-grid-community';
+
 import { ColumnManagerColumn } from '../models/column-manager.models';
+import { createEnoviaColumnTypes } from '../../shared/enovia-grid/enovia-grid.config';
 import {
   buildColumnManagerDefaults,
   applyColumnManagerConfigToGrid,
@@ -264,10 +267,15 @@ describe('column-manager-grid.utils', () => {
     });
 
     it('should call gridApi.applyColumnState when gridApi is provided', () => {
-      const mockGridApi = { applyColumnState: jasmine.createSpy('applyColumnState') } as any;
+      const mockGridApi = jasmine.createSpyObj<GridApi>(
+        'GridApi', ['isDestroyed', 'getAllDisplayedColumns', 'setGridOption', 'applyColumnState', 'sizeColumnsToFit'],
+      );
+      mockGridApi.isDestroyed.and.returnValue(false);
+      mockGridApi.getAllDisplayedColumns.and.returnValue([]);
 
-      applyColumnManagerConfigToGrid(baseColumns, sampleColDefs, mockGridApi);
+      const result = applyColumnManagerConfigToGrid(baseColumns, sampleColDefs, mockGridApi);
 
+      expect(mockGridApi.setGridOption).toHaveBeenCalledOnceWith('columnDefs', result.columnDefs);
       expect(mockGridApi.applyColumnState).toHaveBeenCalledWith({
         state: [
           { colId: 'id', hide: false },
@@ -276,10 +284,17 @@ describe('column-manager-grid.utils', () => {
         ],
         applyOrder: true,
       });
+      expect(mockGridApi.sizeColumnsToFit).toHaveBeenCalledTimes(1);
+      expect(mockGridApi.setGridOption).toHaveBeenCalledBefore(mockGridApi.applyColumnState);
+      expect(mockGridApi.applyColumnState).toHaveBeenCalledBefore(mockGridApi.sizeColumnsToFit);
     });
 
     it('should include system columns as visible first entries in grid column state', () => {
-      const mockGridApi = { applyColumnState: jasmine.createSpy('applyColumnState') } as any;
+      const mockGridApi = jasmine.createSpyObj<GridApi>(
+        'GridApi', ['isDestroyed', 'getAllDisplayedColumns', 'setGridOption', 'applyColumnState', 'sizeColumnsToFit'],
+      );
+      mockGridApi.isDestroyed.and.returnValue(false);
+      mockGridApi.getAllDisplayedColumns.and.returnValue([]);
 
       applyColumnManagerConfigToGrid([
         { name: 'id', label: 'ID', hidden: false, orderNum: 1 },
@@ -315,10 +330,124 @@ describe('column-manager-grid.utils', () => {
       expect(result.columnDefs.length).toBe(3);
       expect(result.columnDefs.find(cd => cd.field === 'ghost')).toBeUndefined();
     });
+
+    describe('live grid sizing', () => {
+      let gridElement: HTMLDivElement;
+      let gridApi: GridApi;
+
+      beforeEach(() => {
+        gridElement = document.createElement('div');
+        gridElement.className = 'ag-theme-alpine';
+        gridElement.style.width = '1200px';
+        gridElement.style.height = '300px';
+        document.body.appendChild(gridElement);
+      });
+
+      afterEach(() => {
+        if (gridApi && !gridApi.isDestroyed()) {
+          gridApi.destroy();
+        }
+        gridElement.remove();
+      });
+
+      it('should refit restored columns after a single column filled the viewport', () => {
+        gridApi = createGrid(gridElement, {
+          columnDefs: toAgGridColumnDefs(sampleColDefs),
+          defaultColDef: { cellDataType: false },
+          rowData: [{ id: 'selected-row' }],
+          rowSelection: 'multiple',
+        });
+        gridApi.sizeColumnsToFit();
+        gridApi.getRowNode('0')!.setSelected(true);
+        const defaultWidths = gridApi.getAllDisplayedColumns().map(column => column.getActualWidth());
+
+        applyColumnManagerConfigToGrid(
+          baseColumns.map(column => ({ ...column, hidden: column.name !== 'id' })),
+          sampleColDefs,
+          gridApi,
+        );
+        const expandedWidth = gridApi.getColumn('id')!.getActualWidth();
+
+        expect(expandedWidth).toBeGreaterThan(defaultWidths[0] * 2);
+
+        applyColumnManagerConfigToGrid(baseColumns, sampleColDefs, gridApi);
+
+        expect(gridApi.getAllDisplayedColumns().map(column => column.getColId()))
+          .toEqual(['id', 'name', 'status']);
+        expect(gridApi.getAllDisplayedColumns().map(column => column.getActualWidth()))
+          .toEqual(defaultWidths);
+        expect(gridApi.getColumn('id')!.getActualWidth()).toBeLessThan(expandedWidth);
+        expect(gridApi.getSelectedRows()).toEqual([{ id: 'selected-row' }]);
+      });
+
+      it('should return definitions without accessing a destroyed grid', () => {
+        gridApi = createGrid(gridElement, {
+          columnDefs: toAgGridColumnDefs(sampleColDefs),
+          rowData: [],
+        });
+        gridApi.destroy();
+        const getDisplayedColumns = spyOn(gridApi, 'getAllDisplayedColumns').and.callThrough();
+
+        const result = applyColumnManagerConfigToGrid(baseColumns, sampleColDefs, gridApi);
+
+        expect(result.columnDefs).toEqual(toAgGridColumnDefs(sampleColDefs));
+        expect(getDisplayedColumns).not.toHaveBeenCalled();
+      });
+
+      it('should preserve manually resized widths when only the column order changes', () => {
+        gridApi = createGrid(gridElement, {
+          columnDefs: toAgGridColumnDefs(sampleColDefs),
+          defaultColDef: { cellDataType: false },
+          rowData: [],
+        });
+        gridApi.sizeColumnsToFit();
+        gridApi.setColumnWidths([{ key: 'name', newWidth: 275 }]);
+        const widthsByField = new Map(
+          gridApi.getAllDisplayedColumns().map(column => [column.getColId(), column.getActualWidth()]),
+        );
+
+        applyColumnManagerConfigToGrid(
+          baseColumns.map(column => ({ ...column, orderNum: baseColumns.length - column.orderNum - 1 })),
+          sampleColDefs,
+          gridApi,
+        );
+
+        const displayedColumns = gridApi.getAllDisplayedColumns();
+        expect(displayedColumns.map(column => column.getColId())).toEqual(['status', 'name', 'id']);
+        expect(displayedColumns.map(column => column.getActualWidth()))
+          .toEqual(displayedColumns.map(column => widthsByField.get(column.getColId())!));
+      });
+
+      it('should respect wrapped widths, size limits and system columns when restoring columns', () => {
+        const columnDefs: ManagedColumnDef[] = [
+          { field: 'selection', width: 60, suppressSizeToFit: true, columnManager: { system: true } },
+          { field: 'id', minWidth: 250 },
+          { field: 'name', maxWidth: 150 },
+          { field: 'status', type: 'enoviaWrappedText', width: 400, minWidth: 200 },
+        ];
+        gridApi = createGrid(gridElement, {
+          columnDefs: toAgGridColumnDefs(columnDefs.slice(0, 2)),
+          columnTypes: createEnoviaColumnTypes(),
+          defaultColDef: { cellDataType: false },
+          rowData: [],
+        });
+        gridApi.sizeColumnsToFit();
+
+        applyColumnManagerConfigToGrid(baseColumns, columnDefs, gridApi);
+
+        expect(gridApi.getAllDisplayedColumns().map(column => column.getColId()))
+          .toEqual(['selection', 'id', 'name', 'status']);
+        expect(gridApi.getColumn('selection')!.getActualWidth()).toBe(60);
+        expect(gridApi.getColumn('status')!.getActualWidth()).toBe(400);
+        expect(gridApi.getColumn('id')!.getActualWidth()).toBeGreaterThanOrEqual(250);
+        expect(gridApi.getColumn('name')!.getActualWidth()).toBeLessThanOrEqual(150);
+        expect(gridApi.getAllDisplayedColumns().reduce((width, column) => width + column.getActualWidth(), 0))
+          .toBe(gridElement.querySelector<HTMLElement>('.ag-body-viewport')!.clientWidth);
+      });
+    });
   });
 });
 
 function expectNoAppOnlyMetadata(definitions: readonly object[]): void {
   expect(definitions.every(columnDef => !('columnManager' in columnDef))).toBeTrue();
 }
-

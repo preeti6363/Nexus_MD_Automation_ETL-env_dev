@@ -1,11 +1,13 @@
+import { CommonModule } from '@angular/common';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { GridApi, GridReadyEvent } from 'ag-grid-community';
+import { AgGridModule } from 'ag-grid-angular';
 import { SESSION_STORAGE } from 'ngx-webstorage-service';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 
-import { ColumnManagerApiService } from '../column-manager';
+import { ColumnManagerApiService, ColumnManagerConfig } from '../column-manager';
 import {
   ENOVIA_GRID_PAGE_SIZE,
   ENOVIA_GRID_PAGE_SIZE_OPTIONS,
@@ -85,6 +87,32 @@ describe('ProductComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should keep the initialization binding stable and cancel pending column config on destroy', () => {
+    const response = new Subject<ColumnManagerConfig>();
+    columnManagerApiService.loadColumnConfig.and.returnValue(response);
+    const localFixture = TestBed.createComponent(ProductComponent);
+    const localComponent = localFixture.componentInstance;
+    localFixture.detectChanges();
+    response.next({ tableId: localComponent.columnManagerTableId, columns: localComponent.columnManagerColumns });
+    expect(localComponent.initialColumnDefs).toBe(localComponent.columnDefs);
+    const initialColumnDefs = localComponent.initialColumnDefs;
+    const gridApi = createGridApi();
+    localComponent.onGridReady({ api: gridApi } as GridReadyEvent);
+
+    response.next({
+      tableId: localComponent.columnManagerTableId,
+      columns: localComponent.columnManagerColumns.map(column => ({ ...column, hidden: column.canHide !== false })),
+    });
+
+    expect(localComponent.initialColumnDefs).toBe(initialColumnDefs);
+    expect(localComponent.columnDefs).not.toBe(initialColumnDefs);
+    expect(gridApi.setGridOption).toHaveBeenCalledOnceWith('columnDefs', localComponent.columnDefs);
+    localFixture.destroy();
+    expect(response.observers.length).toBe(0);
+    response.next({ tableId: localComponent.columnManagerTableId, columns: localComponent.columnManagerColumns });
+    expect(gridApi.setGridOption).toHaveBeenCalledTimes(1);
   });
 
   it('should mark Part GCAS as not hideable by ManagedColumnDef metadata', () => {
@@ -383,6 +411,75 @@ describe('ProductComponent', () => {
   });
 });
 
+describe('ProductComponent grid integration', () => {
+  it('should retain fitted widths after hide/reset and Angular change detection', async () => {
+    const columnManagerApiService = jasmine.createSpyObj<ColumnManagerApiService>(
+      'ColumnManagerApiService',
+      ['loadColumnConfig'],
+    );
+    columnManagerApiService.loadColumnConfig.and.callFake((tableId, columns) => of({ tableId, columns }));
+
+    await TestBed.configureTestingModule({
+      declarations: [ProductComponent],
+      imports: [CommonModule, AgGridModule],
+      providers: [
+        { provide: ProductService, useValue: { token: 'token', username: 'user' } },
+        { provide: AuditTrailService, useValue: { AuditFilter: false } },
+        { provide: Router, useValue: { navigate: jasmine.createSpy('navigate') } },
+        {
+          provide: SESSION_STORAGE,
+          useValue: {
+            get: () => ({
+              products: [{
+                U_REFERENCEKEY: 'selected-row',
+                SAMPLETYPEID: 'Finished',
+                PRODUCTCLASSIFICATION: 'Formulation Part',
+                PRODUCTDESC: 'Part description',
+                U_REVISIONNUMBER: '1',
+                U_ENOVIAPRODSTATUS: 'Released',
+              }],
+            }),
+          },
+        },
+        { provide: ColumnManagerApiService, useValue: columnManagerApiService },
+      ],
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(ProductComponent);
+    const component = fixture.componentInstance;
+    fixture.nativeElement.style.width = '1200px';
+    fixture.nativeElement.style.height = '600px';
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const gridApi = component.agGrid.api;
+    const initialWidths = gridApi.getAllDisplayedColumns().map(column => column.getActualWidth());
+    expect(initialWidths.reduce((total, width) => total + width, 0)).toBeLessThanOrEqual(1200);
+    gridApi.getRowNode('0')!.setSelected(true);
+
+    component.onColumnManagerConfigSaved({
+      tableId: component.columnManagerTableId,
+      columns: component.columnManagerColumns.map(column => ({ ...column, hidden: column.canHide !== false })),
+    });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const singleColumn = gridApi.getAllDisplayedColumns();
+    expect(singleColumn.length).toBe(1);
+    expect(singleColumn[0].getActualWidth()).toBeGreaterThan(initialWidths[0] * 2);
+
+    component.onColumnManagerConfigSaved({
+      tableId: component.columnManagerTableId,
+      columns: component.columnManagerColumns,
+    });
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(gridApi.getAllDisplayedColumns().map(column => column.getActualWidth())).toEqual(initialWidths);
+    expect(gridApi.getSelectedRows().length).toBe(1);
+  });
+});
+
 function expectNoAppOnlyMetadata(definitions: readonly object[]): void {
   expect(definitions.every(columnDef => !('columnManager' in columnDef))).toBeTrue();
 }
@@ -399,6 +496,9 @@ function documentContainsCss(fragment: string): boolean {
 
 function createGridApi(): GridApi {
   return {
+    isDestroyed: jasmine.createSpy('isDestroyed').and.returnValue(false),
+    getAllDisplayedColumns: jasmine.createSpy('getAllDisplayedColumns').and.returnValue([]),
+    setGridOption: jasmine.createSpy('setGridOption'),
     sizeColumnsToFit: jasmine.createSpy('sizeColumnsToFit'),
     applyColumnState: jasmine.createSpy('applyColumnState'),
   } as unknown as GridApi;

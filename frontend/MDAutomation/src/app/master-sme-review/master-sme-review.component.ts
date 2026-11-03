@@ -1,10 +1,12 @@
-import { Component, OnInit, ViewChild, Inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, Inject } from '@angular/core';
 import { ProductService } from '../services/product.service';
 import { AgGridAngular } from 'ag-grid-angular';
 import { Router } from '@angular/router';
 import { AuditTrailService } from '../services/audit-trail.service';
 import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 import {ColDef, GridApi, GridReadyEvent} from 'ag-grid-community';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import {masterMatchError, MatchingErrorIndexes, smereview, smereviewseletion} from '../model/body';
 import {
   ColumnManagerApiService,
@@ -32,7 +34,7 @@ import {
     './master-sme-review.component.css',
   ]
 })
-export class MasterSmeReviewComponent implements OnInit {
+export class MasterSmeReviewComponent implements OnInit, OnDestroy {
   panelOpenState: boolean = false;
   allExpandState = false;
   @ViewChild('agGrid')
@@ -42,6 +44,7 @@ export class MasterSmeReviewComponent implements OnInit {
   SelectedRev: any = [];
   errMsg: any = '';
   private gridApi: GridApi | null = null;
+  private readonly destroy$ = new Subject<void>();
 
   readonly columnManagerTableId = 'enovia.master-sme-review';
   readonly columnManagerTableLabel = 'Master SME Review table';
@@ -91,6 +94,7 @@ export class MasterSmeReviewComponent implements OnInit {
   ];
 
   columnDefs: ColDef[] = toAgGridColumnDefs(this.baseColumnDefs);
+  initialColumnDefs: ColDef[] = this.columnDefs;
 
   readonly columnManagerColumns: readonly ColumnManagerColumn[] =
     buildColumnManagerDefaults(this.baseColumnDefs);
@@ -156,6 +160,12 @@ export class MasterSmeReviewComponent implements OnInit {
     this.loadColumnManagerConfig();
   }
 
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+    this.gridApi = null;
+  }
+
   onGridReady(params: GridReadyEvent) {
     this.gridApi = params.api;
     // actions that complete upon creation of the grid
@@ -170,12 +180,18 @@ export class MasterSmeReviewComponent implements OnInit {
   private loadColumnManagerConfig(): void {
     this.columnManagerApiService
       .loadColumnConfig(this.columnManagerTableId, this.columnManagerColumns)
+      .pipe(takeUntil(this.destroy$))
       .subscribe(config => this.applyColumnManagerConfig(config.columns));
   }
 
   private applyColumnManagerConfig(columns: readonly ColumnManagerColumn[]): void {
     const result = applyColumnManagerConfigToGrid(columns, this.baseColumnDefs, this.gridApi);
     this.columnDefs = result.columnDefs;
+
+    // Keep Angular's initialization input stable once GridApi owns runtime updates.
+    if (!this.gridApi) {
+      this.initialColumnDefs = result.columnDefs;
+    }
   }
 
   getSelectedRows() {

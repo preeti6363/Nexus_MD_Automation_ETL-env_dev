@@ -1,12 +1,12 @@
-import {Component, Inject, OnInit, ViewChild} from '@angular/core';
+import {Component, Inject, OnDestroy, OnInit, ViewChild} from '@angular/core';
 import { ProductService } from '../services/product.service';
 import { AgGridAngular } from 'ag-grid-angular';
 import { Router } from '@angular/router';
 import { AuditTrailService } from '../services/audit-trail.service';
 import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 import {ColDef, GridApi, GridReadyEvent} from 'ag-grid-community';
-import { of } from 'rxjs';
-import { catchError, map, switchMap, tap } from 'rxjs/operators';
+import { of, Subject } from 'rxjs';
+import { catchError, map, switchMap, takeUntil, tap } from 'rxjs/operators';
 import { MatchingErrorIndexes, masterMatchError } from '../model/body';
 import {
   ColumnManagerColumn,
@@ -35,7 +35,7 @@ import {
     './master-frame.component.css',
   ]
 })
-export class MasterFrameComponent implements OnInit {
+export class MasterFrameComponent implements OnInit, OnDestroy {
   panelOpenState: boolean = false;
   allExpandState = false;
   skipPanelOpenState = true;
@@ -47,6 +47,7 @@ export class MasterFrameComponent implements OnInit {
   body: any = [];
   SelectedTM: any = [];
   private gridApi: GridApi | null = null;
+  private readonly destroy$ = new Subject<void>();
 
   readonly columnManagerTableId = 'enovia.master-frame';
   readonly columnManagerTableLabel = 'Master Frame table';
@@ -87,6 +88,7 @@ export class MasterFrameComponent implements OnInit {
   ];
 
   columnDefs: ColDef[] = toAgGridColumnDefs(this.baseColumnDefs);
+  initialColumnDefs: ColDef[] = this.columnDefs;
 
   readonly columnManagerColumns: readonly ColumnManagerColumn[] =
     buildColumnManagerDefaults(this.baseColumnDefs);
@@ -388,6 +390,12 @@ export class MasterFrameComponent implements OnInit {
       }
     })
   }
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+    this.gridApi = null;
+  }
+
   onGridReady(params: GridReadyEvent) {
     this.gridApi = params.api;
     // actions that complete upon creation of the grid
@@ -402,12 +410,18 @@ export class MasterFrameComponent implements OnInit {
   private loadColumnManagerConfig(): void {
     this.columnManagerApiService
       .loadColumnConfig(this.columnManagerTableId, this.columnManagerColumns)
+      .pipe(takeUntil(this.destroy$))
       .subscribe(config => this.applyColumnManagerConfig(config.columns));
   }
 
   private applyColumnManagerConfig(columns: readonly ColumnManagerColumn[]): void {
     const result = applyColumnManagerConfigToGrid(columns, this.baseColumnDefs, this.gridApi);
     this.columnDefs = result.columnDefs;
+
+    // Keep Angular's initialization input stable once GridApi owns runtime updates.
+    if (!this.gridApi) {
+      this.initialColumnDefs = result.columnDefs;
+    }
   }
   getSelectedRows() {
     // retrieve selected rows from UI grid

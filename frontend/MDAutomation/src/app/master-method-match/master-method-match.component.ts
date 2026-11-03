@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, Inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, Inject } from '@angular/core';
 import { ProductService } from '../services/product.service';
 import { AgGridAngular } from 'ag-grid-angular';
 import { Router } from '@angular/router';
@@ -6,6 +6,8 @@ import { SESSION_STORAGE, StorageService } from 'ngx-webstorage-service';
 import { AuditTrailService } from '../services/audit-trail.service';
 import {mastermethodmatch, mastermethodmatchseletion} from '../model/body';
 import {ColDef, GridApi, GridReadyEvent} from 'ag-grid-community';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import {
   ColumnManagerApiService,
   ColumnManagerColumn,
@@ -33,7 +35,7 @@ import {
     './master-method-match.component.css',
   ]
 })
-export class MasterMethodMatchComponent implements OnInit {
+export class MasterMethodMatchComponent implements OnInit, OnDestroy {
   panelOpenState: boolean = false;
   allExpandState = false;
   @ViewChild('agGrid')
@@ -43,6 +45,7 @@ export class MasterMethodMatchComponent implements OnInit {
   SelectedTM: any = [];
   errMsg: any = [];
   private gridApi: GridApi | null = null;
+  private readonly destroy$ = new Subject<void>();
 
   readonly columnManagerTableId = 'enovia.master-method-match';
   readonly columnManagerTableLabel = 'Master Method table';
@@ -87,6 +90,7 @@ export class MasterMethodMatchComponent implements OnInit {
   ];
 
   columnDefs: ColDef[] = toAgGridColumnDefs(this.baseColumnDefs);
+  initialColumnDefs: ColDef[] = this.columnDefs;
 
   readonly columnManagerColumns: readonly ColumnManagerColumn[] =
     buildColumnManagerDefaults(this.baseColumnDefs);
@@ -132,6 +136,12 @@ export class MasterMethodMatchComponent implements OnInit {
 
     this.loadColumnManagerConfig();
   }
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+    this.gridApi = null;
+  }
+
   onGridReady(params: GridReadyEvent) {
     this.gridApi = params.api;
     // actions that complete upon creation of the grid
@@ -149,12 +159,18 @@ export class MasterMethodMatchComponent implements OnInit {
   private loadColumnManagerConfig(): void {
     this.columnManagerApiService
       .loadColumnConfig(this.columnManagerTableId, this.columnManagerColumns)
+      .pipe(takeUntil(this.destroy$))
       .subscribe(config => this.applyColumnManagerConfig(config.columns));
   }
 
   private applyColumnManagerConfig(columns: readonly ColumnManagerColumn[]): void {
     const result = applyColumnManagerConfigToGrid(columns, this.baseColumnDefs, this.gridApi);
     this.columnDefs = result.columnDefs;
+
+    // Keep Angular's initialization input stable once GridApi owns runtime updates.
+    if (!this.gridApi) {
+      this.initialColumnDefs = result.columnDefs;
+    }
   }
   getSelectedRows() {
     // retrieve selected rows from UI grid
@@ -199,4 +215,3 @@ export class MasterMethodMatchComponent implements OnInit {
     })
   }
 }
-

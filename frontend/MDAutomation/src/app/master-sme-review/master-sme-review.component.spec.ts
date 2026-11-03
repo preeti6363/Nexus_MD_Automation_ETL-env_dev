@@ -6,9 +6,9 @@ import { Router } from '@angular/router';
 import { AgGridAngular } from 'ag-grid-angular';
 import { ColDef, GridApi, GridReadyEvent } from 'ag-grid-community';
 import { SESSION_STORAGE } from 'ngx-webstorage-service';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 
-import { ColumnManagerApiService } from '../column-manager';
+import { ColumnManagerApiService, ColumnManagerConfig } from '../column-manager';
 import {
   ENOVIA_GRID_PAGE_SIZE,
   ENOVIA_GRID_PAGE_SIZE_OPTIONS,
@@ -98,6 +98,32 @@ describe('MasterSmeReviewComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should keep the initialization binding stable and cancel pending column config on destroy', () => {
+    const response = new Subject<ColumnManagerConfig>();
+    columnManagerApiService.loadColumnConfig.and.returnValue(response);
+    const localFixture = TestBed.createComponent(MasterSmeReviewComponent);
+    const localComponent = localFixture.componentInstance;
+    localFixture.detectChanges();
+    response.next({ tableId: localComponent.columnManagerTableId, columns: localComponent.columnManagerColumns });
+    expect(localComponent.initialColumnDefs).toBe(localComponent.columnDefs);
+    const initialColumnDefs = localComponent.initialColumnDefs;
+    const gridApi = createGridApi();
+    localComponent.onGridReady({ api: gridApi } as GridReadyEvent);
+
+    response.next({
+      tableId: localComponent.columnManagerTableId,
+      columns: localComponent.columnManagerColumns.map(column => ({ ...column, hidden: column.canHide !== false })),
+    });
+
+    expect(localComponent.initialColumnDefs).toBe(initialColumnDefs);
+    expect(localComponent.columnDefs).not.toBe(initialColumnDefs);
+    expect(gridApi.setGridOption).toHaveBeenCalledOnceWith('columnDefs', localComponent.columnDefs);
+    localFixture.destroy();
+    expect(response.observers.length).toBe(0);
+    response.next({ tableId: localComponent.columnManagerTableId, columns: localComponent.columnManagerColumns });
+    expect(gridApi.setGridOption).toHaveBeenCalledTimes(1);
   });
 
   it('should keep 8 master-sme-review columns in ag-Grid and expose 7 managed columns to Column Manager', () => {
@@ -497,6 +523,9 @@ function createLeafNode(id: string): MockLeafNode {
 
 function createGridApi(nodes: readonly MockLeafNode[] = []): GridApi {
   return {
+    isDestroyed: jasmine.createSpy('isDestroyed').and.returnValue(false),
+    getAllDisplayedColumns: jasmine.createSpy('getAllDisplayedColumns').and.returnValue([]),
+    setGridOption: jasmine.createSpy('setGridOption'),
     sizeColumnsToFit: jasmine.createSpy('sizeColumnsToFit'),
     forEachLeafNode: jasmine.createSpy('forEachLeafNode').and.callFake((callback: (node: MockLeafNode) => void) => {
       nodes.forEach(node => callback(node));
