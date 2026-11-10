@@ -351,7 +351,6 @@ def samplingplanshortcutloadapi(request):
                 variant_frame['SAMPLINGPLANID'] = sampling_plan_id
                 # Blank (NULL in LV) means the variant always follows the Current sampling plan version
                 variant_frame['SAMPLINGPLANVERSIONID'] = ''
-                variant_frame['SPECID'] = ''
 
         loaded = bool(result.get('load_approval'))
         category_id = product_load['categoryid']
@@ -375,7 +374,7 @@ def samplingplanshortcutloadapi(request):
                     help,
                     key,
                     logger,
-                    include_spec_links=False,
+                    include_spec_links=True,
                 )
                 if not product_variant_loaded:
                     raise RuntimeError('Product variant API load failed')

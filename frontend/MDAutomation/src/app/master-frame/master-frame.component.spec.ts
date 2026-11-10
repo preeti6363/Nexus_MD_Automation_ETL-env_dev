@@ -4,10 +4,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { GridApi, GridReadyEvent } from 'ag-grid-community';
 import { SESSION_STORAGE } from 'ngx-webstorage-service';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { environment } from '../../environments/environment';
 
-import { ColumnManagerApiService } from '../column-manager';
+import { ColumnManagerApiService, ColumnManagerConfig } from '../column-manager';
 import { AuditTrailService } from '../services/audit-trail.service';
 import {
   ENOVIA_WRAPPED_TEXT_COLUMN_TYPE,
@@ -127,6 +127,32 @@ describe('MasterFrameComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('.skip-selection-panel-wrapper')).toBeNull();
+  });
+
+  it('should keep the initialization binding stable and cancel pending column config on destroy', () => {
+    const response = new Subject<ColumnManagerConfig>();
+    columnManagerApiService.loadColumnConfig.and.returnValue(response);
+    const localFixture = TestBed.createComponent(MasterFrameComponent);
+    const localComponent = localFixture.componentInstance;
+    localFixture.detectChanges();
+    response.next({ tableId: localComponent.columnManagerTableId, columns: localComponent.columnManagerColumns });
+    expect(localComponent.initialColumnDefs).toBe(localComponent.columnDefs);
+    const initialColumnDefs = localComponent.initialColumnDefs;
+    const gridApi = createGridApi();
+    localComponent.onGridReady({ api: gridApi } as GridReadyEvent);
+
+    response.next({
+      tableId: localComponent.columnManagerTableId,
+      columns: localComponent.columnManagerColumns.map(column => ({ ...column, hidden: column.canHide !== false })),
+    });
+
+    expect(localComponent.initialColumnDefs).toBe(initialColumnDefs);
+    expect(localComponent.columnDefs).not.toBe(initialColumnDefs);
+    expect(gridApi.setGridOption).toHaveBeenCalledOnceWith('columnDefs', localComponent.columnDefs);
+    localFixture.destroy();
+    expect(response.observers.length).toBe(0);
+    response.next({ tableId: localComponent.columnManagerTableId, columns: localComponent.columnManagerColumns });
+    expect(gridApi.setGridOption).toHaveBeenCalledTimes(1);
   });
 
   it('should disable the shortcut when the backend found no green specs', () => {
@@ -540,6 +566,9 @@ function documentContainsCss(fragment: string): boolean {
 
 function createGridApi(): GridApi {
   return {
+    isDestroyed: jasmine.createSpy('isDestroyed').and.returnValue(false),
+    getAllDisplayedColumns: jasmine.createSpy('getAllDisplayedColumns').and.returnValue([]),
+    setGridOption: jasmine.createSpy('setGridOption'),
     sizeColumnsToFit: jasmine.createSpy('sizeColumnsToFit'),
     applyColumnState: jasmine.createSpy('applyColumnState'),
   } as unknown as GridApi;

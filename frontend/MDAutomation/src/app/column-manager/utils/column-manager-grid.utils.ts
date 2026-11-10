@@ -110,7 +110,7 @@ export function mergeColumnConfigs(
  * Result of applying column manager config to ag-Grid.
  */
 export interface ApplyColumnManagerResult {
-  /** Reordered/filtered ColDefs to assign to `[columnDefs]` binding. */
+  /** Reordered/filtered definitions for initialization and the host's runtime snapshot. */
   columnDefs: ColDef[];
 }
 
@@ -121,7 +121,7 @@ export interface ApplyColumnManagerResult {
  * columns present in `baseColumnDefs` are included.
  *
  * - Rebuilds `columnDefs` (visible columns in correct order, preserving full ColDef properties).
- * - Calls `gridApi.applyColumnState(...)` if gridApi is provided.
+ * - Updates the live grid definitions and state, fitting columns when visibility changes.
  */
 export function applyColumnManagerConfigToGrid(
   columns: readonly ColumnManagerColumn[],
@@ -143,7 +143,10 @@ export function applyColumnManagerConfigToGrid(
     .filter((cd): cd is ColDef => cd !== undefined);
   const columnDefs = [...systemColumnDefs, ...managedColumnDefs];
 
-  if (gridApi) {
+  if (gridApi && !gridApi.isDestroyed()) {
+    const displayedFields = new Set(gridApi.getAllDisplayedColumns().map(column => column.getColDef().field));
+    const visibilityChanged = displayedFields.size !== columnDefs.length
+      || columnDefs.some(columnDef => !displayedFields.has(columnDef.field));
     const systemState = systemEntries.map(entry => ({
       colId: entry.columnDef.field,
       hide: false,
@@ -156,7 +159,13 @@ export function applyColumnManagerConfigToGrid(
       }));
     const state = [...systemState, ...managedState];
 
+    // Fit only after restored columns exist, rather than waiting for the Angular binding.
+    gridApi.setGridOption('columnDefs', columnDefs);
     gridApi.applyColumnState({ state, applyOrder: true });
+
+    if (visibilityChanged) {
+      gridApi.sizeColumnsToFit();
+    }
   }
 
   return { columnDefs };
