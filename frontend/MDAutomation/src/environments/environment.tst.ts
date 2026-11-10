@@ -4,10 +4,11 @@
 
 export const environment = {
   production: false,
-  apiUrl: 'https://azw-nxautomwt01.int.pg.com:8082/',
+  apiUrl: 'https://mdauto-t.pg.com:8082/',
   redirectUrl: 'https://fedauthtst.pg.com/idp/startSSO.ping?PartnerSpId=FPDLA-TEST',
   logoutUrl: 'https://fedauthtst.pg.com/idp/startSLO.ping?TargetResource=https://fedauthtst.pg.com/ext/logout',
   skipSSO: false,
+  enableEnoviaSkipToTransformation: false,
   fpctemplate: 'MD Automation CopyFPC Template_v005.xlsx',
   materialtemplate: 'MD Automation CopyMaterial Template_v004.xlsx',
   supporturl: 'https://pgglobalenterprise.service-now.com/itsm?id=itsm_sc_cat_item&sys_id=f727b6e0db1860d860dda4ecd3961986',
