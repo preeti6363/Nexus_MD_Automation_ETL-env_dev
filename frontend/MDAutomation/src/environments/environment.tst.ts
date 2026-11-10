@@ -4,7 +4,7 @@
 
 export const environment = {
   production: false,
-  apiUrl: 'https://azw-nxautomwt01.int.pg.com:8082/',
+  apiUrl: 'https://mdauto-t.pg.com:8082/',
   redirectUrl: 'https://fedauthtst.pg.com/idp/startSSO.ping?PartnerSpId=FPDLA-TEST',
   logoutUrl: 'https://fedauthtst.pg.com/idp/startSLO.ping?TargetResource=https://fedauthtst.pg.com/ext/logout',
   skipSSO: false,
