@@ -14,6 +14,18 @@ Run `ng generate component component-name` to generate a new component. You can 
 
 Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory. Use the `--prod` flag for a production build.
 
+### Copy from Enovia shortcut flag
+
+`enableEnoviaSkipToTransformation` defaults to `false` in all
+[environment configurations](src/environments). This hides the entire Sampling
+Plan Check panel, including specification availability and the Skip to
+Transformation button. The normal Next/manual-selection flow is unchanged.
+
+To show the panel, set the flag to `true` in the environment file used by the
+selected Angular build configuration and rebuild/redeploy the frontend. The panel
+still requires sampling plan details, and the shortcut retains its existing
+eligibility checks. This is a UI feature flag, not backend access control.
+
 ## Running unit tests
 
 Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).

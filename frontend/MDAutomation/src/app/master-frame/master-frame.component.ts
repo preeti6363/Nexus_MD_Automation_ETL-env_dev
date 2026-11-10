@@ -8,6 +8,7 @@ import {ColDef, GridApi, GridReadyEvent} from 'ag-grid-community';
 import { of } from 'rxjs';
 import { catchError, map, switchMap, tap } from 'rxjs/operators';
 import { MatchingErrorIndexes, masterMatchError } from '../model/body';
+import { environment } from '../../environments/environment';
 import {
   ColumnManagerColumn,
   ColumnManagerSaveResult,
@@ -92,11 +93,13 @@ export class MasterFrameComponent implements OnInit {
     buildColumnManagerDefaults(this.baseColumnDefs);
 
   get skipSelectionDetails(): any {
-    return this.res?.skip_selection_details ?? null;
+    return environment.enableEnoviaSkipToTransformation === true
+      ? this.res?.skip_selection_details ?? null
+      : null;
   }
 
   get canSkipToTransformation(): boolean {
-    return !!this.res?.skip_selection_flow;
+    return environment.enableEnoviaSkipToTransformation === true && !!this.res?.skip_selection_flow;
   }
 
   private persistMasterFrameResponse(response: any): void {

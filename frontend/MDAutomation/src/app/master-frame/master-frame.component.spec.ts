@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { GridApi, GridReadyEvent } from 'ag-grid-community';
 import { SESSION_STORAGE } from 'ngx-webstorage-service';
 import { of } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 import { ColumnManagerApiService } from '../column-manager';
 import { AuditTrailService } from '../services/audit-trail.service';
@@ -23,6 +24,11 @@ describe('MasterFrameComponent', () => {
   let productServiceMock: any;
   let auditTrailServiceMock: any;
   let routerMock: any;
+  const originalShortcutFlag = environment.enableEnoviaSkipToTransformation;
+
+  afterEach(() => {
+    environment.enableEnoviaSkipToTransformation = originalShortcutFlag;
+  });
 
   beforeEach(async () => {
     columnManagerApiService = jasmine.createSpyObj<ColumnManagerApiService>('ColumnManagerApiService', ['loadColumnConfig']);
@@ -90,7 +96,41 @@ describe('MasterFrameComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  [true, false].forEach(eligible => {
+    it(`should hide the entire shortcut panel when disabled and backend eligibility is ${eligible}`, () => {
+      environment.enableEnoviaSkipToTransformation = false;
+      component.res = {
+        skip_selection_flow: eligible,
+        skip_selection_details: {
+          sampling_plan_id: 'PLAN1',
+          expected_spec_ids: ['SPEC1', 'SPEC2'],
+          green_spec_ids: ['SPEC1'],
+          missing_spec_ids: ['SPEC2'],
+        },
+      };
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('.skip-selection-panel-wrapper')).toBeNull();
+      expect(fixture.nativeElement.querySelector('.skip-selection-panel__button')).toBeNull();
+      expect(component.canSkipToTransformation).toBeFalse();
+
+      component.skipToBeginTransformation();
+
+      expect(productServiceMock.postSamplingPlanShortcutCheck).not.toHaveBeenCalled();
+      expect(routerMock.navigate).not.toHaveBeenCalled();
+    });
+  });
+
+  it('should not render the enabled panel without sampling plan details', () => {
+    environment.enableEnoviaSkipToTransformation = true;
+    component.res = { skip_selection_flow: true };
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.skip-selection-panel-wrapper')).toBeNull();
+  });
+
   it('should disable the shortcut when the backend found no green specs', () => {
+    environment.enableEnoviaSkipToTransformation = true;
     component.res = {
       skip_selection_flow: false,
       skip_selection_details: { expected_spec_ids: ['SPEC1'], green_spec_ids: [] },
@@ -102,6 +142,7 @@ describe('MasterFrameComponent', () => {
   });
 
   it('should enable skip to transformation when eligible and not loading', () => {
+    environment.enableEnoviaSkipToTransformation = true;
     component.res = {
       skip_selection_details: {},
       skip_selection_flow: true,
@@ -114,6 +155,7 @@ describe('MasterFrameComponent', () => {
   });
 
   it('should not revalidate when the backend says skipping is unavailable', () => {
+    environment.enableEnoviaSkipToTransformation = true;
     component.res = {
       skip_selection_details: {},
       skip_selection_flow: false,
@@ -125,6 +167,7 @@ describe('MasterFrameComponent', () => {
   });
 
   it('should revalidate and route an eligible shortcut directly to data-load', () => {
+    environment.enableEnoviaSkipToTransformation = true;
     component.res = {
       skip_selection_flow: true,
       skip_selection_details: { sampling_plan_id: 'PLAN1', green_spec_ids: ['SPEC1'] },
@@ -146,6 +189,7 @@ describe('MasterFrameComponent', () => {
   });
 
   it('should leave the shortcut screen available when click-time revalidation fails', () => {
+    environment.enableEnoviaSkipToTransformation = true;
     productServiceMock.postSamplingPlanShortcutCheck.and.returnValue(of({
       eligible: false,
       details: { sampling_plan_id: 'PLAN1', green_spec_ids: [] },
