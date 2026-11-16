@@ -28,6 +28,7 @@ import numpy as np
 from .permissions import ReadOnly
 from .models import (ADataload, MDAutoPost, TrnUnits, ACounter)
 from .utils import store_data, store_data_append
+from .login_responses import normal_login_result
 from django_pandas.io import read_frame
 from datetime import datetime
 from nexus.connectors.nexus_db import (
@@ -451,10 +452,8 @@ def loginapi(request):
 
         # Normal SSO flow
         username = ev.check_login(submitted_username)
-        if (username != 'Invalid'):
-            if (username.lower() == submitted_username.lower()):
-                context = {'user': username, 'skip_sso': False}
-                return JsonResponse(context)
+        response_data, status_code = normal_login_result(submitted_username, username)
+        return JsonResponse(response_data, status=status_code)
     except Exception as e:
         print(traceback.format_exc())
         response_data = {'error': str(e)}
