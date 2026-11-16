@@ -61,6 +61,7 @@ class Services:
             mdma_config.labvantage_database_server,
             mdma_config.labvantage_database_port,
             mdma_config.labvantage_database_sid,
+            mdma_config.labvantage_database_service_name,
         )
         if _cache_key not in Services._engine_cache:
             with Services._engine_lock:
@@ -70,7 +71,8 @@ class Services:
                         password=mdma_config.labvantage_database_password,
                         server=mdma_config.labvantage_database_server,
                         port=mdma_config.labvantage_database_port,
-                        service_name=mdma_config.labvantage_database_sid,
+                        sid=mdma_config.labvantage_database_sid,
+                        service_name=mdma_config.labvantage_database_service_name,
                     )
         self.conn = Services._engine_cache[_cache_key]
     # ADDRESSES

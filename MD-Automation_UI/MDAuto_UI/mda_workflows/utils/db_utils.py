@@ -7,8 +7,8 @@ from sqlalchemy import URL, create_engine, text
 
 
 def get_engine(
-    username, password, server, port, service_name, dialect='oracle+oracledb',
-    *, redact_errors: bool = False,
+    username, password, server, port, sid=None, dialect='oracle+oracledb',
+    *, service_name=None, redact_errors: bool = False,
 ):
     """
     Connects to a database and creates a SQLAlchemy engine.
@@ -18,10 +18,17 @@ def get_engine(
         password (str):          The password for the database authentication.
         server (str):            The server address where the database is hosted.
         port (int):              The port number used for the database connection.
-        service_name (str):      The Oracle service name.
+        sid (str):               The legacy Oracle SID.
+        service_name (str):      The Oracle service name, when the database uses one.
         dialect (str, optional): The SQLAlchemy database dialect. Default is 'oracle+oracledb'.
         redact_errors (bool):    Log only the exception type on connection failure.
     """
+
+    connection_name = service_name or sid
+    if not connection_name:
+        raise ValueError('Provide either an Oracle sid or service_name.')
+    connection_type = 'service_name' if service_name else 'sid'
+    connection_label = 'Service' if service_name else 'SID'
 
     def get_ip(comment):
         # Provided by Ops.
@@ -34,7 +41,7 @@ def get_engine(
         except Exception:
             IP = '127.0.0.1'
         s.close()
-        message = f'INFORMATION, {comment}; IP:{IP}, Server:{server}, Port:{port}, Service:{service_name}'
+        message = f'INFORMATION, {comment}; IP:{IP}, Server:{server}, Port:{port}, {connection_label}:{connection_name}'
         logging.critical(message)
         return IP
     
@@ -44,7 +51,7 @@ def get_engine(
         password=password,
         host=server,
         port=int(port),
-        query={'service_name': service_name},
+        query={connection_type: connection_name},
     )
     engine = create_engine(db_url)
     for attempt in range(3):

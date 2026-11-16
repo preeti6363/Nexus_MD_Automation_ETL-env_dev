@@ -144,12 +144,19 @@ class MD_Load_Key():
     def _set_connection_nexus(self, creds):
         server = creds.get('server')
         port = creds.get('port')
+        service_name = creds.get('service_name')
         sid = creds.get('sid')
+        connection_name = service_name or sid
+        if not connection_name:
+            raise ValueError('Nexus credentials must include either service_name or sid.')
         url = creds.get('url')
         user = creds.get('user')
         password = creds.get('password')
         category_tag = creds.get('tag')
-        envir = Credential(server, port, sid, url, user, password, category_tag, use_service_name=True)
+        envir = Credential(
+            server, port, connection_name, url, user, password, category_tag,
+            use_service_name=bool(service_name),
+        )
         self.ref_cred = envir
         self.dest_cred = envir
         self.def_cred = envir

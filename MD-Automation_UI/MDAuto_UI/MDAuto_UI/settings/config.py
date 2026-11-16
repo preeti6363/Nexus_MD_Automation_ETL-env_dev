@@ -14,6 +14,25 @@ def get_env():
     return env
 
 
+def build_oracle_database_config(credentials):
+    service_name = credentials.get('service_name')
+    if service_name:
+        return {
+            'NAME': f"//{credentials['server']}:{credentials['port']}/{service_name}",
+            'HOST': '',
+            'PORT': '',
+        }
+
+    sid = credentials.get('sid')
+    if not sid:
+        raise ValueError('Oracle credentials must include either service_name or sid.')
+    return {
+        'NAME': sid,
+        'HOST': credentials['server'],
+        'PORT': credentials['port'],
+    }
+
+
 class Config():
     # config map
     config_map = {

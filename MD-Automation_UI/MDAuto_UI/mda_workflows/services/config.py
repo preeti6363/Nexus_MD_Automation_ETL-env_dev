@@ -87,6 +87,7 @@ class MdmaConfig():
         self.labvantage_database_server = self.labvantage.get('server')
         self.labvantage_database_port = self.labvantage.get('port')
         self.labvantage_database_sid = self.labvantage.get('sid')
+        self.labvantage_database_service_name = self.labvantage.get('service_name')
         self.labvantage_rest_token = self.labvantage.get('token').replace('Token ', '')
 
         # Enovia Credentials

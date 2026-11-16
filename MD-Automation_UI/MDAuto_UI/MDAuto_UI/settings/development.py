@@ -1,6 +1,7 @@
 # Settings for Development environment
 
 from MDAuto_UI.settings.common import *
+from MDAuto_UI.settings.config import build_oracle_database_config
 
 import sys
 import os
@@ -57,11 +58,9 @@ DATABASES = {
         }},
     'mdps': {
         'ENGINE': 'django.db.backends.oracle',
-        'NAME': f"//{ora['server']}:{ora['port']}/{ora['sid']}",
+        **build_oracle_database_config(ora),
         'USER': ora['user'],
         'PASSWORD': ora['password'],
-        'HOST': '',
-        'PORT': '',
         # 'OPTIONS': {
         #     'lib_dir': "C:\\Users\\gm.s\\Documents\\GitHub\\nexus_cmt_checker\\instantclient_19_11"
         # }
