@@ -30,7 +30,24 @@ def test_default_credential_builds_sid_dsn_and_url():
         assert credential.get_dsn() == 'sid-dsn'
 
     makedsn.assert_called_once_with('oracle.example.com', '1521', sid='NXDB')
-    assert credential.get_engine().query == {'sid': 'NXDB'}
+
+
+def test_legacy_sid_engine_uses_full_oracle_connect_descriptor():
+    credential = Credential(
+        'oracle.example.com', '1521', 'NXDB', None,
+        'source_user', 'password', '',
+    )
+
+    with patch(
+        'MDAutomation_ETL.MD_Load_Key.oracledb.makedsn',
+        return_value='(DESCRIPTION=(CONNECT_DATA=(SID=NXDB)))',
+    ) as makedsn:
+        engine_url = credential.get_engine()
+
+    makedsn.assert_called_once_with('oracle.example.com', 1521, sid='NXDB')
+    assert engine_url.host == '(DESCRIPTION=(CONNECT_DATA=(SID=NXDB)))'
+    assert engine_url.port is None
+    assert not engine_url.query
 
 
 def test_set_current_schema_uses_sqlalchemy_connection_api():

@@ -37,14 +37,26 @@ class Credential:
         return oracledb.makedsn(self.makedsn1, self.makedsn2, **connection_name)
 
     def get_engine(self):
-        connection_name = {'service_name': self.makedsn3} if self.use_service_name else {'sid': self.makedsn3}
+        if not self.use_service_name:
+            dsn = oracledb.makedsn(
+                self.makedsn1,
+                int(self.makedsn2),
+                sid=self.makedsn3,
+            )
+            return sa.engine.URL.create(
+                'oracle+oracledb',
+                username=self.user,
+                password=self.password,
+                host=dsn,
+            )
+
         return sa.engine.URL.create(
             'oracle+oracledb',
             username=self.user,
             password=self.password,
             host=self.makedsn1,
             port=int(self.makedsn2),
-            query=connection_name,
+            query={'service_name': self.makedsn3},
         )
 
     def set_current_schema(self, connection):
