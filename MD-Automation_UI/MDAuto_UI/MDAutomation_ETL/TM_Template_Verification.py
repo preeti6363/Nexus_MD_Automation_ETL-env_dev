@@ -54,7 +54,7 @@ class TM_Template_Verification:
         # takes a table name and field name as input strings
         # returns of series of distinct id's on the field name for the table specified
         # select distinct(field_name) from table_name
-        dsn_tns = oracledb.makedsn(key.dest_cred.makedsn1, key.dest_cred.makedsn2, key.dest_cred.makedsn3)
+        dsn_tns = key.dest_cred.get_dsn()
         pool = oracledb.SessionPool(dsn = dsn_tns, homogeneous = False, encoding = "UTF-8")
         conn = pool.acquire(user = key.dest_cred.user, password = key.dest_cred.password)
         sql = '''select distinct({}) from {} {}'''.format(field_name, table_name, optional_where)

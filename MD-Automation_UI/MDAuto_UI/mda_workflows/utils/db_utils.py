@@ -3,11 +3,11 @@ import logging
 import time
 
 import pandas as pd
-from sqlalchemy import create_engine, text
+from sqlalchemy import URL, create_engine, text
 
 
 def get_engine(
-    username, password, server, port, sid, dialect='oracle+oracledb',
+    username, password, server, port, service_name, dialect='oracle+oracledb',
     *, redact_errors: bool = False,
 ):
     """
@@ -18,7 +18,7 @@ def get_engine(
         password (str):          The password for the database authentication.
         server (str):            The server address where the database is hosted.
         port (int):              The port number used for the database connection.
-        sid (str):               The System Identifier (SID) or service name of the database.
+        service_name (str):      The Oracle service name.
         dialect (str, optional): The SQLAlchemy database dialect. Default is 'oracle+oracledb'.
         redact_errors (bool):    Log only the exception type on connection failure.
     """
@@ -34,11 +34,18 @@ def get_engine(
         except Exception:
             IP = '127.0.0.1'
         s.close()
-        message = f'INFORMATION, {comment}; IP:{IP}, Server:{server}, Port:{port}, SID:{sid}'
+        message = f'INFORMATION, {comment}; IP:{IP}, Server:{server}, Port:{port}, Service:{service_name}'
         logging.critical(message)
         return IP
     
-    db_url = f"{dialect}://{username}:{password}@{server}:{port}/{sid}"
+    db_url = URL.create(
+        dialect,
+        username=username,
+        password=password,
+        host=server,
+        port=int(port),
+        query={'service_name': service_name},
+    )
     engine = create_engine(db_url)
     for attempt in range(3):
         try:

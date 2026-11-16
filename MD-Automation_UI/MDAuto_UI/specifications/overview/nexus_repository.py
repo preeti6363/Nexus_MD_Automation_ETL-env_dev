@@ -471,7 +471,7 @@ def create_nexus_specifications_repository() -> NexusSpecificationsRepository:
             password=mdma_config.labvantage_database_password,
             server=mdma_config.labvantage_database_server,
             port=mdma_config.labvantage_database_port,
-            sid=mdma_config.labvantage_database_sid,
+            service_name=mdma_config.labvantage_database_sid,
             redact_errors=True,
         )
     except (

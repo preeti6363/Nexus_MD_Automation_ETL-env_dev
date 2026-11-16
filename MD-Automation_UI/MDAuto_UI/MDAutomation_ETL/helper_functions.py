@@ -2404,8 +2404,7 @@ class helper_functions: # TODO: Split it into classes
         return pd.DataFrame(id).reset_index(drop=True)
 
     def sql_query_utility(self, sql, params=None):
-        oracle_db = sa.create_engine(
-            'oracle+oracledb://' + self.key.ref_cred.user + ':' + self.key.ref_cred.password + '@' + self.key.ref_cred.makedsn1 + ':' + self.key.ref_cred.makedsn2 + '/' + self.key.ref_cred.makedsn3)
+        oracle_db = sa.create_engine(self.key.ref_cred.get_engine())
         conn = oracle_db.connect()
         print('ORACLE:\n', sql)
         # Always use sa.text() and bound parameters to avoid string-interpolated SQL execution.

@@ -1290,7 +1290,7 @@ class TestMethod_Transformation:
         model_methods = ev.sandbox_pull_no_trn(modm_clause)
         model_methods['ModelIndex'] = model_methods.index.astype(str)
 
-        dsn_tns = oracledb.makedsn(self.key.ref_cred.makedsn1, self.key.ref_cred.makedsn2, self.key.ref_cred.makedsn3)
+        dsn_tns = self.key.ref_cred.get_dsn()
         pool = oracledb.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
         conn = pool.acquire(user=self.key.ref_cred.user, password=self.key.ref_cred.password)
 
@@ -1852,8 +1852,7 @@ class TestMethod_Transformation:
                 tmID = self.help.generate_unique_sql_string(tmIDSeries, sep=',', are_strings=True)
                 tmID_sql = 'select distinct workitemid as newtm from workitem where workitemid IN ({0})'.format(tmID)
 
-                dsn_tns = oracledb.makedsn(self.key.dest_cred.makedsn1, self.key.dest_cred.makedsn2,
-                                            self.key.dest_cred.makedsn3)
+                dsn_tns = self.key.dest_cred.get_dsn()
                 pool = oracledb.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
                 conn = pool.acquire(user=self.key.dest_cred.user, password=self.key.dest_cred.password)
                 tmID_drop = pd.read_sql(tmID_sql, con=conn)

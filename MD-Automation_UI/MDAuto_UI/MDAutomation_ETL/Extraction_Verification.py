@@ -695,8 +695,7 @@ class Extraction_Verification:
     # DATABASE QUERY FUNCTIONS
     def custom_sql_query_mda(self, sql):
         # accepts a string to use as query from md_automation
-        dsn_tns = oracledb.makedsn(self.key.dest_cred.makedsn1, self.key.dest_cred.makedsn2,
-                                    self.key.dest_cred.makedsn3)
+        dsn_tns = self.key.dest_cred.get_dsn()
         pool = oracledb.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
         conn = pool.acquire(user=self.key.dest_cred.user, password=self.key.dest_cred.password)
         df = pd.read_sql(sql, con=conn)
@@ -705,7 +704,7 @@ class Extraction_Verification:
 
     def custom_sql_query_md_release(self, sql):
         # accepts a string to use as query from md_release
-        dsn_tns = oracledb.makedsn(self.key.ref_cred.makedsn1, self.key.ref_cred.makedsn2, self.key.ref_cred.makedsn3)
+        dsn_tns = self.key.ref_cred.get_dsn()
         pool = oracledb.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
         conn = pool.acquire(user=self.key.ref_cred.user, password=self.key.ref_cred.password)
         df = pd.read_sql(sql, con=conn)
@@ -714,8 +713,7 @@ class Extraction_Verification:
 
     def custom_sql_query_nx_migrate(self, sql):
         # accepts a string to use as query from nx_migrate
-        dsn_tns = oracledb.makedsn(self.key.source_cred.makedsn1, self.key.source_cred.makedsn2,
-                                    self.key.source_cred.makedsn3)
+        dsn_tns = self.key.source_cred.get_dsn()
         conn = oracledb.connect(user=self.key.source_cred.user, password=self.key.source_cred.password, dsn=dsn_tns)
         df = pd.read_sql(sql, con=conn)
         conn.close()
@@ -989,8 +987,7 @@ class Extraction_Verification:
     # Check and return whether Category is already existing in target system or not
     def check_existing_Category(self, key, categoryid, cr_desc):
 
-        dsn_tns = oracledb.makedsn(self.key.dest_cred.makedsn1, self.key.dest_cred.makedsn2,
-                                    self.key.dest_cred.makedsn3)
+        dsn_tns = self.key.dest_cred.get_dsn()
         pool = oracledb.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
         conn = pool.acquire(user=self.key.dest_cred.user, password=self.key.dest_cred.password)
 

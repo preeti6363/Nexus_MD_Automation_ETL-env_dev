@@ -57,11 +57,11 @@ DATABASES = {
         }},
     'mdps': {
         'ENGINE': 'django.db.backends.oracle',
-        'NAME': ora['sid'],
+        'NAME': f"//{ora['server']}:{ora['port']}/{ora['sid']}",
         'USER': ora['user'],
         'PASSWORD': ora['password'],
-        'HOST': ora['server'],
-        'PORT': ora['port'],
+        'HOST': '',
+        'PORT': '',
         # 'OPTIONS': {
         #     'lib_dir': "C:\\Users\\gm.s\\Documents\\GitHub\\nexus_cmt_checker\\instantclient_19_11"
         # }

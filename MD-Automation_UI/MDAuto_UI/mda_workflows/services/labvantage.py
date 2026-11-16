@@ -70,7 +70,7 @@ class Services:
                         password=mdma_config.labvantage_database_password,
                         server=mdma_config.labvantage_database_server,
                         port=mdma_config.labvantage_database_port,
-                        sid=mdma_config.labvantage_database_sid,
+                        service_name=mdma_config.labvantage_database_sid,
                     )
         self.conn = Services._engine_cache[_cache_key]
     # ADDRESSES

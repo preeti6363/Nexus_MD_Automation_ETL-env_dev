@@ -21,7 +21,7 @@ def get_env():
 
 
 class Credential:
-    def __init__(self, makedsn1, makedsn2, makedsn3, url, user, password, category_tag):
+    def __init__(self, makedsn1, makedsn2, makedsn3, url, user, password, category_tag, use_service_name=False):
         self.makedsn1 = makedsn1
         self.makedsn2 = makedsn2
         self.makedsn3 = makedsn3
@@ -29,9 +29,22 @@ class Credential:
         self.user = user
         self.password = password
         self.category_tag = category_tag
+        self.use_service_name = use_service_name
+
+    def get_dsn(self):
+        connection_name = {'service_name': self.makedsn3} if self.use_service_name else {'sid': self.makedsn3}
+        return oracledb.makedsn(self.makedsn1, self.makedsn2, **connection_name)
 
     def get_engine(self):
-        return 'oracle+oracledb://' + self.user + ':' + self.password + '@' + self.makedsn1 + ':' + self.makedsn2 + '/' + self.makedsn3
+        connection_name = {'service_name': self.makedsn3} if self.use_service_name else {'sid': self.makedsn3}
+        return sa.engine.URL.create(
+            'oracle+oracledb',
+            username=self.user,
+            password=self.password,
+            host=self.makedsn1,
+            port=int(self.makedsn2),
+            query=connection_name,
+        )
 
 
 class MD_Load_Key():
@@ -136,15 +149,13 @@ class MD_Load_Key():
         user = creds.get('user')
         password = creds.get('password')
         category_tag = creds.get('tag')
-        envir = Credential(server, port, sid, url, user, password, category_tag)
+        envir = Credential(server, port, sid, url, user, password, category_tag, use_service_name=True)
         self.ref_cred = envir
         self.dest_cred = envir
         self.def_cred = envir
         self.cmt_cred = envir
         self.Token_id = creds.get('token') if 'Token' in creds.get('token') else 'Token ' + creds.get('token')
-        oracle_db = sa.create_engine(
-            'oracle+oracledb://' + user + ':' + password + '@' + server + ':' + port + '/' + sid)
-
+        oracle_db = sa.create_engine(envir.get_engine())
 
         self.conn = oracle_db.connect()
 
