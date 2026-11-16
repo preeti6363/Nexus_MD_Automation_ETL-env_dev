@@ -2406,6 +2406,7 @@ class helper_functions: # TODO: Split it into classes
     def sql_query_utility(self, sql, params=None):
         oracle_db = sa.create_engine(self.key.ref_cred.get_engine())
         conn = oracle_db.connect()
+        self.key.ref_cred.set_current_schema(conn)
         print('ORACLE:\n', sql)
         # Always use sa.text() and bound parameters to avoid string-interpolated SQL execution.
         safe_params = params or {}

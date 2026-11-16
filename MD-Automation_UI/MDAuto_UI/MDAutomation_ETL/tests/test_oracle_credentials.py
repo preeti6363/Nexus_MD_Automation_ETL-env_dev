@@ -1,4 +1,4 @@
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from django.db.backends.oracle.base import DatabaseWrapper
 from django.db.backends.oracle.utils import dsn as django_oracle_dsn
@@ -31,6 +31,29 @@ def test_default_credential_builds_sid_dsn_and_url():
 
     makedsn.assert_called_once_with('oracle.example.com', '1521', sid='NXDB')
     assert credential.get_engine().query == {'sid': 'NXDB'}
+
+
+def test_set_current_schema_uses_sqlalchemy_connection_api():
+    credential = Credential('oracle.example.com', '1524', 'NXSBQ_RW', None, 'user', 'password', '')
+    connection = Mock(spec=['exec_driver_sql'])
+
+    credential.set_current_schema(connection)
+
+    connection.exec_driver_sql.assert_called_once_with(
+        'ALTER SESSION SET CURRENT_SCHEMA = LV_SENSORY_PROD'
+    )
+
+
+def test_set_current_schema_uses_dbapi_cursor():
+    credential = Credential('oracle.example.com', '1524', 'NXSBQ_RW', None, 'user', 'password', '')
+    cursor = Mock()
+    connection = Mock(spec=['cursor'])
+    connection.cursor.return_value = cursor
+
+    credential.set_current_schema(connection)
+
+    cursor.execute.assert_called_once_with('ALTER SESSION SET CURRENT_SCHEMA = LV_SENSORY_PROD')
+    cursor.close.assert_called_once_with()
 
 
 def test_labvantage_engine_url_uses_service_name():

@@ -1855,6 +1855,7 @@ class TestMethod_Transformation:
                 dsn_tns = self.key.dest_cred.get_dsn()
                 pool = oracledb.SessionPool(dsn=dsn_tns, homogeneous=False, encoding="UTF-8")
                 conn = pool.acquire(user=self.key.dest_cred.user, password=self.key.dest_cred.password)
+                self.key.dest_cred.set_current_schema(conn)
                 tmID_drop = pd.read_sql(tmID_sql, con=conn)
                 conn.close()
                 tmID_drop = self.help.sql_query_utility(tmID_sql)

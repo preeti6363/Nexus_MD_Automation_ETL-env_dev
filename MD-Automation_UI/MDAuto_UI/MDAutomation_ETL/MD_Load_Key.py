@@ -11,6 +11,7 @@ from azure.keyvault.secrets import SecretClient
 from azure.identity import ClientSecretCredential, DefaultAzureCredential, EnvironmentCredential
 
 RUN_LOCAL = True
+NEXUS_SCHEMA = 'LV_SENSORY_PROD'
 load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), '..', '.env'), override=True)
 
 
@@ -45,6 +46,19 @@ class Credential:
             port=int(self.makedsn2),
             query=connection_name,
         )
+
+    def set_current_schema(self, connection):
+        statement = f'ALTER SESSION SET CURRENT_SCHEMA = {NEXUS_SCHEMA}'
+        execute_driver_sql = getattr(connection, 'exec_driver_sql', None)
+        if callable(execute_driver_sql):
+            execute_driver_sql(statement)
+            return
+
+        cursor = connection.cursor()
+        try:
+            cursor.execute(statement)
+        finally:
+            cursor.close()
 
 
 class MD_Load_Key():
@@ -165,6 +179,7 @@ class MD_Load_Key():
         oracle_db = sa.create_engine(envir.get_engine())
 
         self.conn = oracle_db.connect()
+        envir.set_current_schema(self.conn)
 
     def get_keyvault_secret(self, secret_name):
         key_vault_url = "https://kv-{key_vault_name}.vault.azure.net".format(key_vault_name=self.__keyvault_name)
