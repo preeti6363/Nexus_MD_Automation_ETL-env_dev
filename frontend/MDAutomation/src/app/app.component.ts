@@ -31,6 +31,7 @@ import {SESSION_STORAGE, StorageService} from 'ngx-webstorage-service';
 })
 export class AppComponent {
   public isExpanded = false;
+  public expandedMenu: 'fpc' | 'material' | 'dataset' | 'specification' | null = null;
   public isButtonVisible = true;
   public menuState:string = 'out';
   public isLoggedIn:boolean;
@@ -66,6 +67,9 @@ export class AppComponent {
   public toggle() {
     this.isExpanded = !this.isExpanded;
     this.menuState = this.menuState === 'out' ? 'in' : 'out';
+  }
+  public toggleMenu(menu: 'fpc' | 'material' | 'dataset' | 'specification'): void {
+    this.expandedMenu = this.expandedMenu === menu ? null : menu;
   }
   public checkLogin() : boolean{
     if(this.storage.get('samltoken') === null || this.storage.get('samltoken') == undefined){

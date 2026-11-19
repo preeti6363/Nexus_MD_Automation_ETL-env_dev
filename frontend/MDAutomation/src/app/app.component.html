@@ -6,6 +6,7 @@
       <mat-sidenav #sidenav [@slideInOut]="menuState" #drawer mode="side" disableClose="true" opened="true"  class="mat-sidenav"
                    [ngStyle]="{'width': (!isExpanded)? '80px' : '250px'}" *ngIf = "checkLogin()"
                    (mouseenter)="toggle()" (mouseleave)="toggle()" role="navigation" [fixedInViewport]="true">
+      <div class="sidenav-layout">
         <button mat-icon-button style="margin: 10px;" [routerLink]="['/home']">
           <!--mat-icon svgIcon="mdAutomationIcon" style="height: 16px; width:16px;transform: scale(2)"></mat-icon-->
           <img [ngStyle]="{'margin-left': (!isExpanded)? '5px' : '100px'}"
@@ -15,7 +16,7 @@
           />
         </button>
 
-        <mat-nav-list>
+        <mat-nav-list aria-label="Main navigation">
           <div class="">
           <a mat-list-item [routerLink]="['/home/enovia']" routerLinkActive="active-list-item">
             <span class="material-symbols-outlined">folder_copy</span>
@@ -32,13 +33,20 @@
               <span mat-line class="sidenav_center_align" [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '0px'}" *ngIf="isExpanded">Recent Runs</span>
             </a>
             <br-->
+          <div class="menu-group-header">
           <a mat-list-item [routerLink]="['/home/fpc']"
              [routerLinkActiveOptions]="{exact: true}"
              routerLinkActive="active-list-item">
             <span class="material-symbols-outlined">file_copy</span>
             <span mat-line class="sidenav_center_align" *ngIf="isExpanded" matTooltipClass="mdc-tooltip__surface" matTooltip="Copy existing, Current FPCs and their Product Variants, Sampling Plans, and Specifications to create new FPCs in the same site." matTooltipPosition="right">Copy FPC</span>
           </a>
-          <br/>
+          <button *ngIf="isExpanded" mat-icon-button type="button" class="menu-toggle"
+                  (click)="toggleMenu('fpc')" [attr.aria-expanded]="expandedMenu === 'fpc'"
+                  aria-controls="fpc-submenu" aria-label="Toggle Copy FPC submenu">
+            <span class="material-symbols-outlined" aria-hidden="true">{{ expandedMenu === 'fpc' ? 'expand_less' : 'expand_more' }}</span>
+          </button>
+          </div>
+          <div id="fpc-submenu" class="submenu" *ngIf="isExpanded && expandedMenu === 'fpc'">
           <a class="material-symbols-outlined-sec" mat-list-item
              href="/home/fpc/fpc-template-single/completed-templates"
              [routerLink]="['/home/fpc/fpc-template-single/completed-templates']"
@@ -47,7 +55,6 @@
             <span style="color:#012169" [ngStyle]="{'margin-left': (!isExpanded)? '5px' : '20px'}" class="material-symbols-outlined padding_top">format_list_bulleted</span>
             <span mat-line class="sidenav_center_align" [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '0px'}" *ngIf="isExpanded" matTooltipClass="mdc-tooltip__surface" matTooltip="Use a template to create multiple new FPCs in the same site." matTooltipPosition="right">Upload Template</span>
           </a>
-          <br>
           <a class="material-symbols-outlined-sec" mat-list-item
              href="/home/fpc/fpc-template-single/new-template"
              [routerLink]="['/home/fpc/fpc-template-single/new-template']"
@@ -56,7 +63,6 @@
             <span style="color:#012169" [ngStyle]="{'margin-left': (!isExpanded)? '5px' : '20px'}" class="material-symbols-outlined padding_top">post_add</span>
             <span mat-line class="sidenav_center_align" [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '0px'}" *ngIf="isExpanded" matTooltipClass="mdc-tooltip__surface" matTooltip="Create a single FPC in the same site." matTooltipPosition="right">Single Item</span>
           </a>
-          <br>
             <a class="material-symbols-outlined-sec" mat-list-item
                href="/home/fpc/previous-runs"
                [routerLink]="['/home/fpc/previous-runs']"
@@ -65,14 +71,21 @@
               <span style="color:#012169" [ngStyle]="{'margin-left': (!isExpanded)? '5px' : '20px'}" class="material-symbols-outlined padding_top">view_timeline</span>
               <span mat-line class="sidenav_center_align" [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '0px'}" *ngIf="isExpanded" matTooltipClass="mdc-tooltip__surface" matTooltip="View list of FPCs created by Copy FPC." matTooltipPosition="right">Recent Runs</span>
             </a>
-            <br>
+          </div>
+          <div class="menu-group-header">
           <a mat-list-item [routerLink]="['/home/material']"
              [routerLinkActiveOptions]="{exact: true}"
              routerLinkActive="active-list-item">
             <span class="material-symbols-outlined">content_copy</span>
             <span mat-line class="sidenav_center_align" *ngIf="isExpanded" matTooltipClass="mdc-tooltip__surface" matTooltip="Copy existing, Current Products (Materials & Intermediates) and their Product Variants, Sampling Plans, and Specifications from Source Site to create new Products in Target site." matTooltipPosition="right">Copy Material</span>
           </a>
-            <br/>
+          <button *ngIf="isExpanded" mat-icon-button type="button" class="menu-toggle"
+                  (click)="toggleMenu('material')" [attr.aria-expanded]="expandedMenu === 'material'"
+                  aria-controls="material-submenu" aria-label="Toggle Copy Material submenu">
+            <span class="material-symbols-outlined" aria-hidden="true">{{ expandedMenu === 'material' ? 'expand_less' : 'expand_more' }}</span>
+          </button>
+          </div>
+          <div id="material-submenu" class="submenu" *ngIf="isExpanded && expandedMenu === 'material'">
             <a class="material-symbols-outlined-sec" mat-list-item href="/home/material/material-template-single/completed-templates"
                [routerLink]="['/home/material/material-template-single/completed-templates']"
                [routerLinkActiveOptions]="{exact: true}"
@@ -80,7 +93,6 @@
               <span style="color:#012169" [ngStyle]="{'margin-left': (!isExpanded)? '5px' : '20px'}" class="material-symbols-outlined padding_top">format_list_bulleted</span>
               <span mat-line class="sidenav_center_align" [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '0px'}" *ngIf="isExpanded" matTooltipClass="mdc-tooltip__surface" matTooltip="Use a template to create multiple new Products in Target site." matTooltipPosition="right">Upload Template</span>
             </a>
-            <br>
             <a class="material-symbols-outlined-sec" mat-list-item href="/home/material/material-template-single/new-template"
                [routerLink]="['/home/material/material-template-single/new-template']"
                [routerLinkActiveOptions]="{exact: true}"
@@ -88,7 +100,6 @@
               <span style="color:#012169" [ngStyle]="{'margin-left': (!isExpanded)? '5px' : '20px'}" class="material-symbols-outlined padding_top">post_add</span>
               <span mat-line class="sidenav_center_align" [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '0px'}" *ngIf="isExpanded" matTooltipClass="mdc-tooltip__surface" matTooltip="Create a single new Product in Target site." matTooltipPosition="right">Single Item</span>
             </a>
-            <br>
             <a class="material-symbols-outlined-sec" mat-list-item
                href="/home/material/previous-runs"
                [routerLink]="['/home/material/previous-runs']"
@@ -97,15 +108,28 @@
               <span style="color:#012169" [ngStyle]="{'margin-left': (!isExpanded)? '5px' : '20px'}" class="material-symbols-outlined padding_top">view_timeline</span>
               <span mat-line class="sidenav_center_align" [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '0px'}" *ngIf="isExpanded" matTooltipClass="mdc-tooltip__surface" matTooltip="View list of Products created by Copy Material" matTooltipPosition="right">Recent Runs</span>
             </a>
-            <br>
+          </div>
             <!-- new block Create Data Sets-->
+          <div class="menu-group-header">
             <a mat-list-item [routerLink]="['/home/dataset']"
                [routerLinkActiveOptions]="{exact: true}"
-               routerLinkActive="active-list-item">
-              <span class="material-symbols-outlined">content_copy</span>
-              <span mat-line class="sidenav_center_align" *ngIf="isExpanded" matTooltipClass="mdc-tooltip__surface" matTooltip="" matTooltipPosition="right">Create Batches & Samples</span>
+               routerLinkActive="active-list-item"
+               aria-label="Create Batches & Samples"
+               matTooltipClass="mdc-tooltip__surface"
+               matTooltip="Create Batches & Samples"
+               matTooltipPosition="right">
+              <span class="dataset-menu-content">
+                <span class="material-symbols-outlined">content_copy</span>
+                <span mat-line class="sidenav_center_align" *ngIf="isExpanded">Create Batches & Samples</span>
+              </span>
             </a>
-            <br/>
+          <button *ngIf="isExpanded" mat-icon-button type="button" class="menu-toggle"
+                  (click)="toggleMenu('dataset')" [attr.aria-expanded]="expandedMenu === 'dataset'"
+                  aria-controls="dataset-submenu" aria-label="Toggle Create Batches and Samples submenu">
+            <span class="material-symbols-outlined" aria-hidden="true">{{ expandedMenu === 'dataset' ? 'expand_less' : 'expand_more' }}</span>
+          </button>
+          </div>
+          <div id="dataset-submenu" class="submenu" *ngIf="isExpanded && expandedMenu === 'dataset'">
             <a class="material-symbols-outlined-sec" mat-list-item href="/home/dataset/upload"
                [routerLink]="['/home/dataset/upload']"
                [routerLinkActiveOptions]="{exact: true}"
@@ -113,7 +137,6 @@
               <span style="color:#012169" [ngStyle]="{'margin-left': (!isExpanded)? '5px' : '20px'}" class="material-symbols-outlined padding_top">format_list_bulleted</span>
               <span mat-line class="sidenav_center_align" [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '0px'}" *ngIf="isExpanded" matTooltipClass="mdc-tooltip__surface" matTooltip="Upload a file to create Datasets in batch" matTooltipPosition="right">Upload Template</span>
             </a>
-            <br>
             <a class="material-symbols-outlined-sec" mat-list-item href="/home/dataset/create"
                [routerLink]="['/home/dataset/create']"
                [routerLinkActiveOptions]="{exact: true}"
@@ -121,7 +144,6 @@
               <span style="color:#012169" [ngStyle]="{'margin-left': (!isExpanded)? '5px' : '20px'}" class="material-symbols-outlined padding_top">post_add</span>
               <span mat-line class="sidenav_center_align" [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '0px'}" *ngIf="isExpanded" matTooltipClass="mdc-tooltip__surface" matTooltip="Create a Dataset" matTooltipPosition="right">Single Item</span>
             </a>
-            <br>
             <a class="material-symbols-outlined-sec" mat-list-item
                href="home/dataset/recent-runs"
                [routerLink]="['/home/dataset/recent-runs']"
@@ -130,8 +152,9 @@
               <span style="color:#012169" [ngStyle]="{'margin-left': (!isExpanded)? '5px' : '20px'}" class="material-symbols-outlined padding_top">view_timeline</span>
               <span mat-line class="sidenav_center_align" [ngStyle]="{'margin-left': (!isExpanded)? '0px' : '0px'}" *ngIf="isExpanded" matTooltipClass="mdc-tooltip__surface" matTooltip="View list of Datasets created" matTooltipPosition="right">Recent Runs</span>
             </a>
-            <br>
+          </div>
             <!-- End of  Create Data Sets block -->
+          <div class="menu-group-header">
            <a
              mat-list-item
              [routerLink]="['/home/specification']"
@@ -145,7 +168,13 @@
              <span class="material-symbols-outlined">description</span>
              <span mat-line class="sidenav_center_align" *ngIf="isExpanded">Specifications</span>
            </a>
-           <br />
+          <button *ngIf="isExpanded" mat-icon-button type="button" class="menu-toggle"
+                  (click)="toggleMenu('specification')" [attr.aria-expanded]="expandedMenu === 'specification'"
+                  aria-controls="specification-submenu" aria-label="Toggle Specifications submenu">
+            <span class="material-symbols-outlined" aria-hidden="true">{{ expandedMenu === 'specification' ? 'expand_less' : 'expand_more' }}</span>
+          </button>
+          </div>
+          <div id="specification-submenu" class="submenu" *ngIf="isExpanded && expandedMenu === 'specification'">
            <a
              class="material-symbols-outlined-sec"
              mat-list-item
@@ -169,14 +198,14 @@
                *ngIf="isExpanded"
              >Search</span>
            </a>
-           <br />
           </div>
-          <div class='bottomStick'>
+          </div>
+        </mat-nav-list>
+        <mat-nav-list class="sidenav-footer" aria-label="Support and session">
           <a mat-list-item [routerLink]="['/home/help-desk']" routerLinkActive="active-list-item">
             <span class="material-symbols-outlined padding_top">help_outline</span>
             <span mat-line class="sidenav_center_align" *ngIf="isExpanded" matTooltipClass="mdc-tooltip__surface" matTooltip="Enter a ticket to report an issue." matTooltipPosition="right">Support</span>
           </a>
-          <br>
           <!--a mat-list-item [routerLink]="['/home/profile']" routerLinkActive="active-list-item">
             <span class="material-symbols-outlined padding_top">person</span>
             <span mat-line class="sidenav_center_align" *ngIf="isExpanded">Profile</span>
@@ -186,8 +215,8 @@
             <span mat-line class="material-symbols-outlined padding_top">logout</span>
             <span mat-line class="sidenav_center_align" *ngIf="isExpanded">Logout</span>
           </a>
-          </div>
         </mat-nav-list>
+      </div>
     </mat-sidenav>
   <div class="my-drawer-content">
     <app-toast></app-toast>
