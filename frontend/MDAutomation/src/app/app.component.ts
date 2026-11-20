@@ -31,9 +31,12 @@ import {SESSION_STORAGE, StorageService} from 'ngx-webstorage-service';
 })
 export class AppComponent {
   public isExpanded = false;
+  public expandedMenu: 'fpc' | 'material' | 'dataset' | 'specification' | null = null;
   public isButtonVisible = true;
   public menuState:string = 'out';
   public isLoggedIn:boolean;
+  private isMenuHovered = false;
+  private isMenuFocused = false;
 
   title = 'MDAutomation';
   public Productdetails: FormGroup;
@@ -63,9 +66,25 @@ export class AppComponent {
   tabSwitch(url: string){
     this.router.navigate([url]);
   }
-  public toggle() {
-    this.isExpanded = !this.isExpanded;
-    this.menuState = this.menuState === 'out' ? 'in' : 'out';
+  public setMenuHovered(hovered: boolean): void {
+    this.isMenuHovered = hovered;
+    this.updateMenuExpansion();
+  }
+  public onMenuFocusIn(): void {
+    this.isMenuFocused = true;
+    this.updateMenuExpansion();
+  }
+  public onMenuFocusOut(event: FocusEvent): void {
+    this.isMenuFocused = event.currentTarget instanceof HTMLElement &&
+      event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget);
+    this.updateMenuExpansion();
+  }
+  private updateMenuExpansion(): void {
+    this.isExpanded = this.isMenuHovered || this.isMenuFocused;
+    this.menuState = this.isExpanded ? 'in' : 'out';
+  }
+  public toggleMenu(menu: 'fpc' | 'material' | 'dataset' | 'specification'): void {
+    this.expandedMenu = this.expandedMenu === menu ? null : menu;
   }
   public checkLogin() : boolean{
     if(this.storage.get('samltoken') === null || this.storage.get('samltoken') == undefined){

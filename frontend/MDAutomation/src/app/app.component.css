@@ -62,7 +62,56 @@ mat-sidenav{
   h6 {
     margin: 8px 0;
   }
-  .bottomStick{/*border-top:1px solid green;border-bottom:1px solid green;*/position:absolute; bottom:0; width: 100%}
+  .sidenav-layout {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+  }
+  .sidenav-footer {
+    margin-top: auto;
+    flex-shrink: 0;
+  }
+  .menu-group-header {
+    display: flex;
+    align-items: center;
+  }
+  .menu-group-header > a {
+    flex: 1;
+    min-width: 0;
+    height: auto;
+    min-height: 50px;
+  }
+  .menu-group-header .sidenav_center_align {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .dataset-menu-content {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+  .dataset-menu-content .sidenav_center_align {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .menu-toggle {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    padding: 8px;
+  }
+  .menu-toggle .material-symbols-outlined {
+    margin-left: 0;
+  }
+  .mat-sidenav a:focus-visible,
+  .mat-sidenav button:focus-visible {
+    outline: 2px solid #003DA5;
+    outline-offset: -2px;
+  }
+  .submenu a {
+    height: 44px;
+  }
   .bottomRelative{position:relative;}
 
   p {
