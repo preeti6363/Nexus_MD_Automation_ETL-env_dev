@@ -79,7 +79,7 @@ mat-sidenav{
     flex: 1;
     min-width: 0;
     height: auto;
-    min-height: 40px;
+    min-height: 50px;
   }
   .menu-group-header .sidenav_center_align {
     white-space: normal;
@@ -103,6 +103,11 @@ mat-sidenav{
   }
   .menu-toggle .material-symbols-outlined {
     margin-left: 0;
+  }
+  .mat-sidenav a:focus-visible,
+  .mat-sidenav button:focus-visible {
+    outline: 2px solid #003DA5;
+    outline-offset: -2px;
   }
   .submenu a {
     height: 44px;

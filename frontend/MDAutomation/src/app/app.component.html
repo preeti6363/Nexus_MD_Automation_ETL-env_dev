@@ -5,7 +5,9 @@
   <mat-drawer #drawer mode="side" disableClose="true" *ngIf = "productservice.username != null" opened="true" class="my-drawer"/>
       <mat-sidenav #sidenav [@slideInOut]="menuState" #drawer mode="side" disableClose="true" opened="true"  class="mat-sidenav"
                    [ngStyle]="{'width': (!isExpanded)? '80px' : '250px'}" *ngIf = "checkLogin()"
-                   (mouseenter)="toggle()" (mouseleave)="toggle()" role="navigation" [fixedInViewport]="true">
+                   (mouseenter)="setMenuHovered(true)" (mouseleave)="setMenuHovered(false)"
+                   (focusin)="onMenuFocusIn()" (focusout)="onMenuFocusOut($event)"
+                   role="navigation" [fixedInViewport]="true">
       <div class="sidenav-layout">
         <button mat-icon-button style="margin: 10px;" [routerLink]="['/home']">
           <!--mat-icon svgIcon="mdAutomationIcon" style="height: 16px; width:16px;transform: scale(2)"></mat-icon-->
