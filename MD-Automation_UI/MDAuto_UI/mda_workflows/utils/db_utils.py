@@ -2,6 +2,7 @@ import socket
 import logging
 import time
 
+import oracledb
 import pandas as pd
 from sqlalchemy import URL, create_engine, text
 
@@ -27,7 +28,6 @@ def get_engine(
     connection_name = service_name or sid
     if not connection_name:
         raise ValueError('Provide either an Oracle sid or service_name.')
-    connection_type = 'service_name' if service_name else 'sid'
     connection_label = 'Service' if service_name else 'SID'
 
     def get_ip(comment):
@@ -45,14 +45,22 @@ def get_engine(
         logging.critical(message)
         return IP
     
-    db_url = URL.create(
-        dialect,
-        username=username,
-        password=password,
-        host=server,
-        port=int(port),
-        query={connection_type: connection_name},
-    )
+    if service_name:
+        db_url = URL.create(
+            dialect,
+            username=username,
+            password=password,
+            host=server,
+            port=int(port),
+            query={'service_name': service_name},
+        )
+    else:
+        db_url = URL.create(
+            dialect,
+            username=username,
+            password=password,
+            host=oracledb.makedsn(server, int(port), sid=sid),
+        )
     engine = create_engine(db_url)
     for attempt in range(3):
         try:
