@@ -61,7 +61,7 @@ class Config_FPM():
     # Required method for returing the envrionment you want to run against.
     def env(self):
         print("environment", key.environment)
-        if key.environment == 'nx-m.pg.com':
+        if key.environment == 'nx.pg.com':
             return 'PROD'
         elif key.environment == 'nx-q.pg.com':
             return 'QA'

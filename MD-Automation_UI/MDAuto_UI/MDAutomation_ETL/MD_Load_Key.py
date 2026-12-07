@@ -99,7 +99,7 @@ class MD_Load_Key():
             'nexus': 'NEXUS-QA',
             'storage': 'storage-dev'
         },
-        'nx-m.pg.com': {
+        'nx.pg.com': {
             'nx': 'NX-CREDS',
             'mssql': 'MSSQL-MDPS',
             'nexus': 'NEXUS-MDPS',

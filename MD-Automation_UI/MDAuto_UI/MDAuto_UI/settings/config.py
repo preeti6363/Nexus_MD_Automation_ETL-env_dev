@@ -46,7 +46,7 @@ class Config():
             'mssql': 'MSSQL-Q',
             'nexus': 'NEXUS-QA'
         },
-        'nx-m.pg.com': {
+        'nx.pg.com': {
             'nx': 'NX-CREDS',
             'mssql': 'MSSQL-MDPS',
             'nexus': 'NEXUS-MDPS'

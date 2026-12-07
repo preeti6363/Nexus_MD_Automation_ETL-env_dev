@@ -55,12 +55,12 @@ class MdmaConfig():
             'nexus_cert': 'nexus-qa.pem',
             'fpm_url': 'https://azw-fdmqa01.int.pg.com/api/',
         },
-        'nx-m.pg.com': {
+        'nx.pg.com': {
             'nx': 'NX-CREDS',
             'mssql': 'MSSQL-MDPS',
             'nexus': 'NEXUS-MDPS',
             'storage': 'storage-prod',
-            'nexus_cert': 'nexus-qa.pem',
+            'nexus_cert': 'nexus-prod.pem',
             # 'fpm_url': 'https://azw-md-fdmprd01.int.pg.com/api',
             'fpm_url': 'https://azw-fdmprod01.int.pg.com/api',
         }
