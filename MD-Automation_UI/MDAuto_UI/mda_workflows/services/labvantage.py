@@ -571,6 +571,11 @@ class Services:
                     "u_provisionalflag": "Y",
                     "checkinsdiflag": checkinsdiflag,         
                 }
+            auto_print_label = row.get('u_autoprintlabelflag')
+            if auto_print_label is not None:
+                normalized_auto_print_label = str(auto_print_label).strip().upper()
+                if normalized_auto_print_label not in ('', 'NAN', 'NONE'):
+                    body["u_autoprintlabelflag"] = normalized_auto_print_label
             print(body)
 
             response = make_api_request(url=url, method='post', json=body, 
@@ -579,7 +584,7 @@ class Services:
         return response
 
     def create_product_variant_v2(self,currentstateid,productionsiteaddressid,productionsiteaddresstype,prodvariantdesc,prodvarianttype,prodvariantruleid,samplingplanid,supplieraddressid,productid,productversionid,u_autoreleaseflag,u_typeofwork,checkinsdiflag=
-    'N'):
+    'N', u_autoprintlabelflag=None):
         print('*** CREATING PRODUCT VARIANT V2...')
         url = self.addsdi_url
 
@@ -600,6 +605,9 @@ class Services:
             "u_provisionalflag": "Y",
             "checkinsdiflag": checkinsdiflag,         
         }
+
+        if u_autoprintlabelflag is not None:
+            body["u_autoprintlabelflag"] = u_autoprintlabelflag
 
         response = make_api_request(url=url, method='post', json=body, 
                                     headers=self.headers, verify=self.verify)
@@ -622,7 +630,7 @@ class Services:
 
         return df
 
-    def copy_product_variant(self, old_prodvariantid,new_prodvariantdesc='', new_productid='', new_productversionid=''):
+    def copy_product_variant(self, old_prodvariantid,new_prodvariantdesc='', new_productid='', new_productversionid='', u_autoprintlabelflag=None):
        
         print('*** COPYING PRODUCT VARIANT...')
         
@@ -638,6 +646,8 @@ class Services:
                 "productversionid": new_productversionid, # NEW PV DESC
                 "u_provisionalflag": "Y",
             }
+        if u_autoprintlabelflag is not None:
+            body["u_autoprintlabelflag"] = u_autoprintlabelflag
 
         print(body)
 
