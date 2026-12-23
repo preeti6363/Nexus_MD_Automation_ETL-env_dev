@@ -43,6 +43,43 @@ class TestSpecIdMods:
         assert result == expected
 
 
+class TestProductVariantAutoPrintLabel:
+    def setup_method(self):
+        self.helper = helper_functions()
+
+    def test_add_payload_maps_auto_print_label(self):
+        keys = [
+            'sdcid', 'keyid1', 'prodvariantdesc', 'prodvarianttype', 'prodvariantruleid',
+            'samplingplanid', 'samplingplanversionid', 'currentstateid', 'productid',
+            'manufactureraddressid', 'manufactureraddresstype', 'supplieraddressid',
+            'supplieraddresstype', 'usersequence', 'productionsiteaddressid',
+            'productionsiteaddresstype', 'u_revisionnumber', 'u_processnum',
+            'u_autoreleaseflag', 'u_autoprintlabelflag', 'u_typeofwork', 'u_unitsid',
+            'productversionid'
+        ]
+        row = [
+            'PV-1', 'Description', 'SPEC1', 'Type', 'ManuallyAdjusted', 'SP-1', '1',
+            'Unqualified', 'P-1', '', '', '00SUP1', 'Organization', 1, 'C104',
+            'Organization', '001', 'P-1', 'Y', 'Y', 'GxP', 'Each', '1'
+        ]
+
+        payload = self.helper.prodvariant_addSDI_api_call([row], keys)[0]
+
+        assert payload['u_autoprintlabelflag'] == 'Y'
+        assert payload['u_provisionalflag'] == 'Y'
+
+    def test_edit_payload_maps_auto_print_label(self):
+        keys = [
+            'sdcid', 'keyid1', 'samplingplanid', 'samplingplanversionid', 'u_typeofwork',
+            'u_autoreleaseflag', 'u_autoprintlabelflag', 'productversionid'
+        ]
+        row = ['PV-1', 'SP-1', '1', 'SPEC1', 'GxP', 'Y', 'N', '1']
+
+        payload = self.helper.prodvariant_editSDI_api_call([row], keys)[0]
+
+        assert payload['u_autoprintlabelflag'] == 'N'
+
+
 class TestSqlQueryUtility:
 
     def setup_method(self):
