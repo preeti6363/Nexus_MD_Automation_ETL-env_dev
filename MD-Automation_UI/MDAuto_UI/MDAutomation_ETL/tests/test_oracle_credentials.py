@@ -1,7 +1,9 @@
 from unittest.mock import Mock, patch
 
+import oracledb
 from django.db.backends.oracle.base import DatabaseWrapper
 from django.db.backends.oracle.utils import dsn as django_oracle_dsn
+from sqlalchemy import create_engine as sqlalchemy_create_engine
 from MDAuto_UI.settings.config import build_oracle_database_config
 from mda_workflows.utils.db_utils import get_engine
 from MDAutomation_ETL.MD_Load_Key import Credential
@@ -82,14 +84,20 @@ def test_labvantage_engine_url_uses_service_name():
 
     engine_url = create_engine.call_args.args[0]
     assert engine_url.query == {'service_name': 'NXSBQ_RW'}
+    connect_args = sqlalchemy_create_engine(engine_url).dialect.create_connect_args(engine_url)[1]
+    assert connect_args['dsn'] == oracledb.makedsn(
+        'oracle.example.com', 1524, service_name='NXSBQ_RW',
+    )
 
 
 def test_legacy_engine_sid_argument_remains_sid_based():
     with patch('mda_workflows.utils.db_utils.create_engine') as create_engine:
-        get_engine('user', 'password', 'oracle.example.com', 1521, sid='NXDB')
+        get_engine('user', 'password', 'oracle.example.com', 1524, sid='NXDB')
 
     engine_url = create_engine.call_args.args[0]
-    assert engine_url.query == {'sid': 'NXDB'}
+    connect_args = sqlalchemy_create_engine(engine_url).dialect.create_connect_args(engine_url)[1]
+    assert connect_args['dsn'] == oracledb.makedsn('oracle.example.com', 1524, sid='NXDB')
+    assert 'sid' not in connect_args
 
 
 def test_legacy_engine_positional_sid_remains_supported():
@@ -97,7 +105,17 @@ def test_legacy_engine_positional_sid_remains_supported():
         get_engine('user', 'password', 'oracle.example.com', 1521, 'NXDB')
 
     engine_url = create_engine.call_args.args[0]
-    assert engine_url.query == {'sid': 'NXDB'}
+    connect_args = sqlalchemy_create_engine(engine_url).dialect.create_connect_args(engine_url)[1]
+    assert connect_args['dsn'] == oracledb.makedsn('oracle.example.com', 1521, sid='NXDB')
+
+
+def test_service_name_takes_precedence_over_sid():
+    with patch('mda_workflows.utils.db_utils.create_engine') as create_engine:
+        get_engine('user', 'password', 'oracle.example.com', '1524', sid='NXDB', service_name='NXSERVICE')
+
+    engine_url = create_engine.call_args.args[0]
+    connect_args = sqlalchemy_create_engine(engine_url).dialect.create_connect_args(engine_url)[1]
+    assert connect_args['dsn'] == oracledb.makedsn('oracle.example.com', 1524, service_name='NXSERVICE')
 
 
 def test_django_oracle_dsn_uses_easy_connect_service_name():
