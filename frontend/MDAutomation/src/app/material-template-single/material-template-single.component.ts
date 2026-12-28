@@ -29,7 +29,7 @@ export interface DialogData {
 @Component({
   selector: 'app-material-template-single',
   templateUrl: './material-template-single.component.html',
-  styleUrl: './material-template-single.component.css'
+  styleUrls: ['./material-template-single.component.css', '../shared/switch.css']
 })
 export class MaterialTemplateSingleComponent implements OnInit {
   @ViewChild('uploadTemplate') uploadElRef: ElementRef
@@ -232,6 +232,7 @@ export class MaterialTemplateSingleComponent implements OnInit {
       title: [{value: '', disabled: false}, Validators.required],
       product_id: [{value: '', disabled: false}, Validators.required],
       is_auto_batch_release: [{value: '', disabled: false}, Validators.required],
+      auto_print_label: false,
       enovia_product_revision: [{value: '', disabled: false}, Validators.required],
       type_of_work: [{value: '', disabled: false}, Validators.required],
       category: [{value: '', disabled: false}],
