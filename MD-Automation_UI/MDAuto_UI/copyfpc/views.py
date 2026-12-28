@@ -173,6 +173,7 @@ def process_items(queryset, labvantage):
             categoryid=item.category,
             change_request_department=item.department,
             labvantage=labvantage
+            created_by=item.created_by
         )
         try:
             run = workflow.run_business_logic()
