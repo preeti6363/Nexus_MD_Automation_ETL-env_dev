@@ -9,7 +9,7 @@ import { FileImportConfig } from '../shared/fpc-value-selector';
 @Component({
   selector: 'app-product-select',
   templateUrl: './product-select.component.html',
-  styleUrls: ['./product-select.component.css'],
+  styleUrls: ['./product-select.component.css', '../shared/switch.css'],
   encapsulation: ViewEncapsulation.None
 })
 export class ProductSelectComponent implements OnInit {
@@ -73,6 +73,7 @@ export class ProductSelectComponent implements OnInit {
       SamplingPlanId: [{value: '', disabled: false}],
       SourceLabel: this.SourceLabel,
       autoBatchApproval: this.autoBatchApproval,
+      autoPrintLabel: false,
       curTstMethodVersion: this.curTstMethodVersion,
       //control: !this.control,
       typeOfWorks: this.typeOfWorks,
@@ -318,6 +319,9 @@ export class ProductSelectComponent implements OnInit {
   toggleAutoBatchApproval(event: { target: { checked: any; }; }) {
     // variable passed into view variable (load_boolean)
     this.autoBatchApproval = !this.autoBatchApproval;
+  }
+  toggleAutoPrintLabel(event: { target: { checked: boolean; }; }): void {
+    this.ProductDetails.controls['autoPrintLabel'].setValue(event.target.checked);
   }
   toggleCurTstMethodVersion(event: { target: { checked: any; }; }) {
     // variable passed into view variable (load_boolean)

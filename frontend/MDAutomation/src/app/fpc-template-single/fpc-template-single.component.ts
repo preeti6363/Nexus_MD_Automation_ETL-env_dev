@@ -29,7 +29,7 @@ export interface DialogData {
 @Component({
   selector: 'app-fpc-template-single',
   templateUrl: './fpc-template-single.component.html',
-  styleUrl: './fpc-template-single.component.css'
+  styleUrls: ['./fpc-template-single.component.css', '../shared/switch.css']
 })
 export class FpcTemplateSingleComponent {
   @ViewChild('uploadTemplate') uploadElRef: ElementRef
@@ -211,6 +211,7 @@ export class FpcTemplateSingleComponent {
       new_fpp_revision: [{value: '', disabled: false}, Validators.required],
       is_old_fpp_in_controlled_release: [{value: '', disabled: false}, Validators.required],
       is_new_fpp_in_controlled_release: [{value: '', disabled: false}, Validators.required],
+      autoPrintLabel: false,
       category: [{value: '', disabled: false}],
       old_fpp_nexus_product_version: [{value: '', disabled: false}],
       ou: [{value: '', disabled: false}, Validators.required],
@@ -356,7 +357,9 @@ export class FpcTemplateSingleComponent {
             });
       } else {
         this.loading=true;
-        this.body=this.NewTemplate.value;
+        const fpcBody = { ...this.NewTemplate.value };
+        delete fpcBody.autoPrintLabel;
+        this.body=fpcBody;
         this.body.new_fpp_revision =this.selectedNewFppRevision.value;
         this.body.old_fpp_revision = this.selectedOldFppRevision.value;
         this.body.ou=this.selectedOUOptions.value;

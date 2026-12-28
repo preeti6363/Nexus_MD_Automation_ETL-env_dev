@@ -216,6 +216,7 @@ export interface fpc{
   start_automation: Boolean;
 }
 export interface material{
+  auto_print_label: boolean;
   title: String;
   source_site: String;
   target_site: String;
