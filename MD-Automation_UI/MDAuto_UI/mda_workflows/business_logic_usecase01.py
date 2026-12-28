@@ -63,14 +63,15 @@ class UseCase01NewFppReplacesOldFpp:
         self.log.class_name = 'UseCase01NewFppReplacesOldFpp'
 
        
-    def copy_product_variant(self, old_prodvariantid, department, new_prodvariantdesc, new_s_productid, new_s_productversionid):
+    def copy_product_variant(self, old_prodvariantid, department, new_prodvariantdesc, new_s_productid, new_s_productversionid, u_autoprintlabelflag=None):
         # For Controlled Release Scenerio
 
         response = self.LV.copy_product_variant(
             old_prodvariantid,
             new_prodvariantdesc=new_prodvariantdesc,
             new_productid = new_s_productid,
-            new_productversionid = new_s_productversionid
+            new_productversionid = new_s_productversionid,
+            u_autoprintlabelflag=u_autoprintlabelflag
             )
 
         new_prodvarientid = response.json()['output']['newkeyid1']
@@ -379,7 +380,15 @@ class UseCase01NewFppReplacesOldFpp:
         old_prodvariantid = old_product_variant_df.iloc[0]['s_prodvariantid']
         department = old_product_variant_df.iloc[0]['productionsiteaddressid']
         new_prodvariantdesc = str(new_s_productid) + ' Common ' + str(department)
-        self.copy_product_variant(old_prodvariantid, department, new_prodvariantdesc, new_s_productid, new_s_productversionid)
+        u_autoprintlabelflag = old_product_variant_df.iloc[0].get('u_autoprintlabelflag')
+        self.copy_product_variant(
+            old_prodvariantid,
+            department,
+            new_prodvariantdesc,
+            new_s_productid,
+            new_s_productversionid,
+            u_autoprintlabelflag=u_autoprintlabelflag
+        )
 
         # STEP 3: UPDATE PRODUCT
         self.update_product(new_s_productid, new_s_productversionid, self.categoryid, self.change_request_id, self.change_request_department)

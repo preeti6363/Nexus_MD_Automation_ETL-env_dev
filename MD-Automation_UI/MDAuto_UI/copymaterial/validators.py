@@ -14,18 +14,19 @@ class InputValidatorCopyMaterial(BaseInputValidator):
         'Title', 'Product ID', 'Enovia Product Revision', 'Source Site',
         'Source Site Nexus Version',
         'Target Site', 'Category', 'Change Request', 
-        'Is Auto Batch Release', 'Spec Version Status',
+        'Is Auto Batch Release', 'Auto Print Label', 'Spec Version Status',
         'Sampling Plan Version Status', 'OU'
     ]
     non_null_columns = [
         'Title', 'Product ID', 'Enovia Product Revision', 'Source Site',
         'Target Site', 
-        'Is Auto Batch Release', 'Spec Version Status',
+        'Is Auto Batch Release', 'Auto Print Label', 'Spec Version Status',
         'Sampling Plan Version Status', 'OU'
     ]
     column_lengths = {'Product ID': 8, 'Enovia Product Revision': 3}
     membership_list = {
         'Is Auto Batch Release': ['Yes', 'No'],
+        'Auto Print Label': ['Yes', 'No'],
         'Spec Version Status': ['P', 'C'],
         'Sampling Plan Version Status': ['P', 'C']
     }

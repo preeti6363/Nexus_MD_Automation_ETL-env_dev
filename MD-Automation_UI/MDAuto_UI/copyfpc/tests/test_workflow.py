@@ -51,7 +51,11 @@ def test_controlled_release_without_old_variant_returns_message(controlled_relea
 def test_controlled_release_with_old_variant_preserves_copy(controlled_release_workflow):
     workflow = controlled_release_workflow
     workflow.LV.get_product_variants.side_effect = [
-        pd.DataFrame([{'s_prodvariantid': 'VARIANT1', 'productionsiteaddressid': 'Testing'}]),
+        pd.DataFrame([{
+            's_prodvariantid': 'VARIANT1',
+            'productionsiteaddressid': 'Testing',
+            'u_autoprintlabelflag': 'Y',
+        }]),
         pd.DataFrame(columns=['s_prodvariantid', 'productionsiteaddressid']),
     ]
 
@@ -59,7 +63,8 @@ def test_controlled_release_with_old_variant_preserves_copy(controlled_release_w
 
     assert result.success is True
     workflow.copy_product_variant.assert_called_once_with(
-        'VARIANT1', 'Testing', '12345678 Common Testing', '12345678', '2'
+        'VARIANT1', 'Testing', '12345678 Common Testing', '12345678', '2',
+        u_autoprintlabelflag='Y'
     )
     workflow.update_product.assert_called_once_with(
         '12345678', '2', None, 'CR123', 'Testing'

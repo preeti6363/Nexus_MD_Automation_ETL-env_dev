@@ -669,11 +669,11 @@ class API_Load:
                                   'manufactureraddressid', 'manufactureraddresstype', 'supplieraddressid',
                                   'supplieraddresstype', 'usersequence', 'productionsiteaddressid',
                                   'productionsiteaddresstype', 'u_revisionnumber', 'u_processnum', 'u_autoreleaseflag',
-                                  'u_typeofwork', 'u_unitsid',
+                                  'u_autoprintlabelflag', 'u_typeofwork', 'u_unitsid',
                                   'productversionid']
         key_prodvariant_addcategoryitem = ['sdcid', 'keyid1', 'categoryid', 'propsmatch']
-        key_prodvariant_editsdi = ['sdcid', 'keyid1', 'samplingplanid', 'samplingplanversionid', 'u_typeofwork', 'u_autoreleaseflag',
-                                   'productversionid']
+        key_prodvariant_editsdi = ['sdcid', 'keyid1', 'samplingplanid', 'samplingplanversionid', 'u_typeofwork',
+                                   'u_autoreleaseflag', 'u_autoprintlabelflag', 'productversionid']
         key_productvariant_addsdispec = ['sdcid', 'keyid1', 'specid', 'savespecversionascurrent', 'specversionid',
                                          'applyflag']
 
@@ -682,8 +682,8 @@ class API_Load:
             ['S_PRODVARIANTID', 'PRODVARIANTDESC', 'SPECID', 'PRODVARIANTTYPE', 'PRODVARIANTRULEID', 'SAMPLINGPLANID',
              'SAMPLINGPLANVERSIONID', 'CURRENTSTATEID', 'PRODUCTID', 'MANUFACTURERADDRESSID', 'MANUFACTURERADDRESSTYPE',
              'SUPPLIERADDRESSID', 'SUPPLIERADDRESSTYPE', 'USERSEQUENCE', 'PRODUCTIONSITEADDRESSID',
-             'PRODUCTIONSITEADDRESSTYPE', 'U_REVISIONNUMBER', 'U_PROCESSNUM', 'U_AUTORELEASEFLAG', 'U_TYPEOFWORK',
-             'U_UNITSID', 'PRODUCTVERSIONID']]
+             'PRODUCTIONSITEADDRESSTYPE', 'U_REVISIONNUMBER', 'U_PROCESSNUM', 'U_AUTORELEASEFLAG',
+             'U_AUTOPRINTLABELFLAG', 'U_TYPEOFWORK', 'U_UNITSID', 'PRODUCTVERSIONID']]
         prodvariant_list = df_tmp_pv.values.tolist()
 
         global prodvariantid_list_cl
@@ -758,7 +758,7 @@ class API_Load:
             # creates required dictionary to post through API
             df_tmp_pv_update = update_pv_frame[
                 ['S_PRODVARIANTID', 'SAMPLINGPLANID', 'SAMPLINGPLANVERSIONID', 'SPECID', 'U_TYPEOFWORK',
-                 'U_AUTORELEASEFLAG', 'PRODUCTVERSIONID']
+                 'U_AUTORELEASEFLAG', 'U_AUTOPRINTLABELFLAG', 'PRODUCTVERSIONID']
             ]
             update_prodvariant_list = df_tmp_pv_update.values.tolist()
             nested_dict_editsdi = help.prodvariant_editSDI_api_call(update_prodvariant_list, key_prodvariant_editsdi)

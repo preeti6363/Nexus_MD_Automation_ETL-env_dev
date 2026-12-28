@@ -96,7 +96,8 @@ class Prod_Load_Staging:
                      'MANUFACTURERADDRESSTYPE', 'SUPPLIERADDRESSID', 'SUPPLIERADDRESSTYPE', 'USERSEQUENCE', 'NOTES',
                      'AUDITSEQUENCE', 'CREATEDT', 'CREATEBY', 'CREATETOOL', 'MODDT', 'MODBY', 'MODTOOL',
                      'PRODUCTIONSITEADDRESSID', 'PRODUCTIONSITEADDRESSTYPE', 'ACTIVEFLAG', 'U_COUNTRYOFSALES',
-                     'U_REVISIONNUMBER', 'U_PROCESSNUM', 'U_AUTORELEASEFLAG', 'U_TYPEOFWORK'])
+                     'U_REVISIONNUMBER', 'U_PROCESSNUM', 'U_AUTORELEASEFLAG', 'U_AUTOPRINTLABELFLAG',
+                     'U_TYPEOFWORK'])
 
         # merge component equivalent with new_arr to add MEP/SEP Supplier/Manufacturer data
         new_arr_CE = pd.merge(new_arr, df_componentEquivalents, how='left',
@@ -140,6 +141,7 @@ class Prod_Load_Staging:
         pv_frame['U_PROCESSNUM'] = new_arr['S_GCAS']
         pv_frame['U_UNITSID'] = 'Each'
         pv_frame['U_AUTORELEASEFLAG'] = self.check_auto_batch_approval(product_api_call_list)
+        pv_frame['U_AUTOPRINTLABELFLAG'] = self.check_auto_print_label(product_api_call_list)
         pv_frame['U_TYPEOFWORK'] = self.select_type_of_work(product_api_call_list)
         pv_frame['SAVESPECVERSIONASCURRENT'] = 'Y'
         pv_frame['SPECVERSIONID'] = 'C'
@@ -168,7 +170,7 @@ class Prod_Load_Staging:
                      'MANUFACTURERADDRESSTYPE', 'SUPPLIERADDRESSID', 'SUPPLIERADDRESSTYPE', 'USERSEQUENCE', 'NOTES',
                      'AUDITSEQUENCE', 'CREATEDT', 'CREATEBY', 'CREATETOOL', 'MODDT', 'MODBY', 'MODTOOL',
                      'PRODUCTIONSITEADDRESSID', 'PRODUCTIONSITEADDRESSTYPE', 'ACTIVEFLAG', 'U_COUNTRYOFSALES',
-                     'U_REVISIONNUMBER', 'NOCOMPEQ_REM'])
+                     'U_REVISIONNUMBER', 'NOCOMPEQ_REM', 'U_AUTOPRINTLABELFLAG'])
         pv_frame_ce['PRODVARIANTTYPE'] = help.get_prodvariant_type(new_arr_CE, finished_product_list)
         pv_frame_ce['PRODVARIANTRULEID'] = 'ManuallyAdjusted'
         pv_frame_ce['CURRENTSTATEID'] = 'Unqualified'
@@ -196,6 +198,7 @@ class Prod_Load_Staging:
         pv_frame_ce['U_PROCESSNUM'] = new_arr_CE['S_GCAS']
         pv_frame_ce['U_UNITSID'] = 'Each'
         pv_frame_ce['U_AUTORELEASEFLAG'] = self.check_auto_batch_approval(product_api_call_list)
+        pv_frame_ce['U_AUTOPRINTLABELFLAG'] = self.check_auto_print_label(product_api_call_list)
         pv_frame_ce['U_TYPEOFWORK'] = self.select_type_of_work(product_api_call_list)
 
         pv_frame_ce['SAVESPECVERSIONASCURRENT'] = 'Y'
@@ -345,6 +348,13 @@ class Prod_Load_Staging:
     def check_auto_batch_approval(self, product_api_call_list):
         for i in product_api_call_list:
             if i["autoBatchApproval"]:
+                return 'Y'
+            else:
+                return 'N'
+
+    def check_auto_print_label(self, product_api_call_list):
+        for i in product_api_call_list:
+            if i.get("autoPrintLabel", False):
                 return 'Y'
             else:
                 return 'N'

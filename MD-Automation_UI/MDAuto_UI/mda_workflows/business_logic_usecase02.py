@@ -34,6 +34,7 @@ class UseCase02LocalizeMaterial:
                  , labvantage
                  , enovia
                  , testrun=False
+                 , productvariant_auto_print_label=None
                  ):
 
         # Initialize Class Variables
@@ -56,6 +57,10 @@ class UseCase02LocalizeMaterial:
         self.productvariant_distributionregion = productvariant_distributionregion
 
         self.auto_batch_release = 'Y' if productvariant_autobatchapproval else 'N'
+        self.auto_print_label = (
+            None if productvariant_auto_print_label is None
+            else 'Y' if productvariant_auto_print_label else 'N'
+        )
         self.final_version_status_spec = final_version_status_spec
         self.final_version_status_sampling_plan = final_version_status_sampling_plan
 
@@ -276,6 +281,7 @@ class UseCase02LocalizeMaterial:
                 , u_autoreleaseflag=u_autoreleaseflag
                 , u_typeofwork=u_typeofwork
                 , checkinsdiflag=checkinsdiflag
+                , u_autoprintlabelflag=self.auto_print_label
             )
             new_prodvarientid = response.json()['output']['newkeyid1']
 

@@ -24,6 +24,15 @@ from nexus.permissions import format_site_access_denial
 
 logger = logging.getLogger(__name__)
 
+
+def parse_auto_print_label(value):
+    if isinstance(value, bool):
+        return value
+    if value is None:
+        return False
+    return str(value).strip().lower() in ('yes', 'y', 'true', '1')
+
+
 class CopyMaterialItemListView(APIView):
     serializer_class = CopyMaterialItemSerializer
     permission_classes = [permissions.AllowAny]
@@ -134,6 +143,7 @@ class FileUploadView(generics.CreateAPIView):
                         type_of_work=row.get('type_of_work') or '',
                         is_auto_batch_release=(
                             False if row['is_auto_batch_release'] == 'No' else bool(row['is_auto_batch_release'])),
+                        auto_print_label=parse_auto_print_label(row.get('auto_print_label')),
                         spec_version_status=row['spec_version_status'],
                         sampling_plan_version_status=row['sampling_plan_version_status'],
                         ou=row['ou'],
@@ -185,6 +195,7 @@ def process_items(queryset, labvantage, enovia):
                 catagoryid=item.category,
                 productvariant_typeofwork=item.type_of_work or '',
                 productvariant_autobatchapproval=item.is_auto_batch_release,
+                productvariant_auto_print_label=item.auto_print_label,
                 productvariant_distributionregion='',
                 final_version_status_spec=item.spec_version_status,
                 final_version_status_sampling_plan=item.sampling_plan_version_status,

@@ -1484,6 +1484,7 @@ class helper_functions: # TODO: Split it into classes
             list_val.append(i[19])
             list_val.append(i[20])
             list_val.append(i[21])
+            list_val.append(i[22])
         num = len(key_prodvariant_addsdi)
         nested_val_addsdi = self.create_nested_lst(list_val, num)
         nested_dict_addsdi = []
@@ -2192,6 +2193,7 @@ class helper_functions: # TODO: Split it into classes
             list_val.append(i[4])
             list_val.append(i[5])
             list_val.append(i[6])
+            list_val.append(i[7])
         num = len(key_prodvariant_editsdi)
         nested_val_editsdi = self.create_nested_lst(list_val, num)
         nested_dict_editsdi = []
