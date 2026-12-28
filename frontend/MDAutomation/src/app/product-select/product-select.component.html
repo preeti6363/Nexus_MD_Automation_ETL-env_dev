@@ -78,31 +78,30 @@
               </div>
             </td>
           </tr>
-          <tr>
-            <td align="left">
-              <div>
-                <label for="checkbox1" id = "curTstMethodVersion" class=""  matTooltipClass="mdc-tooltip__surface" matTooltip="Select when TM version should be ‘C’ in the Sampling Plan." matTooltipPosition="left">Current Test Method Version:</label>
-              </div>
-            </td>
-            <td align="left">
-              <div>
-                <label class="switch">
-                  <input class="form-control" formControlName="curTstMethodVersion" type="checkbox" (change)="toggleCurTstMethodVersion($any($event))" id = "curTstMethodVersion" [disabled]="loading">
-                  <span class="slider round"></span>
-                </label>
-              </div>
-            </td>
-            <td align="left">
-              <div>
-                <label for="checkbox2" id = "autoBatchApproval" class="" matTooltipClass="mdc-tooltip__surface" matTooltip="Select when Auto Batch Approval is true/yes." matTooltipPosition="left">Auto Batch Approval:</label>
-              </div>
-            </td>
-            <td align="left">
-              <div>
-                <label class="switch">
-                  <input class="form-control" formControlName="autoBatchApproval" type="checkbox" (change)="toggleAutoBatchApproval($any($event))" id = "autoBatchApproval" [disabled]="loading">
-                  <span class="slider round"></span>
-                </label>
+          <tr class="checkbox-row">
+            <td colspan="4">
+              <div class="checkbox-options-row">
+                <div class="checkbox-option">
+                  <label for="curTstMethodVersion" class="checkbox-option-label" matTooltipClass="mdc-tooltip__surface" matTooltip="Select when TM version should be ‘C’ in the Sampling Plan." matTooltipPosition="left">Current Test Method Version:</label>
+                  <label class="switch">
+                    <input class="form-control" formControlName="curTstMethodVersion" type="checkbox" (change)="toggleCurTstMethodVersion($any($event))" id="curTstMethodVersion" [disabled]="loading">
+                    <span class="slider round"></span>
+                  </label>
+                </div>
+                <div class="checkbox-option">
+                  <label for="autoBatchApproval" class="checkbox-option-label" matTooltipClass="mdc-tooltip__surface" matTooltip="Select when Auto Batch Approval is true/yes." matTooltipPosition="left">Auto Batch Approval:</label>
+                  <label class="switch">
+                    <input class="form-control" formControlName="autoBatchApproval" type="checkbox" (change)="toggleAutoBatchApproval($any($event))" id="autoBatchApproval" [disabled]="loading">
+                    <span class="slider round"></span>
+                  </label>
+                </div>
+                <div class="checkbox-option">
+                  <label for="autoPrintLabel" class="checkbox-option-label" matTooltipClass="mdc-tooltip__surface" matTooltip="Select when auto print label should be enabled" matTooltipPosition="left">Auto Print Label:</label>
+                  <label class="switch">
+                    <input class="form-control" formControlName="autoPrintLabel" type="checkbox" (change)="toggleAutoPrintLabel($any($event))" id="autoPrintLabel" [disabled]="loading">
+                    <span class="slider round"></span>
+                  </label>
+                </div>
               </div>
             </td>
           </tr>
